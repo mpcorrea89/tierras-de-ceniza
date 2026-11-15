@@ -5,6 +5,9 @@ Lee esto primero. Sirve para cualquier IA (Claude, Gemini, modelos locales).
 ## Qué es
 Librojuego RPG móvil en un solo HTML. Saga "Las Tierras de Ceniza"; Libro 1 "El último faro". Español. Tono: medieval oscuro con magia, segunda persona, presente, estilo Stephen King para el peligro.
 
+## Idioma
+Responde SIEMPRE en español, corto y claro.
+
 ## Reglas de oro
 1. SOLO AGREGAR. No quitar ni reemplazar lo que ya funciona sin pedirlo.
 2. La lectura es el centro: cada sistema produce texto que leer.
@@ -36,5 +39,7 @@ Pistas con prefijo: `q_` misión, `m_` memoria, `r_` recurso, `v_` vínculo.
 
 ## Cómo entregar trabajo (cualquier IA)
 - NO editar `books/cenizas.txt` directamente. Escribir en `nuevas/NOMBRE.txt` (mismas directivas).
+- NO editar `rulesets/ashlands.json`. Enemigos, objetos o hechizos nuevos van en `nuevas/NOMBRE_reglas.json`, con el mismo formato; Claude los integra.
+- No inventar números de sección ni pistas: cita solo los que existen en el libro, o márcalos como NUEVOS.
 - Al terminar, anotar en `BITACORA.md`: qué hiciste, qué archivos, qué falta.
 - Claude valida con el parser (enlaces, pistas, finales) e integra.
