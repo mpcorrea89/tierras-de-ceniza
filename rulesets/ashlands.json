@@ -1,0 +1,289 @@
+{
+ "id": "ashlands",
+ "name": "Tierras de Ceniza",
+ "dice": {
+  "faces": 6,
+  "min": 1
+ },
+ "stats": [
+  {
+   "id": "fuerza",
+   "name": "Fuerza",
+   "desc": "+1 de daño cada 2 puntos"
+  },
+  {
+   "id": "destreza",
+   "name": "Destreza",
+   "desc": "Se suma al ataque y a las pruebas de agilidad"
+  },
+  {
+   "id": "aguante",
+   "name": "Aguante",
+   "desc": "Vida máxima = 10 + 2 × Aguante"
+  },
+  {
+   "id": "suerte",
+   "name": "Suerte",
+   "desc": "Se suma a las pruebas de fortuna"
+  }
+ ],
+ "hp": {
+  "base": 10,
+  "stat": "aguante",
+  "perStat": 2
+ },
+ "startGold": 10,
+ "inventoryLimit": 16,
+ "food": {
+  "heal": 4
+ },
+ "affinity": {
+  "match": 2,
+  "mismatch": -2
+ },
+ "skills": [
+  {
+   "id": "espada",
+   "name": "Espada",
+   "icon": "⚔️",
+   "weapon": "Espada larga",
+   "atk": 0,
+   "dmg": 3
+  },
+  {
+   "id": "hacha",
+   "name": "Hacha",
+   "icon": "🪓",
+   "weapon": "Hacha de mano",
+   "atk": 0,
+   "dmg": 4
+  },
+  {
+   "id": "lanza",
+   "name": "Lanza",
+   "icon": "🔱",
+   "weapon": "Lanza corta",
+   "atk": 1,
+   "dmg": 3
+  },
+  {
+   "id": "arco",
+   "name": "Arco",
+   "icon": "🏹",
+   "weapon": "Arco de caza",
+   "atk": 0,
+   "dmg": 3
+  },
+  {
+   "id": "maza",
+   "name": "Maza",
+   "icon": "🔨",
+   "weapon": "Maza de hierro",
+   "atk": 0,
+   "dmg": 4
+  },
+  {
+   "id": "daga",
+   "name": "Daga",
+   "icon": "🗡️",
+   "weapon": "Daga curva",
+   "atk": 1,
+   "dmg": 2
+  }
+ ],
+ "creation": {
+  "base": 1,
+  "pool": 14,
+  "max": 8,
+  "mode": "pointbuy"
+ },
+ "combat": {
+  "type": "opposed",
+  "playerStat": "destreza",
+  "dmgStat": "fuerza",
+  "dmgDiv": 2,
+  "statHalf": true
+ },
+ "startItems": [
+  {
+   "type": "food",
+   "name": "Provisión"
+  },
+  {
+   "type": "special",
+   "name": "Linterna",
+   "desc": "Ilumina los lugares oscuros"
+  },
+  {
+   "type": "potion",
+   "name": "Tisana de raíz",
+   "cure": "veneno",
+   "heal": 2
+  }
+ ],
+ "magic": {
+  "pick": 3,
+  "spells": [
+   {
+    "id": "brasa",
+    "name": "Brasa",
+    "kind": "strike",
+    "cost": 3,
+    "power": 4,
+    "desc": "Lanzas una brasa viva: 4 de daño, sin tirada"
+   },
+   {
+    "id": "velo",
+    "name": "Velo de humo",
+    "kind": "ward",
+    "cost": 1,
+    "desc": "Un humo espeso anula el próximo golpe recibido"
+   },
+   {
+    "id": "aliento",
+    "name": "Aliento cálido",
+    "kind": "heal",
+    "cost": 2,
+    "power": 6,
+    "desc": "Recupera 6 de vida (una vez por lugar, 4 veces por partida)",
+    "maxGame": 4
+   },
+   {
+    "id": "llama",
+    "name": "Llama guía",
+    "kind": "utility",
+    "cost": 1,
+    "desc": "Señala con una llama 🔥 las salidas que llevan a lugares nuevos"
+   },
+   {
+    "id": "voz",
+    "name": "Voz de las cenizas",
+    "kind": "utility",
+    "cost": 1,
+    "desc": "Escuchas lo que las cenizas recuerdan"
+   },
+   {
+    "id": "pulso",
+    "name": "Pulso de brasa",
+    "kind": "buff",
+    "cost": 2,
+    "stat": "destreza",
+    "n": 2,
+    "turns": 3,
+    "desc": "Destreza +2 durante 3 rondas (o 3 secciones fuera de combate)"
+   },
+   {
+    "id": "piel",
+    "name": "Piel de ceniza",
+    "kind": "buff",
+    "cost": 2,
+    "stat": "defensa",
+    "n": 1,
+    "turns": 3,
+    "combatOnly": true,
+    "desc": "+1 de defensa durante 3 rondas. Solo en combate"
+   },
+   {
+    "id": "llamafaro",
+    "name": "Llama del Faro",
+    "kind": "strike",
+    "cost": 1,
+    "power": 4,
+    "hidden": true,
+    "desc": "El legado de Orsa: una llama fría que quema sombras y a Hollin (4 de daño, sin tirada)",
+    "vs": [
+     "Sombra de Ceniza",
+     "Hollin"
+    ]
+   }
+  ],
+  "strikesPerCombat": 2
+ },
+ "genders": [
+  {
+   "id": "m",
+   "label": "Hombre"
+  },
+  {
+   "id": "f",
+   "label": "Mujer"
+  }
+ ],
+ "bonds": [
+  {
+   "id": "discipulo",
+   "label": "Discípulo de Orsa",
+   "desc": "Orsa te enseñó a leer el fuego."
+  },
+  {
+   "id": "hijo",
+   "label": "Sangre de Orsa",
+   "desc": "Orsa Venn es de tu sangre."
+  },
+  {
+   "id": "deudor",
+   "label": "Deuda de vida",
+   "desc": "Orsa te salvó la vida una vez."
+  }
+ ],
+ "checkpoint": 31,
+ "recipes": [
+  {
+   "id": "tisana",
+   "station": "fuego",
+   "need": "raiz",
+   "n": 2,
+   "out": {
+    "type": "potion",
+    "name": "Tisana de raíz",
+    "cure": "veneno",
+    "heal": 2
+   }
+  }
+ ],
+ "enemies": {
+  "Sombra de Ceniza": {
+   "sk": 5,
+   "hp": 9,
+   "dmg": 4,
+   "arm": 0,
+   "heavy": 0,
+   "bsk": 5,
+   "bhp": 9,
+   "bdmg": 3
+  },
+  "Carroñero de casco": {
+   "sk": 5,
+   "hp": 10,
+   "dmg": 4,
+   "arm": 0,
+   "heavy": 0,
+   "bsk": 5,
+   "bhp": 8,
+   "bdmg": 2
+  },
+  "Mastín de ceniza": {
+   "sk": 6,
+   "hp": 14,
+   "dmg": 5,
+   "arm": 0,
+   "heavy": 4,
+   "bsk": 6,
+   "bhp": 10,
+   "bdmg": 3
+  },
+  "Hollin": {
+   "sk": 7,
+   "hp": 15,
+   "dmg": 6,
+   "arm": 1,
+   "heavy": 3,
+   "bsk": 8,
+   "bhp": 12,
+   "bdmg": 3
+  }
+ },
+ "noReturn": [
+  31
+ ]
+}

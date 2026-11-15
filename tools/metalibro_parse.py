@@ -1,0 +1,235 @@
+#!/usr/bin/env python3
+"""MetaLibroEngine - Capa 1: parser de librojuegos a grafo JSON.
+
+Uso: python metalibro_parse.py libro.txt [-o grafo.json]
+
+Formato de entrada (texto plano):
+  # Título
+  § 12                       -> inicio de sección
+  @place Nombre              -> lugar (agrupa secciones en el mapa)
+  @item weapon Hacha | hacha | 4 / @item armor Cota | 1 / @item key X / @item food X
+  @hp +4 | @gold -2 | @repeat
+  @combat Nombre | habilidad | vida | daño | win=N | lose=N | flee=N
+  @test destreza 11 win=N lose=M
+  @clue id | texto           -> pista o misión (misiones: id q_nombre; al cumplirla q_nombre_ok)
+  @take Objeto               -> quita un objeto de la mochila al entrar a la sección
+  @learn Hechizo             -> el protagonista aprende un hechizo (puede ser oculto en el ruleset)
+  @npc Nombre                -> personaje en la sección (retrato por nombre)
+  @corpse 1d6                -> cadáver saqueable (tirada de oro; con 1 en 1d6 es trampa)
+  @combat ... | loot=1d6     -> botín tras ganar (opcional al registrar el cadáver)
+  "Si sabes la pista id, ...ve al N."  -> opción condicionada por una pista
+  @end win|dead
+  @ruleset id                -> (antes de la primera sección) ruleset que usa el libro
+  Texto narrativo libre.
+  "Si tienes la llave de bronce, abre la puerta, ve al 12."   -> opción condicional
+  "Ofrece monedas {pay:10}, ve al 6."                          -> opción con coste
+"""
+import argparse, json, re, sys, unicodedata
+
+GOTO = re.compile(r",?\s*\b(?:ve|pasa|vuelve|regresa)\s+(?:al|a)\s+(?:la\s+sección\s+)?(\d+)\s*\.?", re.I)
+COND = re.compile(r"^Si\s+(no\s+)?(tienes|conoces|sabes)\s+(?:el\s+hechizo\s+|la\s+pista\s+|el\s+|la\s+|los\s+|las\s+|un\s+|una\s+)?([^,]+),\s*", re.I)
+
+
+def norm(s):
+    s = unicodedata.normalize("NFD", str(s).lower())
+    s = "".join(c for c in s if unicodedata.category(c) != "Mn")
+    return re.sub(r"\s+", " ", s).strip()
+
+
+def kv(s):
+    o = {k: int(v) for k, v in re.findall(r"\b(win|lose|flee)=(\d+)", s)}
+    lm = re.search(r"\bloot=(\d+)d(\d+)", s, re.I)
+    if lm:
+        o["loot"] = {"n": int(lm.group(1)), "s": int(lm.group(2))}
+    return o
+
+
+def parse_directive(n, d, book):
+    sp = d.find(" ")
+    cmd = (d if sp < 0 else d[:sp]).lower()
+    rest = "" if sp < 0 else d[sp + 1:].strip()
+    if cmd == "place":
+        n["place"] = rest
+    elif cmd == "terrain":
+        n["terrain"] = rest.lower()
+    elif cmd == "repeat":
+        n["repeat"] = True
+    elif cmd in ("hp", "gold"):
+        n["effects"].append({"type": cmd, "n": int(rest)})
+    elif cmd == "item":
+        parts = [x.strip() for x in rest.split("|")]
+        head, ps = parts[0], parts[1:]
+        i = head.find(" ")
+        typ, name = head[:i], head[i + 1:].strip()
+        it = {"type": typ, "name": name}
+        if typ == "weapon":
+            it.update(skill=norm(ps[0] if ps else ""), dmg=int(ps[1]) if len(ps) > 1 and ps[1] != "" else 2, atk=0)
+        if typ == "special":
+            it["desc"] = ps[0] if ps else ""
+        if typ == "potion":
+            it["cure"] = (ps[0] if ps else "").lower()
+            it["heal"] = int(ps[1]) if len(ps) > 1 and ps[1] else 0
+        if typ == "armor":
+            it["def"] = int(ps[0]) if ps and ps[0] != "" else 1
+        n["effects"].append({"type": "item", "item": it})
+    elif cmd == "combat":
+        p = [x.strip() for x in rest.split("|")]
+        n["combat"] = {"name": p[0], "skill": int(p[1]), "hp": int(p[2]), "dmg": int(p[3]) if len(p) > 3 and re.fullmatch(r"\d+", p[3]) else 0, **kv(rest)}
+    elif cmd == "test":
+        m = re.match(r"^(\S+)\s+(\d+)", rest)
+        n["test"] = {"stat": norm(m.group(1)), "target": int(m.group(2)), **kv(rest)}
+    elif cmd == "eat":
+        n["effects"].append({"type": "eat"})
+    elif cmd == "hazard":
+        p = [x.strip() for x in rest.split("|")]
+        m = re.match(r"^(\S+)\s+(\d+)", p[0])
+        if not m:
+            book["warnings"].append(f"@hazard mal formado en §{n['id']}")
+            return
+        h = {"type": "hazard", "stat": norm(m.group(1)), "target": int(m.group(2)), "dmg": 1}
+        for sgm in p[1:]:
+            i = sgm.find("=")
+            if i > 0:
+                h[sgm[:i].strip()] = sgm[i + 1:].strip()
+        try:
+            h["dmg"] = int(h["dmg"])
+        except (ValueError, TypeError):
+            h["dmg"] = 0
+        h["poison"] = h.get("poison") == "1"
+        n["effects"].append(h)
+    elif cmd == "safe":
+        n["safe"] = True
+    elif cmd == "station":
+        n["station"] = rest.lower()
+    elif cmd == "clue":
+        i = rest.find("|")
+        n["effects"].append({"type": "clue", "id": norm(rest if i < 0 else rest[:i]), "text": "" if i < 0 else rest[i + 1:].strip()})
+    elif cmd == "take":
+        n["effects"].append({"type": "take", "name": rest})
+    elif cmd == "npc":
+        n["npc"] = rest
+    elif cmd == "learn":
+        n["effects"].append({"type": "learn", "name": rest})
+    elif cmd == "corpse":
+        m = re.search(r"(\d+)d(\d+)", rest, re.I)
+        n["corpse"] = {"n": int(m.group(1)) if m else 1, "s": int(m.group(2)) if m else 6}
+    elif cmd == "end":
+        n["end"] = "win" if rest.lower().startswith("win") else "dead"
+    else:
+        book["warnings"].append(f"Directiva desconocida en §{n['id']}: @{cmd}")
+
+
+def parse_book(text):
+    book = {"title": "Sin título", "start": None, "ruleset": None, "nodes": {}, "warnings": []}
+    cur = None
+    for raw in text.replace("\r", "").split("\n"):
+        line = raw.strip()
+        m = re.match(r"^#\s+(.+)$", line)
+        if m and cur is None:
+            book["title"] = m.group(1)
+            continue
+        m = re.match(r"^§\s*(\d+)\s*$", line)
+        if m:
+            cur = {"id": int(m.group(1)), "place": "", "text": [], "choices": [], "effects": [],
+                   "repeat": False, "combat": None, "test": None, "end": None}
+            if cur["id"] in book["nodes"]:
+                book["warnings"].append(f"Sección duplicada {cur['id']}")
+            book["nodes"][cur["id"]] = cur
+            if book["start"] is None:
+                book["start"] = cur["id"]
+            continue
+        m = re.match(r"^@ruleset\s+(\S+)", line, re.I)
+        if cur is None and m:
+            book["ruleset"] = m.group(1)
+            continue
+        if cur is None or line == "":
+            continue
+        if line[0] == "@":
+            parse_directive(cur, line[1:].strip(), book)
+            continue
+        g = GOTO.search(line)
+        if g:
+            label = GOTO.sub("", line, count=1).strip()
+            pay = 0
+            pm = re.search(r"\{pay:(\d+)\}", label, re.I)
+            if pm:
+                pay = int(pm.group(1))
+                label = re.sub(r"\s+", " ", label.replace(pm.group(0), "")).strip()
+            req = []
+            cm = COND.match(label)
+            if cm:
+                r = {"item": norm(cm.group(3)), "raw": cm.group(3).strip(), "not": bool(cm.group(1))}
+                kw = cm.group(2).lower()
+                if kw == "conoces":
+                    r["spell"] = True
+                if kw == "sabes":
+                    r["clue"] = True
+                req.append(r)
+                label = label[cm.end():]
+            label = re.sub(r"[\s,.;]+$", "", label)
+            label = label[:1].upper() + label[1:]
+            label = label or "Continuar"
+            cur["choices"].append({"to": int(g.group(1)), "label": label, "pay": pay, "req": req})
+            continue
+        cur["text"].append(line)
+    return book
+
+
+def node_edges(book):
+    E = []
+    for n in book["nodes"].values():
+        for c in n["choices"]:
+            E.append({"from": n["id"], "to": c["to"], "kind": "choice"})
+        for key in ("combat", "test"):
+            blk = n[key]
+            if blk:
+                for k in ("win", "lose", "flee"):
+                    if k in blk:
+                        E.append({"from": n["id"], "to": blk[k], "kind": k})
+    return E
+
+
+def validate(book):
+    w = list(book["warnings"])
+    ids = set(book["nodes"])
+    E = node_edges(book)
+    for e in E:
+        if e["to"] not in ids:
+            w.append(f"§{e['from']} apunta a la sección inexistente §{e['to']}")
+    seen, stack = set(), [book["start"]]
+    while stack:
+        u = stack.pop()
+        if u in seen or u not in ids:
+            continue
+        seen.add(u)
+        stack += [e["to"] for e in E if e["from"] == u]
+    for i in sorted(ids - seen):
+        w.append(f"§{i} es inalcanzable desde el inicio")
+    for n in book["nodes"].values():
+        if not n["choices"] and not n["combat"] and not n["test"] and not n["end"]:
+            w.append(f"§{n['id']} no tiene salidas ni final")
+    return w
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("input")
+    ap.add_argument("-o", "--output")
+    a = ap.parse_args()
+    with open(a.input, encoding="utf-8") as f:
+        book = parse_book(f.read())
+    book["warnings"] = validate(book)
+    book["edges"] = node_edges(book)
+    out = json.dumps(book, ensure_ascii=False, indent=2)
+    if a.output:
+        with open(a.output, "w", encoding="utf-8") as f:
+            f.write(out)
+    else:
+        sys.stdout.write(out)
+    for w in book["warnings"]:
+        print("⚠", w, file=sys.stderr)
+    print(f"{len(book['nodes'])} secciones, {len(book['edges'])} transiciones.", file=sys.stderr)
+
+
+if __name__ == "__main__":
+    main()

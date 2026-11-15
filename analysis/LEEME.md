@@ -1,0 +1,8 @@
+# Datos para análisis (MetaLibroEngine · "El último faro")
+- libro_cenizas.txt: libro completo, 59 secciones (formato MetaLibro: § N, @place, @combat, @test, @item, @clue, @gold, @hp, @end; opciones terminan en "ve al N").
+- ruleset_ashlands.json: reglas (stats fuerza/destreza/aguante/suerte; combate opuesto 2d6; ataque = ceil(Destreza/2)+1 + arma + afinidad; daño = arma + floor(Fuerza/2); armadura resta al daño enemigo, mínimo 1; vida = 10+2*Aguante; comida cura 4; mochila 12; oro inicial 10; 3 hechizos a elegir).
+- sim_300_partidas_bot_cobertura.json: 300 partidas de un bot que prioriza visitar secciones nuevas (NO representa a un jugador humano: sobre-explora). Cada partida: cfg (personaje), trace (paso a paso con texto, combate, pruebas, vida/oro/inventario), ended (win/dead), visited, clues, inv, gold.
+- sim_5_partidas_guionadas.json: 5 partidas con ruta fija que cubren las 59 secciones (S1 Tomás libera a Ember §37; S2 Garrit roba al marinero y se alía con Hollin §39; S3 Ilse farera §38; S4 Brenna muere §40; S5 Tomás renueva el pacto §36).
+- bot_cobertura.py / bot_guionado.py: scripts Playwright que juegan el HTML real (dist/index.html) y pueden ejecutarse de nuevo con otras estrategias. balance_montecarlo.py: simulación Monte Carlo de combates por arquetipo.
+- Resultados conocidos de una corrida anterior de 700 partidas al azar: victorias Garrit 66%, Ilse 62%, Tomás 55%, Brenna 41% (el bot huía del jefe, y huir de Hollin lleva a §40 = muerte, lo que baja esas cifras).
+- Combates: Sombra de Ceniza §21 (hab 5, vida 9, daño 3, opcional), Carroñero §27 (5/8/2), Mastín §30 (6/10/3), Hollin §33/§41 (7/12/3; en §41 vida 9 y Ember cura 4 antes). Huir de Hollin = muerte.

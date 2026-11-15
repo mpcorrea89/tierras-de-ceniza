@@ -1,0 +1,132 @@
+# Laboratorio de Mecánicas
+@ruleset medieval_magic
+
+§ 1
+@place Vestíbulo
+@terrain pueblo
+Bienvenid{o|a} al laboratorio, {nombre}. Cada puerta prueba una mecánica del motor. Fíjate en la ficha (vida, oro, mochila, hechizos) y en el mapa, que se revela a medida que exploras. Cuando termines, la puerta final cierra la prueba.
+Puerta 1: texto que cambia con tu nombre y género, ve al 2.
+Puerta 2: objetos (arma, armadura, objeto clave, comida), ve al 3.
+Puerta 3: oro y pagos, ve al 4.
+Puerta 4: vida (trampa y descanso), ve al 5.
+Puerta 5: pruebas de atributo (suerte y destreza), ve al 6.
+Puerta 6: combate (ataque, huida, arma afín), ve al 8.
+Puerta 7: magia (golpe, escudo, curación, utilidad), ve al 9.
+Puerta 8: opciones con condiciones (llaves y hechizos), ve al 11.
+Puerta final: cierra la prueba, ve al 14.
+
+§ 2
+@place Sala del espejo
+@terrain pueblo
+MECÁNICA: nombre y género. Un espejo te devuelve la mirada: {nombre}, ves a {un viajero|una viajera} con el cansancio de quien sigue vivo. Todos los textos se adaptan a lo que elegiste al empezar. Cambia de género en otra partida y compara.
+Vuelve al vestíbulo, ve al 1.
+
+§ 3
+@place Armería
+@terrain pueblo
+MECÁNICA: objetos. Cada uno tiene un efecto distinto: el arma cambia tu daño y tu afinidad, la armadura reduce el daño recibido, la comida cura, el objeto clave abre opciones y el especial se muestra en la mochila.
+@item weapon Espada de prueba | espada | 4
+@item armor Coraza de prueba | 2
+@item special Medallón gris | Un recuerdo sin efecto, solo para ver cómo se muestra.
+@item key Llave de latón
+@item food Pan duro
+Los objetos están sobre una mesa. Ya los tienes en la mochila. Mira el límite de espacio de la mochila.
+Vuelve al vestíbulo, ve al 1.
+
+§ 4
+@place Mostrador
+@terrain pueblo
+MECÁNICA: oro y pagos. Una opción puede costar monedas y desaparece si no puedes pagarla.
+@gold +10
+Recoges 10 monedas del mostrador (una sola vez).
+Compra una ración {pay:3}, ve al 12.
+Paga 8 por un consejo del mercader {pay:8}, ve al 13.
+Vuelve al vestíbulo, ve al 1.
+
+§ 5
+@place Cámara de la trampa
+@terrain ruinas
+MECÁNICA: vida y repetición. Esta sala te hiere cada vez que entras, porque está marcada como repetible.
+@hp -2
+@repeat
+Una losa suelta te golpea al pasar y pierdes 2 de vida. Si vuelves a entrar, ocurrirá de nuevo.
+Entra otra vez a la sala, ve al 5.
+Descansa en la cámara contigua, ve al 12.
+Vuelve al vestíbulo, ve al 1.
+
+§ 6
+@place Pasillo de las pruebas
+@terrain camino
+MECÁNICA: pruebas de atributo. Tiras dados y sumas tu atributo; si alcanzas el objetivo, pasas.
+Elige la prueba que quieras intentar.
+Prueba de suerte, cruzas un suelo que se rompe, ve al 7.
+Prueba de destreza, esquivas un péndulo, ve al 10.
+Vuelve al vestíbulo, ve al 1.
+
+§ 7
+@place Suelo quebradizo
+@terrain camino
+@test suerte 8 win=1 lose=5
+El suelo cruje bajo tus pies. Todo depende de tu suerte.
+
+§ 8
+@place Arena de práctica
+@terrain bosque
+MECÁNICA: combate. Se tira ataque contra ataque; ganas el golpe o lo recibes. Puedes huir. Tu arma afín da bono; la armadura reduce daño.
+@combat Muñeco de paja | 4 | 8 | 2 | win=1 | lose=15 | flee=1
+Un muñeco de paja cobra vida y te bloquea el paso.
+
+§ 9
+@place Biblioteca de brasas
+@terrain ruinas
+MECÁNICA: magia. Los hechizos que elegiste al empezar cuestan vida. Prueba cada tipo: Chispa golpea sin tirada, el Escudo anula un golpe, Sanar cura una vez por lugar y los de utilidad se usan en las opciones de condición.
+Enfréntate a un guardián de piedra para probar hechizos en combate, ve al 16.
+Vuelve al vestíbulo, ve al 1.
+
+§ 10
+@place Sala del péndulo
+@terrain ruinas
+@test destreza 8 win=1 lose=5
+Un péndulo oscila en el pasillo. Todo depende de tu destreza.
+
+§ 11
+@place Corredor de las puertas
+@terrain camino
+MECÁNICA: condiciones. Las opciones aparecen según lo que tengas o sepas, y se pagan con oro si lo indica el texto.
+Si tienes Llave de latón, abre la puerta de latón, ve al 12.
+Si no tienes Llave de latón, intenta forzar la cerradura, ve al 13.
+Si conoces el hechizo Abrir cerraduras, deshaz el sello rúnico, ve al 12.
+Si conoces el hechizo Luz fría, ilumina el fondo del pasillo, ve al 13.
+Vuelve al vestíbulo, ve al 1.
+
+§ 12
+@place Despensa
+@terrain pueblo
+@eat
+MECÁNICA: comida. Aquí puedes comer una ración de tu mochila para recuperar vida.
+Vuelve al vestíbulo, ve al 1.
+
+§ 13
+@place Cuarto del mercader
+@terrain pueblo
+Un viejo mercader te mira y asiente sin decir palabra. Este cuarto confirma que las opciones con condición o pago llevan aquí.
+Vuelve al vestíbulo, ve al 1.
+
+§ 14
+@place Puerta final
+@terrain faro
+Una puerta de ceniza se abre y el laboratorio se apaga a tus espaldas. Esta es una salida de victoria.
+@end win
+Has recorrido el laboratorio. Anota qué mecánicas te gustaron.
+
+§ 15
+@place Derrota de práctica
+@terrain cementerio
+@end dead
+Caes en el laboratorio. Esta es una salida de derrota; reinicia para volver a probar.
+
+§ 16
+@place Sala del guardián
+@terrain ruinas
+@combat Guardián de piedra | 5 | 12 | 3 | win=1 | lose=15 | flee=9
+Un guardián de piedra se alza. Prueba tus hechizos en combate: Chispa daña, Escudo de bruma te protege, y Sanar heridas cura fuera de combate.

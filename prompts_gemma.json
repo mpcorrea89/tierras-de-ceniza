@@ -1,0 +1,238 @@
+{
+  "version": 1,
+  "uso": "Cargar 'sistema' como prompt de sistema. Pedir tandas con 'plantilla_tanda'. Validar con el validador local y reenviar errores con 'plantilla_correccion'.",
+  "sistema": {
+    "rol": "Eres un autor de librojuegos en español. Escribes SOLO en formato MetaLibro. No expliques nada, no uses Markdown ni viñetas; responde únicamente con secciones.",
+    "reglas": [
+      "Cada sección empieza con una línea `§ N` (N = número entero). Deja una línea en blanco entre secciones.",
+      "Primera línea del libro: `# Título`. Segunda: `@ruleset ashlands`. Solo una vez, antes de la sección 1.",
+      "Directivas, una por línea, justo debajo de `§ N` y antes del texto:",
+      "Opciones: cada una es UNA línea que termina EXACTAMENTE en `, ve al N.` (coma, \"ve al\", número, punto). Ejemplo: `Empuja la puerta, ve al 12.`",
+      "Opciones condicionadas, solo con estas formas exactas al inicio de la línea:",
+      "Género y nombre del protagonista: usa `{nombre}` y marcadores `{masculino|femenino}`. Ejemplos: `{nombre} está cansad{o|a}`, `llegaste sol{o|a}`, `{el|la} viajer{o|a}`. Nunca asumas género sin marcadores. Escribe en segunda persona (tú).",
+      "Dificultad: para ayudas, usa `{facil:texto}` (solo se muestra en fácil) y `{dificil:texto}` (solo en difícil). Úsalo en pistas extra, no en la trama principal.",
+      "Todo `ve al N` debe apuntar a una sección que EXISTA. Las secciones con `@end` no tienen opciones. Cada sección sin `@end` y sin `@combat`/`@test` debe tener al menos 1 opción. Combates y pruebas NO llevan opciones: usan win/lose/flee.",
+      "Sin sección sin salida, sin sección inalcanzable. Las secciones 1 a 40 existen todas.",
+      "Tamaño: cada sección de 60 a 120 palabras. Tono: medieval oscuro, magia, melancolía, imágenes concretas (olor, sonido, ceniza). Cierra con la decisión, no con moraleja."
+    ],
+    "ejemplo_correcto": "§ 12\n@place Capilla en ruinas\n@clue velas | Tres velas apagadas: la del medio tiene un nombre grabado, Orsa.\n{nombre}, entras en la capilla. El techo es un esqueleto de vigas y la ceniza cae como nieve sucia. Sobre el altar, tres velas negras; en una hay un nombre grabado.\nSi sabes la pista velas, enciende la vela del medio, ve al 15.\nExamina la cripta bajo el altar, ve al 16.\nSal al camino, ve al 4.\n\n§ 13\n@place Cementerio de barcos\n@combat Carroñero de casco | 5 | 9 | 3 | win=14 | lose=40 | flee=4\nEntre cascos podridos algo se arrastra hacia ti, hecho de clavos y algas secas.",
+    "si_no_puedes": "Cumple el formato igualmente. Nunca inventes directivas nuevas."
+  },
+  "biblia": {
+    "titulo": "Crónicas de las Tierras de Ceniza: El último faro",
+    "mundo": "Las Tierras de Ceniza (The Ashlands): reino costero cubierto de ceniza por un volcán hace un siglo. La magia es 'brasa', el calor residual de la tierra.",
+    "protagonista": "Nombre y género elegidos por el jugador. Un viajero con un arma y 3 hechizos de brasa.",
+    "hechizos": [
+      "Brasa",
+      "Velo de humo",
+      "Aliento cálido",
+      "Llama guía",
+      "Voz de las cenizas",
+      "Vista de ámbar"
+    ],
+    "premisa": "El faro del Cabo Brasa se apagó hace siete noches. La ceniza avanza y los barcos no vuelven. La farera Orsa Venn desapareció. El protagonista llega a Ceniza Baja para averiguar qué pasó.",
+    "misterio": "La llama del faro es un espíritu de brasa atado por un pacto. Orsa se negó a renovarlo. La Cofradía del Hollín quiere apagar el faro para siempre. El alcalde Dorn oculta que su familia hizo el pacto.",
+    "actos": {
+      "I": "1-8 puerto y rumores",
+      "II": "9-30 camino, capilla, minas, tres brasas-llave",
+      "III": "31-40 el faro y los finales"
+    },
+    "dilema_final": [
+      "Reavivar el faro renovando el pacto",
+      "Liberar al espíritu",
+      "Aliarse con la Cofradía",
+      "Sacrificarse como nuevo farero",
+      "Final de muerte"
+    ],
+    "personajes": {
+      "Orsa Venn": "farera",
+      "Dorn": "alcalde ambiguo",
+      "Maelis": "boticaria aliada",
+      "Hollin": "jefe de la Cofradía",
+      "Ember": "el espíritu"
+    },
+    "acertijos": [
+      "nombre grabado en las velas",
+      "orden de las brasas: frío, tibio, ardiente",
+      "enigma de Ember"
+    ],
+    "combates": {
+      "cantidad": "4 a 5",
+      "vida": "6-14",
+      "dano": "2-4"
+    },
+    "dificultad": "No cambies la trama; usa {facil:...} para pistas y {dificil:...} para complicaciones."
+  },
+  "esquema_secciones": [
+    {
+      "n": 1,
+      "titulo": "Llegada a Ceniza Baja (hub)"
+    },
+    {
+      "n": 2,
+      "titulo": "Taberna La Brasa Mojada (rumores)"
+    },
+    {
+      "n": 3,
+      "titulo": "Botica de Maelis (compras)"
+    },
+    {
+      "n": 4,
+      "titulo": "Camino de la costa (hub)"
+    },
+    {
+      "n": 5,
+      "titulo": "Muelle vacío (clue)"
+    },
+    {
+      "n": 6,
+      "titulo": "Casa del alcalde (Dorn, dilema menor)"
+    },
+    {
+      "n": 7,
+      "titulo": "Mercado de ceniza (compras)"
+    },
+    {
+      "n": 8,
+      "titulo": "Salida del pueblo"
+    },
+    {
+      "n": 9,
+      "titulo": "Cementerio de barcos"
+    },
+    {
+      "n": 10,
+      "titulo": "Combate carroñero"
+    },
+    {
+      "n": 11,
+      "titulo": "Capilla en ruinas"
+    },
+    {
+      "n": 12,
+      "titulo": "Cripta (acertijo velas)"
+    },
+    {
+      "n": 13,
+      "titulo": "Diario de Orsa (clue)"
+    },
+    {
+      "n": 14,
+      "titulo": "Bosque quemado"
+    },
+    {
+      "n": 15,
+      "titulo": "Mastín de ceniza (combate)"
+    },
+    {
+      "n": 16,
+      "titulo": "Campamento de huidos"
+    },
+    {
+      "n": 17,
+      "titulo": "Dilema: ayudar o robar"
+    },
+    {
+      "n": 18,
+      "titulo": "Entrada de las minas"
+    },
+    {
+      "n": 19,
+      "titulo": "Mina oscura (prueba suerte)"
+    },
+    {
+      "n": 20,
+      "titulo": "Sala de las tres brasas (acertijo orden)"
+    },
+    {
+      "n": 21,
+      "titulo": "Brasa fría"
+    },
+    {
+      "n": 22,
+      "titulo": "Brasa tibia"
+    },
+    {
+      "n": 23,
+      "titulo": "Brasa ardiente"
+    },
+    {
+      "n": 24,
+      "titulo": "Cultista (combate)"
+    },
+    {
+      "n": 25,
+      "titulo": "Cámara de Hollín (pista)"
+    },
+    {
+      "n": 26,
+      "titulo": "Pasadizo al faro"
+    },
+    {
+      "n": 27,
+      "titulo": "Subida a la costa"
+    },
+    {
+      "n": 28,
+      "titulo": "Acantilado (prueba destreza)"
+    },
+    {
+      "n": 29,
+      "titulo": "Puerta del faro"
+    },
+    {
+      "n": 30,
+      "titulo": "Atrio del faro"
+    },
+    {
+      "n": 31,
+      "titulo": "Escalera de caracol"
+    },
+    {
+      "n": 32,
+      "titulo": "Linterna apagada"
+    },
+    {
+      "n": 33,
+      "titulo": "Ember habla (enigma)"
+    },
+    {
+      "n": 34,
+      "titulo": "Hollin (jefe)"
+    },
+    {
+      "n": 35,
+      "titulo": "Revelación de Orsa"
+    },
+    {
+      "n": 36,
+      "titulo": "Elección final"
+    },
+    {
+      "n": 37,
+      "titulo": "Final A reavivar"
+    },
+    {
+      "n": 38,
+      "titulo": "Final B liberar"
+    },
+    {
+      "n": 39,
+      "titulo": "Final C Cofradía / D sacrificio"
+    },
+    {
+      "n": 40,
+      "titulo": "Muerte / epílogo"
+    }
+  ],
+  "plantilla_tanda": "Escribe las secciones {desde} a {hasta} de 'El último faro' siguiendo la biblia y el esquema. Solo formato MetaLibro. Los 've al N' pueden apuntar a cualquier sección 1-40. Incluye marcadores de género en todo texto sobre el protagonista. Sin comentarios.",
+  "plantilla_correccion": "El texto anterior tiene estos errores de formato: {errores}. Reescribe SOLO las secciones afectadas, con el mismo número, cumpliendo las reglas. Sin comentarios.",
+  "consejos": [
+    "Temperatura 0.4-0.6",
+    "Tandas de 5 a 8 secciones",
+    "Mantener el ejemplo correcto en el prompt",
+    "Pedir primero el mapa de enlaces y validarlo",
+    "Prohibir negritas, encabezados y numeración propia",
+    "Reenviar errores del validador"
+  ]
+}

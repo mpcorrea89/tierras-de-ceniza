@@ -1,0 +1,210 @@
+{
+  "id": "ashlands",
+  "name": "Tierras de Ceniza",
+  "dice": {
+    "faces": 6,
+    "min": 1
+  },
+  "stats": [
+    {
+      "id": "fuerza",
+      "name": "Fuerza",
+      "desc": "+1 de daño cada 3 puntos"
+    },
+    {
+      "id": "destreza",
+      "name": "Destreza",
+      "desc": "Se suma al ataque y a las pruebas de agilidad"
+    },
+    {
+      "id": "aguante",
+      "name": "Aguante",
+      "desc": "Vida máxima = 10 + 2 × Aguante"
+    },
+    {
+      "id": "suerte",
+      "name": "Suerte",
+      "desc": "Se suma a las pruebas de fortuna"
+    }
+  ],
+  "hp": {
+    "base": 10,
+    "stat": "aguante",
+    "perStat": 2
+  },
+  "startGold": 10,
+  "inventoryLimit": 12,
+  "food": {
+    "heal": 4
+  },
+  "affinity": {
+    "match": 2,
+    "mismatch": -2
+  },
+  "skills": [
+    {
+      "id": "espada",
+      "name": "Espada",
+      "icon": "⚔️",
+      "weapon": "Espada larga",
+      "atk": 0,
+      "dmg": 3
+    },
+    {
+      "id": "hacha",
+      "name": "Hacha",
+      "icon": "🪓",
+      "weapon": "Hacha de mano",
+      "atk": -1,
+      "dmg": 4
+    },
+    {
+      "id": "lanza",
+      "name": "Lanza",
+      "icon": "🔱",
+      "weapon": "Lanza corta",
+      "atk": 1,
+      "dmg": 3
+    },
+    {
+      "id": "arco",
+      "name": "Arco",
+      "icon": "🏹",
+      "weapon": "Arco de caza",
+      "atk": 0,
+      "dmg": 3
+    },
+    {
+      "id": "maza",
+      "name": "Maza",
+      "icon": "🔨",
+      "weapon": "Maza de hierro",
+      "atk": -1,
+      "dmg": 4
+    },
+    {
+      "id": "daga",
+      "name": "Daga",
+      "icon": "🗡️",
+      "weapon": "Daga curva",
+      "atk": 1,
+      "dmg": 2
+    }
+  ],
+  "creation": {
+    "base": 1,
+    "pool": 14,
+    "max": 8,
+    "mode": "pointbuy"
+  },
+  "combat": {
+    "type": "opposed",
+    "playerStat": "destreza",
+    "dmgStat": "fuerza",
+    "dmgDiv": 2,
+    "statHalf": true
+  },
+  "startItems": [
+    {
+      "type": "food",
+      "name": "Provisión"
+    },
+    {
+      "type": "special",
+      "name": "Linterna",
+      "desc": "Ilumina los lugares oscuros"
+    }
+  ],
+  "magic": {
+    "pick": 3,
+    "spells": [
+      {
+        "id": "brasa",
+        "name": "Brasa",
+        "kind": "strike",
+        "cost": 3,
+        "power": 4,
+        "desc": "Lanzas una brasa viva: 4 de daño, sin tirada"
+      },
+      {
+        "id": "velo",
+        "name": "Velo de humo",
+        "kind": "ward",
+        "cost": 2,
+        "desc": "Un humo espeso anula el próximo golpe recibido"
+      },
+      {
+        "id": "aliento",
+        "name": "Aliento cálido",
+        "kind": "heal",
+        "cost": 2,
+        "power": 6,
+        "desc": "Recupera 6 de vida (una vez por lugar, 4 veces por partida)",
+        "maxGame": 4
+      },
+      {
+        "id": "llama",
+        "name": "Llama guía",
+        "kind": "utility",
+        "cost": 1,
+        "desc": "Una llama pequeña que señala el camino"
+      },
+      {
+        "id": "voz",
+        "name": "Voz de las cenizas",
+        "kind": "utility",
+        "cost": 1,
+        "desc": "Escuchas lo que las cenizas recuerdan"
+      },
+      {
+        "id": "ambar",
+        "name": "Vista de ámbar",
+        "kind": "utility",
+        "cost": 1,
+        "desc": "Ves lo oculto bajo el hollín"
+      },
+      {
+        "id": "llamafaro",
+        "name": "Llama del Faro",
+        "kind": "strike",
+        "cost": 1,
+        "power": 4,
+        "hidden": true,
+        "desc": "El legado de Orsa: una llama fría que quema sombras y a Hollin (4 de daño, sin tirada)",
+        "vs": [
+          "Sombra de Ceniza",
+          "Hollin"
+        ]
+      }
+    ],
+    "strikesPerCombat": 2
+  },
+  "genders": [
+    {
+      "id": "m",
+      "label": "Hombre"
+    },
+    {
+      "id": "f",
+      "label": "Mujer"
+    }
+  ],
+  "bonds": [
+    {
+      "id": "discipulo",
+      "label": "Discípulo de Orsa",
+      "desc": "Orsa te enseñó a leer el fuego."
+    },
+    {
+      "id": "hijo",
+      "label": "Sangre de Orsa",
+      "desc": "Orsa Venn es de tu sangre."
+    },
+    {
+      "id": "deudor",
+      "label": "Deuda de vida",
+      "desc": "Orsa te salvó la vida una vez."
+    }
+  ],
+  "checkpoint": 31
+}

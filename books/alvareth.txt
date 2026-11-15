@@ -1,0 +1,61 @@
+# Las Ruinas de Alvareth
+@ruleset medieval_magic
+
+§ 1
+@place Entrada de las ruinas
+{nombre}, llegas sol{o|a} a las ruinas de Alvareth, que se alzan entre la niebla. Una puerta sellada con runas bloquea la sala principal; a un lado se abre una grieta oscura, y al otro un viejo pozo humea.
+Si conoces el hechizo Abrir cerraduras, deshaz el sello de la puerta, ve al 3.
+Si conoces el hechizo Luz fría, ilumina la grieta y baja por ella, ve al 4.
+Acércate al pozo, ve al 2.
+Rodea la muralla hasta el patio, ve al 5.
+
+§ 2
+@place Pozo humeante
+@combat Espectro del pozo | 5 | 10 | 3 | win=5 | lose=99 | flee=1
+Del pozo emerge una figura de humo con ojos de ceniza. No va a dejarte pasar.
+
+§ 3
+@place Sala sellada
+@item weapon Espada rúnica | espada | 4
+Tras la puerta, sobre un altar cubierto de polvo, descansa una espada con runas apagadas. Al tomarla, las runas se encienden.
+Sal al patio, ve al 5.
+
+§ 4
+@place Grieta oscura
+La luz fría revela una cámara baja. De las vigas cuelga un murciélago enorme que te mira con desconfianza.
+Si conoces el hechizo Hablar con las bestias, calma al murciélago, ve al 6.
+Intenta pasar sin hacer ruido, ve al 7.
+
+§ 5
+@place Patio interior
+El patio está cubierto de hiedra. Al fondo, una torre torcida deja escapar un resplandor verdoso.
+Entra en la torre, ve al 8.
+Vuelve a la entrada, ve al 1.
+
+§ 6
+@place Cámara del murciélago
+@hp +3
+El murciélago te guía hasta un nido seco donde descansas un momento, y luego te muestra un pasaje hacia el patio.
+Sal al patio, ve al 5.
+
+§ 7
+@place Cámara del murciélago
+@hp -3
+@repeat
+El murciélago se lanza sobre ti y te araña antes de que logres escapar por un pasaje hacia el patio.
+Sal al patio, ve al 5.
+
+§ 8
+@place Torre del alquimista
+@combat Alquimista corrupto | 7 | 14 | 4 | win=9 | lose=99
+En lo alto de la torre, un alquimista de piel verdosa remueve un caldero. Al verte, sonríe con dientes negros.
+
+§ 9
+@place Alvareth en paz
+@end win
+El alquimista se deshace en humo y el resplandor verde se apaga. Las ruinas, por fin, guardan silencio.
+
+§ 99
+@place Fin del camino
+@end dead
+Tu historia termina entre las piedras de Alvareth.

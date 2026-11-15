@@ -1,0 +1,36 @@
+from playwright.sync_api import sync_playwright
+import time
+txt=open('/home/claude/metalibro/books/cenizas.txt',encoding='utf8').read()
+with sync_playwright() as p:
+    b=p.chromium.launch();pg=b.new_page(viewport={'width':390,'height':800});errs=[]
+    pg.on('pageerror',lambda e:errs.append(str(e)))
+    pg.goto('file:///home/claude/metalibro/dist/MetaLibro_beta_cenizas_v2.html')
+    pg.evaluate("t=>{localStorage.clear();setBook(parseBook(t));render();}",txt)
+    pg.fill('#cname','Mara'); pg.click('text=Mujer')
+    pg.evaluate("()=>{draft.stats={fuerza:4,destreza:5,aguante:5,suerte:4};pickSkill('lanza');['brasa','aliento','velo'].forEach(toggleSpell);pickBond('deudor');}")
+    print('pool restante',pg.evaluate("()=>poolLeft()"))
+    pg.screenshot(path='/tmp/rpg/ui_create.png',full_page=True)
+    pg.click('text=Comenzar') if pg.locator('text=Comenzar').count() else pg.evaluate("()=>startGame()")
+    time.sleep(.3)
+    print('nodo',pg.evaluate("()=>G.node"),'hp',pg.evaluate("()=>G.hp"))
+    # clic real en opciones: bosque -> cadáver -> registrar
+    pg.locator('.choice').nth(1).click();time.sleep(.2)
+    print('nodo',pg.evaluate("()=>G.node"))
+    pg.locator('text=Registrar el cuerpo').click();time.sleep(.2)
+    pg.click('#diceov');time.sleep(1.1);pg.click('#diceov');time.sleep(.3)
+    print('oro tras saquear',pg.evaluate("()=>G.gold"),pg.evaluate("()=>G.msgs"))
+    pg.screenshot(path='/tmp/rpg/ui_s3.png')
+    # saltar al Mastín y pelear con UI real
+    pg.evaluate("()=>{G.inv.push({type:'armor',name:'Capa',def:1});enterNode(30)}");time.sleep(.2)
+    pg.locator('.bm.atk').click();time.sleep(.2)
+    pg.screenshot(path='/tmp/rpg/ui_dice.png')
+    pg.click('#diceov');time.sleep(1.1);pg.screenshot(path='/tmp/rpg/ui_dice2.png');pg.click('#diceov');time.sleep(.3)
+    print('log',pg.evaluate("()=>G.combat.log"))
+    pg.locator('.bm').nth(1).click();time.sleep(.2)
+    pg.screenshot(path='/tmp/rpg/ui_combat.png')
+    pg.locator('.bsub .act').first.click();time.sleep(.2)
+    print('hp',pg.evaluate("()=>G.hp"),pg.evaluate("()=>G.combat.hp"))
+    pg.locator('.bm').nth(3).click();time.sleep(.2)
+    pg.screenshot(path='/tmp/rpg/ui_bag.png')
+    print(pg.evaluate("()=>document.querySelector('#sheet').innerText.slice(0,500)"))
+    print(errs)

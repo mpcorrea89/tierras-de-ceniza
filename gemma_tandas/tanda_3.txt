@@ -1,0 +1,71 @@
+Vas a MEJORAR los textos de "Crónicas de las Tierras de Ceniza: El último faro". No cambies la historia ni la mecánica: solo profundiza la escritura. Esta es la TANDA 3 (secciones 17 a 24).
+
+REGLAS INTOCABLES (cópialas tal cual):
+- Todas las líneas que empiezan con @ (directivas), el número de sección y las opciones (texto de la opción, condición "Si tienes…", {pay:N} y "ve al N") NO se modifican ni se reordenan. Solo reescribes el párrafo de texto.
+- Mantén {nombre} y los marcadores de género {o|a}. No uses paréntesis. No inventes objetos, lugares, enemigos ni opciones nuevas.
+- Cada directiva y cada opción va en su propia línea, igual que en la entrada.
+- No reveles el resultado de tiradas ni combates en el texto de entrada.
+
+LO QUE DEBES AÑADIR (de 120 a 180 palabras por sección; 80 si es muy corta):
+1. Sentidos concretos: olor, sonido, temperatura, textura. Detalles cotidianos y específicos, como en Stephen King: una taza rota, un zapato de niño, una cuerda con nudos de marinero.
+2. Historia del lugar: cada sección deja caer un fragmento del pasado (el faro, los guardianes, la ceniza, el pacto de Orsa con Ember) sin explicarlo todo. Pistas en el entorno: marcas en la pared, diarios mojados, huellas, restos de comida.
+3. La reacción interior de {nombre}: un miedo, un recuerdo o una duda, dentro del texto, sin paréntesis.
+4. Presagio: insinúa a Hollin (hollín que se mueve solo), a Ember (calor, una luz detrás de los muros) y a Orsa (huellas de botas, rastro de aceite).
+5. Tensión moral cuando haya una decisión: hazla pesar con un detalle humano, sin moraleja.
+6. Ritmo: alterna frases largas descriptivas con frases cortas y secas. Termina con una imagen o una frase inquietante.
+
+LO QUE DEBES EVITAR:
+- Repetir comparaciones entre secciones (por ejemplo "canicas de vidrio", "grava arrastrada"). Cada símil se usa una sola vez en todo el libro.
+- Repetir "cansad{o|a}" y "un frío que no viene del clima".
+- Contradecir lo establecido: Orsa solo se encuentra muerta o moribunda; Hollin es el jefe; Ember es una llama encadenada; el faro estuvo sellado por un pacto.
+- Frases explicativas de ficha de personaje. Muestra, no cuentes.
+
+Segunda persona, presente, tono oscuro y medieval. Devuélveme cada sección completa con el mismo formato que recibes.
+
+===== SECCIONES A MEJORAR =====
+
+§ 17
+@place Sala del Pedestal
+Te acercas al pedestal central. El aire vibra con una frecuencia que te hace zumbar los dientes. Hay una ranura pequeña en la base de metal y un hueco que parece esperar algo específico. Buscas con los dedos un interruptor oculto en el mecanismo.
+@test destreza 8 win=20 lose=21
+
+§ 18
+@place Armario del Guardián
+@item key Llave de latón
+Abres la pequeña caja de madera con cuidado. El interior está forrado de terciopelo podrido y huele a algo químico. Al levantar la tapa, algo metálico brilla bajo la luz de tu linterna: una llave antigua con grabados de oleadas y una muesca tallada.
+Mira la llave con detenimiento, ve al 19.
+
+§ 19
+@place Armario del Guardián
+Sostienes la llave en tu mano. Es pesada y tiene una muesca perfectamente tallada en el extremo. Parece diseñada para una cerradura de alta seguridad que requiere fuerza y precisión.
+Regresa al pasillo para buscar su uso, ve al 12.
+
+§ 20
+@place Cámara del Mecanismo
+Un engranaje interno gira y una pequeña trampilla en el suelo se abre. Una pequeña habitación oculta se revela. El suelo está cubierto de piezas de relojería rotas y una serie de palancas de hierro. Una de ellas tiene el nombre de "Orsa" grabado en el mango.
+Examina la palanca de Orsa, ve al 22.
+Busca más piezas de repuesto, ve al 23.
+
+§ 21
+@place Pasillo de las Sombras
+@combat Sombra de Ceniza | 5 | 9 | 3 | win=23 | lose=40 | flee=24 | loot=1d3
+Una descarga de estática te lanza hacia atrás. De las sombras del techo desciende una figura desgarbada, un esqueleto envuelto en mantos de ceniza que se deshace al moverse. Sus dedos largos buscan tu garganta y el frío que emana de su cuerpo es absoluto.
+
+§ 22
+@place Cámara del Mecanismo
+@clue diario_orsa | El diario de Orsa revela que el faro no emite luz para guiar, sino para mantener a algo encerrado en la base.
+Al mover la palanca, un compartimento se abre y encuentras un cuaderno de cuero. Las páginas están amarillentas y manchadas de hollín, con una caligrafía frenética.
+Lee el diario con atención, ve al 23.
+
+§ 23
+@place Cámara del Mecanismo
+El mecanismo ahora emite un zumbido constante y las paredes parecen temblar ligeramente. El aire se llena de un olor a ozono y el suelo vibra bajo tus pies.
+Cruza la puerta de hierro del fondo, ve al 25.
+Retrocede hacia el pasillo para pensar, ve al 12.
+
+§ 24
+@place Pasillo Lateral
+@corpse 1d6
+El pasillo es un callejón sin salida lleno de humedad y moho. En la pared, hay una inscripción tallada a golpes: "No mires hacia abajo cuando el faro parpadee".
+Contra la pared, el esqueleto de un guardián sostiene aún una daga oxidada y una bolsa pequeña.
+Regresa por donde viniste, ve al 21.

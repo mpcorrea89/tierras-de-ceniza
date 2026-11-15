@@ -1,0 +1,163 @@
+# La Sombra de Castelmar
+@ruleset medieval_basic
+
+§ 1
+@place Colina de Castelmar
+@item key Sello de la condesa
+Cae la tarde sobre la colina de Castelmar y llegas cansad{o|a} tras el viaje, {nombre}. En el camino encuentras a un mensajero herido; antes de morir te entrega un sello de cera y susurra: «El Caballero Gris ha tomado el castillo. Salva a la condesa».
+Abajo, el camino real lleva a la puerta principal. A tu izquierda, un sendero se interna en el bosque, y a lo lejos brilla la posada del vado.
+Toma el camino real, ve al 2.
+Entra en el bosque, ve al 3.
+Camina hacia la posada, ve al 4.
+
+§ 2
+@place Puerta principal
+Dos centinelas con el emblema del Caballero Gris cruzan sus lanzas ante ti. «Nadie entra sin permiso», gruñe uno, sin apartar la vista de tu bolsa.
+Ofrece monedas a los centinelas {pay:10}, ve al 6.
+Desenvaina y ataca a los centinelas, ve al 23.
+Retrocede hasta la colina, ve al 1.
+
+§ 3
+@place Sendero del bosque
+Los pinos se cierran sobre ti y la luz se vuelve ceniza. Una cabaña humea entre los árboles. Más adelante, junto al camino, yace un cazador muerto con un arco corto aún al hombro.
+Visita la cabaña del ermitaño, ve al 7.
+Registra el cadáver del cazador, ve al 15.
+Sigue el sendero hacia el viejo molino, ve al 8.
+Vuelve a la colina, ve al 1.
+
+§ 4
+@place Posada del Vado
+La posada del vado huele a leña y a cerveza agria. Un herrero trabaja en el patio trasero y de la taberna sale música desafinada.
+Entra en la taberna, ve al 9.
+Visita al herrero, ve al 10.
+Paga una cama para pasar la noche {pay:3}, ve al 11.
+Vuelve a la colina, ve al 1.
+
+§ 5
+@place Patio del castillo
+El patio está en penumbra. Antorchas grises arden junto a las murallas y el viento trae el eco de risas crueles desde el gran salón. Una escalera baja hacia la armería; una torre se alza al fondo, con la puerta cerrada por una cerradura de bronce.
+Entra en el gran salón, ve al 16.
+Baja a la armería, ve al 17.
+Si tienes la llave de bronce, abre la puerta de la torre, ve al 20.
+
+§ 6
+@place Puerta principal
+Los centinelas se guardan las monedas, miran hacia otro lado y te dejan pasar sin una palabra.
+Cruza la puerta, ve al 5.
+
+§ 7
+@place Cabaña del ermitaño
+Un anciano de barba enredada te observa desde el umbral. «Los caminos están llenos de lobos con armadura», murmura. «No tengo nada para quien viene con las manos vacías».
+Si tienes el sello de la condesa, muéstraselo al ermitaño, ve al 24.
+Despídete y vuelve al sendero, ve al 3.
+
+§ 8
+@place Viejo molino
+@test destreza 11 win=12 lose=13
+El viejo molino se derrumba junto al río. Bajo la rueda podrida distingues una trampilla que, según se ve, comunica con las entrañas de la colina. Podrías trepar por los tablones húmedos hasta ella.
+Si tienes la llave de bronce, abre la puerta de servicio del molino, ve al 12.
+Vuelve al sendero, ve al 3.
+
+§ 9
+@place Taberna
+@item key Llave de bronce
+Entre humo y jarras vacías, un parroquiano ebrio tropieza contigo. De su cinturón cae una llave de bronce con el emblema de Castelmar. Con discreción, te la guardas.
+Sal de la taberna, ve al 4.
+
+§ 10
+@place Herrería
+El herrero, un hombre ancho como una puerta, muestra su mercancía sin demasiado entusiasmo. En la pared cuelga un hacha de guerra de hoja ancha.
+Si no tienes hacha de guerra, compra el hacha de guerra {pay:8}, ve al 14.
+Sal de la herrería, ve al 4.
+
+§ 11
+@place Posada del Vado
+@hp +6
+@repeat
+Duermes junto al fuego, con la mano sobre la empuñadura. Al amanecer, tus heridas duelen menos.
+Sal al patio de la posada, ve al 4.
+
+§ 12
+@place Pasadizo subterráneo
+@combat Rata gigante | 3 | 6 | 2 | win=18 | lose=99 | flee=8
+Bajo la colina el aire es frío y huele a moho. Del fondo del túnel avanza una rata del tamaño de un perro, con los ojos enrojecidos por el hambre.
+
+§ 13
+@place Viejo molino
+@hp -3
+@repeat
+Resbalas en los tablones y caes sobre las piedras. Te levantas dolorido pero entero.
+Prueba otra vez con la rueda, ve al 8.
+Vuelve al sendero, ve al 3.
+
+§ 14
+@place Herrería
+@item weapon Hacha de guerra | hacha | 4
+El herrero te entrega el hacha y se limpia las manos en el mandil. «Que corte bien», dice.
+Vuelve a la posada, ve al 4.
+
+§ 15
+@place Cadáver del cazador
+@item weapon Arco corto | arco | 3
+El cazador lleva días muerto. Entre sus cosas hallas un arco corto y un carcaj casi lleno. Le cierras los ojos antes de marcharte.
+Regresa al sendero, ve al 3.
+
+§ 16
+@place Gran salón
+Una larga mesa llena el salón. Al fondo, sentado en el trono de los condes, el Caballero Gris pule su espada sin levantar la vista. «Te esperaba», dice. «Los muertos siempre envían a alguien».
+Enfréntate al Caballero Gris, ve al 19.
+Retrocede hacia el patio, ve al 5.
+
+§ 17
+@place Armería
+@item armor Cota de malla | 1
+Entre lanzas rotas y escudos abollados encuentras una cota de malla que aún se sostiene. Te la pones; pesa, pero te hace sentir invencible.
+Sube al patio, ve al 5.
+
+§ 18
+@place Criptas
+@test suerte 11 win=17 lose=21
+Las criptas de los condes se extienden en galerías de piedra. Algunas losas están levantadas, y de una de ellas parte una escalera de caracol. El suelo, sin embargo, parece traicionero.
+Avanza con cuidado hacia la escalera, ve al 17.
+
+§ 19
+@place Gran salón
+@combat Caballero Gris | 6 | 16 | 4 | win=22 | lose=99
+El Caballero Gris se pone en pie y su armadura canta como una campana apagada. No hay palabras ya: solo acero.
+
+§ 20
+@place Torre de la condesa
+@hp +4
+@item key Anillo de la condesa
+La condesa te aguarda, pálida pero erguida. Te entrega su anillo y te cura las heridas con un ungüento de hierbas. «Termina esto», susurra.
+Baja de nuevo al patio, ve al 5.
+
+§ 21
+@place Criptas
+@hp -4
+@repeat
+Una losa cede bajo tus pies y un rastrillo de hierro te araña el costado. Aprietas los dientes y sigues.
+Sube la escalera, ve al 17.
+
+§ 22
+@place Castelmar liberada
+@end win
+El Caballero Gris cae de rodillas y su yelmo rueda por el suelo. Las antorchas del castillo se tornan doradas. Desde lo alto de la torre, la condesa te saluda. Castelmar vuelve a ser libre, y {el héroe|la heroína}, {nombre}, será cantad{o|a} en cada taberna del reino.
+
+§ 23
+@place Puerta principal
+@combat Centinelas | 5 | 12 | 3 | win=5 | lose=99 | flee=1
+Los centinelas gritan y se lanzan sobre ti con las lanzas por delante.
+
+§ 24
+@place Cabaña del ermitaño
+@hp +4
+@item food Provisión
+El ermitaño reconoce el sello y se le humedecen los ojos. Te cura las heridas, te entrega una hogaza de pan duro y susurra: «Hay una puerta de servicio bajo el viejo molino. Busca a quien tenga la llave».
+Sal hacia el molino, ve al 8.
+Vuelve al sendero, ve al 3.
+
+§ 99
+@place Fin del camino
+@end dead
+Tu último pensamiento es para el sello de la condesa, que se desliza de tu mano. Castelmar seguirá bajo la sombra.

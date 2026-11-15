@@ -1,0 +1,77 @@
+Vas a MEJORAR los textos de "Crónicas de las Tierras de Ceniza: El último faro". No cambies la historia ni la mecánica: solo profundiza la escritura. Esta es la TANDA 1 (secciones 1 a 8).
+
+REGLAS INTOCABLES (cópialas tal cual):
+- Todas las líneas que empiezan con @ (directivas), el número de sección y las opciones (texto de la opción, condición "Si tienes…", {pay:N} y "ve al N") NO se modifican ni se reordenan. Solo reescribes el párrafo de texto.
+- Mantén {nombre} y los marcadores de género {o|a}. No uses paréntesis. No inventes objetos, lugares, enemigos ni opciones nuevas.
+- Cada directiva y cada opción va en su propia línea, igual que en la entrada.
+- No reveles el resultado de tiradas ni combates en el texto de entrada.
+
+LO QUE DEBES AÑADIR (de 120 a 180 palabras por sección; 80 si es muy corta):
+1. Sentidos concretos: olor, sonido, temperatura, textura. Detalles cotidianos y específicos, como en Stephen King: una taza rota, un zapato de niño, una cuerda con nudos de marinero.
+2. Historia del lugar: cada sección deja caer un fragmento del pasado (el faro, los guardianes, la ceniza, el pacto de Orsa con Ember) sin explicarlo todo. Pistas en el entorno: marcas en la pared, diarios mojados, huellas, restos de comida.
+3. La reacción interior de {nombre}: un miedo, un recuerdo o una duda, dentro del texto, sin paréntesis.
+4. Presagio: insinúa a Hollin (hollín que se mueve solo), a Ember (calor, una luz detrás de los muros) y a Orsa (huellas de botas, rastro de aceite).
+5. Tensión moral cuando haya una decisión: hazla pesar con un detalle humano, sin moraleja.
+6. Ritmo: alterna frases largas descriptivas con frases cortas y secas. Termina con una imagen o una frase inquietante.
+
+LO QUE DEBES EVITAR:
+- Repetir comparaciones entre secciones (por ejemplo "canicas de vidrio", "grava arrastrada"). Cada símil se usa una sola vez en todo el libro.
+- Repetir "cansad{o|a}" y "un frío que no viene del clima".
+- Contradecir lo establecido: Orsa solo se encuentra muerta o moribunda; Hollin es el jefe; Ember es una llama encadenada; el faro estuvo sellado por un pacto.
+- Frases explicativas de ficha de personaje. Muestra, no cuentes.
+
+Segunda persona, presente, tono oscuro y medieval. Devuélveme cada sección completa con el mismo formato que recibes.
+
+===== SECCIONES A MEJORAR =====
+
+§ 1
+@place Bosque Quemado
+El olor a madera carbonizada se te pega en la garganta con cada bocanada. La ceniza cruje bajo las botas de {nombre}, como si estuvieras pisando huesos secos, y el faro se proyecta en la bruma como una muela rota en el horizonte. A tu izquierda, el bosque se cierra sobre ti. A tu derecha, el camino desciende hacia el mar de ceniza.
+Avanza hacia el acantilado, ve al 4.
+Adéntrate en la espesura del bosque quemado, ve al 3.
+
+§ 2
+@place Sendero Oculto
+Una raíz carbonizada sobresale del suelo, tan negra que parece absorber la poca luz de la linterna. La humedad se siente en la nuca de {nombre}, un frío pegajoso que no debería estar ahí en este ambiente seco. Un sendero se abre entre los troncos, casi oculto por la nieve gris. Entre las raíces se adivina el resplandor de una linterna tapada.
+Sigue el resplandor hasta el refugio, ve al 46.
+Sigue el sendero oculto, ve al 5.
+
+§ 3
+@place Interior del Bosque
+@corpse 1d6
+El crujido de las ramas secas es demasiado fuerte para el silencio del bosque. Un aroma a azufre te hace arder las fosas nasales. Las sombras entre los árboles parecen moverse, pero cuando giras la linterna, solo hay ceniza acumulada.
+Junto a un tronco caído yace un viajero muerto, con una bolsa de cuero todavía atada al cinto.
+Busca un paso hacia el mirador, ve al 5.
+Retrocede ante el peso del aire, ve al 2.
+
+§ 4
+@place Acantilado
+El viento aquí tiene un sabor a hierro y sal. El acantilado se desmorona bajo los pies de {nombre}, soltando piedras que chocan contra la base del faro con un eco sordo. El mar de ceniza golpea contra las rocas con un ritmo constante, como un corazón que se niega a detenerse.
+Si tienes Caña improvisada del marinero, baja a las rocas, ve al 52.
+Desciende por la ladera hacia la base, ve al 6.
+
+§ 5
+@place Mirador de Ceniza
+Aquí el aire es más tranquilo, casi estático. La ceniza se ha acumulado en capas perfectas sobre las piedras planas, como si nadie hubiera pasado por aquí en décadas. El faro se ve más imponente desde esta altura, con sus ventanas vacías como cuencas oculares.
+Explora los restos de un barco encallado, ve al 7.
+
+§ 6
+@place Base del Faro
+El hierro oxidado de los restos de los barcos corta el aire frío. El frío en los dedos de {nombre} es tan agudo que parece un pinchazo. Entre los cascos hundidos, un sonido de algo arrastrándose por la piedra te hace detenerte en seco.
+Avanza hacia la puerta principal, ve al 8.
+
+§ 7
+@place Restos del Barco
+@item special Medallón de latón | Una llama extinguida grabada.
+@clue medallon | El medallón lleva la marca de una llama extinguida.
+@corpse 1d6
+Tu mano encuentra algo frío y liso entre la nieve de ceniza. Es un medallón de latón, con el emblema de una llama extinguida que parece brillar con un tono apagado. Sientes un hormigueo en la yema de tus dedos.
+Entre las tablas rotas descansa el cuerpo de un marinero ahogado, con la ropa dura de sal.
+Si tienes Caña improvisada del marinero, camina hasta el muelle, ve al 56.
+Procede hacia la entrada principal del faro, ve al 8.
+
+§ 8
+@place Puerta del Faro
+La puerta de hierro es una mole de óxido que huele a humedad y abandono. El metal está tan frío que te quema la palma de la mano al tocarlo. La cerradura parece estar bloqueada por algo más que solo el óxido.
+Intenta forzar la puerta con la fuerza de tus hombros, ve al 9.
+Busca una entrada alternativa en los cimientos, ve al 10.

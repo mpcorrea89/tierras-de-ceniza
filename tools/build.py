@@ -1,0 +1,30 @@
+#!/usr/bin/env python3
+"""Inyecta ruleset + libro de ejemplo en template.html -> dist/index.html"""
+import json, pathlib, sys
+root = pathlib.Path(__file__).resolve().parent.parent
+t = (root / "template.html").read_text(encoding="utf-8")
+rules = {p.stem: json.loads(p.read_text(encoding="utf-8")) for p in sorted((root / "rulesets").glob("*.json"))}
+books = {p.stem: p.read_text(encoding="utf-8") for p in sorted((root / "books").glob("*.txt"))}
+import base64
+tiles = {}
+for p in sorted((root / "assets/tiles").glob("*.webp")):
+    tiles.setdefault(p.stem.rsplit("_", 1)[0], []).append("data:image/webp;base64," + base64.b64encode(p.read_bytes()).decode())
+t = t.replace("/*__TILES__*/", "const TILES = " + json.dumps(tiles) + ";")
+toks = {p.stem: "data:image/webp;base64," + base64.b64encode(p.read_bytes()).decode() for p in sorted((root / "assets/tokens").glob("*.webp"))}
+t = t.replace("/*__TOKENS__*/", "const TOKENS = " + json.dumps(toks) + ";")
+p_bg = root / "assets/battle/fondo.webp"
+t = t.replace("/*__BATTLEBG__*/", ("const BATTLEBG = " + json.dumps("data:image/webp;base64," + base64.b64encode(p_bg.read_bytes()).decode()) + ";") if p_bg.exists() else "")
+ics = {p.stem: "data:image/webp;base64," + base64.b64encode(p.read_bytes()).decode() for p in sorted((root / "assets/items").glob("*.webp"))}
+t = t.replace("/*__ITEMS__*/", "const ITEMICONS = " + json.dumps(ics) + ";")
+p_bag = root / "assets/battle/mochila.webp"
+t = t.replace("/*__BAGBG__*/", ("const BAGBG = " + json.dumps("data:image/webp;base64," + base64.b64encode(p_bag.read_bytes()).decode()) + ";") if p_bag.exists() else "")
+import re as _re, unicodedata as _ud
+ens = {}
+for p in sorted((root / "assets/enemies").glob("*.webp")) if (root / "assets/enemies").exists() else []:
+    ens[p.stem] = "data:image/webp;base64," + base64.b64encode(p.read_bytes()).decode()
+t = t.replace("/*__ENEMIES__*/", "const ENEMIES = " + json.dumps(ens) + ";")
+t = t.replace("/*__RULESETS__*/", "const RULESETS = " + json.dumps(rules, ensure_ascii=False, indent=1) + ";")
+t = t.replace("/*__BOOK__*/", "const BOOKS = " + json.dumps(books, ensure_ascii=False) + ";\nconst SAMPLE_BOOK = BOOKS." + (sys.argv[1] if len(sys.argv)>1 else "castelmar") + ";")
+(root / "dist").mkdir(exist_ok=True)
+(root / "dist/index.html").write_text(t, encoding="utf-8")
+print("dist/index.html", len(t), "bytes")

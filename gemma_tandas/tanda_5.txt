@@ -1,0 +1,78 @@
+Vas a MEJORAR los textos de "Crónicas de las Tierras de Ceniza: El último faro". No cambies la historia ni la mecánica: solo profundiza la escritura. Esta es la TANDA 5 (secciones 34 a 41).
+
+REGLAS INTOCABLES (cópialas tal cual):
+- Todas las líneas que empiezan con @ (directivas), el número de sección y las opciones (texto de la opción, condición "Si tienes…", {pay:N} y "ve al N") NO se modifican ni se reordenan. Solo reescribes el párrafo de texto.
+- Mantén {nombre} y los marcadores de género {o|a}. No uses paréntesis. No inventes objetos, lugares, enemigos ni opciones nuevas.
+- Cada directiva y cada opción va en su propia línea, igual que en la entrada.
+- No reveles el resultado de tiradas ni combates en el texto de entrada.
+
+LO QUE DEBES AÑADIR (de 120 a 180 palabras por sección; 80 si es muy corta):
+1. Sentidos concretos: olor, sonido, temperatura, textura. Detalles cotidianos y específicos, como en Stephen King: una taza rota, un zapato de niño, una cuerda con nudos de marinero.
+2. Historia del lugar: cada sección deja caer un fragmento del pasado (el faro, los guardianes, la ceniza, el pacto de Orsa con Ember) sin explicarlo todo. Pistas en el entorno: marcas en la pared, diarios mojados, huellas, restos de comida.
+3. La reacción interior de {nombre}: un miedo, un recuerdo o una duda, dentro del texto, sin paréntesis.
+4. Presagio: insinúa a Hollin (hollín que se mueve solo), a Ember (calor, una luz detrás de los muros) y a Orsa (huellas de botas, rastro de aceite).
+5. Tensión moral cuando haya una decisión: hazla pesar con un detalle humano, sin moraleja.
+6. Ritmo: alterna frases largas descriptivas con frases cortas y secas. Termina con una imagen o una frase inquietante.
+
+LO QUE DEBES EVITAR:
+- Repetir comparaciones entre secciones (por ejemplo "canicas de vidrio", "grava arrastrada"). Cada símil se usa una sola vez en todo el libro.
+- Repetir "cansad{o|a}" y "un frío que no viene del clima".
+- Contradecir lo establecido: Orsa solo se encuentra muerta o moribunda; Hollin es el jefe; Ember es una llama encadenada; el faro estuvo sellado por un pacto.
+- Frases explicativas de ficha de personaje. Muestra, no cuentes.
+
+Segunda persona, presente, tono oscuro y medieval. Devuélveme cada sección completa con el mismo formato que recibes.
+
+===== SECCIONES A MEJORAR =====
+
+§ 34
+@place Linterna Apagada
+@terrain faro
+@clue orsa_pacto | Orsa se sacrificó para mantener a Ember.
+Hollin cae de rodillas, su cuerpo se deshace en una nube de hollín negro mientras se arrastra hacia la escalera, herido pero respirando. Ember habla por primera vez sin enigma, su voz es un susurro de fuego que quema el aire. Cuenta que Orsa lo ató con un pacto por amor al faro, que se cansó de verlo esclavo y por eso dejó de renovarlo. Ella está muerta.
+Acércate a la lente para decidir el destino, ve al 35.
+
+§ 35
+@place Linterna Apagada
+@terrain faro
+Te sitúas frente a la lente gigante. El peso de la decisión se siente en tus hombros, un frío que no proviene del clima sino de la responsabilidad. La ceniza cae silenciosa sobre tu rostro, acumulándose en tus pestañas como una nieve gris de olvido. El futuro de la costa depende de lo que hagas ahora.
+Renueva el pacto de esclavitud, ve al 36.
+Si tienes Llave de Orsa, libera a Ember soltando sus cadenas con la llave, ve al 37.
+Asume tú el papel de farero, ve al 38.
+Alíate con Hollin y divide el poder, ve al 39.
+
+§ 36
+@place Linterna Apagada
+@terrain faro
+@end win
+Presionas el mecanismo y el pacto se sella con un crujido de metal. La luz del faro vuelve a encenderse, una llama constante y fría que rasga la bruma de la costa. El sacrificio de Orsa no fue en vano, aunque Ember vuelve a ser un esclavo de la luz. La costa se salva por ahora, pero el precio ha sido pagado en sangre y ceniza.
+
+§ 37
+@place Linterna Apagada
+@terrain faro
+@end win
+Usas la Llave de Orsa para soltar las cadenas de brasa. Ember se libera con un rugido que hace vibrar los cristales de las ventanas. La luz del faro se apaga para siempre, dejando al mundo en una penumbra gris. La llave de hierro cae al suelo, perdiendo su brillo, mientras la ceniza avanza sobre la tierra herida.
+
+§ 38
+@place Linterna Apagada
+@terrain faro
+@end win
+Te colocas en el centro del pedestal y cierras los ojos. Sientes el calor de la brasa entrar en tus pulmones, quemando y sanando a la vez. Te conviertes en {el|la} nuev{o|a} farer{o|a}. El faro brilla con una intensidad nueva y dolorosa, una luz que nace de tu propia carne y se extiende por el horizonte.
+
+§ 39
+@place Linterna Apagada
+@terrain faro
+@end win
+Te alías con Hollin. Le tiendes la mano y él la toma con una mueca de satisfacción. El faro seguirá encendido, pero bajo un nuevo mando oscuro. El poder es tuyo, pero el sabor de la victoria es amargo como la ceniza. Orsa murió en la oscuridad sin saber que su lucha había sido en vano.
+
+§ 40
+@place Oscuridad del Faro
+@terrain interior
+@end dead
+La oscuridad te envuelve antes de que puedas gritar. El frío es absoluto, un vacío que borra el sonido de tu respiración y el peso de tus botas. Ya no hay faro, ni ceniza, ni miedo. Solo queda el silencio.
+
+§ 41
+@place Linterna Apagada
+@terrain faro
+@hp +4
+@combat Hollin | 7 | 9 | 3 | win=34 | lose=40 | flee=40 | loot=2d6
+Una brasa. La palabra deja un hueco de calor en el pecho y la lente se enciende por dentro, apenas. Ember te presta su fuego: sientes cómo las heridas se cierran. Entonces una figura emerge de la escalera, envuelta en una capa de hollín. Sus ojos son dos trozos de carbón. "Esa brasa no es tuya", dice con voz de piedras en un pozo.

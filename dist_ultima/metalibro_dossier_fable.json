@@ -1,0 +1,2049 @@
+{
+ "meta": {
+  "proyecto": "MetaLibroEngine",
+  "saga": "Las Tierras de Ceniza",
+  "libro": "El último faro (preludio)",
+  "version_motor": "v5.3",
+  "idioma": "es",
+  "plataforma": "un solo HTML móvil, sin servidor",
+  "secciones": 74,
+  "tono": "medieval oscuro con magia, segunda persona presente, estilo Stephen King",
+  "autor_arte": "el usuario genera el arte con Gemini a partir de prompts",
+  "restricciones": [
+   "sin términos propietarios de D&D",
+   "no copiar libros fuente",
+   "respuestas cortas en español para móvil",
+   "calibrar con simulación"
+  ],
+  "version_dossier": 2,
+  "juego_guia": "Steve Jackson's Sorcery! (libro y adaptación de inkle). Objetivo: añadir a nuestro juego su espíritu de objetos, inventario, hechizos con ingredientes y mapa como corazón, sin quitar nada propio."
+ },
+ "peticion_a_fable": "Analiza todo este paquete (libro, reglas, motor, calibración, informes de expertos, referencias de juegos, prompts de arte, pendientes). REGLA DE ORO: SOLO AGREGAR. No quites ni reemplaces nada de lo que ya existe (modos Relato/Pulso/Táctico, dial, enemigos calibrados, hechizos actuales, mapa de un paso, 74 secciones y finales). Lo nuevo debe convivir con lo viejo y respetar la calibración. Tareas: 1) Extrae de las referencias (en especial Sorcery!, que es el juego guía) mecánicas de JUEGO, OBJETOS e INVENTARIOS que podamos añadir. 2) Propón mejoras priorizadas de mecánica, balance y UX (incluye los pendientes v5.4). 3) AMPLÍA LA HISTORIA: nuevas secciones y ramas en el formato del libro, cierres de hilos sueltos (barcaza, Orsa, Ember, Hollin, bruma), finales con epitafio y matices, segundo punto de control, y gancho al libro 2. 4) Entrega: (a) lista de cambios de reglas como JSON que se pueda fusionar en rulesets/ashlands.json, (b) secciones nuevas numeradas desde §76 en el formato del libro, (c) cambios de motor descritos como parches pequeños, (d) casos de prueba para la simulación.",
+ "formato_libro": {
+  "seccion": "§ N",
+  "directivas": {
+   "@place": "nombre del lugar (agrupa en el mapa hexagonal)",
+   "@terrain": "terreno",
+   "@item": "tipo Nombre | extra (food/armor/potion/special/material/weapon)",
+   "@clue": "id | texto (prefijos q_ misión, m_ memoria, r_ recurso, v_ vínculo)",
+   "@combat": "Nombre | habilidad | hp | dmg | win= lose= flee= loot= | adv=pista_o_objeto",
+   "@test": "stat objetivo win=N lose=N",
+   "@hazard": "stat objetivo | dmg= fail= ok=",
+   "@safe": "lugar seguro (cura veneno)",
+   "@station": "fuego (permite recetas)",
+   "@gold": "+N",
+   "@hp": "±N",
+   "@take": "objeto que se entrega",
+   "@npc": "nombre",
+   "@corpse": "",
+   "@learn": "hechizo",
+   "@repeat": "",
+   "@end": "final"
+  },
+  "opciones": "una por línea terminada en \", ve al N.\"",
+  "condiciones": [
+   "Si tienes X, ...",
+   "Si no sabes la pista X, ...",
+   "Si conoces Hechizo, ...",
+   "{pay:N} cobra monedas",
+   "{si:id|texto}/{no:id|texto} texto condicional",
+   "{o|a} género",
+   "{nombre}"
+  ],
+  "limite": "una sola condición por opción"
+ },
+ "reglas_json": {
+  "id": "ashlands",
+  "name": "Tierras de Ceniza",
+  "dice": {
+   "faces": 6,
+   "min": 1
+  },
+  "stats": [
+   {
+    "id": "fuerza",
+    "name": "Fuerza",
+    "desc": "+1 de daño cada 2 puntos"
+   },
+   {
+    "id": "destreza",
+    "name": "Destreza",
+    "desc": "Se suma al ataque y a las pruebas de agilidad"
+   },
+   {
+    "id": "aguante",
+    "name": "Aguante",
+    "desc": "Vida máxima = 10 + 2 × Aguante"
+   },
+   {
+    "id": "suerte",
+    "name": "Suerte",
+    "desc": "Se suma a las pruebas de fortuna"
+   }
+  ],
+  "hp": {
+   "base": 10,
+   "stat": "aguante",
+   "perStat": 2
+  },
+  "startGold": 10,
+  "inventoryLimit": 16,
+  "food": {
+   "heal": 4
+  },
+  "affinity": {
+   "match": 2,
+   "mismatch": -2
+  },
+  "skills": [
+   {
+    "id": "espada",
+    "name": "Espada",
+    "icon": "⚔️",
+    "weapon": "Espada larga",
+    "atk": 0,
+    "dmg": 3
+   },
+   {
+    "id": "hacha",
+    "name": "Hacha",
+    "icon": "🪓",
+    "weapon": "Hacha de mano",
+    "atk": 0,
+    "dmg": 4
+   },
+   {
+    "id": "lanza",
+    "name": "Lanza",
+    "icon": "🔱",
+    "weapon": "Lanza corta",
+    "atk": 1,
+    "dmg": 3
+   },
+   {
+    "id": "arco",
+    "name": "Arco",
+    "icon": "🏹",
+    "weapon": "Arco de caza",
+    "atk": 0,
+    "dmg": 3
+   },
+   {
+    "id": "maza",
+    "name": "Maza",
+    "icon": "🔨",
+    "weapon": "Maza de hierro",
+    "atk": 0,
+    "dmg": 4
+   },
+   {
+    "id": "daga",
+    "name": "Daga",
+    "icon": "🗡️",
+    "weapon": "Daga curva",
+    "atk": 1,
+    "dmg": 2
+   }
+  ],
+  "creation": {
+   "base": 1,
+   "pool": 14,
+   "max": 8,
+   "mode": "pointbuy"
+  },
+  "combat": {
+   "type": "opposed",
+   "playerStat": "destreza",
+   "dmgStat": "fuerza",
+   "dmgDiv": 2,
+   "statHalf": true
+  },
+  "startItems": [
+   {
+    "type": "food",
+    "name": "Provisión"
+   },
+   {
+    "type": "special",
+    "name": "Linterna",
+    "desc": "Ilumina los lugares oscuros"
+   },
+   {
+    "type": "potion",
+    "name": "Tisana de raíz",
+    "cure": "veneno",
+    "heal": 2
+   }
+  ],
+  "magic": {
+   "pick": 3,
+   "spells": [
+    {
+     "id": "brasa",
+     "name": "Brasa",
+     "kind": "strike",
+     "cost": 3,
+     "power": 4,
+     "desc": "Lanzas una brasa viva: 4 de daño, sin tirada"
+    },
+    {
+     "id": "velo",
+     "name": "Velo de humo",
+     "kind": "ward",
+     "cost": 1,
+     "desc": "Un humo espeso anula el próximo golpe recibido"
+    },
+    {
+     "id": "aliento",
+     "name": "Aliento cálido",
+     "kind": "heal",
+     "cost": 2,
+     "power": 6,
+     "desc": "Recupera 6 de vida (una vez por lugar, 4 veces por partida)",
+     "maxGame": 4
+    },
+    {
+     "id": "llama",
+     "name": "Llama guía",
+     "kind": "utility",
+     "cost": 1,
+     "desc": "Señala con una llama 🔥 las salidas que llevan a lugares nuevos"
+    },
+    {
+     "id": "voz",
+     "name": "Voz de las cenizas",
+     "kind": "utility",
+     "cost": 1,
+     "desc": "Escuchas lo que las cenizas recuerdan"
+    },
+    {
+     "id": "pulso",
+     "name": "Pulso de brasa",
+     "kind": "buff",
+     "cost": 2,
+     "stat": "destreza",
+     "n": 2,
+     "turns": 3,
+     "desc": "Destreza +2 durante 3 rondas (o 3 secciones fuera de combate)"
+    },
+    {
+     "id": "piel",
+     "name": "Piel de ceniza",
+     "kind": "buff",
+     "cost": 2,
+     "stat": "defensa",
+     "n": 1,
+     "turns": 3,
+     "combatOnly": true,
+     "desc": "+1 de defensa durante 3 rondas. Solo en combate"
+    },
+    {
+     "id": "llamafaro",
+     "name": "Llama del Faro",
+     "kind": "strike",
+     "cost": 1,
+     "power": 4,
+     "hidden": true,
+     "desc": "El legado de Orsa: una llama fría que quema sombras y a Hollin (4 de daño, sin tirada)",
+     "vs": [
+      "Sombra de Ceniza",
+      "Hollin"
+     ]
+    }
+   ],
+   "strikesPerCombat": 2
+  },
+  "genders": [
+   {
+    "id": "m",
+    "label": "Hombre"
+   },
+   {
+    "id": "f",
+    "label": "Mujer"
+   }
+  ],
+  "bonds": [
+   {
+    "id": "discipulo",
+    "label": "Discípulo de Orsa",
+    "desc": "Orsa te enseñó a leer el fuego."
+   },
+   {
+    "id": "hijo",
+    "label": "Sangre de Orsa",
+    "desc": "Orsa Venn es de tu sangre."
+   },
+   {
+    "id": "deudor",
+    "label": "Deuda de vida",
+    "desc": "Orsa te salvó la vida una vez."
+   }
+  ],
+  "checkpoint": 31,
+  "recipes": [
+   {
+    "id": "tisana",
+    "station": "fuego",
+    "need": "raiz",
+    "n": 2,
+    "out": {
+     "type": "potion",
+     "name": "Tisana de raíz",
+     "cure": "veneno",
+     "heal": 2
+    }
+   }
+  ],
+  "enemies": {
+   "Sombra de Ceniza": {
+    "sk": 5,
+    "hp": 9,
+    "dmg": 4,
+    "arm": 0,
+    "heavy": 0,
+    "bsk": 5,
+    "bhp": 9,
+    "bdmg": 3
+   },
+   "Carroñero de casco": {
+    "sk": 5,
+    "hp": 10,
+    "dmg": 4,
+    "arm": 0,
+    "heavy": 0,
+    "bsk": 5,
+    "bhp": 8,
+    "bdmg": 2
+   },
+   "Mastín de ceniza": {
+    "sk": 6,
+    "hp": 14,
+    "dmg": 5,
+    "arm": 0,
+    "heavy": 4,
+    "bsk": 6,
+    "bhp": 10,
+    "bdmg": 3
+   },
+   "Hollin": {
+    "sk": 7,
+    "hp": 15,
+    "dmg": 6,
+    "arm": 1,
+    "heavy": 3,
+    "bsk": 8,
+    "bhp": 12,
+    "bdmg": 3
+   }
+  },
+  "noReturn": [
+   31
+  ]
+ },
+ "mecanicas": {
+  "modos": {
+   "relato": "lectura casi sin riesgo: gana limpio si tienes la ventaja (adv=), si no gana con −20% PV máx sin botín; nunca muere",
+   "pulso": "combate con dados + dial de precisión (reflejos) y dial de parada",
+   "tactico": "estilo Baldur's Gate adaptado: d20, Defensa, críticos 20/1, Apuntar (ventaja 2d20), reacciones Parar/Esquivar/Recibir, salvaciones de muerte"
+  },
+  "dificultad": "Fácil/Normal/Difícil: habilidad enemiga −1/0/+1, PV ×0.85/1/1.15, Aliento +1 en Fácil, dial más lento en Fácil",
+  "pulso": "daño jugador=(arma−1)+1d3+floor(Fuerza/3) × dial (Flojo .75/Certero 1/Crítico 1.5 ignora armadura); dial en dos fases (zona se ajusta por Destreza, Suerte y habilidad enemiga); parada con dial (zona ∝ Fuerza y arma: espada .85, daga .55, hacha .5, lanza .7, maza .5); parada perfecta abre contraataque; esquiva por dados 2d6+floor((Des−5)/2)−armadura−carga≥8+(hab−5); golpes ineludibles (heavy) no se paran; Aliento=3+floor(Aguante/3), cada parada cuesta 1; huida 2d6+Des−carga/2≥10+(hab−5)",
+  "tactico": "ataque d20+ceil(Des/2)+afinidad vs Defensa 2·hab−1; enemigo d20+(hab−2) vs Defensa 10+floor((Des−5)/2)+armadura; salvaciones de muerte una vez por combate; huida d20+Des≥9+2(hab−5)",
+  "magia_acciones": "brasa/velo/buffs gastan turno en combate; Aliento solo fuera de combate (1 por lugar, 4 por partida); Voz solo vía opciones del libro",
+  "enemigos_tabla_unificada": {
+   "Sombra de Ceniza": {
+    "sk": 5,
+    "hp": 9,
+    "dmg": 4,
+    "arm": 0,
+    "heavy": 0,
+    "bsk": 5,
+    "bhp": 9,
+    "bdmg": 3
+   },
+   "Carroñero de casco": {
+    "sk": 5,
+    "hp": 10,
+    "dmg": 4,
+    "arm": 0,
+    "heavy": 0,
+    "bsk": 5,
+    "bhp": 8,
+    "bdmg": 2
+   },
+   "Mastín de ceniza": {
+    "sk": 6,
+    "hp": 14,
+    "dmg": 5,
+    "arm": 0,
+    "heavy": 4,
+    "bsk": 6,
+    "bhp": 10,
+    "bdmg": 3
+   },
+   "Hollin": {
+    "sk": 7,
+    "hp": 15,
+    "dmg": 6,
+    "arm": 1,
+    "heavy": 3,
+    "bsk": 8,
+    "bhp": 12,
+    "bdmg": 3
+   }
+  },
+  "mapa": "hexágonos por @place; solo movimiento a contiguos; botón ↩ Atrás (historial paso a paso, no repite efectos); verde=avanzar, azul=volver, candado=bloqueado; toque en dos pasos en móvil; noReturn:[31]",
+  "calibracion": "objetivo ~80–87% victoria al primer intento, PV perdidos por enemigo ≈20%/40%/70%; resultados Normal: Carroñero ~100%, Mastín ~95–100%, Hollin 51–88% según build/modo (Pulso y Táctico a ±10 pp); Hollin build equilibrado ~51–61% es el punto débil; atajo §32 \"Una brasa\" sube a ~75%"
+ },
+ "historia": {
+  "premisa": "Isla de ceniza donde un faro apagado se reenciende con una luz color brasa. Orsa Venn, la farera, desapareció bajo las raíces del faro. Eres su discípulo/hijo/deudor (vínculo) o nativo de la isla.",
+  "personajes": {
+   "Orsa Venn": "farera desaparecida, encadenada; su fuego te reconoce",
+   "Ember": "brasa/espíritu atada al faro; habla en §32",
+   "Hollin": "guardián de hollín que cuidó a Ember cuarenta años; jefe final",
+   "Sorba": "raicera con choza de turba; vende tisana, raíces y brea",
+   "Contrabandista": "refugio en cueva; vende poción de calor, capa, cecina y rumores",
+   "Marinero herido": "bodega; misión q_marinero; da mapa del tesoro y caña",
+   "Sombra de Ceniza, Carroñero de casco, Mastín de ceniza": "enemigos"
+  },
+  "finales": {
+   "§36": "Renovar el pacto",
+   "§37": "Soltar a Ember (requiere Llave de Orsa de §51)",
+   "§38": "Farero (tomar el faro)",
+   "§39": "Pacto con Hollin",
+   "§60-63": "muertes (Sombra, Carroñero, Mastín, Hollin)"
+  },
+  "hilos_sueltos": [
+   "La barcaza (brea, rumor, marinero) no desemboca en ningún final",
+   "Más allá de la bruma: tierra desconocida (gancho para el libro 2)",
+   "Orsa bajó bajo las raíces: §51 la trampilla y la Llave",
+   "Robar en §44 sin coste moral real",
+   "La mitología chilena (8+ libros del usuario, por regiones) se usará para futuros libros"
+  ]
+ },
+ "secciones_libro": [
+  {
+   "id": 1,
+   "directivas": [
+    "@place Bosque Quemado",
+    "@clue v_nativo | Eres de esta isla: conoces sus raíces y sus peligros."
+   ],
+   "texto": [
+    "Hace horas que no comes y la ceniza te ha secado la boca. Llevas una linterna, un pan duro y un frasquito de tisana de raíz que Sorba te fió hace una luna. Aquí nadie sale sin uno: esta isla envenena a quien la pisa distraído. Cada paso levanta una nube gris hasta las rodillas, y cruje como galleta pisada. Delante, el faro asoma entre la bruma, negro y torcido. Lleva años apagado. Entonces, en la ventana más alta, prende una luz del color de una brasa. No parpadea. Espera. {si:v_discipulo|Reconoces esa luz: es el fuego que Orsa Venn te enseñó a leer.}{si:v_hijo|Reconoces esa luz: es la señal que Orsa Venn, tu madre, dejaba encendida para ti.}{si:v_deudor|Reconoces esa luz: Orsa Venn te salvó la vida una vez, y desde entonces le debes una respuesta.} A tu izquierda, el bosque se cierra sobre el camino. A tu derecha, la senda baja hacia el mar de ceniza. La luz sigue ahí, quieta, y tú ya no miras otra cosa."
+   ],
+   "opciones": [
+    "Avanza hacia el acantilado, ve al 4.",
+    "Adéntrate en la espesura del bosque quemado, ve al 3."
+   ]
+  },
+  {
+   "id": 2,
+   "directivas": [
+    "@place Sendero Oculto",
+    "@item material Raíz pálida"
+   ],
+   "texto": [
+    "Una raíz quemada te cierra el paso a la altura de la rodilla. La saltas y la ceniza se te cuela en la bota. El sendero apenas se distingue: dos hileras de troncos y una nieve gris que nadie ha pisado. Entre las raíces, algo tapado con un paño deja escapar un hilo de luz amarilla. Alguien escondió ahí una linterna, o la dejó para que la encontraras. Huele a humo de turba, no a madera quemada: es el humo de Sorba, la raicera, que vive más abajo. {si:v_nativo|Entre las raíces reconoces la pálida, la que saca el veneno del cuerpo, y arrancas una.}"
+   ],
+   "opciones": [
+    "Sigue el humo de turba hasta la choza de Sorba, ve al 67.",
+    "Sigue el resplandor hasta el refugio, ve al 46.",
+    "Sigue el sendero oculto, ve al 5.",
+    "Vuelve al interior del bosque, ve al 3."
+   ]
+  },
+  {
+   "id": 3,
+   "directivas": [
+    "@place Interior del Bosque",
+    "@corpse 1d6",
+    "@item material Raíz pálida",
+    "@item material Raíz pálida"
+   ],
+   "texto": [
+    "Cada rama seca que pisas suena como un hueso al partirse. Aquí no corre el viento y el ruido llega lejos. Huele a azufre, a cerilla recién apagada. Algo se movía entre los troncos; giras la linterna y solo hay ceniza amontonada, quieta. {si:v_nativo|Bajo el tronco caído reconoces dos raíces pálidas y las arrancas.}",
+    "Junto a un tronco caído yace un viajero muerto, con la bolsa de cuero aún atada al cinto y las botas puestas."
+   ],
+   "opciones": [
+    "Si conoces Voz de las cenizas, interroga al viajero muerto, ve al 66.",
+    "Busca un paso hacia el mirador, ve al 5.",
+    "Retrocede ante el peso del aire, ve al 2."
+   ]
+  },
+  {
+   "id": 4,
+   "directivas": [
+    "@place Acantilado",
+    "@hazard destreza 8 | dmg=1 | fail=El terrón cede bajo tu bota y caes de costado contra la roca. El codo te arde. | ok=Pisas donde la ceniza aún aguanta y te agarras a una raíz seca. Detrás de ti, el borde se desmorona sin ruido."
+   ],
+   "texto": [
+    "El viento sabe a hierro y a sal. El borde se deshace en terrones bajo tus botas y las piedras caen largo rato antes de golpear la base del faro. Abajo, el mar de ceniza rompe contra las rocas con un compás fijo, como un pulso que se niega a parar. A los lados la costa se curva y se pierde en la bruma. Detrás, el bosque. Delante, nada: ningún barco, ninguna orilla."
+   ],
+   "opciones": [
+    "Si tienes Caña improvisada del marinero, baja a las rocas, ve al 52.",
+    "Desciende por la ladera hacia la base, ve al 6.",
+    "Vuelve al bosque quemado, ve al 1."
+   ]
+  },
+  {
+   "id": 5,
+   "directivas": [
+    "@place Mirador de Ceniza",
+    "@item material Raíz pálida"
+   ],
+   "texto": [
+    "Aquí no sopla nada. La ceniza ha caído en capas finas y parejas sobre las piedras planas, como las hojas de un libro. Nadie las ha pisado. Desde esta altura el faro se ve entero: las ventanas vacías, negras, todas vueltas hacia ti. Abajo, entre las rocas, un casco de barco encallado enseña las costillas. {si:v_nativo|En un hueco entre las piedras crece una raíz pálida, y la arrancas.}"
+   ],
+   "opciones": [
+    "Explora los restos de un barco encallado, ve al 7.",
+    "Regresa al interior del bosque, ve al 3."
+   ]
+  },
+  {
+   "id": 6,
+   "directivas": [
+    "@place Base del Faro",
+    "@item armor Capote de marinero | 1"
+   ],
+   "texto": [
+    "Entre los cascos hundidos, el hierro oxidado asoma como dientes. El frío te entumece los dedos y apenas agarras la linterna. De un mástil roto cuelga un capote de marinero, duro de sal pero entero, y te lo echas por los hombros. Pesa y huele a pescado viejo. Entonces lo oyes: algo se arrastra sobre la piedra, despacio, entre los cascos. Te quedas quieto, con la mano cerrada sobre la linterna."
+   ],
+   "opciones": [
+    "Sube de nuevo al acantilado, ve al 4.",
+    "Avanza hacia la puerta principal, ve al 8."
+   ]
+  },
+  {
+   "id": 7,
+   "directivas": [
+    "@place Restos del Barco",
+    "@item special Medallón de latón | Una llama extinguida grabada.",
+    "@clue medallon | El medallón lleva la marca de una llama extinguida.",
+    "@corpse 1d6"
+   ],
+   "texto": [
+    "Tu mano busca apoyo en la nieve de ceniza y encuentra algo liso y frío. Es un medallón de latón con una llama grabada, apagada. Las yemas de los dedos te hormiguean al tocarlo. Lo guardas antes de decidir si deberías.",
+    "Entre las tablas rotas yace un marinero ahogado, con la ropa dura de sal y las botas sin atar."
+   ],
+   "opciones": [
+    "Si conoces Voz de las cenizas, interroga al marinero ahogado, ve al 73.",
+    "Si tienes Caña improvisada del marinero, camina hasta el muelle, ve al 56.",
+    "Procede hacia la entrada principal del faro, ve al 8.",
+    "Sube de nuevo al mirador, ve al 5."
+   ]
+  },
+  {
+   "id": 8,
+   "directivas": [
+    "@place Puerta del Faro"
+   ],
+   "texto": [
+    "La puerta es una plancha de hierro comida por el óxido, más alta que tres hombres. Apoyas la palma para probarla y el metal está helado y te quema la piel. La cerradura no está atascada solo por el óxido: algo más la mantiene cerrada, por dentro. Huele a humedad."
+   ],
+   "opciones": [
+    "Intenta forzar la puerta con la fuerza de tus hombros, ve al 9.",
+    "Busca una entrada alternativa en los cimientos, ve al 10.",
+    "Vuelve a los restos del barco, ve al 7."
+   ]
+  },
+  {
+   "id": 9,
+   "directivas": [
+    "@place Puerta del Faro",
+    "@hp -1"
+   ],
+   "texto": [
+    "Te lanzas contra la puerta con el hombro. El hierro no cede, pero dentro algo grande golpea la otra cara, un solo golpe seco, como respuesta. La plancha vibra contra tu clavícula. Por el borde se cuela un aire que huele a grasa vieja y a carne podrida. Te duele el hombro y te tiemblan las piernas, agotad{o|a} por el esfuerzo."
+   ],
+   "opciones": [
+    "Retroceder hacia la base, ve al 6.",
+    "Intentar buscar una grieta en el cimiento, ve al 10."
+   ]
+  },
+  {
+   "id": 10,
+   "directivas": [
+    "@place Cimientos del Faro",
+    "@hazard aguante 8 | dmg=0 | poison=1 | fail=El lodo negro se te mete en un corte de los dedos y notas cómo el frío sube por el brazo. | ok=Te limpias las manos en la piedra seca antes de que el lodo encuentre una herida."
+   ],
+   "texto": [
+    "Te arrastras sobre el vientre entre las piedras del cimiento, tanteando. Encuentras una grieta honda de la que brota un lodo negro, espeso como sangre cuajada, que se te pega a los dedos. El hueco es estrecho, pero cabes. La humedad te empapa la ropa de golpe y la piedra te enfría hasta los huesos. {si:v_nativo|Conoces ese lodo: la gente de la isla lo llama pudrición y no se toca con heridas abiertas.}"
+   ],
+   "opciones": [
+    "Si conoces Voz de las cenizas, habla al lodo negro, ve al 74.",
+    "Si sabes la pista tesoro, busca la piedra marcada, ve al 45.",
+    "Deslizarse por la grieta, ve al 11.",
+    "Volver a la puerta principal, ve al 9."
+   ]
+  },
+  {
+   "id": 11,
+   "directivas": [
+    "@place Sótano del Faro"
+   ],
+   "texto": [
+    "Un sótano de piedras mojadas y techo bajo; tienes que agacharte. El agua cae gota a gota y cada gota te sobresalta. Las paredes sudan una pasta gris. Se te queda la lengua entumecida, con un sabor a metal. Ya no oyes el viento de fuera, solo el goteo, y empiezas a contarlo sin querer."
+   ],
+   "opciones": [
+    "Si conoces Voz de las cenizas, escucha lo que las paredes cuentan, ve al 75.",
+    "Avanzar hacia el pasillo interior, ve al 12.",
+    "Regresar por la grieta, ve al 10."
+   ]
+  },
+  {
+   "id": 12,
+   "directivas": [
+    "@place Pasillo Interior"
+   ],
+   "texto": [
+    "Sales del sótano a un pasillo estrecho; rozas las dos paredes con los hombros. Los azulejos casi se han caído todos. Los que quedan tienen olas azules sobre blanco, y alguien los fregó hace tiempo con cariño. Oyes tu propia respiración y nada más. La ceniza del suelo está barrida en línea recta, de pared a pared: alguien camina por aquí cada noche. En un rincón, unas raíces han reventado el suelo y asoman por la grieta, negras y mojadas."
+   ],
+   "opciones": [
+    "Si sabes la pista diario_orsa, busca la trampilla bajo las raíces, ve al 51.",
+    "Si sabes la pista rumor_contrabandista, recuerda su rumor y busca bajo las raíces, ve al 51.",
+    "Baja de nuevo al sótano por donde entraste, ve al 11.",
+    "Subir por la escalera de caracol, ve al 13.",
+    "Explorar las habitaciones laterales, ve al 14."
+   ]
+  },
+  {
+   "id": 13,
+   "directivas": [
+    "@place Escalera de Caracol",
+    "@hazard suerte 8 | dmg=1 | avoid=rumor_contrabandista | know=Recuerdas el rumor del contrabandista: pega el pie al muro, donde el hierro aún agarra. Subes sin un crujido. | fail=Un peldaño se parte bajo tu talón. Tu espinilla golpea el hierro y la torre devuelve el golpe como un gong. | ok=Saltas el peldaño ennegrecido antes de apoyar el peso. Se parte detrás de ti y cae largo rato."
+   ],
+   "texto": [
+    "La escalera de hierro sube en espiral, retorcida como las costillas de un animal enorme. Cada peldaño cruje bajo tu peso y la vibración te llega a las rodillas. Por las rendijas de la torre se cuela un resplandor rojizo que sube y baja con el ritmo de un pulso. El aire se vuelve seco y huele a sal. Cuanto más subes, más frío hace."
+   ],
+   "opciones": [
+    "Subir hasta la sala del pedestal, ve al 15.",
+    "Detenerse a descansar un momento, ve al 12."
+   ]
+  },
+  {
+   "id": 14,
+   "directivas": [
+    "@place Habitaciones del Guardián"
+   ],
+   "texto": [
+    "Una habitación pequeña y revuelta. En la mesa hay un cuenco con una pasta gris, seca, que aún guarda la marca de la cuchara. Una silla volcada. Un diario abierto, con las páginas pegadas por la humedad y la grasa. En el marco de la puerta, a la altura del hombro, una mancha de hollín con forma de mano: la de alguien que se apoya en las paredes para caminar. En la ceniza del suelo hay huellas de botas. No son tuyas."
+   ],
+   "opciones": [
+    "Regresar al pasillo, ve al 12.",
+    "Buscar en el armario de madera, ve al 16."
+   ]
+  },
+  {
+   "id": 15,
+   "directivas": [
+    "@place Sala del Pedestal"
+   ],
+   "texto": [
+    "La sala es redonda y enorme; el techo se pierde arriba, donde la linterna no llega. En el centro, un pedestal de hierro rodeado de una armazón que late despacio, con el ritmo de alguien dormido. Un brillo débil sube de la base y estira tu sombra por el suelo. Cuando miras de lado, la sombra se mueve un instante antes que tú."
+   ],
+   "opciones": [
+    "Acercarse al pedestal, ve al 17.",
+    "Si sabes la pista medallon, encaja el medallón en el hueco del pedestal, ve al 20.",
+    "Bajar rápidamente por las escaleras, ve al 13."
+   ]
+  },
+  {
+   "id": 16,
+   "directivas": [
+    "@place Armario del Guardián"
+   ],
+   "texto": [
+    "Abres el armario de madera. Huele a algo químico, a botica. Dentro hay ropa vieja doblada con cuidado y, encima, una caja pequeña con tallas que no reconoces. Al moverla oyes un susurro. No sale de la caja: viene de las paredes. Se te eriza la nuca y no vuelves la cabeza."
+   ],
+   "opciones": [
+    "Cerrar el armario y salir rápido, ve al 12.",
+    "Abrir la caja con cuidado, ve al 18."
+   ]
+  },
+  {
+   "id": 17,
+   "directivas": [
+    "@place Sala del Pedestal",
+    "@test destreza 8 win=20 lose=21"
+   ],
+   "texto": [
+    "Te acercas al pedestal. El aire vibra y notas cómo te zumban los dientes. En la base hay una ranura fina y un hueco hecho para algo muy concreto. Tanteas el metal con los dedos, centímetro a centímetro, buscando un resorte, un interruptor, lo que sea. No sabes qué lo despierta."
+   ],
+   "opciones": []
+  },
+  {
+   "id": 18,
+   "directivas": [
+    "@place Armario del Guardián",
+    "@item key Llave de latón"
+   ],
+   "texto": [
+    "Abres la cajita con cuidado. Por dentro está forrada de terciopelo podrido. Al levantar la tapa, algo brilla bajo la linterna: una llave antigua con olas grabadas en el tallo y una muesca en el extremo."
+   ],
+   "opciones": [
+    "Mira la llave con detenimiento, ve al 19."
+   ]
+  },
+  {
+   "id": 19,
+   "directivas": [
+    "@place Armario del Guardián"
+   ],
+   "texto": [
+    "Sostienes la llave en la mano. Pesa más de lo que esperabas, y la muesca del extremo está tallada con tanta precisión que tus dedos la buscan solos. Es para una cerradura seria, de las que no se abren a patadas."
+   ],
+   "opciones": [
+    "Regresa al pasillo para buscar su uso, ve al 12."
+   ]
+  },
+  {
+   "id": 20,
+   "directivas": [
+    "@place Cámara del Mecanismo"
+   ],
+   "texto": [
+    "Un engranaje gira dentro de la pared y, a tus pies, una trampilla se abre. Debajo hay un cuarto pequeño y oculto. El suelo está cubierto de piezas de relojería rotas y de palancas de hierro. En el mango de una de ellas alguien grabó un nombre: «Orsa»."
+   ],
+   "opciones": [
+    "Examina la palanca de Orsa, ve al 22.",
+    "Busca más piezas de repuesto, ve al 23."
+   ]
+  },
+  {
+   "id": 21,
+   "directivas": [
+    "@place Pasillo de las Sombras",
+    "@combat Sombra de Ceniza | 5 | 9 | 3 | win=65 | lose=60 | flee=24 | loot=1d3 | adv=v_nativo"
+   ],
+   "texto": [
+    "Una descarga de estática te empuja contra la pared. Del techo baja una figura flaca y desgarbada, un esqueleto envuelto en mantos de ceniza que se deshacen a cada movimiento. Los dedos son demasiado largos. Se abren y buscan tu garganta. Allí donde pasan, te duelen los dientes de frío."
+   ],
+   "opciones": []
+  },
+  {
+   "id": 22,
+   "directivas": [
+    "@place Cámara del Mecanismo",
+    "@clue diario_orsa | El diario de Orsa revela que el faro no emite luz para guiar, sino para mantener a algo encerrado en la base.",
+    "@clue m_pacto | Orsa ató a Ember por amor y lo entendió tarde: no era un pacto, era una cadena. Dejó de renovarlo porque se estaba muriendo."
+   ],
+   "texto": [
+    "Al mover la palanca, un compartimento se abre y encuentras un cuaderno de cuero, amarillo y tiznado de hollín. La letra es frenética. Lees cuatro entradas.",
+    "«Día 61. Ningún barco vino. Conté las olas hasta el horizonte por si había otra orilla. No hay otra orilla.»",
+    "«Día 212. Ember ya no habla. Cada noche le renuevo el pacto con mi sangre y cada noche tarda más en despertar.»",
+    "«Día 340. Lo até yo, por amor al faro y por miedo a quedarme sola con la oscuridad. Ahora sé que lo até como se ata a un perro. Hollin dice que no hay otra forma. Hollin siempre dice que no hay otra forma.»",
+    "«Último día. Bajo a las raíces. Si el pacto muere conmigo, la luz se apaga y Ember queda libre. Si alguien lo renueva, seguirá ardiendo… y sufriendo. Dejo la llave donde la encontrará quien deba decidir.»"
+   ],
+   "opciones": [
+    "Cierra el cuaderno, ve al 23."
+   ]
+  },
+  {
+   "id": 23,
+   "directivas": [
+    "@place Cámara del Mecanismo"
+   ],
+   "texto": [
+    "El mecanismo zumba sin parar y las paredes tiemblan contra tu hombro. Huele a ozono. Por el suelo sube una vibración que te hace flaquear la rodilla. Orsa pasó por aquí; queda saber adónde fue. Al fondo hay una puerta de hierro, entornada."
+   ],
+   "opciones": [
+    "Cruza la puerta de hierro del fondo, ve al 25.",
+    "Retrocede hacia el pasillo para pensar, ve al 12."
+   ]
+  },
+  {
+   "id": 24,
+   "directivas": [
+    "@place Pasillo Lateral",
+    "@corpse 1d6"
+   ],
+   "texto": [
+    "Un callejón sin salida, con moho en las paredes y agua en el suelo. Alguien talló a golpes una inscripción en la piedra: «No mires hacia abajo cuando el faro parpadee». Las letras bajan torcidas, escritas con prisa.",
+    "Contra la pared se sienta el esqueleto de un guardián, con una daga oxidada aún en la mano y una bolsita atada al cinto."
+   ],
+   "opciones": [
+    "Trepa por un conducto de ventilación hasta el pasillo, ve al 12.",
+    "Regresa por donde viniste, ve al 21."
+   ]
+  },
+  {
+   "id": 25,
+   "directivas": [
+    "@place Sala de Engranajes",
+    "@terrain interior"
+   ],
+   "texto": [
+    "Las ruedas dentadas giran con una lentitud enferma, cubiertas de ceniza fina. En un rincón, un cofre con cerradura de latón espera bajo la luz de tu linterna. Oyes un goteo lejano bajo el suelo de piedra. Huele a aceite viejo. {si:r_codicia|La bolsa del marinero te pesa en el cinto más que antes.}"
+   ],
+   "opciones": [
+    "Si tienes Llave de latón, abre el cofre, ve al 26.",
+    "Si no sabes la pista q_marinero_fail, baja a la bodega por la trampilla, ve al 27.",
+    "Sube por la escalera de hierro, ve al 28.",
+    "Regresa por el pasillo, ve al 12."
+   ]
+  },
+  {
+   "id": 26,
+   "directivas": [
+    "@place Cofre del Guardián",
+    "@terrain interior",
+    "@item food Poción de calor",
+    "@gold +6"
+   ],
+   "texto": [
+    "El cofre se abre con un chirrido de metal. Dentro, sobre un lecho de tela podrida, hay un frasco tibio y una bolsa de monedas. Cierras la mano sobre el frasco: quema un poco, como un guijarro que estuvo al sol. Lo guardas todo y respiras mejor; ahora llevas algo con que defenderte de lo que acecha en la oscuridad del faro."
+   ],
+   "opciones": [
+    "Vuelve a la sala de engranajes, ve al 25."
+   ]
+  },
+  {
+   "id": 27,
+   "directivas": [
+    "@place Bodega Inundada",
+    "@terrain interior",
+    "@combat Carroñero de casco | 5 | 8 | 2 | win=42 | lose=61 | flee=25 | loot=1d6 | adv=medallon"
+   ],
+   "texto": [
+    "Entre los cascos podridos de los barcos hundidos se mueve una figura encorvada, a tirones, arrastrando hierro sobre piedra: el mismo ruido que oíste junto a los cascos de la costa. Del cinto le cuelga un cabo con {si:medallon|el mismo nudo que llevaba el marinero ahogado de la costa.}{no:medallon|un nudo de marinero, igual que los cabos enredados entre los cascos.} Lleva la cara oculta bajo un casco de hierro oxidado, y de su cuerpo gotea un líquido negro y espeso."
+   ],
+   "opciones": []
+  },
+  {
+   "id": 28,
+   "directivas": [
+    "@place Escalera Alta",
+    "@terrain interior",
+    "@clue q_aceite | Misión: Orsa guardaba aceite de ámbar para Ember, el espíritu del faro; sin él, no prende."
+   ],
+   "texto": [
+    "La escalera es de hierro y estrecha, y las paredes rezuman. A medio camino hay una repisa de madera con un frasco vacío y un papel de anotaciones. En el marco, rascada con un clavo, la marca de Orsa."
+   ],
+   "opciones": [
+    "Entra en la despensa contigua, ve al 29.",
+    "Sube hacia el balcón exterior, ve al 30.",
+    "Baja a la sala de engranajes, ve al 25."
+   ]
+  },
+  {
+   "id": 29,
+   "directivas": [
+    "@place Despensa del Guardián",
+    "@terrain interior",
+    "@safe",
+    "@clue q_aceite_ok | Cumplida: Aceite de ámbar obtenido.",
+    "@item special Aceite de ámbar | Alimenta la llama de Ember"
+   ],
+   "texto": [
+    "Entre sacos de grano, un frasco de cristal oscuro. Lo coges y está tibio, y la tibieza no se va. Al destaparlo, un olor a resina y a ámbar llena la despensa entera. Esto es lo que Ember necesita para despertar."
+   ],
+   "opciones": [
+    "Regresa a la sala de engranajes, ve al 25.",
+    "Vuelve a la escalera alta, ve al 28."
+   ]
+  },
+  {
+   "id": 30,
+   "directivas": [
+    "@place Balcón de la Linterna",
+    "@terrain faro",
+    "@combat Mastín de ceniza | 6 | 10 | 3 | win=31 | lose=62 | flee=28 | adv=r_fuego"
+   ],
+   "texto": [
+    "El viento golpea en el balcón y la ceniza te entra en los ojos. Entre los barrotes de la barandilla nace un gruñido grave. Un mastín de ceniza, con los ojos encendidos como dos brasas, se planta entre tú y la linterna. Baja la cabeza. De su hocico cuelga un hilo de baba negra."
+   ],
+   "opciones": []
+  },
+  {
+   "id": 31,
+   "directivas": [
+    "@place Linterna Apagada",
+    "@terrain faro"
+   ],
+   "texto": [
+    "La sala es un vacío redondo; tu linterna apenas roza la lente gigante. En el pedestal del centro hay una brasa del tamaño de un puño, casi negra, que no se mueve. Ember duerme ahí. Cuando respiras cerca, la brasa tiembla y vuelve a quedarse quieta. Un susurro sale del pedestal, demasiado bajo para oírlo; lo notas en los dientes."
+   ],
+   "opciones": [
+    "Si tienes Aceite de ámbar, vierte el aceite, ve al 32.",
+    "Si no tienes Aceite de ámbar, cruza el balcón y baja por la escalera, ve al 28."
+   ]
+  },
+  {
+   "id": 32,
+   "directivas": [
+    "@place Ember Habla",
+    "@terrain faro"
+   ],
+   "texto": [
+    "Una chispa salta del pedestal y una voz llena la sala, quebrada, en dos tonos a la vez. Ember te mira con ojos de fuego líquido. «Frío es lo que fui, tibio lo que me dieron, ardiente lo que seré. ¿Qué soy?»."
+   ],
+   "opciones": [
+    "Respondes: \"Una brasa\", ve al 41.",
+    "Respondes: \"La luz\", ve al 33.",
+    "Respondes: \"El calor\", ve al 33."
+   ]
+  },
+  {
+   "id": 33,
+   "directivas": [
+    "@place Linterna Apagada",
+    "@terrain faro",
+    "@clue m_hollin | Hollin cuidó de Orsa cuarenta años. Era su ayudante… o su carcelero.",
+    "@combat Hollin | 8 | 12 | 3 | win=34 | lose=63 | loot=2d6"
+   ],
+   "texto": [
+    "El aire se corta de golpe. Por la escalera sube una figura envuelta en una capa de hollín pegada a la piel, y tiene los ojos como dos trozos de carbón sin brillo. «Cuidé de ella cuarenta años. Esa brasa no es tuya», dice, con voz de piedras que ruedan en un pozo. Hollin se planta frente a ti con el puño cerrado. Su ropa huele a ceniza quemada."
+   ],
+   "opciones": []
+  },
+  {
+   "id": 34,
+   "directivas": [
+    "@place Linterna Apagada",
+    "@terrain faro",
+    "@clue orsa_pacto | Orsa ató a Ember por amor y lo entendió tarde: el pacto era una cadena."
+   ],
+   "texto": [
+    "Hollin cae de rodillas y se queda sentado contra la pared, respirando, con la vista fija en la lente. No intenta levantarse. Ember habla por primera vez sin enigma, con un susurro de fuego que quema el aire. «Orsa me ató por amor. Con los años lo entendió y no pudo seguir.» {no:orsa_viva|«Se estaba muriendo, y se dio entera para que yo ardiera una noche más. Está muerta.»}{si:orsa_viva|«Tú ya lo sabes: te dio lo último que le quedaba.»} Hace una pausa. «La luz que viste desde el camino era yo. Llamaba a alguien. Te llamaba a ti.»",
+    "{si:v_discipulo|«Ella decía que aprendías rápido», añade Ember.}{si:v_hijo|«Tienes sus manos», añade Ember, y no dice más.}{si:v_deudor|«Ella decía que no te cobraría nunca lo que le debías», añade Ember.}"
+   ],
+   "opciones": [
+    "Acércate a la lente para decidir el destino, ve al 35."
+   ]
+  },
+  {
+   "id": 35,
+   "directivas": [
+    "@place Linterna Apagada",
+    "@terrain faro"
+   ],
+   "texto": [
+    "Te plantas frente a la lente. Es más alta que tú y es lo único limpio de todo el faro. En su curva ves tu cara partida en pedazos. Detrás, Hollin respira con un silbido corto y no se levanta. Ember calla. La ceniza te cae en las pestañas y no te molestas en apartarla: tienes una mano apoyada en el cristal, y está más caliente de lo que esperabas. Sabes qué puedes hacer. Ninguna salida te deja las manos limpias. Retiras la palma y en el cristal queda tu huella, gris, con los cinco dedos."
+   ],
+   "opciones": [
+    "Renueva el pacto de Orsa, ve al 36.",
+    "Si tienes Llave de Orsa, suelta a Ember con la llave, ve al 37.",
+    "Toma el faro, ve al 38.",
+    "Pacta con Hollin, ve al 39."
+   ]
+  },
+  {
+   "id": 36,
+   "directivas": [
+    "@place Linterna Apagada",
+    "@terrain faro",
+    "@end win"
+   ],
+   "texto": [
+    "Presionas el mecanismo y el pacto se sella con un crujido de metal. La luz del faro vuelve a encenderse, una llama fija y fría que rasga la bruma de la costa. Ember vuelve a ser esclavo de la luz. Su silencio pesa más que cualquier grito. {si:r_compasion|Piensas en el marinero de la bodega, el que salvaste: verá esta luz desde la cala y sabrá que alguien volvió.}{si:r_codicia|Piensas en el hombre al que robaste en la bodega: la luz lo encuentra también a él, donde sea que haya muerto.}{si:v_hijo|Orsa está muerta, y tú has hecho de su sacrificio una condena que durará otras tantas vidas.} El faro no guarda barcos. Guarda deudas. {si:q_barcaza_ok|La barcaza sigue amarrada en la cala, con el remo cruzado. Podrías cortar la soga esta noche, y los dos sabemos que no lo harás.}La costa se salva por ahora, y el precio sigue pagándose en sangre y ceniza."
+   ],
+   "opciones": []
+  },
+  {
+   "id": 37,
+   "directivas": [
+    "@place Linterna Apagada",
+    "@terrain faro",
+    "@end win"
+   ],
+   "texto": [
+    "Usas la Llave de Orsa para soltar las cadenas de brasa. Ember se libera con un rugido que hace vibrar los cristales de las ventanas. La luz del faro se apaga para siempre y la isla queda en una penumbra gris; la ceniza avanza sobre la tierra herida y los barcos ya no tendrán a quién seguir. {si:r_compasion|En la cala, el marinero de la bodega ve apagarse la luz y, por primera vez en tres noches, no tiene miedo.}{si:v_hijo|Sueltas la llave como Orsa no pudo soltar la tuya.}{si:r_codicia|Te preguntas si una mano que robó a un moribundo tenía derecho a soltar nada.}{si:v_discipulo|Orsa habría sonreído: era lo que te enseñó a hacer con el fuego.} La llave de hierro cae al suelo y pierde su brillo. {si:q_barcaza_ok|En la cala, la barcaza que reparaste cabecea en el agua negra. Más allá de la bruma hay una orilla, y ahora nadie te dice que no la busques.}Hollin no se mueve: mira el hueco de la lente como se mira una tumba. Al otro lado del agua, en una tierra que no conoces, alguien ve que esta luz se apaga."
+   ],
+   "opciones": []
+  },
+  {
+   "id": 38,
+   "directivas": [
+    "@place Linterna Apagada",
+    "@terrain faro",
+    "@end win"
+   ],
+   "texto": [
+    "Te colocas en el centro del pedestal y cierras los ojos. El calor de la brasa te entra en los pulmones, quemando y sanando a la vez. Te conviertes en {el|la} nuev{o|a} farer{o|a}. El faro brilla con una intensidad nueva y dolorosa: es una luz que nace de tu propia carne. {si:r_fuego|El fuego de Orsa te reconoce y no pelea.} Cuando abres los ojos, en tus muñecas hay marcas de unas cadenas que nunca llevaste. Son las de Orsa. {si:v_hijo|Tienes sus manos; ahora también sus cadenas.}{si:v_discipulo|Ella te enseñó a leer el fuego; tú aprendes ahora lo que cuesta.}{si:v_deudor|Le debías una respuesta, y esta es la que le das.}{si:q_barcaza_ok|Desde el balcón ves la barcaza en la cala y cuentas las olas hasta el horizonte. Aún no es tu hora de zarpar.}"
+   ],
+   "opciones": []
+  },
+  {
+   "id": 39,
+   "directivas": [
+    "@place Linterna Apagada",
+    "@terrain faro",
+    "@end win"
+   ],
+   "texto": [
+    "Hollin no se levanta. Te ofrece lo único que sabe dar: otra noche más de lo mismo, y ya no estar solo. Le tiendes la mano y él la toma con una mueca cansada. El faro seguirá encendido, pero bajo un mando oscuro. {si:r_codicia|Hollin mira la bolsa del marinero en tu cinto y entiende que eres de los suyos.}{si:v_deudor|Le debías una respuesta a Orsa, y esta no es.}{si:m_pacto|Orsa lo llamó cadena antes de morir; tú acabas de llamarlo alianza.} {si:q_barcaza_ok|La barcaza se pudre en su cala: Hollin no te dejará usarla.}Ganas. Tienes la boca llena de ceniza."
+   ],
+   "opciones": []
+  },
+  {
+   "id": 41,
+   "directivas": [
+    "@place Linterna Apagada",
+    "@terrain faro",
+    "@hp +4",
+    "@clue m_hollin | Hollin cuidó de Orsa cuarenta años. Era su ayudante… o su carcelero.",
+    "@combat Hollin | 7 | 11 | 3 | win=34 | lose=63 | loot=2d6"
+   ],
+   "texto": [
+    "Una brasa. La palabra deja un hueco de calor en el pecho y la lente se enciende por dentro, apenas. Ember te presta su fuego: notas cómo las heridas se cierran. Entonces sube una figura por la escalera, envuelta en una capa de hollín. Tiene los ojos como dos trozos de carbón. «Cuidé de ella cuarenta años. Esa brasa no es tuya», dice, con voz de piedras que ruedan en un pozo."
+   ],
+   "opciones": []
+  },
+  {
+   "id": 42,
+   "directivas": [
+    "@place Rincón de la Bodega",
+    "@terrain interior",
+    "@npc Marinero herido",
+    "@clue m_tripulacion | El Carroñero de la bodega era compañero de tripulación del marinero herido.",
+    "@clue q_marinero | Misión: ayudar al marinero herido de la bodega."
+   ],
+   "texto": [
+    "Tras el combate oyes un jadeo corto en una esquina. Un hombre con la pierna destrozada, la piel amarilla de fiebre y los ojos vidriosos, como dos canicas, te mira desde el suelo. Huele a sudor rancio. «Era mi compañero de guardia», murmura, mirando hacia donde cayó el Carroñero. «Se perdió hace tres noches.» Pide algo caliente, una chispa que le calme el fuego de las venas."
+   ],
+   "opciones": [
+    "Si tienes Poción de calor, dásela, ve al 43.",
+    "Si no sabes la pista q_marinero_ok, dale cinco monedas para que compre alivio, {pay:5}, ve al 64.",
+    "Si no sabes la pista q_marinero_ok, róbale mientras está débil, ve al 44.",
+    "Déjalo y sube por la trampilla, ve al 25."
+   ]
+  },
+  {
+   "id": 43,
+   "directivas": [
+    "@place Rincón de la Bodega",
+    "@terrain interior",
+    "@npc Marinero herido",
+    "@take Poción de calor",
+    "@item special Mapa del tesoro | Marca una piedra suelta en los Cimientos del faro",
+    "@item special Caña improvisada del marinero | Un palo con sedal y anzuelo, sirve para pescar en la costa",
+    "@clue tesoro | El marinero escondió un alijo bajo una piedra de los Cimientos.",
+    "@clue r_compasion | Ayudaste a quien no podía pagarlo.",
+    "@clue q_marinero_ok | Cumplida: salvaste al marinero.",
+    "@gold +5"
+   ],
+   "texto": [
+    "El marinero suelta el aire y el pulso se le calma. «Era de mi compañero. Si sale vivo de esto, que pesque en paz», murmura. Con las manos temblando te da un trozo de pergamino, una caña con el sedal enrollado y unas monedas de cobre. Te mira como se mira a quien ya no esperabas ver. Es un hombre roto."
+   ],
+   "opciones": [
+    "Sube por la trampilla a la sala de engranajes, ve al 25."
+   ]
+  },
+  {
+   "id": 44,
+   "directivas": [
+    "@place Rincón de la Bodega",
+    "@terrain interior",
+    "@gold +8",
+    "@clue r_codicia | Robaste a un moribundo.",
+    "@clue marinero_muerto | Robaste a un moribundo en la bodega.",
+    "@clue q_marinero_fail | Fallida: robaste al marinero."
+   ],
+   "texto": [
+    "Le abres los dedos de uno en uno para sacarle la bolsa. Él no aprieta. Te mira las manos, no la cara, y eso es peor. Dentro hay monedas de cobre, un botón de hueso y una trenza de pelo rubio atada con hilo rojo. Te quedas con las monedas. La trenza la devuelves a su sitio, y no sabes por qué. Solo era una bolsa."
+   ],
+   "opciones": [
+    "Sube por la trampilla a la sala de engranajes, ve al 25."
+   ]
+  },
+  {
+   "id": 45,
+   "directivas": [
+    "@place Alijo del Náufrago",
+    "@terrain interior",
+    "@item weapon Arpón del náufrago | lanza | 4"
+   ],
+   "texto": [
+    "Desplazas la piedra marcada, pegada a los cimientos por décadas de salitre y lodo. Debajo, envuelto en una lona encerada, descansa un arpón de hierro negro, afilado como un cuchillo de carnicero. La punta brilla bajo la linterna. Pesa. Es un arma hecha para alguien que no pensaba volver a casa."
+   ],
+   "opciones": [
+    "Vuelve a los cimientos, ve al 10."
+   ]
+  },
+  {
+   "id": 46,
+   "directivas": [
+    "@place Refugio del Contrabandista",
+    "@terrain cueva",
+    "@npc Contrabandista",
+    "@safe",
+    "@station fuego"
+   ],
+   "texto": [
+    "La cueva huele a grasa de animal. Un hombre flaco, envuelto en una capa de saco, vigila su mercancía extendida sobre una lona. Tiene una linterna tapada con un paño, de modo que la luz apenas sale, y un cuenco de barro con brasas para calentarse las manos. Te mira de arriba abajo y luego mira tu bolsa. Espera un trato."
+   ],
+   "opciones": [
+    "Compra una Poción de calor, {pay:5}, ve al 47.",
+    "Compra una Capa gruesa de ceniza, {pay:8}, ve al 48.",
+    "Compra Cecina, {pay:2}, ve al 49.",
+    "Escucha sus rumores, {pay:3}, ve al 50.",
+    "Vuelve al sendero, ve al 2."
+   ]
+  },
+  {
+   "id": 47,
+   "directivas": [
+    "@place Refugio del Contrabandista",
+    "@terrain cueva",
+    "@npc Contrabandista",
+    "@item food Poción de calor"
+   ],
+   "texto": [
+    "Te entrega un frasquito con un movimiento seco de manos. El cristal está frío y el líquido de dentro tiembla sin que nadie lo toque. Un trato sin palabras: monedas por seguir vivo. Cuando guardas el frasco, la cueva se hunde un poco más."
+   ],
+   "opciones": [
+    "Vuelve a mirar sus mercancías, ve al 46."
+   ]
+  },
+  {
+   "id": 48,
+   "directivas": [
+    "@place Refugio del Contrabandista",
+    "@terrain cueva",
+    "@npc Contrabandista",
+    "@item armor Capa gruesa de ceniza | 1"
+   ],
+   "texto": [
+    "Desliza hacia ti una capa gris de ceniza vieja, cosida con tiras de cuero. «Aguanta golpes», susurra, con voz de grava arrastrada. Apesta a humo, pero abriga, y el cuero de los remiendos es grueso."
+   ],
+   "opciones": [
+    "Vuelve a mirar sus mercancías, ve al 46."
+   ]
+  },
+  {
+   "id": 49,
+   "directivas": [
+    "@place Refugio del Contrabandista",
+    "@terrain cueva",
+    "@npc Contrabandista",
+    "@item food Cecina"
+   ],
+   "texto": [
+    "Te tiende una tira de carne seca y dura como una correa. Huele a sal y a algo que prefieres no identificar, pero es comida, y aquí eso basta. El hombre asiente y vuelve a su sombra."
+   ],
+   "opciones": [
+    "Vuelve a mirar sus mercancías, ve al 46."
+   ]
+  },
+  {
+   "id": 50,
+   "directivas": [
+    "@place Refugio del Contrabandista",
+    "@terrain cueva",
+    "@npc Contrabandista",
+    "@clue rumor_contrabandista | El contrabandista vio a Orsa bajar bajo las raíces del faro y no volver a subir.",
+    "@clue q_barcaza | Misión: una barcaza vieja yace varada en una cala junto al muelle. Reparada, podría cruzar el agua."
+   ],
+   "texto": [
+    "«Vi a la farera», dice en un susurro que apenas cruza la penumbra. «Vi a Orsa bajar bajo las raíces del faro, y nunca la vi subir.» Se encoge sobre su lona y se tapa la boca con el paño de la linterna. No miente. Lo que tiene es miedo de haber hablado. Antes de callar añade, sin que se lo pidas: «Si subes por la escalera, pega el pie al muro. El centro cede. Y hay una barcaza varada en la cala, pasado el muelle. Nadie ha tenido el valor de probarla.»"
+   ],
+   "opciones": [
+    "Vuelve a mirar sus mercancías, ve al 46."
+   ]
+  },
+  {
+   "id": 51,
+   "directivas": [
+    "@place Bajo las Raíces",
+    "@terrain interior",
+    "@npc Orsa Venn",
+    "@clue orsa_viva | Orsa estaba viva y te dejó su poder antes de morir.",
+    "@clue orsa_consejo | Orsa dice que Ember no es un monstruo: es una llama encadenada.",
+    "@clue m_orsa | Orsa seguía viva, atada bajo las raíces. El faro la sostenía a ella tanto como a Ember.",
+    "@clue r_fuego | Heredaste el fuego de Orsa.",
+    "@learn Llama del Faro",
+    "@item key Llave de Orsa"
+   ],
+   "texto": [
+    "Bajo las raíces hay una cámara pequeña, y en ella una mujer encadenada a la pared, con los ojos más vivos que el resto del cuerpo. Orsa Venn levanta la cabeza. {si:v_discipulo|«Llegas tarde, aprendiz», dice. «Pero llegas.»}{si:v_hijo|«Tu cara», susurra. «Tienes mi cara. Perdóname por no haber vuelto.»}{si:v_deudor|«Mi deudor», dice con una media sonrisa. «Nunca quise cobrártelo.»}",
+    "«Ember no es el monstruo», dice. «Es la llama encadenada, y la cadena la puse yo. Sube. Pregúntale lo que quieras. Pero elige tú, no él, y no Hollin: Hollin me cuidó cuarenta años y cree que cuidar es retener.»",
+    "Te da una llave de hierro, fría. Después apoya la frente contra la tuya y te pasa una brasa por dentro que te hace jadear. Sus cadenas se deshacen en ceniza, y ella se apaga en paz con el último latido. Un calor nuevo se te asienta en el pecho."
+   ],
+   "opciones": [
+    "Regresa al pasillo, ve al 12."
+   ]
+  },
+  {
+   "id": 52,
+   "directivas": [
+    "@place Rocas de la Orilla",
+    "@terrain costa"
+   ],
+   "texto": [
+    "Te plantas sobre las rocas afiladas, donde el mar lanza espuma blanca contra la piedra. Del fondo sube un olor a algo podrido. El viento te golpea la cara, pero tu mano aprieta el mango de la caña y no cede."
+   ],
+   "opciones": [
+    "Si no sabes la pista pesca_rocas, lanza la caña, ve al 53.",
+    "Vuelve al acantilado, ve al 4."
+   ]
+  },
+  {
+   "id": 53,
+   "directivas": [
+    "@place Rocas de la Orilla",
+    "@terrain costa",
+    "@test suerte 7 win=54 lose=55"
+   ],
+   "texto": [
+    "Lanzas la caña. El anzuelo cae con un chapoteo seco y el sedal se hunde en el agua gris. Esperas. La espuma sube y baja. Algo, allá abajo, roza la línea."
+   ],
+   "opciones": []
+  },
+  {
+   "id": 54,
+   "directivas": [
+    "@place Rocas de la Orilla",
+    "@terrain costa",
+    "@clue pesca_rocas | Pescaste en las rocas.",
+    "@item food Pescado fresco"
+   ],
+   "texto": [
+    "Un tirón fuerte curva la caña hasta casi partirla. Tras un esfuerzo sacas un pez plateado que late desesperado sobre la piedra. Es una victoria pequeña, pero real, en este páramo de ceniza."
+   ],
+   "opciones": [
+    "Vuelve al acantilado, ve al 4."
+   ]
+  },
+  {
+   "id": 55,
+   "directivas": [
+    "@place Rocas de la Orilla",
+    "@terrain costa",
+    "@clue pesca_rocas | Pescaste en las rocas.",
+    "@hp -1"
+   ],
+   "texto": [
+    "La línea se tensa de golpe y el anzuelo se te clava en el dedo. Sangre caliente cae sobre la piedra fría, y de nada sirve maldecir. El mar se queda con lo que hubiera en el otro extremo."
+   ],
+   "opciones": [
+    "Vuelve al acantilado, ve al 4."
+   ]
+  },
+  {
+   "id": 56,
+   "directivas": [
+    "@place Muelle Roto",
+    "@terrain costa",
+    "@hazard destreza 7 | dmg=1 | fail=La tabla cede con un chasquido húmedo y una astilla te desgarra el muslo. | ok=Pisas sobre un travesaño que aguanta. La tabla de al lado se desprende y el agua negra se la traga sin salpicar."
+   ],
+   "texto": [
+    "El muelle es un esqueleto de madera podrida que se hunde en el agua quieta. Aquí el sonido no viaja: tus pasos mueren a un metro. El agua tiene un brillo aceitoso, negro, y no devuelve el reflejo de nada."
+   ],
+   "opciones": [
+    "Si no sabes la pista pesca_muelle, lanza la caña, ve al 57.",
+    "Si sabes la pista q_barcaza, sigue la orilla hasta la cala, ve al 71.",
+    "Vuelve a los restos del barco, ve al 7."
+   ]
+  },
+  {
+   "id": 57,
+   "directivas": [
+    "@place Muelle Roto",
+    "@terrain costa",
+    "@test suerte 8 win=58 lose=59"
+   ],
+   "texto": [
+    "Lanzas la caña desde el borde del muelle. El sedal se pierde en el agua aceitosa. Esperas, y el silencio te aprieta los oídos hasta que la línea se estremece."
+   ],
+   "opciones": []
+  },
+  {
+   "id": 58,
+   "directivas": [
+    "@place Muelle Roto",
+    "@terrain costa",
+    "@clue pesca_muelle | Pescaste en el muelle.",
+    "@item food Pescado fresco",
+    "@clue m_guarnicion | Un mensaje de la antigua guarnición: abandonaron el faro cuando Orsa selló el pacto y dejaron a Hollin con ella.",
+    "@gold +4"
+   ],
+   "texto": [
+    "La caña vibra con un peso serio. Al sacarlo, un pez plateado se debate en el anzuelo y, junto a él, flota algo más: una botella de vidrio verdoso, con el corcho hinchado de agua. Dentro hay un papel enrollado: «La guarnición abandona el faro. Orsa ha sellado el pacto. Dejamos a Hollin con ella. Que Dios la ayude». Entre las algas enredadas en la línea brillan unas monedas viejas. Las cuentas dos veces."
+   ],
+   "opciones": [
+    "Vuelve a los restos del barco, ve al 7."
+   ]
+  },
+  {
+   "id": 59,
+   "directivas": [
+    "@place Muelle Roto",
+    "@terrain costa",
+    "@clue pesca_muelle | Pescaste en el muelle."
+   ],
+   "texto": [
+    "Lanzas la línea y esperas. El agua es un espejo negro y no se mueve. Ni un pez, ni un reflejo. Recoges el sedal despacio y oyes tu propia respiración, nada más."
+   ],
+   "opciones": [
+    "Vuelve a los restos del barco, ve al 7."
+   ]
+  },
+  {
+   "id": 60,
+   "directivas": [
+    "@place Oscuridad del Faro",
+    "@terrain interior",
+    "@end dead"
+   ],
+   "texto": [
+    "Los dedos largos de la Sombra de Ceniza te rozan el cuello y todo el calor te abandona de golpe, como el agua de una botella rota. Caes de rodillas en el pasillo. Lo último que notas es la ceniza del suelo en la mejilla, y es suave. Quizá la próxima vez no estés solo."
+   ],
+   "opciones": []
+  },
+  {
+   "id": 61,
+   "directivas": [
+    "@place Oscuridad del Faro",
+    "@terrain interior",
+    "@end dead"
+   ],
+   "texto": [
+    "El Carroñero te derriba sobre el agua negra de la bodega. Notas el hierro del casco contra tu cara y el olor a sal podrida. Alrededor, los cascos de los barcos hundidos crujen largo rato, y suenan a aplausos. Quizá otro camino te lleve a la bodega con más calor en los bolsillos."
+   ],
+   "opciones": []
+  },
+  {
+   "id": 62,
+   "directivas": [
+    "@place Oscuridad del Faro",
+    "@terrain interior",
+    "@end dead"
+   ],
+   "texto": [
+    "El mastín te arrastra por el balcón hasta el borde. Lo último que ves es el mar de ceniza allá abajo, quieto, y sus ojos de brasa apagándose sobre ti. Esta noche nadie enciende el faro. Alguien tendría que haber subido antes con la llama bien alimentada."
+   ],
+   "opciones": []
+  },
+  {
+   "id": 63,
+   "directivas": [
+    "@place Oscuridad del Faro",
+    "@terrain interior",
+    "@end dead"
+   ],
+   "texto": [
+    "Hollin te mira caer con algo parecido a la pena. «Esa brasa no era tuya», dice. Se aleja hacia la lente, apoya la mano en el cristal y la luz del faro se enciende bajo ella. Ya no queda nadie que pueda decirle que se equivoca."
+   ],
+   "opciones": []
+  },
+  {
+   "id": 64,
+   "directivas": [
+    "@place Rincón de la Bodega",
+    "@terrain interior",
+    "@npc Marinero herido",
+    "@item special Mapa del tesoro | Marca una piedra suelta en los Cimientos del faro",
+    "@item special Caña improvisada del marinero | Un palo con sedal y anzuelo, sirve para pescar en la costa",
+    "@clue tesoro | El marinero escondió un alijo bajo una piedra de los Cimientos.",
+    "@clue r_compasion | Ayudaste a quien no podía pagarlo.",
+    "@clue q_marinero_ok | Cumplida: salvaste al marinero."
+   ],
+   "texto": [
+    "El marinero cierra el puño sobre las monedas y llora sin ruido. A cambio te da un trozo de pergamino y una caña de madera, lo único que le queda. «Con esto comeré hoy», susurra, y no sabes si habla de él o de ti."
+   ],
+   "opciones": [
+    "Sube por la trampilla a la sala de engranajes, ve al 25."
+   ]
+  },
+  {
+   "id": 65,
+   "directivas": [
+    "@place Sala del Pedestal",
+    "@terrain faro"
+   ],
+   "texto": [
+    "La Sombra se deshace en una lluvia de ceniza fría. Al caer, un bloque de ceniza aplasta el seguro del pedestal; bajo tus pies un engranaje gira con un quejido de siglos y se abre una trampilla en el suelo."
+   ],
+   "opciones": [
+    "Baja por la trampilla, ve al 20."
+   ]
+  },
+  {
+   "id": 66,
+   "directivas": [
+    "@place Interior del Bosque",
+    "@terrain interior",
+    "@clue m_viajero | El viajero muerto susurra que la luz del faro volvió a encenderse la noche en que Orsa dejó de subir."
+   ],
+   "texto": [
+    "La ceniza se mueve dentro del cuerpo del viajero y su mandíbula se abre sin carne. «La luz volvió…», susurra, «la noche en que la farera dejó de subir. Bajo las raíces… ya no pesa nada». Después ya solo es un cadáver otra vez."
+   ],
+   "opciones": [
+    "Vuelve al camino, ve al 3."
+   ]
+  },
+  {
+   "id": 67,
+   "directivas": [
+    "@place Choza de Sorba",
+    "@terrain pueblo",
+    "@npc Sorba",
+    "@safe",
+    "@station fuego"
+   ],
+   "texto": [
+    "La choza es un montículo de turba con una ventana tapada con un trapo. Dentro, manojos de raíces pálidas cuelgan secándose de las vigas y una tablilla llena de muescas cuelga de un clavo. Sorba no levanta la vista del mortero. «Tú eres de aquí», dice. «Los de fuera preguntan el precio. Tú preguntas cuánto debes.» Hay un fuego bajo en el hogar y huele a tierra mojada. En la mesa, una tisana humea."
+   ],
+   "opciones": [
+    "Compra una tisana de raíz, {pay:4}, ve al 68.",
+    "Compra dos raíces pálidas, {pay:3}, ve al 69.",
+    "Compra brea, {pay:4}, ve al 70.",
+    "Vuelve al sendero, ve al 2."
+   ]
+  },
+  {
+   "id": 68,
+   "directivas": [
+    "@place Choza de Sorba",
+    "@terrain pueblo",
+    "@npc Sorba",
+    "@repeat",
+    "@item potion Tisana de raíz | veneno | 2"
+   ],
+   "texto": [
+    "Sorba cuela el líquido turbio en un frasquito y lo tapa con cera. «Para el veneno, una. Si necesitas dos, es que ya llegas tarde.» Hace una muesca en la tablilla."
+   ],
+   "opciones": [
+    "Vuelve a mirar sus mercancías, ve al 67."
+   ]
+  },
+  {
+   "id": 69,
+   "directivas": [
+    "@place Choza de Sorba",
+    "@terrain pueblo",
+    "@npc Sorba",
+    "@repeat",
+    "@item material Raíz pálida",
+    "@item material Raíz pálida"
+   ],
+   "texto": [
+    "Sorba desata dos raíces del manojo. «Hervidas con fuego de turba, y no en otro. Para eso hay fogones: el mío, el del contrabandista. No las mastiques.»"
+   ],
+   "opciones": [
+    "Vuelve a mirar sus mercancías, ve al 67."
+   ]
+  },
+  {
+   "id": 70,
+   "directivas": [
+    "@place Choza de Sorba",
+    "@terrain pueblo",
+    "@npc Sorba",
+    "@item special Brea | Sella el casco de una barcaza"
+   ],
+   "texto": [
+    "Sorba empuja hacia ti un cubo de brea negra y espesa, con una espátula de hueso clavada dentro. «Para madera que flota o madera que se hunde», dice. «Yo no pregunto cuál.»"
+   ],
+   "opciones": [
+    "Vuelve a mirar sus mercancías, ve al 67."
+   ]
+  },
+  {
+   "id": 71,
+   "directivas": [
+    "@place Cala de la Barcaza",
+    "@terrain costa"
+   ],
+   "texto": [
+    "La cala se esconde tras una pared de roca, y en ella hay una barcaza vieja varada sobre la quilla seca, con un remo apoyado en el casco. La madera está abierta en la juntura de proa. Con brea y paciencia, aguantaría el agua negra. Más allá de la bruma, dice el rumor, hay tierra."
+   ],
+   "opciones": [
+    "Si tienes Brea, sella la juntura de proa, ve al 72.",
+    "Vuelve al muelle, ve al 56."
+   ]
+  },
+  {
+   "id": 72,
+   "directivas": [
+    "@place Cala de la Barcaza",
+    "@terrain costa",
+    "@take Brea",
+    "@clue q_barcaza_ok | Cumplida: la barcaza está sellada y amarrada en la cala. El viaje es para otra historia."
+   ],
+   "texto": [
+    "Calafateas la juntura con la espátula hasta que la brea se pega a la madera y deja de gotear. Empujas el casco: no hace agua. Amarras la barcaza a una roca con el cabo del marinero, por si la marea decide por ti. El faro sigue ahí, arriba. La orilla de enfrente, también."
+   ],
+   "opciones": [
+    "Vuelve al muelle, ve al 56."
+   ]
+  },
+  {
+   "id": 73,
+   "directivas": [
+    "@place Restos del Barco",
+    "@clue v_marinero_voz | El marinero ahogado habló por la ceniza.",
+    "@gold +4"
+   ],
+   "texto": [
+    "Pones la mano sobre el pecho del ahogado y la ceniza te sube a la lengua. La boca del marinero se abre sin ruido y las palabras salen con tu voz: «Dos monedas… tres… las cosí en el forro… la mar no se las llevó». Palpas el forro de su chaqueta y las encuentras, duras como dientes. Cuando la voz se va, te queda en el paladar un sabor a sal."
+   ],
+   "opciones": [
+    "Vuelve entre las tablas rotas, ve al 7."
+   ]
+  },
+  {
+   "id": 74,
+   "directivas": [
+    "@place Cimientos del Faro",
+    "@safe",
+    "@clue v_lodo_voz | La pudrición del lodo cede ante la Voz de las cenizas."
+   ],
+   "texto": [
+    "Susurras sobre el lodo negro y la ceniza que lo cubre responde: se abre en círculo bajo tus dedos, como si recordara el agua limpia. El frío que subía por tu brazo retrocede hasta la muñeca, hasta los nudillos, y se va. Respiras hondo. El lodo vuelve a ser solo lodo."
+   ],
+   "opciones": [
+    "Vuelve a los cimientos, ve al 10."
+   ]
+  },
+  {
+   "id": 75,
+   "directivas": [
+    "@place Sótano del Faro",
+    "@clue v_goteo_voz | Cada gota del sótano cuenta los pasos de alguien que bajó con una lámpara."
+   ],
+   "texto": [
+    "Pones la palma contra la pared que suda y el goteo se ordena en palabras: pasos, una lámpara, una mujer que tararea para no oír el agua. «Aquí contaba ella», dice la pared, y tu cuenta cambia: ya no cuentas gotas, cuentas sus pasos hacia el pasillo, y por primera vez el sótano no te da miedo."
+   ],
+   "opciones": [
+    "Avanzar hacia el pasillo interior, ve al 12.",
+    "Regresar por la grieta, ve al 10."
+   ]
+  }
+ ],
+ "agentes_y_expertos": {
+  "metodo": "Panel de 4 agentes expertos consultados en paralelo antes de cada decisión de diseño y sintetizados por Claude (skill panel-expertos-juegos). El usuario pide \"analiza con los agentes\" y se lanzan.",
+  "roles": {
+   "rol": "sistemas de rol, balance, narrativa ramificada; simula magias y finales",
+   "juegos_2d_ux": "legibilidad, feedback visual, táctil, mapa, dial",
+   "literatura": "prosa, tono, coherencia, continuidad",
+   "arquitectura": "motor, formato de libro, paridad parser JS/Python, build"
+  },
+  "skills_propuestas": [
+   "metalibro-juegos (formato, modos, fórmulas, flujo de trabajo)",
+   "panel-expertos-juegos (4 expertos, procedimiento)"
+  ],
+  "consejos_previos_sintetizados": {
+   "atras_y_mapa": "Atrás = caminar atrás, no deshacer; estado monótono; bloqueado en combate/prueba pendiente/final; costo igual a moverse; mapa verde/azul/candado; dos toques en móvil; sin color solo",
+   "magias": "buffs por rondas o secciones; la magia gasta turno; eliminar orfandades",
+   "dial": "esquiva por dados, parada por dial; dial más lento y zonas más estrechas con la dificultad"
+  },
+  "informe_rol": "# Informe de rol: \"El último faro\" (MetaLibroEngine, dist/index.html actual)\nMétodo: Playwright sobre el HTML real (390x800), tres modos, Hollin/Mastín reales; grafo parseado con metalibro_parse; BFS de estados (pistas/objetos) y repetición de cada ruta en el motor; Monte Carlo táctico de Hollin (40k). Nota: ejecuté `build.py` una vez (reescribió dist/index.html); no toqué nada más del proyecto.\n\n## 1. Magias\n| Magia | Funciona | Problemas |\n|---|---|---|\n| Brasa (3 PV, 4 daño) | Sí en los 3 modos. Gasta turno (ronda enemiga tras lanzar); máx. 2 golpes/combate (compartido con Llama del Faro); se bloquea si PV<=coste. | Mala: 3 PV + ronda enemiga gratis por 4 de daño. MC Hollin: solo arma 56%, 2 brasas 48%. En Relato no sirve (la resolución es instantánea y el coste se paga igual). |\n| Velo (1 PV) | Sí. Absorbe el siguiente golpe, incluido el \"ineludible\" de Hollin. | Se puede relanzar con velo activo (PV tirados). En Relato se pierde. Buena: velo en rondas c/3 de Hollin sube 56% a 64%. |\n| Aliento (2 PV, +6) | Sí, fuera de combate, 1 vez por sección y 4 por partida, desde la Ficha. | Neto +4. Gasta carga aunque estés a tope (sin aviso). El límite \"por lugar\" se esquiva moviéndose. Es la más fuerte (+16 PV). |\n| Llama guía (1 PV) | Sí: marca 🔥 en las salidas no visitadas; se pierde al moverte. | Casi inútil (74 secciones, mapa y ✓ ya informan). Se marcan también compras de tienda. Se puede relanzar sin límite. |\n| Voz (1 PV) | Solo por opciones del libro: §3→66, §7→73, §10→74, §11→75; recarga 1 PV en cada revisita. | Premio dispar: §73 da +4 oro, §74 cura veneno, §66/§75 son lore. Con aguante>=4 el veneno de §10 casi no ocurre (8%). |\n| Pulso de brasa | El motor lo lanza (buff 3 rondas/secciones, +2 Des). | HUÉRFANA: no hay botón en combate (el submenú filtra strike/ward) ni en la Ficha (solo heal/llama). Inutilizable. Además solo ocupa un hueco de buff: lanzar Piel lo sobrescribe. |\n| Piel de ceniza | Idem. | HUÉRFANA, igual que Pulso. 2 de 7 hechizos elegibles están muertos. Con solo Pulso/Piel el botón dice \"sin hechizos útiles\". |\n| Llama del Faro (1 PV, 4) | Sí, aprendida en §51; solo vs Sombra/Hollin; 2 usos compartidos con Brasa. | Es la mejor ofensiva (MC +4 pts; con Velo 69%) pero el Sombra (§21) casi no aparece (ver abajo). Solo se aprende visitando §51. |\n\nOtros fallos de motor hallados: `useItem` en combate es gratis (sin ronda enemiga): 3 comidas llevaron 5 a 17 PV sin gastar turno, mientras Aliento está vetado en combate. Piel sumaría peso a `loadX` (armadura*2) y empeora la esquiva.\n\n## 2. Finales (todos alcanzables; replay verificado en el motor)\nGrafo: 74 secciones (falta §40, inocuo), sin huérfanos, sin enlaces rotos, sin callejones sin salida; ningún estado alcanzable queda sin salida (salvo los 4 finales de muerte).\n- §36 Renovar pacto: 1,4,6,8,10,11,12,13,15,17,20,22,23,25,28,29,28,30,31,32,33,34,35,36 (sin requisitos; sirve la misma ruta para §38 y §39). Mejor camino: en §32 responder \"Una brasa\" (→41: Hollin 14 PV, hab. 6, y +4 PV).\n- §37 Soltar a Ember: exige Llave de Orsa (§51), que exige pista diario_orsa (§22) o rumor_contrabandista (§50, 3 monedas). Ruta mínima: 1,3,2,46,50,46,2,5,7,8,10,11,12,51,12,13,15,20,23,25,28,29,28,30,31...35,37. §15→20 se abre con la pista medallon (de §7).\n- §38 Farero / §39 Pacto con Hollin: sin requisitos.\n- Muertes: §60 (fallar §17 y perder vs Sombra §21), §61 (Carroñero §27), §62 (Mastín §30), §63 (Hollin §33/§41).\n- Pago: ayudar con monedas en §42→64 necesita 5; la ruta completa de barcaza (brea 4 + rumor 3 + 5) suma 12 > 10 oro inicial; es posible solo con el cofre §26 (+6, poción en vez de monedas) o saqueos.\n\n## 3. Diseño\n- Pruebas casi decorativas: con stat 4 pasas §4/§10/§13/§17/§57 al 92%; §17 solo falla ~8%, así que §21, §24, §60, §65 y la Llama del Faro vs Sombra son contenido casi muerto, y el Medallón (§15) apenas aporta.\n- Moral sin coste real: robar (§44, +8 oro) es siempre mejor mecánicamente; solo cambian 3 frases de final. Pagar 5 monedas (§64) marca \"salvaste al marinero\" y r_compasion sin haberlo curado, y los finales dicen \"el que salvaste\".\n- Los cuatro finales se llaman VICTORIA, incluidos \"renovar la cadena\" y \"pacto con Hollin\"; no hay consecuencia de stats/HP en el final. La barcaza (3 misiones) no desemboca en ningún final (\"para otra historia\").\n- Economía y alquimia sobran: oro sin sumideros, Capa gruesa (§48, 8 oro) no se apila con el Capote (armadura = máximo), alquimia/tisana cura un veneno que casi nunca se recibe; la Linterna no se pide en ninguna opción.\n- Jefe: Hollin 56% con arma sola (stat medio), 75% con \"Una brasa\": la adivinanza es el verdadero selector de dificultad; las respuestas \"La luz/El calor\" no tienen pista y no se puede reintentar.\n- Punto de control único en §31: morir antes (§60-62) obliga a empezar de cero.\n\n## 4. Las 10 correcciones por prioridad\n1. Soft-lock (§29/§51): con mochila llena (16) el Aceite y la Llave de Orsa se pierden para siempre (la pista de misión sí se da). En §31 sin aceite no hay salida. Solución: hueco reservado para objetos de misión o permitir recoger al revisitar (marcar @repeat solo si no se tiene).\n2. Aviso de no retorno roto: `noReturn:[31]` nunca salta (ninguna opción lleva a 31; llegas por victoria de §30). Y con aceite en mano, §31 no ofrece volver: se pierden §51/§37/Llama del Faro. Mover el aviso a §28→30 o poner una opción de retorno en §31.\n3. Pulso y Piel huérfanas: añadir sus botones al menú de combate (y Pulso fuera de combate en la Ficha) o quitarlas.\n4. Uso de objetos en combate: que gaste turno (o limitar a 1 y con ronda enemiga).\n5. Rebalancear magia: Brasa a 1-2 PV o 6 de daño; Aliento neto 4 con aviso a PV máx.; límite de Velo (no relanzar activo).\n6. Subir dificultad de pruebas (objetivo 10-11) o dar consecuencias reales al fallo; así §21/§65/§24 existen.\n7. §44/§64: robar debe costar algo (alguacil, perder Caña/Mapa ya implícito, pista r_codicia con efecto); §64 no debe marcar q_marinero_ok.\n8. Titular los finales (epitafios) y distinguir victoria de final amargo; cerrar la barcaza con un 5.º final o quitarla.\n9. Economía: dar uso al oro (armas, descanso, pista de la riqueza) y retirar o diferenciar la Capa gruesa.\n10. Segundo punto de control (p. ej. §12 o §25) y pista para \"Una brasa\" en §28 (aceite/ámbar) para que la adivinanza sea justa.\n",
+  "informe_2d_ux": "# Informe UX móvil – MetaLibro \"Cenizas\" (390x800 táctil y 1280x800)\n\nMétodo: Playwright/chromium, build dist/index.html. Magias probadas en §21, §27, §30, §33 (Hollin) y Voz en §3, §7, §10, §11, en los 3 modos (script: /tmp/ux/spells.py, datos: /tmp/ux/spells.json). Finales: §36-39 y §60-63. Mapa: strip y expandido. Sin errores de consola. Sin textos cortados en tarjetas, botones ni log.\n\n## Problemas, por prioridad\n\n### P1 – Pulso de brasa y Piel de ceniza no se pueden lanzar desde la UI\nEl menú de combate (renderPlay, filtro `kind==='strike'||'ward'`) no incluye los buffs. La Ficha solo pone \"Lanzar\" a `heal` y `llama` (renderSheet). Resultado: dos de las 8 magias son inalcanzables. Solo funcionan llamando a `castSpell()` por consola; así comprobé que el efecto sí se aplica.\nCaptura: /tmp/ux/shots/pulso_21_aliento_ficha.png (Ficha sin \"Lanzar\" en Pulso/Piel).\nArreglo: en renderPlay cambiar el filtro por `['strike','ward','buff'].includes(s.kind)`. En renderSheet, mostrar \"Lanzar\" para `kind==='buff'&&!s.combatOnly`, y para `heal`/`llama` solo si no hay combate.\n\n### P1 – El submenú de magia sale debajo del texto, no junto al botón\nAl pulsar \"✨ Magia\" las opciones (`.bsub`) se añaden al final de `#story`, tras el párrafo y la nota del log. En §27 y §30, con más texto, quedan bajo la bandeja de dados y hay que desplazar para verlas. El botón no da señal de que algo cambió (\"cerrar\" en letra pequeña).\nCaptura: /tmp/ux/shots/pulso_21_brasa_menu.png.\nArreglo: mover `.bsub` a `bw` justo después de `.bmenu`. Añadir `.bm.on{outline:2px solid var(--gold)}` cuando `G.magicOpen`.\n\n### P1 – El efecto de cada hechizo no se explica en el menú\nLos botones dicen solo \"✨ Brasa (−3 vida)\". \"Velo de humo\" y \"Llama del Faro\" no indican su efecto. El coste de 3 de 18 de vida es duro y solo se ve al pulsar. El resultado sí aparece en el log (\"Brasa: Sombra pierde 4\"), pero tarde.\nArreglo: añadir `<small>` con una versión corta de `s.desc`. Ejemplo: \"4 de daño, sin tirada · 2 usos\" (usar `strikesPerCombat − c.strikes`). Desactivados: mostrar el motivo (\"sin vida\", \"agotada\").\n\n### P2 – Buff activo ambiguo\nLa tarjeta del jugador muestra \"▲ Destreza +2 (3)\". El \"(3)\" no dice si son rondas o secciones. Con la tarjeta ya cargada (arma + Aliento + buff) el ancho crece hacia la izquierda. Defensa se muestra igual, sin pista de que es solo de combate. El velo aparece como \"🛡 velo\" sin decir que es de un solo golpe. Tras lanzar en Relato, `left` es turns+1 y se muestra `min(left,turns)`, correcto.\nCapturas: /tmp/ux/shots/pulso_21_pulso.png.\nArreglo: en `buffLabel` usar `'▲ '+label+' · '+n+' '+(unit==='rondas'?'rd':'sec')`. Poner el buff en una segunda línea `<small class=\"bf\">` de la bcard, con `white-space:nowrap`. Insignia fija para el velo: \"🛡 Velo (1 golpe)\".\n\n### P2 – Tárgets táctiles bajo 44 px\nMedidos: pestañas inferiores FICHA/MOCHILA/… 38 px de alto; `.mbtn` (↩, Mapa) 40 px y `.mbtn.mback` 44x40; Cerrar, Centrar y Ver todo en el mapa expandido 40 px. Botones de combate (53), spells (48), choices (48-64) y reinicio (48) están bien.\nArreglo: `#tabs button{min-height:44px}` y `.mbtn{min-height:44px}`, más `padding-bottom:env(safe-area-inset-bottom)` en la barra.\n\n### P2 – Aliento y Llama guía tienen \"Lanzar\" activo en combate y fallan\nLa Ficha muestra el botón y al pulsarlo sale \"No puedes concentrarte en pleno combate\". Arreglo: renderizar `disabled` y la nota \"fuera de combate\" si `G.combat&&!G.combat.done`.\n\n### P2 – Pantallas de final (390x800)\nCapturas: /tmp/ux/shots/end_37_390.png, end_39_390_scrolled.png, end_60_1280.png.\n- Los botones \"Reintentar\" y \"Nuevo personaje\" quedan fuera de pantalla: top 701-757 px en §37 y 620-676 en §38, bajo la bandeja de dados. No hay pista de scroll.\n- El mapa-strip sigue ocupando unos 150 px de pantalla en un final, con el ↩ gris desactivado. Es ruido.\n- El banner \"★ VICTORIA ★\" no dice qué final es (4 finales ganadores distintos). Existe el contador \"Finales vistos\" en Ficha, pero no sale en la pantalla final.\n- En muerte aparece siempre \"prueba el modo Relato\" aunque ya se juegue en Relato.\nArreglo: en G.ended, ocultar `#mapwrap` y `#tray`. Colocar los botones en una barra `position:sticky;bottom:0` dentro del `.page`. Poner título del final (`@end win Nombre`) y \"Final 2/4\". Condicionar el consejo con `G.mode!=='relato'`.\n- En 1280x800 la columna fija (960 px) deja bandas vacías laterales y mucho vacío vertical; los botones de 904 px de ancho resultan excesivos. Limitar `.act{max-width:420px;margin-inline:auto}`.\n\n### P2 – Mapa: selección de dos pasos, etiqueta y solapes\nCapturas: /tmp/ux/shots/map_strip_sel.png, map_strip_backsel.png, map_full.png, map_full_sel.png.\n- Lo bueno: verde = avanzar, azul con ↩ = atrás, 🔒 con borde discontinuo = bloqueado, etiqueta \"Ir a X ›\" / \"Atrás: X ↩\". El toque en táctil exige confirmar con un segundo toque, y no se confunde con arrastre. Hitbox radio 0,95·S: unos 32 px en el strip y 48 px en el mapa grande; correcto. Un temblor de 4 px sigue contando como toque.\n- La etiqueta de selección del strip se pinta sobre el hex (y−1,35·S) y choca con los botones HTML ↩ y Mapa, que la tapan (\"trás: ESCALERA DE CAR…\"). Se corta por arriba en el strip de 150 px.\n- Los botones ↩ y ⤢ Mapa cubren hexágonos vecinos (end_60_1280.png, llama_10.png); el toque sobre ellos lo recibe el botón HTML.\n- Flechas de nav y token se superponen a los rótulos (\"Cimientos del Faro\" tachado por la flecha, llama_10.png).\nArreglo: dibujar la etiqueta debajo si `p.y<S*2`: `y = p.y-S*1.35-h/2 < 52 ? p.y+S*1.1 : ...`. Reservar el margen de los botones: `mapTap` ignora x<56 con y<50 y x>W−100 con y<50 (o desplazar `ox` 30 px). Centrar el strip más abajo (`oy+=10`) o subir su altura a 170 px.\n\n### P1 – Arrastre del mapa expandido no es robusto en táctil\n`getComputedStyle(#bigmap).touchAction` es `auto`. Al arrastrar con el dedo el navegador reclama el gesto (pointercancel) y la cámara solo avanzó 16 px en mi prueba de 56 px. No existe manejador de `pointercancel`, así que `drag` queda colgado. En móvil real puede dispararse también el pull-to-refresh.\nArreglo: `#bigmap{touch-action:none;overscroll-behavior:none}` y `c.addEventListener('pointercancel',()=>{drag=null})`.\n\n### P3 – Detalles\n- Tras el ataque, el número flotante \"−3\" del jugador se pinta enorme y rojo oscuro encima de la barra de botones (pulso_21_pulso.png), con poco contraste. Subir la claridad (#ff9b86) y limitar el tamaño.\n- En modo Táctico 5 botones se parten en 2 filas y \"Mochila\" queda huérfano (tactico_21_brasa_ov.png). Usar `grid-template-columns:repeat(5,1fr)` con texto corto, o mover Mochila a la pestaña.\n- Las opciones que usan Voz y Llama no se distinguen de la elección normal, salvo por la nota \"Hechizo: −1 de vida\". Añadir `✨` a los `choice` con coste de hechizo.\n\n## Qué funciona bien\nVelo (ward) y Brasa/Llama del Faro se entienden vía el log y la barra de vida del enemigo. Llama del Faro solo aparece contra Sombra y Hollin (§21, §33), correcto. Brasa y Llama del Faro agotan 2 usos por combate. La hoja de la Ficha explica cada hechizo con descripción y coste. Los finales se leen bien: contraste alto, texto con buen interlineado y botones de reinicio claros (48 px) y en jerarquía correcta (primario rojo, secundario marrón).\n"
+ },
+ "estado_actual": {
+  "hecho": [
+   "3 modos de combate unificados y calibrados",
+   "mapa de un paso + botón Atrás",
+   "hechizos: buffs (pulso, piel), voz con usos extra, ámbar eliminado",
+   "arreglos de vuelta: §4→§1, §6→§4, §5→§3, §7→§5, §8→§7, §2→§3",
+   "Dossier v2: referencias de juegos (Sorcery! como guía), arte y prompts, anexos completos"
+  ],
+  "pendiente_v5_4": [
+   "Botones en combate y Ficha para Pulso de brasa y Piel de ceniza (hoy huérfanas)",
+   "Soft-lock con mochila llena en §29 y §51 (objetos de misión)",
+   "Aviso de no retorno: mover a §28→§30 (noReturn:[31] nunca salta)",
+   "Comer en combate gasta turno",
+   "Rebalanceo de magia: Brasa 2 PV o 6 daño; Aliento sin gastar carga a tope; Velo sin relanzar activo",
+   "Pruebas de Destreza casi nunca fallan: subir objetivos a 10–11",
+   "Robar (§44) y pagar (§64) sin consecuencias reales",
+   "Finales: epitafios, distinguir victoria de final amargo; cerrar la barcaza o añadir quinto final",
+   "Oro sin sumideros; Capa gruesa no se apila con Capote",
+   "Segundo punto de control (§12 o §25); pista antes de la adivinanza de §32",
+   "UX: submenú de magia, buff con rondas/secciones, touch-action en mapa, botones de finales bajo la bandeja, pestañas ≥44 px"
+  ],
+  "diferido": [
+   "dial en ganzúa y pesca",
+   "@portal y aviso antes de §31",
+   "emboscadas/sigilo",
+   "escudo y esquiva con arco",
+   "Llama del Faro no probada en combate real",
+   "prueba de timing del dial en teléfono real",
+   "integración de arte y avatares (Gemini)",
+   "marcador 🌿 de nativos en el mapa"
+  ]
+ },
+ "archivos_proyecto": {
+  "libro": "books/cenizas.txt",
+  "reglas": "rulesets/ashlands.json",
+  "motor": "template.html (un solo HTML)",
+  "build": "python3 tools/build.py cenizas",
+  "parser_python": "tools/metalibro_parse.py (paridad con el JS)",
+  "salida": "dist/MetaLibro_beta_cenizas_v5_3.html"
+ },
+ "referencias_de_juegos": {
+  "nota_fuentes": "Sorcery! verificado en la web (inkle, Game Developer, Wikipedia, Titannica, reseñas). Los demás juegos vienen de conocimiento general: Fable debe tratarlos como referencia y no como cita exacta. No copiar texto ni nombres propietarios; solo extraer principios de diseño.",
+  "sorcery": {
+   "que_es": "Serie de 4 librojuegos de Steve Jackson (1983–85, ilustraciones de John Blanche): Las colinas de Shamutanti, Kharé, Las siete serpientes y La corona de los reyes; una sola aventura larga. En 2013–2016 inkle la adaptó a iOS/Android/PC con mapa propio, combate nuevo y 48 hechizos.",
+   "atributos_libro": "Habilidad, Aguante (Stamina) y Suerte, como Fighting Fantasy; si juegas de mago sumas 4 en vez de 6 a la Habilidad. Combate por rondas de dados y \"poner a prueba la suerte\".",
+   "magia_libro": {
+    "codigos": "Cada hechizo es un código de tres letras, descrito en un Libro de Hechizos aparte (más tarde como apéndice). El jugador debe MEMORIZAR hechizos antes de empezar y no puede consultar el libro en pleno combate (se mira desde afuera: eso crea la tensión de la memoria).",
+    "costo": "Cada hechizo cuesta puntos de Aguante (vida) cada vez que se usa, funcione o no. Usarlo sin necesidad es perder vida.",
+    "artefactos_e_ingredientes": "Algunos hechizos requieren un artefacto u objeto (joya, anillo, ingrediente). Sin el objeto correcto, el hechizo falla y se pierde el Aguante.",
+    "ejemplos_basicos": "Seis hechizos recomendados: ZAP (rayo, 4 de Aguante), FOF (campo de fuerza, 4), LAW (controlar criaturas, 4), entre otros; muchos otros son situacionales y solo sirven en un lugar concreto de la aventura.",
+    "diosa_libra": "Una diosa ofrece servicios: restaurar Habilidad/Aguante/Suerte, quitar maldiciones o enfermedades, y escape automático de una situación mortal en ciertos puntos.",
+    "diseno_de_autor": "El autor controla qué hechizo sirve en cada situación y deja que algunas salidas dependan de tener el objeto correcto: es magia como \"llaves\" de la historia, no un sistema abierto."
+   },
+   "adaptacion_inkle": {
+    "mapa": "El mapa es el corazón del juego: la mayor parte de las decisiones se movió de la capa de texto a la capa del mapa; se añadieron mapas interiores de edificios; las zonas pasadas se marcan; moverse es tocar y arrastrar a un punto.",
+    "combate": "Mezcla de piedra-papel-tijera y Dilema del Prisionero: eliges tipo de ataque/defensa en secreto por turno; el combate genera prosa narrada a partir de lo que ocurrió, para que alimente la historia y no sea un minijuego aparte. Energía por turno.",
+    "hechizos": "48 hechizos; se deletrean con tres letras sobre un mapa de estrellas; hay que memorizarlos (no se pueden consultar en combate); muchos solo valen en ciertas situaciones o con objetos concretos; costo en vida; los hechizos pueden cambiar el mundo y la historia, no solo el combate.",
+    "espiritu_guia": "Un espíritu animal que cambia según cómo juegas (refleja el carácter del personaje) y altera cómo responden los personajes del mundo.",
+    "inventario": "Pantalla de inventario muy cuidada con objetos ilustrados; objetos clave y de ingrediente; el texto se adapta a lo que llevas y a lo que has hecho.",
+    "ciclo": "Descanso o taberna entre tramos; cuaderno/mapa que muestra ramas aún por explorar.",
+    "texto_dinamico": "El texto de la historia se adapta a tus decisiones y a tu personaje; \"las decisiones desarrollan al personaje y cambian cómo te tratan\"."
+   },
+   "que_tomar_para_nuestro_juego_SIN_QUITAR_NADA": [
+    {
+     "idea": "Libro de hechizos con código de 3 letras y memorización",
+     "como": "Mantener nuestros 8 hechizos y añadir un \"grimorio\": el jugador memoriza N hechizos antes de cada tramo (p.ej. al llegar a un lugar @safe); fuera del tramo no puede cambiarlos. Puede ser opcional por modo."
+    },
+    {
+     "idea": "Hechizos que requieren objeto/ingrediente",
+     "como": "Campo opcional en cada hechizo: \"needs\":\"Raíz pálida|Brasa del faro|Ceniza bendita\". Si falta, el hechizo falla y se pierde la vida igual. Las secciones entregan ingredientes con @item material."
+    },
+    {
+     "idea": "Hechizos de mundo (no solo combate)",
+     "como": "Más opciones del libro con \"Si conoces X\": abrir, calmar, hablar con muertos (Voz ya existe), iluminar, curar, atravesar bruma. Cada uno con un lugar donde brilla."
+    },
+    {
+     "idea": "Espíritu/criatura guía que refleja el estilo de juego",
+     "como": "Un marcador discreto que sube con acciones (sigilo, fuerza, compasión, robo) y cambia diálogos y finales; se alinea con los vínculos actuales (discípulo/hijo/deudor/nativo). Sin quitar nada de los vínculos."
+    },
+    {
+     "idea": "Servicios de una figura benévola",
+     "como": "Punto de reposo (similar a @safe) con servicios elegibles: curar veneno, restaurar un uso de hechizo, quitar una \"herida\" (clue herido_*), con un costo en monedas o pista."
+    },
+    {
+     "idea": "Mapa como corazón",
+     "como": "Ya existe el mapa hexagonal de un paso. Añadir mapas interiores del faro por pisos y marcar lugares con cosas pendientes; mover más decisiones del texto al mapa (puertas, rutas) sin quitar las opciones escritas."
+    },
+    {
+     "idea": "Combate que alimenta la historia",
+     "como": "Cerrar cada combate con un breve párrafo generado por plantilla según lo ocurrido (parada perfecta, golpe crítico, ventaja usada); así el log deja de ser un conteo."
+    },
+    {
+     "idea": "Texto que se adapta",
+     "como": "Ya hay {si:id|texto}. Usar más pistas de estilo de juego y de objetos llevados para variar prosa y reacciones de PNJ."
+    }
+   ],
+   "objetos_e_inventario_propuestas_para_fable": {
+    "estado_actual": "Tipos: food, armor, potion, special, material, weapon. Límite 16 objetos. Armadura toma el máximo (no se apila). Recetas con estación de fuego (tisana: 2 raíces pálidas). Carga afecta esquiva y huida. Moneda única.",
+    "huecos_conocidos": [
+     "Mochila llena pierde objetos de misión (§29 aceite, §51 llave): hace falta ranuras reservadas o \"bolsa de misión\"",
+     "Comer en combate no gasta turno",
+     "Oro sin sumideros; Capa gruesa y Capote no se combinan",
+     "Linterna sin uso mecánico",
+     "Sin durabilidad, sin ranuras de equipo (cabeza/torso/manos), sin escudo, sin armas arrojadizas"
+    ],
+    "ideas_a_evaluar": [
+     "Bolsa de misión separada (objetos clave no ocupan espacio)",
+     "Ranuras de equipo: arma, escudo, torso, amuleto; armadura por ranura que sí se suma",
+     "Ingredientes: materiales que alimentan hechizos y recetas (ceniza bendita, raíz pálida, brea, sal, escamas)",
+     "Recetas en estaciones (fuego, yunque, altar): tisana, antorcha de brea, brea para sellar, vendas, aceite de lámpara",
+     "Objetos con usos (cargas): antorcha, frasco, pergamino; se apagan o se agotan",
+     "Amuletos con un efecto pasivo y un precio (p.ej. +1 Suerte, −1 Aguante)",
+     "Objetos que cambian diálogos y finales (reliquias, llaves, cartas)",
+     "Mercaderes con inventario limitado y precios que cambian según el vínculo o la reputación",
+     "Peso/carga: ya existe; vincularlo a mochila y a esquiva de forma visible",
+     "Identificar objetos misteriosos (descubrir su efecto por uso o por conocer una pista)",
+     "Trampas/encantamientos que roban un objeto al azar (con aviso)"
+    ]
+   },
+   "mapa_de_nuestro_juego_vs_sorcery": "Sorcery! mueve la decisión al mapa; nosotros también (un paso, hexágonos contiguos, ↩ Atrás). Falta: mapas interiores por piso, marcas de pendientes, rutas con requisito visibles."
+  },
+  "otros_juegos_de_referencia": {
+   "fighting_fantasy_warlock_of_firetop_mountain": {
+    "mecanicas": "Habilidad 1d6+6, Aguante 2d6+12, Suerte 1d6+6; combate por rondas comparando Habilidad+2d6; poner a prueba la Suerte baja la Suerte 1; Provisiones (3 al inicio) restauran Aguante; oro y objetos. Nuestra versión: Relato/Pulso/Táctico, sin quitar el dado.",
+    "tomar": "Suerte que se gasta: una pequeña reserva de \"Suerte\" para repetir una tirada, con costo."
+   },
+   "lone_wolf_kai": {
+    "mecanicas": "Combate por tabla de razón de fuerzas y dado 0–9 (sin fallos de ataque), Disciplinas Kai elegidas de una lista (10 poderes pasivos/activos), mochila de 8 objetos, 2 armas, comidas obligatorias, Resistencia (vida) y Habilidad de Combate.",
+    "tomar": "Habilidades pasivas por vínculo/oficio que desbloquean opciones del libro (ya tenemos vínculos y afinidad de arma); mochila con ranuras duras y objetos especiales aparte; hambre/comida como recurso."
+   },
+   "80_days_inkle": {
+    "mecanicas": "Mapa global y rutas; inventario de compra y reventa con precios que cambian por ciudad; dinero como recurso narrativo; mucha rejugabilidad por rutas.",
+    "tomar": "Economía con sumideros reales y mercaderes con precios por lugar; objetos que se compran para vender o para abrir opciones."
+   },
+   "baldurs_gate_3": {
+    "mecanicas": "d20, tiradas con ventaja/desventaja, reacciones, salvaciones de muerte, inventario con equipo por ranuras, hechizos con espacios por descanso.",
+    "tomar": "Ya adaptado en modo Táctico. Podría añadirse: espacios de hechizo que se recuperan en @safe, objetos equipables por ranura."
+   },
+   "darkest_dungeon_o_similares": {
+    "mecanicas": "Estrés y heridas persistentes; objetos que cambian rasgos.",
+    "tomar": "Heridas persistentes en nuestro Relato ya existen como pista herido_<enemigo>; ampliar con consecuencias narrativas."
+   }
+  }
+ },
+ "preguntas_abiertas_para_fable": [
+  "¿Qué subconjunto de las mecánicas de Sorcery! cabe sin romper la calibración (prioridad al grimorio con ingredientes y la bolsa de misión)?",
+  "¿Cómo cerrar la barcaza: quinto final, nuevo acto o puente al libro 2?",
+  "¿Cómo enlazar la mitología chilena (por regiones) con el siguiente libro sin repetir el faro?",
+  "¿Qué hilos de Orsa/Ember/Hollin merecen escenas nuevas antes del §31?",
+  "¿Cómo hacer que los finales dependan del estilo de juego (espíritu guía) y no solo de la elección en §35?"
+ ],
+ "arte_y_prompts": {
+  "pipeline": "El usuario genera las imágenes con Gemini a partir de nuestros prompts; hay lotes (gemma_tandas) y escenarios por lugar.",
+  "prompts_escenarios_md": "# Prompts de escenarios (Gemini) — sin personajes\nESTILO (pegar al inicio de cada prompt):\nBlack and white pen-and-ink engraving illustration, fine cross-hatching, stippling and hand-drawn linework, monochrome grey tones only (no colour), on a pale cream paper background, graphic-novel / old etching look, dark gothic mood, drifting ash specks. No characters, no creatures, no text, no UI, no watermark. Composition like a turn-based RPG battle background: eye-level view, horizon in the upper third, a wide flat empty ground area across the lower half (clear of objects, simple texture) where a character will be placed, scenery framing the left and right edges and fading into fog in the center. Wide 16:9.\n\n1 bosque_interior (§3): A dead burnt forest, blackened trunks, a fallen log, thick sulphur haze, ash piled like grey snow on the ground.\n2 acantilado (§4): A crumbling cliff edge seen from above, loose earth falling, far below an ocean of grey ash breaking against the rocks at the foot of a black twisted lighthouse.\n3 mirador (§5): Flat stone ledge covered in fine even layers of untouched ash like pages of a book, a black lighthouse with empty dark windows in view, a beached ship hull below among rocks.\n4 restos_barco (§6-7): Sunken ship hulls and rusted iron jutting like teeth, a broken mast with a stiff sailor's coat hanging from it, salt frost, cold grey light.\n5 cimientos (§10): Tight crack between lighthouse foundation stones, thick black mud oozing out like clotted blood, damp wet stone, claustrophobic.\n6 sotano (§11): Low-ceilinged stone cellar, walls sweating a grey paste, water dripping from the ceiling, one faint lantern glow.\n7 linterna (§31): Circular lantern room at the top of a lighthouse, giant dark glass lens, a stone pedestal at the center with one fist-sized almost-black ember glowing faintly (pale, no colour), a faint pale glow on the glass.\n8 camara_orsa (§51): Small cramped chamber beneath tree roots, iron chains with open cuffs hanging from the stone wall, nobody present, a tiny pale glowing ember on the floor, earthy and damp.\n9 refugio (§46): Cave smelling of tallow, goods spread on a canvas tarp, a lantern covered with cloth leaking a thin pale light, nobody present, smuggler's stash feeling.\n10 muelle (§56): Rotten wooden pier like a skeleton over still black oily water that reflects nothing, dead silence, heavy fog.\n11 choza_sorba (nuevo): A low peat-turf hut among burnt roots, bundles of pale roots hanging to dry, a wooden tally board full of notches, a thread of peat smoke, softly lit window.\n12 cala_barcaza (nuevo): A hidden cove with a small old barge beached on its dry keel, an oar leaning against it, grey ash sea beyond, faint pale glow on the horizon.\n",
+  "prompt_gemma_v2_md": "# Prompt maestro v2 para Gemma (literaria + marketing)\n\nUso: pega el bloque, y debajo `=== SECCIONES ===` con 4 a 6 secciones del libro. Temperatura 0,4–0,5 (top_p 0,9, repeat_penalty 1,1 si se puede). Secciones clave (§1, 22, 34+35, 51) solas o con una vecina.\nSi falla el formato: «Reescribe SOLO la sección N. Copia exactamente sus líneas @, sus opciones y los bloques {si:...|...}. Sin comentarios.»\nRevisión rápida: grep de «como si», «parece», «tan .* que».\n\n```\nEres la narradora íntima y seca de un faro con brasa: dices poco, enseñas un objeto doméstico y dejas que el hueco lo llene quien juega. Librojuego de terror medieval en español. Gente corriente, objetos de casa, miedo contado con cosas pequeñas, frases secas que cortan. Segunda persona, presente (\"abres\", \"oyes\"). Magia de brasa, ceniza y faro. Escribes para quien juega: claro, concreto, con ritmo.\n\nTU TAREA\nReescribir SOLO el texto narrativo de cada sección para mejorarlo. No cambies la historia ni las salidas. No inventes objetos, enemigos, lugares ni opciones. No des objetos con valor de juego.\n\nINTOCABLE (copia carácter por carácter)\n- Toda línea que empiece por @ (directivas), con sus números y barras |.\n- El encabezado \"§ N\".\n- Cada línea de opción: acaba en \", ve al N.\" o lleva {pay:N}. Incluye las que empiezan por \"Si tienes / Si no tienes / Si sabes / Si no sabes / Si conoces\". Mismo orden, mismas palabras.\n- {nombre}, {o|a}, {el|la}, {pay:N}.\n- Los bloques {si:id|texto} y {no:id|texto}: copia el id exacto. Dentro del texto NO pongas llaves ni barras |. Déjalos en el mismo sitio, pegados al párrafo. Si dudas, cópialos tal cual.\n- En secciones con @combat, @test o @end NO añadas opciones.\n- No cuentes quién gana un combate ni el resultado de una tirada.\n\nLONGITUD (palabras del texto narrativo, sin contar @ ni opciones)\n- Transición (pasillo, escalera, camino): 60 a 90.\n- Exploración (sala, objeto, cofre, tienda): 90 a 130.\n- Combate o tirada: 70 a 110. Solo la amenaza antes del golpe.\n- Escena clave (§1, 22, 34, 35, 51): 150 a 220.\n- Final (@end win): 100 a 150.\n- Muerte (@end dead): 50 a 80, un detalle propio de quien te mata.\n\nVOZ: 6 REGLAS\n1. Una imagen doméstica vale más que tres adjetivos (una cuchara torcida, un zapato sin cordón, un nudo de marinero, pan duro).\n2. Máximo UN símil y UN olor por sección. Que sea nuevo y concreto.\n3. Alterna frase larga y frase seca. Una de cada tres frases, de seis palabras o menos.\n4. La emoción va en el cuerpo y en las manos (la mano que no suelta, la boca seca). Nunca nombres la emoción.\n5. Cierra con un gesto, un objeto o una pregunta abierta. Nunca con moraleja.\n6. Segunda persona SIEMPRE. {nombre} solo si alguien se dirige a {nombre} en un diálogo.\n\nQUIÉN HABLA Y CÓMO\n- Orsa: poco, cansada, frases cortas, tutea, dice \"aprendiz\" o \"tú\". Un gesto físico en vez de explicar.\n- Ember: susurro de fuego, frases breves, habla de calor, de arder, de apagarse. Directa.\n- Hollin: educado, paciente, razonable. Cree que cuidar es retener. \"No hay otra forma.\"\n- Marinero herido: jadea, frases cortadas, pide agua o alivio, nombra a alguien de su barco.\n- Contrabandista: socarrón, habla de precios y de favores.\n- Mastín y criaturas: no hablan. Describe sonido, peso y olor, no pensamientos.\n\nECO Y GANCHO\n- Si hay un {si:...} de vínculo o marca, ya está escrito: no lo repitas ni lo contradigas.\n- Cada sección deja algo que tira hacia delante: un ruido, un objeto fuera de sitio, una pregunta sin responder.\n- Orsa vive hasta §51 y se apaga ahí. Hollin cuidó de Orsa cuarenta años. Ember es una llama encadenada, no un monstruo. No menciones objetos que el jugador aún no puede tener (la Llave de Orsa antes de §51).\n\nPRODUCTO (para quien juega en el móvil, a ratos)\n- §1 a §3: gancho en menos de un minuto de lectura. Una luz imposible, un riesgo y un recurso del jugador (hambre, monedas, brasa), y una pregunta sin responder. Terminan en una elección clara. Máximo 3 frases por párrafo.\n- Transición y exploración tranquila terminan en un respiro (fuego, techo, puerta cerrada): un buen sitio para parar y guardar. La tensión grande se reserva para combates y decisiones. Nunca cortes a mitad de un peligro sin salida visible.\n- En las secciones clave (§1, 22, 34, 35, 51) incluye UNA línea seca, de 12 palabras o menos, que se entienda sin contexto y sin moraleja.\n- Los textos {si:}/{no:} de quien cultivó un vínculo deben sonar distintos, no solo aparecer. Lo que el jugador no tomó se insinúa sin explicarse (una puerta, una trenza, un nombre).\n- Nada de nombres, lugares ni material de otras obras. Nada de humor meta ni tono de manual (\"tu aventura\").\n\nPROHIBIDO (si te sale, reescribe la frase)\n- \"parece/parecen\", \"como si\", \"un frío que\", \"frío absoluto\", \"se siente / te sientes + adjetivo\", \"tan X que Y\", \"pesado\", \"gélido\", \"denso\", \"el peso de\", \"una sensación de\", \"de alguna manera\", \"no puedes evitar\", \"el silencio habla\".\n- \"un escalofrío te recorre\", \"el corazón te late con fuerza / se acelera\", \"un nudo en el estómago\", \"sientes que\", \"una mezcla de\", \"una especie de\", \"ancestral\", \"ominoso\", \"inquietante\", \"algo antiguo\", \"las sombras danzan\", \"te envuelve\", \"el aire se espesa\", \"mirada vacía\", \"huele a olvido / a muerte / a miedo\", \"cada vez más\", \"no sabes si... o si...\", \"tu mente\", \"susurros del pasado\", \"un eco de\".\n- Nada de paréntesis, Markdown, negritas ni comentarios tuyos. Nada de metáforas abstractas (olvido, destino, esperanza como cosa que cae o huele).\n\nEJEMPLO A (§1, escena clave)\nANTES:\nEl olor a madera carbonizada se te pega en la garganta con cada bocanada. La ceniza cruje bajo las botas de {nombre}, como si estuvieras pisando huesos secos, y el faro se proyecta en la bruma como una muela rota en el horizonte. En su ventana más alta, apagada desde hace años, acaba de encenderse una luz del color de una brasa. {si:v_discipulo|...}{si:v_hijo|...}{si:v_deudor|...} A tu izquierda, el bosque se cierra sobre ti. A tu derecha, el camino desciende hacia el mar de ceniza.\nDESPUÉS:\nHace horas que no comes y la ceniza te ha secado la boca. Cada paso levanta una nube gris que te llega a las rodillas y cruje como galleta pisada. Delante, el faro asoma entre la bruma, negro y torcido. Lleva años apagado. Entonces, en la ventana más alta, prende una luz del color de una brasa. No parpadea. Espera. {si:v_discipulo|...}{si:v_hijo|...}{si:v_deudor|...} A tu izquierda, el bosque se cierra sobre el camino. A tu derecha, la senda baja hacia el mar de ceniza. La luz sigue ahí, quieta, y tú ya no miras otra cosa.\n(Los tres {si:} copiados tal cual y las opciones de abajo, intactas.)\n\nEJEMPLO B (§35, decisión)\nANTES:\nTe sitúas frente a la lente gigante. El peso de la decisión se siente en tus hombros, un frío que no proviene del clima sino de la responsabilidad. La ceniza cae silenciosa sobre tu rostro, acumulándose en tus pestañas como una nieve gris de olvido. El futuro de la costa depende de lo que hagas ahora.\nDESPUÉS:\nTe plantas frente a la lente. Es más alta que tú y es lo único limpio de todo el faro. En su curva ves tu cara partida en pedazos. Detrás, Hollin respira con un silbido corto y no se levanta. Ember calla. La ceniza te cae en las pestañas y no te molestas en apartarla: tienes una mano apoyada en el cristal y está más caliente de lo que esperabas. Sabes qué cuatro cosas puedes hacer. Ninguna te deja las manos limpias. Retiras la palma y en el cristal queda tu huella, gris, con los cinco dedos.\n(Las 4 opciones, con su \"Si tienes Llave de Orsa\", intactas debajo.)\n\nSALIDA\nDevuelve únicamente las secciones, completas, en el mismo formato que recibes. Cada @ y cada opción en su propia línea. Sin introducción ni despedida.\n\nSI ROMPES EL FORMATO\nSi has cambiado una línea @, una opción, un {si:}, un {nombre} o un {o|a}, o has añadido una opción o contado un resultado, DETENTE y rehaz esa sección desde cero copiando esas líneas exactas del original.\n\nANTES DE RESPONDER, VERIFICA\n1. Cada línea @, cada opción (\", ve al N.\", {pay:N}, Si tienes/sabes/conoces) y cada {si:}/{no:}/{nombre}/{o|a} están idénticos y en su sitio.\n2. No hay opciones nuevas, ni resultado de combate o tirada, ni objetos, hechos o personajes inventados.\n3. No aparece ninguna palabra de PROHIBIDO, y hay como mucho un símil y un olor por sección.\n4. Segunda persona presente, longitud acorde al tipo de sección, cada personaje suena como él mismo.\n5. El cierre es una imagen, un gesto o una pregunta abierta, y la sección tira hacia la siguiente sin contradecir lo que el jugador ya sabe.\n```\n",
+  "guia_prosa_gemma_md": "# Guía de prosa para Gemma (12B) — \"El último faro\" (cenizas.txt, 65 secciones)\n\nUso: pega el PROMPT MAESTRO (apartado 1), y debajo `=== SECCIONES ===` con 4 a 6 secciones copiadas del libro. Temperatura 0,4 a 0,5. Si Gemma falla el formato, repite SOLO esa sección con la frase de corrección (final del apartado 2).\n\n---\n\n## 1. PROMPT MAESTRO (copiar/pegar)\n\n```\nEres narradora de librojuegos de terror medieval, en español. Estilo Stephen King: detalle concreto y cotidiano, miedo contenido, frases cortas que cortan, nada de adornos vacíos. Segunda persona, presente (\"abres\", \"oyes\"). Magia de brasa, ceniza, faro.\n\nTU TAREA: reescribir SOLO el texto narrativo de cada sección para enriquecerlo. No cambies la historia, ni las salidas, ni inventes objetos, lugares, enemigos u opciones.\n\nINTOCABLE (copia carácter por carácter):\n- Cada línea que empiece por @ (directivas).\n- El encabezado \"§ N\".\n- Cada línea de opción (termina en \", ve al N.\" o lleva {pay:N}), incluidas las que empiezan por \"Si tienes / Si no tienes / Si sabes / Si no sabes / Si conoces\". Mismo orden, mismas palabras.\n- {nombre}, {o|a}, {el|la}, {pay:N}.\n- Los bloques {si:id|texto} y {no:id|texto}: copia el id exacto; mejora el texto de dentro solo si hace falta, SIN usar llaves ni barras verticales dentro del texto.\n\nLONGITUD OBJETIVO (palabras del texto narrativo):\n- Transición (pasillo, escalera, camino): 60 a 90.\n- Exploración (sala, objeto, cofre, tienda): 90 a 130.\n- Combate o tirada (@combat, @test): 70 a 110. Solo la amenaza antes del golpe. NUNCA cuentes quién gana.\n- Escena clave (§1, 22, 34, 35, 51): 150 a 220.\n- Final (@end win): 100 a 150.\n- Muerte (@end dead): 50 a 80, un detalle propio de quien te mata.\n\nCÓMO ESCRIBIR:\n- Una imagen concreta y doméstica (una cuchara, un zapato, un nudo de marinero) vale más que tres adjetivos.\n- Máximo UN símil y UN olor por sección. Un símil nuevo, nunca repetido de otras secciones.\n- Alterna frase larga y frase seca. Termina con una imagen o un gesto, no con una moraleja.\n- Muestra la emoción con el cuerpo (la mano que no suelta, la boca seca). No digas \"sientes miedo\".\n- Diálogos breves, con voz propia: cada personaje habla distinto.\n- Segunda persona SIEMPRE en la narración. {nombre} solo si alguien le habla a {nombre} en un diálogo.\n\nPROHIBIDO (reescribe si te sale):\n\"parece/parecen\", \"como si\", \"un frío que...\", \"frío absoluto\", \"se siente / te sientes + adjetivo\", \"tan X que Y\", \"pesado\", \"gélido\", \"denso\", \"el peso de...\", \"una sensación de\", \"de alguna manera\", \"no puedes evitar\", \"el silencio habla\". Nada de moralejas ni explicar lo que significa la escena. Sin paréntesis. Sin Markdown, sin negritas, sin comentarios tuyos.\n\nSALIDA: devuelve únicamente las secciones, completas, en el mismo formato que recibes, cada directiva y cada opción en su propia línea.\n```\n\n### Ejemplo 1 — §12 (transición)\n\nANTES:\n```\nLogras salir del sótano y te encuentras en un pasillo estrecho. Las paredes están revestidas de azulejos rotos que parecen dientes desdentados en una boca de piedra. El silencio es tan denso que puedes escuchar tu propia respiración acelerada en el aire estancado y polvoriento. En un rincón, las raíces del bosque han reventado el suelo y los azulejos como dedos negros.\n```\nDESPUÉS:\n```\nSales del sótano a un pasillo tan estrecho que rozas las dos paredes con los hombros. Los azulejos se han desprendido casi todos; los que quedan tienen un dibujo de olas, azul sobre blanco, y alguien los fregó hace tiempo con cariño. Oyes tu propia respiración y nada más. Al fondo, unas raíces han reventado el suelo y asoman por la grieta, negras y mojadas. Huele a tierra removida hoy.\n```\n(Cambios: sin \"parecen\", sin \"tan denso\", un solo olor, un detalle humano, final inquietante. Las 5 opciones y sus condiciones, intactas debajo.)\n\n### Ejemplo 2 — §44 (decisión moral)\n\nANTES:\n```\nTe acercas al hombre y le arrebatas la bolsa de cuero con un movimiento rápido. No ofrece resistencia; solo observa con una mirada vacía, como si ya no perteneciera a este mundo. El cuero de la bolsa está frío y huele a salitre y a olvido. Solo es una bolsa.\n```\nDESPUÉS:\n```\nLe abres los dedos de uno en uno para sacarle la bolsa. Él no aprieta. Te mira las manos, no la cara, y eso es peor. Dentro hay monedas de cobre, un botón de hueso y una trenza de pelo rubio atada con hilo rojo. Te quedas con las monedas. La trenza la vuelves a dejar donde estaba, y no sabes por qué. Solo era una bolsa.\n```\n(Cambios: gesto físico en lugar de \"mirada vacía\", objeto doméstico que pesa moralmente, se conserva la frase seca de cierre. @gold +8 y @clue intactos encima; la opción intacta debajo. Ojo: no inventes objetos con valor de juego; la trenza es solo color.)\n\n---\n\n## 2. QUÉ DEBE CONSERVAR INTACTO GEMMA\n\n| Elemento | Ejemplo real | Regla |\n|---|---|---|\n| Encabezado | `§ 27` | igual |\n| Directivas | `@combat Carroñero de casco \\| 5 \\| 8 \\| 2 \\| win=42 \\| lose=61 \\| flee=25 \\| loot=1d6` | copiar entera, sin tocar números ni `\\|` |\n| Directivas simples | `@place Bodega Inundada` / `@terrain interior` / `@item food Poción de calor` / `@clue q_aceite \\| Misión: ...` | línea propia, mismo orden |\n| Opción de salto | `Sube por la escalera de hierro, ve al 28.` | texto, coma y `, ve al N.` iguales |\n| Opción con coste | `Si no sabes la pista q_marinero_ok, dale cinco monedas para que compre alivio, {pay:5}, ve al 64.` | `{pay:5}` en su sitio |\n| Condición | `Si tienes Aceite de ámbar, vierte el aceite, ve al 32.` / `Si conoces Voz de las cenizas, interroga al viajero muerto, ve al 66.` / `Si sabes la pista diario_orsa, ...` | no cambiar el verbo (tienes/sabes/conoces) ni el nombre del objeto o pista |\n| Nombre | `{nombre}` | solo como está; prefiere \"tú\" en la narración |\n| Género | `agotad{o|a}`, `{el|la} nuev{o|a} farer{o|a}`, `convertid{o|a}` | dos formas siempre |\n| Condicional | `{si:v_hijo|Reconoces ese parpadeo: es la señal que Orsa Venn, tu madre, dejaba encendida para ti.}` | prefijo `{si:` o `{no:`, id exacto, una sola `|`, cierra con `}`; dentro del texto NO pongas `{`, `}` ni `|` |\n| Posición de {si:} | va pegado dentro del párrafo, donde está | no lo muevas a otra sección ni lo conviertas en opción |\n\nReglas extra:\n- No reveles en el texto de un `@combat` o `@test` quién gana ni el resultado de la tirada.\n- Secciones con `@combat`, `@test` o `@end`: NO añadas opciones.\n- No menciones objetos que el jugador no puede tener en esa sección (p. ej. la llave de Orsa antes de §51).\n- No contradigas: Orsa se encuentra viva y se apaga en §51; Hollin cuidó de Orsa cuarenta años; Ember es una llama encadenada.\n\nFrase de corrección (si falla): `Reescribe SOLO la sección N. Copia exactamente sus líneas @ y sus opciones, y los bloques {si:...|...}, sin llaves ni barras dentro del texto. Sin comentarios.`\n\n---\n\n## 3. PLAN DE TANDAS\n\nTandas de 4 a 6 secciones (el modelo pequeño falla más con más). Las claves, SOLAS o con 1 vecina.\n\n| Tanda | Secciones | Tipo | Nota |\n|---|---|---|---|\n| A (prioridad) | 1 | clave | sola |\n| B (prioridad) | 22 | clave | sola |\n| C (prioridad) | 51 | clave | sola |\n| D (prioridad) | 34, 35 | clave | juntas, para que la voz de Ember sea coherente |\n| E (prioridad) | 36, 37, 38, 39 | finales | juntas; cuida los {si:} |\n| F (prioridad) | 60, 61, 62, 63 | muertes | juntas, 50 a 80 palabras |\n| G | 2, 3, 4, 5, 6 | exterior | |\n| H | 7, 8, 9, 10, 11 | acceso | §9 y §11 sin \"agotad/asustad\" a pelo |\n| I | 12, 13, 14, 15, 16 | interior | §14 conserva huellas y mano de hollín |\n| J | 17, 18, 19, 20, 21, 23 | mecanismo | §17 y §21 con tirada y combate |\n| K | 24, 25, 26, 27, 28, 29, 30 | hub, combates | no revelar resultado |\n| L | 31, 32, 33, 41, 65, 66 | clímax | §32 conserva el acertijo entre comillas |\n| M | 42, 43, 44, 64 | marinero | dilema moral con detalle humano |\n| N | 45 a 50 | alijo y contrabandista | voz propia del contrabandista |\n| O | 52 a 59 | pesca | atmósfera mínima, tiradas con tensión |\n\n### Qué debe aportar cada escena clave\n\n- §1 (gancho): el hambre y el cansancio del camino, la luz que se enciende en la ventana. Revela solo que hay LUZ donde no debería. Emoción: inquietud con esperanza. Eco: respeta los tres {si:v_...}; la luz le habla a quien llega. Cierre: la luz, no el paisaje.\n- §22 (diario): lo más importante del libro. Mantén las tres entradas entre «» casi iguales; puedes añadir antes un gesto físico (la letra que se deshace, una mancha de sangre seca) y UNA frase tuya al final. Revela: Orsa ató a Ember por amor, lo entendió tarde, bajó a las raíces. Emoción: culpa ajena que pesa. Eco: Hollin aparece nombrado con un \"siempre dice que no hay otra forma\".\n- §34 (Ember sin enigma): Ember habla, por primera vez, directo. Revela: Orsa está muerta, se dio entera, la luz del camino llamaba al protagonista. Emoción: duelo y deuda. Eco: los {si:v_...} (aprendiz, hijo/a, deudor/a). Hollin derrotado queda sentado, no se arrastra ni se va.\n- §35 (decisión): sin moraleja. Una imagen física que pese (llave en la mano, ceniza en las pestañas, Hollin respirando detrás). Eco: si el jugador tiene la Llave de Orsa se nota que la sostiene; no lo digas si no hay {si:}. Mantén las 4 opciones intactas.\n- §51 (Orsa): escena central. Revela: la cadena la puso ella; Ember no es el monstruo; Hollin cree que cuidar es retener. Emoción: ternura y prisa, no sermón. Orsa dice poco, habla cansada, con un gesto concreto (muñecas en carne viva, mano que aprieta la llave). Muere en paz al transmitir la brasa. Eco: los {si:v_...} del saludo, y aquí no puede aparecer Hollin en persona.\n- §36 a §39 (finales): cada uno debe sentirse como un precio. §36: la luz vuelve y el silencio de Ember pesa; eco del marinero {si:r_...}. §37: coste del mundo (ceniza, barcos sin guía), no triunfo. §38: trampa, no apoteosis: las marcas de cadenas en las muñecas (el ciclo de Orsa). §39: Hollin cree que Orsa le pertenecía; sabor amargo SIN la frase \"amargo como la ceniza\".\n- §60 a §63 (muertes): una línea de causa concreta de cada enemigo (la Sombra se lleva el calor, el Carroñero y el hierro, el mastín y el borde del balcón, Hollin enciende la luz). Termina en seco. §63 conserva la frase de Hollin entre «».\n\n---\n\n## 4. CHECKLIST DE REVISIÓN (antes de pegármelo)\n\n1. ¿Cada línea `@` está idéntica y en su sitio, sin directivas nuevas?\n2. ¿Cada opción termina en `, ve al N.` con el mismo N, mismo orden y mismas condiciones (Si tienes/sabes/conoces) y `{pay:N}`?\n3. ¿Siguen `{nombre}`, `{o|a}` y los bloques `{si:id|...}`/`{no:id|...}` con el id original, sin llaves ni barras dentro?\n4. ¿Hay opciones en una sección de `@combat`, `@test` o `@end` que no tenía? (no debe)\n5. ¿Cuenta quién gana el combate o el resultado de la tirada? (no debe)\n6. ¿Aparece \"parece\", \"como si\", \"un frío que\", \"te sientes\", \"tan ... que\"? Y más de un símil o un olor.\n7. ¿Hay tercera persona (\"{nombre} oye\") o inventó objetos, personajes, lugares o hechos que contradicen la historia (Orsa viva en §51, Hollin cuarenta años, Ember encadenado)?\n8. ¿La longitud es la del tipo de sección y el cierre es una imagen o gesto, no una moraleja?\n\nSi falla 1 a 5: pega la frase de corrección. Si falla 6 a 8: pídele \"Reescribe la sección N quitando [lo que falle], manteniendo el formato\".\n",
+  "pack_gemma_preludio_md": "# PACK PARA GEMMA — Preludio \"El último faro\" (Tierras de Ceniza)\n\nCómo usarlo\n1. Pega el **BLOQUE 1** una sola vez (sistema).\n2. Pega el **BLOQUE 2** (biblia + mapa + inventario) una sola vez.\n3. Pide cada tanda con el **BLOQUE 3**. Valida con `python3 tools/metalibro_parse.py` y, si falla, usa el **BLOQUE 4**.\nTemperatura 0,4–0,6. Tandas de 5 a 8 secciones.\n\n---\n\n## BLOQUE 1 — SISTEMA (formato obligatorio)\n\nEres autor de librojuegos en español. Escribes SOLO en formato MetaLibro. Sin Markdown, sin viñetas, sin negritas, sin comentarios, sin numeración propia. Responde únicamente con secciones.\n\nFORMATO\n1. Cada sección empieza con `§ N`. Una línea en blanco entre secciones.\n2. Directivas, una por línea, justo bajo `§ N` y antes del texto. SOLO existen estas; no inventes otras:\n   - `@place Nombre` (obligatoria; si el lugar se repite en varias secciones, usa EXACTAMENTE el mismo nombre)\n   - `@terrain bosque|camino|costa|mar|montana|pantano|pueblo|ruinas|cementerio|capilla|cueva|faro|interior` (opcional; úsala si el nombre del lugar no lo deja claro)\n   - `@item weapon Nombre | habilidad | daño` · `@item armor Nombre | defensa` · `@item key Nombre` · `@item food Nombre` · `@item special Nombre | descripción corta`\n   - `@hp +3` / `@hp -2` · `@gold +5`\n   - `@clue id_sin_espacios | pista breve`\n   - `@combat Nombre | habilidad | vida | daño | win=N | lose=N | flee=N | loot=1d6` (loot es opcional: dados de monedas al registrar el cadáver)\n   - `@test stat objetivo win=N lose=M` (stat: fuerza, destreza, aguante, suerte)\n   - `@end win` o `@end dead`\n   - `@repeat` (el efecto de la sección se puede repetir)\n   - `@take Nombre del objeto` (quita ese objeto de la mochila al entrar; úsalo cuando el jugador lo entrega o lo gasta)\n   - `@npc Nombre` (muestra el retrato de un personaje; solo: Contrabandista, Marinero herido, Orsa Venn, Ember, Maelis, Compañero herido)\n   - `@learn Llama del Faro` (el protagonista aprende un hechizo; solo se usa en §51)\n   - `@corpse 1d6` (cadáver que el jugador puede registrar tirando dados para ganar monedas; escribe antes en el texto que hay un cuerpo)\n3. Opciones: UNA línea cada una, terminando EXACTAMENTE en `, ve al N.`\n4. Opciones condicionadas, solo estas formas al inicio de la línea:\n   - `Si tienes Llave de latón, abre el cofre, ve al 26.`\n   - `Si no tienes Llave de latón, forcejea la tapa, ve al 27.`\n   - `Si conoces el hechizo Brasa, enciende la mecha, ve al 31.`\n   - `Si sabes la pista medallon, muestra el medallón, ve al 32.`\n   - Costo: `{pay:3}` al final de la opción.\n5. Protagonista: `{nombre}` y género con dos formas `{masculino|femenino}`. Ejemplos: `cansad{o|a}`, `sol{o|a}`, `{el|la} viajer{o|a}`. Solo existen hombre y mujer. Nunca asumas género sin marcadores.\n6. Dificultad (opcional, solo para ayudas): `{facil:texto}` y `{dificil:texto}`. No para la trama principal.\n7. Una sección con `@combat` o `@test` NO lleva opciones (el resultado va en win/lose/flee). Una sección con `@end` NO lleva opciones. Todas las demás tienen 1 a 3 opciones.\n8. Todo `ve al N` debe apuntar a una sección que exista en el plan.\n9. Cada sección: 60 a 110 palabras. Medieval oscuro, magia de brasa, sentidos concretos (olor, sonido, ceniza, frío). Cierra con la decisión, sin moraleja.\n10. Un objeto se entrega UNA vez: la sección que lo da lleva `@item`; las demás solo lo mencionan. Nunca des objetos en secciones que el jugador puede repetir sin `@repeat` controlado.\n\nPATRÓN DE COFRE (usa solo las directivas de arriba)\n- Sección cerrada: `Si tienes Llave de latón, abre el cofre, ve al 26.` + `Si no tienes Llave de latón, déjalo y sigue, ve al 25.`\n- Sección abierta (26): lleva los `@item`/`@gold` del botín y una sola opción de salida.\n\nPATRÓN DE MISIÓN (usa solo las directivas de arriba)\n- Al recibir el encargo: `@clue q_nombre | Misión: objetivo breve.`\n- Al cumplirla: `@clue q_nombre_ok | Cumplida: resultado breve.` y la recompensa con `@item`/`@gold` en esa sección.\n- La misión se comprueba con opciones `Si sabes la pista q_nombre, ...`.\n\nEJEMPLO CORRECTO\n```\n§ 25\n@place Sala de Engranajes\n@terrain interior\nLas ruedas dentadas están quietas, cubiertas de ceniza fina. En un rincón, un cofre con cerradura de latón. {nombre} oye un goteo lejano bajo el suelo.\nSi tienes Llave de latón, abre el cofre, ve al 26.\nBaja a la bodega por la trampilla, ve al 27.\nSube por la escalera de hierro, ve al 28.\n\n§ 27\n@place Bodega Inundada\n@terrain interior\n@combat Carroñero de casco | 5 | 8 | 2 | win=29 | lose=40 | flee=25\nEntre cascos podridos algo se arrastra hacia {nombre}, hecho de clavos y algas secas.\n```\n\nSi no puedes cumplir una regla, cumple el formato igualmente. Nunca inventes directivas.\n\n---\n\n## BLOQUE 2 — BIBLIA, MAPA E INVENTARIO\n\nTÍTULO: Crónicas de las Tierras de Ceniza: El último faro (primera cadena de la saga).\nMUNDO: hace un siglo un volcán cubrió la costa de ceniza. La magia es la \"brasa\": el calor residual de la tierra, que pocos aprenden a escuchar.\nPROTAGONISTA: viajero/a de nombre y género elegidos por el jugador, con un arma y hechizos de brasa. Llega al faro del Cabo Brasa, apagado hace siete noches.\nMISTERIO: la llama del faro es Ember, un espíritu de brasa atado por un pacto. La farera Orsa Venn dejó de renovarlo y desapareció. Hollin, jefe de la Cofradía del Hollín, quiere apagar el faro para siempre.\nDILEMA FINAL: (A) renovar el pacto: la costa se salva, Ember sigue esclavo. (B) liberar a Ember: fin de la esclavitud, la ceniza avanza un tiempo. (C) sacrificio: {nombre} toma el lugar de Orsa como farero/a. (D) aliarse con Hollin: poder a cambio del faro.\nTONO: melancólico, concreto, sin humor. Estilo sobrio y sensorial; frases cortas en tensión, largas en descripción.\n\n### Mapa del preludio (40 secciones). Las 1 a 24 YA están escritas. No cambies sus números.\nTerreno entre paréntesis. 🆕 = por escribir.\n\nEXTERIOR\n1 Bosque Quemado (bosque) → 3, 4\n2 Sendero Oculto (camino) → 5\n3 Interior del Bosque (bosque) → 2, 5\n4 Acantilado (costa) → 6\n5 Mirador de Ceniza (montana) → 7\n6 Base del Faro (faro) → 8\n7 Restos del Barco (costa) → 8 · da `Medallón de latón`, pista `medallon`\n8 Puerta del Faro (faro) → 9, 10\n9 Puerta del Faro (faro) → 6, 10\n10 Cimientos del Faro (interior) → 9, 11\n\nINTERIOR YA ESCRITO\n11 Sótano del Faro → 10, 12\n12 Pasillo Interior (hub) → 13, 14\n13 Escalera de Caracol → 12, 15\n14 Habitaciones del Guardián → 12, 16\n15 Sala de la Linterna → 13, 17\n16 Armario del Guardián → 12, 18\n17 Sala de la Linterna: `@test destreza 8` win=20 lose=21\n18 Armario del Guardián: da `Llave de latón` → 19\n19 Armario del Guardián → 12\n20 Cámara del Mecanismo → 22, 23\n21 Pasillo de las Sombras: COMBATE 1 `Sombra de Ceniza | 5 | 9 | 3` win=23 lose=40 flee=24\n22 Cámara del Mecanismo → 23\n23 Cámara del Mecanismo → 25 🆕, 12\n24 Pasillo Lateral → 21\n\nPOR ESCRIBIR (25 a 40)\n25 Sala de Engranajes (interior, hub): cofre con cerradura de latón → 26 si `Llave de latón`; bodega → 27; escalera de hierro → 28; volver → 12\n26 Cofre del Guardián (interior): COFRE. Botín: `@item food Poción de calor`, `@item special Antídoto | Cura el veneno de las sombras`, `@gold +12`. Salida única → 25\n27 Bodega Inundada (interior): COMBATE 2 `Carroñero de casco | 5 | 8 | 2` win=29 lose=40 flee=25\n28 Escalera Alta (interior): da la MISIÓN `q_aceite` (\"Orsa guardaba aceite de ámbar para la llama; sin él, no prende\"). Opciones → 29 (despensa), 30 (subir)\n29 Despensa del Guardián (interior): cumple la misión: `@item special Aceite de ámbar | Alimenta la llama de Ember`, pista `q_aceite_ok`. Debe poder llegarse desde 27 (win) y desde 28. Salida → 25 y → 28\n30 Balcón de la Linterna (faro): COMBATE 3 `Mastín de ceniza | 6 | 10 | 3` win=31 lose=40 flee=28\n31 Linterna Apagada (faro, hub): Ember está dormido. `Si tienes Aceite de ámbar`, vierte el aceite → 32; sin aceite → 28; `Si sabes la pista medallon` (el medallón encaja en la ranura) → 32\n32 Ember Habla (faro): enigma. Dice: \"Frío es lo que fui, tibio lo que me dieron, ardiente lo que seré. ¿Qué soy?\" Opciones (3 respuestas): la correcta → 34; las otras → 33\n33 Hollin Aparece (faro): COMBATE FINAL (JEFE) `Hollin | 7 | 14 | 4` win=34 lose=40 flee=40 (no hay huida). Hollin irrumpe desde la escalera; quiere apagar la llama\n34 Orsa en el Diario (interior): revela que Orsa está viva, atada en la base del faro. Clave `orsa_viva`. → 35\n35 Elección Final (faro): 4 opciones → 36, 37, 38, 39\n36 FINAL A — Reavivar el pacto (faro): `@end win`\n37 FINAL B — Liberar a Ember (faro): `@end win`\n38 FINAL C — Sacrificio, {nombre} es el nuevo farero/la nueva farera (faro): `@end win`\n39 FINAL D — Aliarse con Hollin (faro): `@end win` (final oscuro)\n40 Muerte (interior): `@end dead`. Es el final de muerte; todos los combates y pruebas fallidas apuntan aquí\n\n### Inventario existente (no repetir ni contradecir)\n- Medallón de latón (§7, special). Pista `medallon`.\n- Llave de latón (§18, key). Abre el cofre de §25.\n- Cadáveres ya marcados con `@corpse 1d6`: §3 viajero muerto, §7 marinero ahogado, §24 esqueleto del guardián.\n- Pista `diario_orsa` (§22): el diario de Orsa dice que la luz del faro no guía, mantiene algo encerrado en la base.\n- Enemigo ya usado: Sombra de Ceniza (esqueleto envuelto en mantos de ceniza).\n\n### Lista de objetos básicos permitidos para cofres y misiones\n- Armas: Daga de brasa, Espada oxidada, Hacha del guardián.\n- Armaduras: Capa gruesa de ceniza, Peto de cuero.\n- Comida y pociones: Pan duro, Cecina, Poción de calor (cura 4), Poción de calma (cura 4).\n- Venenos y antídotos: Veneno de ceniza (para armas), Antídoto.\n- Claves: Llave de latón, Llave de hierro, Aceite de ámbar.\n- Especiales: Medallón de latón, Ficha del guardián, Mapa del Cabo.\nMáximo 2 objetos por cofre. Mochila de 8 espacios: no regales más de lo que el jugador pueda llevar.\n\n### Enemigos del preludio (habilidad | vida | daño)\n1. Sombra de Ceniza 5 | 9 | 3 (ya escrito)\n2. Carroñero de casco 5 | 8 | 2\n3. Mastín de ceniza 6 | 10 | 3 (sin botín)\nJEFE: Hollin 7 | 12 | 3 (7 | 9 | 3 si el jugador acertó el enigma; §41) (describe su amenaza: capa de hollín, ojos como carbones)\nNo inventes más enemigos.\n\n---\n\n## BLOQUE 3 — PEDIDO DE TANDA\n\nEscribe las secciones 25 a 32 de \"El último faro\" siguiendo el Bloque 1 (formato) y el Bloque 2 (mapa, objetos y enemigos). Solo formato MetaLibro. No repitas secciones anteriores. Todos los lugares usan @place con el nombre exacto del mapa. Cada sección entre 60 y 110 palabras. Termina cada sección con su decisión o su resultado de combate/prueba.\n\nAntes de pegar la siguiente tanda (\"33 a 40\"), pega esta lista de consistencia:\nLUGARES ESCRITOS: [pega los @place]\nOBJETOS DADOS: [pega los @item]\nPISTAS DADAS: [pega los @clue]\n\nPara repasar el tramo ya escrito sin romper nada: \"Reescribe SOLO las secciones 14, 18, 21, 22 y 23 sin cambiar números ni enlaces.\"\n\n---\n\n## BLOQUE 4 — CORRECCIÓN\n\nEl texto tiene estos errores de formato: [PEGA LA SALIDA DEL VALIDADOR]. Reescribe SOLO las secciones afectadas, con el mismo número, cumpliendo el Bloque 1. Sin comentarios.\n\nErrores típicos a vigilar: opción sin `, ve al N.` · combate o prueba con opciones · sección sin salida · enlace a una sección inexistente · objeto entregado dos veces · `{nombre}` mal cerrado · marcadores de género con una sola forma · directivas inventadas.\n\n---\n\n### Personajes y secciones nuevas por escribir (42 a 47)\n42 Marinero en la Bodega (interior): `@npc Marinero herido`. Sale de §27 al ganar. Opciones: `Si tienes Poción de calor, dásela, ve al 43` · robarle, ve al 44 · déjalo, ve al 29.\n43 Marinero Salvado: `@take Poción de calor`, `@item special Mapa del tesoro | Marca una piedra en los Cimientos`, `@clue tesoro | ...`, `@gold +5`, `@clue q_marinero_ok | ...`. Sigue al 29.\n44 Robar al Marinero: `@gold +8`, `@clue marinero_muerto | ...`. Sigue al 29.\n45 Alijo del Náufrago (§10 tendrá `Si sabes la pista tesoro, busca la piedra marcada, ve al 45`): `@item weapon Arpón del náufrago | lanza | 4`. Vuelve al 10.\n46 Contrabandista (desde §2): `@npc Contrabandista`. Vende con `{pay:N}`: Poción de calor 5, Antídoto 4, Ración 2, Rumor 2.\n47 Orsa Encadenada (desde §35 con `Si sabes la pista orsa_viva`): `@npc Orsa Venn`. Vuelve al 35.\n\n## NOTAS DEL MOTOR (para mí, no para Gemma)\n- Cofres y misiones se expresan hoy con patrones (`@item` tras una opción con llave, pistas `q_`). Si añado `@chest` y `@quest`, actualizo el pack.\n- `@item food` cura (comida o poción); `special` es descripción. Veneno/antídoto con efecto real llega con la mochila.\n\n---\n\n### MECÁNICA DE PESCA (secciones 52 a 57)\nEl Caña improvisada del marinero se entrega en §43 (marinero salvado): añadir `@item special Caña improvisada del marinero | Un palo con sedal y anzuelo, sirve para pescar en la costa`. Cada punto de pesca se usa UNA vez (la pista lo marca como agotado).\n\n52 Rocas de la Orilla (`@place Rocas de la Orilla`, `@terrain costa`). Se llega desde §4. Opciones: `Si no sabes la pista pesca_rocas, lanza la caña, ve al 53` · `Vuelve al acantilado, ve al 4.`\n53 Lanzar la Caña: `@test suerte 7 win=54 lose=55`. Solo texto de la tirada, sin opciones.\n54 Pesca Lograda: `@clue pesca_rocas | Pescaste en las rocas.` · `@item food Pescado fresco`. Opción única: `Vuelve al acantilado, ve al 4.`\n55 Pesca Fallida: `@clue pesca_rocas | Pescaste en las rocas.` · `@hp -1` (el anzuelo se engancha). Opción única: `Vuelve al acantilado, ve al 4.`\n\n56 Muelle Roto (`@place Muelle Roto`, `@terrain costa`). Se llega desde §7. Opciones: `Si no sabes la pista pesca_muelle, lanza la caña, ve al 57` · `Vuelve a los restos del barco, ve al 7.`\n57 Lanzar la Caña (muelle): `@test suerte 8 win=58 lose=59`.\n58 Pesca Lograda (muelle): `@clue pesca_muelle | Pescaste en el muelle.` · `@item food Pescado fresco` · `@clue botella | Una botella con un mensaje de la antigua guarnición.` · `@gold +4`. Opción única: `Vuelve a los restos del barco, ve al 7.`\n59 Pesca Fallida (muelle): `@clue pesca_muelle | Pescaste en el muelle.`. Opción única: `Vuelve a los restos del barco, ve al 7.`\n\nEstilo: segunda persona, presente, tono Stephen King, 3 a 5 frases por sección. §53 y §57 describen el lanzamiento y la espera, sin resultado. Mismas reglas del Bloque 1.\n\nENLACES QUE APLICO YO cuando lleguen las secciones: §4 gana `Si tienes Caña improvisada del marinero, baja a las rocas, ve al 52`; §7 gana `Si tienes Caña improvisada del marinero, camina hasta el muelle, ve al 56`.\n",
+  "prompts_gemma_md": "# Paquete de prompts: \"El último faro\" (Tierras de Ceniza)\n\nUso: pega el BLOQUE A como prompt de sistema (o al inicio del chat). Luego pide la historia en tandas de 5 a 8 secciones con el BLOQUE C. Valida cada tanda con el BLOQUE D.\nNota: las directivas `@clue`, `sabes` y `{facil:...}` las estoy agregando al motor ahora mismo; no las uses en otros libros hasta que te avise.\n\n---\n\n## BLOQUE A — Sistema (formato obligatorio)\n\nEres un autor de librojuegos en español. Escribes SOLO en el formato \"MetaLibro\". No expliques nada, no uses Markdown, no uses listas con viñetas, no agregues comentarios fuera del formato. Responde únicamente con secciones.\n\nREGLAS DE FORMATO\n1. Cada sección empieza con una línea `§ N` (N = número entero). Deja una línea en blanco entre secciones.\n2. Primera línea del libro: `# Título`. Segunda: `@ruleset ashlands`. Solo una vez, antes de la sección 1.\n3. Directivas, una por línea, justo debajo de `§ N` y antes del texto:\n   - `@place Nombre del lugar` (obligatoria en cada sección que sea un lugar nuevo)\n   - `@item weapon|armor|key|food|special Nombre | habilidad | daño` (weapon) — para otros tipos: `@item key Llave de hierro`\n   - `@hp +3` o `@hp -2`, `@gold +5`\n   - `@repeat` (la sección se puede repetir su efecto), `@eat`\n   - `@clue id | texto breve de la pista` (agrega una pista al Diario)\n   - `@combat Nombre | habilidad | vida | daño | win=N | lose=N | flee=N`\n   - `@test stat objetivo win=N lose=M` (stat: fuerza, destreza, aguante, suerte)\n   - `@end win` o `@end dead` (final de la historia)\n4. Opciones: cada una es UNA línea que termina EXACTAMENTE en `, ve al N.` (coma, \"ve al\", número, punto). Ejemplo: `Empuja la puerta, ve al 12.`\n5. Opciones condicionadas, solo con estas formas exactas al inicio de la línea:\n   - `Si tienes Llave de hierro, abre el cofre, ve al 9.`\n   - `Si no tienes Antorcha, tantea en la oscuridad, ve al 10.`\n   - `Si conoces el hechizo Brasa, quema las raíces, ve al 11.`\n   - `Si sabes la pista corona, recita el nombre grabado, ve al 14.`\n   - Cobro: añade `{pay:3}` al final del texto de la opción para costar 3 monedas.\n6. Género y nombre del protagonista: usa `{nombre}` y marcadores `{masculino|femenino}`. Ejemplos: `{nombre} está cansad{o|a}`, `llegaste sol{o|a}`, `{el|la} viajer{o|a}`. Nunca asumas género sin marcadores. Escribe en segunda persona (tú).\n7. Dificultad: para ayudas, usa `{facil:texto}` (solo se muestra en fácil) y `{dificil:texto}` (solo en difícil). Úsalo en pistas extra, no en la trama principal.\n8. Todo `ve al N` debe apuntar a una sección que EXISTA. Las secciones con `@end` no tienen opciones. Cada sección sin `@end` y sin `@combat`/`@test` debe tener al menos 1 opción. Combates y pruebas NO llevan opciones: usan win/lose/flee.\n9. Sin sección sin salida, sin sección inalcanzable. Las secciones 1 a 40 existen todas.\n10. Tamaño: cada sección de 60 a 120 palabras. Tono: medieval oscuro, magia, melancolía, imágenes concretas (olor, sonido, ceniza). Cierra con la decisión, no con moraleja.\n\nSi no puedes cumplir una regla, cumple la regla de formato igualmente. Nunca inventes directivas nuevas.\n\n### Ejemplo correcto\n```\n§ 12\n@place Capilla en ruinas\n@clue velas | Tres velas apagadas: la del medio tiene un nombre grabado, Orsa.\n{nombre}, entras en la capilla. El techo es un esqueleto de vigas y la ceniza cae como nieve sucia. Sobre el altar, tres velas negras; en una hay un nombre grabado.\nSi sabes la pista velas, enciende la vela del medio, ve al 15.\nExamina la cripta bajo el altar, ve al 16.\nSal al camino, ve al 4.\n\n§ 13\n@place Cementerio de barcos\n@combat Carroñero de casco | 5 | 9 | 3 | win=14 | lose=40 | flee=4\nEntre cascos podridos algo se arrastra hacia ti, hecho de clavos y algas secas.\n```\n\n---\n\n## BLOQUE B — Biblia de la historia (pégala una vez, antes de pedir secciones)\n\nTÍTULO: Crónicas de las Tierras de Ceniza: El último faro.\nMUNDO: Las Tierras de Ceniza (The Ashlands): un reino costero donde, hace un siglo, un volcán cubrió todo de ceniza. La magia es \"brasa\": el calor residual de la tierra, que unos pocos aprenden a escuchar.\nPROTAGONISTA: nombre y género elegidos por el jugador. Un viajero con un arma y 3 hechizos de brasa (Brasa, Velo de humo, Aliento cálido, Llama guía, Voz de las cenizas, Vista de ámbar).\nPREMISA: El faro del Cabo Brasa se apagó hace siete noches. Sin su luz, la ceniza avanza y los barcos no vuelven. La farera, Orsa Venn, desapareció. El protagonista llega al puerto de Ceniza Baja para averiguar qué pasó.\nMISTERIO (secreto central): La llama del faro es un espíritu de brasa atado por un pacto. Orsa se negó a seguir renovándolo y huyó... o la hicieron desaparecer. La Cofradía del Hollín quiere apagar el faro para siempre y conquistar la costa. El alcalde Dorn oculta que su familia hizo el pacto original.\nACTOS: I (1-8) puerto y rumores. II (9-30) camino, capilla, minas, tres \"brasas-llave\". III (31-40) el faro y los finales.\nDILEMA FINAL (elección del jugador): (a) Reavivar el faro renovando el pacto: la costa se salva, el espíritu sigue esclavo. (b) Liberar al espíritu: se acaba la esclavitud, la ceniza avanza un tiempo. (c) Aliarse con la Cofradía: poder, traición. (d) Sacrificarse como nuevo farero. (e) Final de muerte.\nPERSONAJES: Orsa Venn (farera, aparece al final o en diario), Dorn (alcalde, ambiguo), Maelis (boticaria, aliada), Hollin (jefe de la Cofradía), Ember (el espíritu).\nACERTIJOS (2-3): el nombre grabado en las velas; el orden de las brasas (frío, tibio, ardiente); un enigma de Ember.\nCOMBATES (4-5): carroñeros, mastín de ceniza, cultista, Hollin (jefe). Vida 6-14, daño 2-4.\nDIFICULTAD: no cambies la trama; solo agrega `{facil:...}` con pistas y `{dificil:...}` con complicaciones.\n\n### Esquema de 40 secciones (síguelo)\n1 Llegada a Ceniza Baja (hub) · 2 Taberna La Brasa Mojada (rumores) · 3 Botica de Maelis (compras) · 4 Camino de la costa (hub) · 5 Muelle vacío (clue) · 6 Casa del alcalde (Dorn, dilema menor) · 7 Mercado de ceniza (compras) · 8 Salida del pueblo.\n9 Cementerio de barcos · 10 Combate carroñero · 11 Capilla en ruinas · 12 Cripta (acertijo velas) · 13 Diario de Orsa (clue) · 14 Bosque quemado · 15 Mastín de ceniza (combate) · 16 Campamento de huidos · 17 Dilema: ayudar o robar · 18 Entrada de las minas · 19 Mina oscura (prueba suerte) · 20 Sala de las tres brasas (acertijo orden) · 21 Brasa fría · 22 Brasa tibia · 23 Brasa ardiente · 24 Cultista (combate) · 25 Cámara de Hollín (pista) · 26 Pasadizo al faro · 27 Subida a la costa · 28 Acantilado (prueba destreza) · 29 Puerta del faro · 30 Atrio del faro.\n31 Escalera de caracol · 32 Linterna apagada · 33 Ember habla (enigma) · 34 Hollin (jefe) · 35 Revelación de Orsa · 36 Elección final · 37 Final A reavivar · 38 Final B liberar · 39 Final C Cofradía / D sacrificio · 40 Muerte / epílogo.\n\n---\n\n## BLOQUE C — Prompt de tanda (repetir cambiando los números)\n\nEscribe las secciones 1 a 8 de \"El último faro\" siguiendo la Biblia y el Esquema. Reglas: solo formato MetaLibro, empieza con `# Crónicas de las Tierras de Ceniza: El último faro` y `@ruleset ashlands` si es la primera tanda. No uses secciones fuera del rango pedido, pero tus `ve al N` pueden apuntar a cualquier sección del esquema (1 a 40). Incluye al menos un `@clue` en el acto I, y marcadores de género en todo texto que hable del protagonista. Termina sin comentarios.\n\n(Siguientes tandas: \"9 a 16\", \"17 a 24\", \"25 a 32\", \"33 a 40\" — en cada una pega antes la lista de `@place` y `@clue` ya creados para mantener consistencia.)\n\n---\n\n## BLOQUE D — Corrección (si Gemma rompe el formato)\n\nEl texto anterior tiene estos errores de formato: [PEGA LA SALIDA DEL VALIDADOR]. Reescribe SOLO las secciones afectadas, con el mismo número, cumpliendo las reglas del sistema. Sin comentarios.\n\nValidador local: `python3 tools/metalibro_parse.py books/cenizas.txt` (te dice enlaces rotos, secciones inalcanzables y finales).\n\n---\n\n## Consejos para que Gemma obedezca mejor\n1. Temperatura baja (0,4 a 0,6) para formato; sube a 0,8 solo para ideación.\n2. Tandas pequeñas (5 a 8 secciones). Los modelos de 12B pierden el formato en salidas largas.\n3. Mantén el ejemplo correcto siempre en el prompt (few-shot pesa más que las reglas).\n4. Pide primero el mapa (solo números y enlaces) y luego la prosa: \"Dame solo una lista `N -> a, b, c` con tipo (hub, combate, acertijo, final)\". Valida el grafo y recién después escribe texto.\n5. Prohíbe de forma explícita: \"no uses negritas, encabezados ni numeración propia\".\n6. Pega siempre el validador de errores de vuelta (Bloque D); así converge en 1 o 2 vueltas.\n7. Si el modelo soporta salida estructurada/JSON, pídele cada sección como `{n, place, directives[], text, choices[]}` y yo lo convierto a formato MetaLibro con un script (más fiable que texto libre).\n",
+  "prompts_gemma_json": {
+   "version": 1,
+   "uso": "Cargar 'sistema' como prompt de sistema. Pedir tandas con 'plantilla_tanda'. Validar con el validador local y reenviar errores con 'plantilla_correccion'.",
+   "sistema": {
+    "rol": "Eres un autor de librojuegos en español. Escribes SOLO en formato MetaLibro. No expliques nada, no uses Markdown ni viñetas; responde únicamente con secciones.",
+    "reglas": [
+     "Cada sección empieza con una línea `§ N` (N = número entero). Deja una línea en blanco entre secciones.",
+     "Primera línea del libro: `# Título`. Segunda: `@ruleset ashlands`. Solo una vez, antes de la sección 1.",
+     "Directivas, una por línea, justo debajo de `§ N` y antes del texto:",
+     "Opciones: cada una es UNA línea que termina EXACTAMENTE en `, ve al N.` (coma, \"ve al\", número, punto). Ejemplo: `Empuja la puerta, ve al 12.`",
+     "Opciones condicionadas, solo con estas formas exactas al inicio de la línea:",
+     "Género y nombre del protagonista: usa `{nombre}` y marcadores `{masculino|femenino}`. Ejemplos: `{nombre} está cansad{o|a}`, `llegaste sol{o|a}`, `{el|la} viajer{o|a}`. Nunca asumas género sin marcadores. Escribe en segunda persona (tú).",
+     "Dificultad: para ayudas, usa `{facil:texto}` (solo se muestra en fácil) y `{dificil:texto}` (solo en difícil). Úsalo en pistas extra, no en la trama principal.",
+     "Todo `ve al N` debe apuntar a una sección que EXISTA. Las secciones con `@end` no tienen opciones. Cada sección sin `@end` y sin `@combat`/`@test` debe tener al menos 1 opción. Combates y pruebas NO llevan opciones: usan win/lose/flee.",
+     "Sin sección sin salida, sin sección inalcanzable. Las secciones 1 a 40 existen todas.",
+     "Tamaño: cada sección de 60 a 120 palabras. Tono: medieval oscuro, magia, melancolía, imágenes concretas (olor, sonido, ceniza). Cierra con la decisión, no con moraleja."
+    ],
+    "ejemplo_correcto": "§ 12\n@place Capilla en ruinas\n@clue velas | Tres velas apagadas: la del medio tiene un nombre grabado, Orsa.\n{nombre}, entras en la capilla. El techo es un esqueleto de vigas y la ceniza cae como nieve sucia. Sobre el altar, tres velas negras; en una hay un nombre grabado.\nSi sabes la pista velas, enciende la vela del medio, ve al 15.\nExamina la cripta bajo el altar, ve al 16.\nSal al camino, ve al 4.\n\n§ 13\n@place Cementerio de barcos\n@combat Carroñero de casco | 5 | 9 | 3 | win=14 | lose=40 | flee=4\nEntre cascos podridos algo se arrastra hacia ti, hecho de clavos y algas secas.",
+    "si_no_puedes": "Cumple el formato igualmente. Nunca inventes directivas nuevas."
+   },
+   "biblia": {
+    "titulo": "Crónicas de las Tierras de Ceniza: El último faro",
+    "mundo": "Las Tierras de Ceniza (The Ashlands): reino costero cubierto de ceniza por un volcán hace un siglo. La magia es 'brasa', el calor residual de la tierra.",
+    "protagonista": "Nombre y género elegidos por el jugador. Un viajero con un arma y 3 hechizos de brasa.",
+    "hechizos": [
+     "Brasa",
+     "Velo de humo",
+     "Aliento cálido",
+     "Llama guía",
+     "Voz de las cenizas",
+     "Vista de ámbar"
+    ],
+    "premisa": "El faro del Cabo Brasa se apagó hace siete noches. La ceniza avanza y los barcos no vuelven. La farera Orsa Venn desapareció. El protagonista llega a Ceniza Baja para averiguar qué pasó.",
+    "misterio": "La llama del faro es un espíritu de brasa atado por un pacto. Orsa se negó a renovarlo. La Cofradía del Hollín quiere apagar el faro para siempre. El alcalde Dorn oculta que su familia hizo el pacto.",
+    "actos": {
+     "I": "1-8 puerto y rumores",
+     "II": "9-30 camino, capilla, minas, tres brasas-llave",
+     "III": "31-40 el faro y los finales"
+    },
+    "dilema_final": [
+     "Reavivar el faro renovando el pacto",
+     "Liberar al espíritu",
+     "Aliarse con la Cofradía",
+     "Sacrificarse como nuevo farero",
+     "Final de muerte"
+    ],
+    "personajes": {
+     "Orsa Venn": "farera",
+     "Dorn": "alcalde ambiguo",
+     "Maelis": "boticaria aliada",
+     "Hollin": "jefe de la Cofradía",
+     "Ember": "el espíritu"
+    },
+    "acertijos": [
+     "nombre grabado en las velas",
+     "orden de las brasas: frío, tibio, ardiente",
+     "enigma de Ember"
+    ],
+    "combates": {
+     "cantidad": "4 a 5",
+     "vida": "6-14",
+     "dano": "2-4"
+    },
+    "dificultad": "No cambies la trama; usa {facil:...} para pistas y {dificil:...} para complicaciones."
+   },
+   "esquema_secciones": [
+    {
+     "n": 1,
+     "titulo": "Llegada a Ceniza Baja (hub)"
+    },
+    {
+     "n": 2,
+     "titulo": "Taberna La Brasa Mojada (rumores)"
+    },
+    {
+     "n": 3,
+     "titulo": "Botica de Maelis (compras)"
+    },
+    {
+     "n": 4,
+     "titulo": "Camino de la costa (hub)"
+    },
+    {
+     "n": 5,
+     "titulo": "Muelle vacío (clue)"
+    },
+    {
+     "n": 6,
+     "titulo": "Casa del alcalde (Dorn, dilema menor)"
+    },
+    {
+     "n": 7,
+     "titulo": "Mercado de ceniza (compras)"
+    },
+    {
+     "n": 8,
+     "titulo": "Salida del pueblo"
+    },
+    {
+     "n": 9,
+     "titulo": "Cementerio de barcos"
+    },
+    {
+     "n": 10,
+     "titulo": "Combate carroñero"
+    },
+    {
+     "n": 11,
+     "titulo": "Capilla en ruinas"
+    },
+    {
+     "n": 12,
+     "titulo": "Cripta (acertijo velas)"
+    },
+    {
+     "n": 13,
+     "titulo": "Diario de Orsa (clue)"
+    },
+    {
+     "n": 14,
+     "titulo": "Bosque quemado"
+    },
+    {
+     "n": 15,
+     "titulo": "Mastín de ceniza (combate)"
+    },
+    {
+     "n": 16,
+     "titulo": "Campamento de huidos"
+    },
+    {
+     "n": 17,
+     "titulo": "Dilema: ayudar o robar"
+    },
+    {
+     "n": 18,
+     "titulo": "Entrada de las minas"
+    },
+    {
+     "n": 19,
+     "titulo": "Mina oscura (prueba suerte)"
+    },
+    {
+     "n": 20,
+     "titulo": "Sala de las tres brasas (acertijo orden)"
+    },
+    {
+     "n": 21,
+     "titulo": "Brasa fría"
+    },
+    {
+     "n": 22,
+     "titulo": "Brasa tibia"
+    },
+    {
+     "n": 23,
+     "titulo": "Brasa ardiente"
+    },
+    {
+     "n": 24,
+     "titulo": "Cultista (combate)"
+    },
+    {
+     "n": 25,
+     "titulo": "Cámara de Hollín (pista)"
+    },
+    {
+     "n": 26,
+     "titulo": "Pasadizo al faro"
+    },
+    {
+     "n": 27,
+     "titulo": "Subida a la costa"
+    },
+    {
+     "n": 28,
+     "titulo": "Acantilado (prueba destreza)"
+    },
+    {
+     "n": 29,
+     "titulo": "Puerta del faro"
+    },
+    {
+     "n": 30,
+     "titulo": "Atrio del faro"
+    },
+    {
+     "n": 31,
+     "titulo": "Escalera de caracol"
+    },
+    {
+     "n": 32,
+     "titulo": "Linterna apagada"
+    },
+    {
+     "n": 33,
+     "titulo": "Ember habla (enigma)"
+    },
+    {
+     "n": 34,
+     "titulo": "Hollin (jefe)"
+    },
+    {
+     "n": 35,
+     "titulo": "Revelación de Orsa"
+    },
+    {
+     "n": 36,
+     "titulo": "Elección final"
+    },
+    {
+     "n": 37,
+     "titulo": "Final A reavivar"
+    },
+    {
+     "n": 38,
+     "titulo": "Final B liberar"
+    },
+    {
+     "n": 39,
+     "titulo": "Final C Cofradía / D sacrificio"
+    },
+    {
+     "n": 40,
+     "titulo": "Muerte / epílogo"
+    }
+   ],
+   "plantilla_tanda": "Escribe las secciones {desde} a {hasta} de 'El último faro' siguiendo la biblia y el esquema. Solo formato MetaLibro. Los 've al N' pueden apuntar a cualquier sección 1-40. Incluye marcadores de género en todo texto sobre el protagonista. Sin comentarios.",
+   "plantilla_correccion": "El texto anterior tiene estos errores de formato: {errores}. Reescribe SOLO las secciones afectadas, con el mismo número, cumpliendo las reglas. Sin comentarios.",
+   "consejos": [
+    "Temperatura 0.4-0.6",
+    "Tandas de 5 a 8 secciones",
+    "Mantener el ejemplo correcto en el prompt",
+    "Pedir primero el mapa de enlaces y validarlo",
+    "Prohibir negritas, encabezados y numeración propia",
+    "Reenviar errores del validador"
+   ]
+  },
+  "carpetas_assets": {
+   "scenes": [],
+   "items": [
+    "aceite_de_ambar.webp",
+    "arco_de_caza.webp",
+    "arpon_del_naufrago.webp",
+    "botella_con_mensaje.webp",
+    "cana_improvisada_del_marinero.webp",
+    "capa_gruesa_de_ceniza.webp",
+    "cecina.webp",
+    "daga_curva.webp",
+    "espada_larga.webp",
+    "hacha_de_mano.webp",
+    "lanza_corta.webp",
+    "llave_de_laton.webp",
+    "llave_de_orsa.webp",
+    "mapa_del_tesoro.webp",
+    "maza_de_hierro.webp",
+    "medallon_de_laton.webp",
+    "monedas_viejas.webp",
+    "pescado_fresco.webp",
+    "pocion_de_calor.webp"
+   ],
+   "tiles_src": [
+    "bosque_1.jpg",
+    "camino_1.jpg",
+    "capilla_1.jpg",
+    "cementerio_1.jpg",
+    "costa_1.jpg",
+    "cueva_1.jpg",
+    "faro_1.jpg",
+    "mar_1.jpg",
+    "montana_1.jpg",
+    "pantano_1.jpg",
+    "pueblo_1.jpg",
+    "ruinas_1.jpg"
+   ],
+   "enemies": [
+    "cadaver.webp",
+    "carronero_de_casco.webp",
+    "companero_herido.webp",
+    "contrabandista.webp",
+    "ember.webp",
+    "hollin.webp",
+    "maelis.webp",
+    "marinero_herido.webp",
+    "mastin_de_ceniza.webp",
+    "orsa_venn.webp",
+    "sombra_de_ceniza.webp"
+   ],
+   "items_src": [
+    "aceite_de_ambar.jpg",
+    "arco_de_caza.jpg",
+    "arpon_del_naufrago.jpg",
+    "botella_con_mensaje.jpg",
+    "cana_improvisada_del_marinero.jpg",
+    "capa_gruesa_de_ceniza.jpg",
+    "cecina.jpg",
+    "daga_curva.jpg",
+    "espada_larga.jpg",
+    "hacha_de_mano.jpg",
+    "lanza_corta.jpg",
+    "llave_de_laton.jpg",
+    "llave_de_orsa.jpg",
+    "mapa_del_tesoro.jpg",
+    "maza_de_hierro.jpg",
+    "medallon_de_laton.jpg",
+    "monedas_viejas.jpg",
+    "pescado_fresco.jpg",
+    "pocion_de_calor.jpg"
+   ],
+   "events_src": [
+    "orsa_desvanece.webp",
+    "orsa_desvanece_src.png"
+   ],
+   "tiles": [
+    "bosque_1.webp",
+    "camino_1.webp",
+    "capilla_1.webp",
+    "cementerio_1.webp",
+    "costa_1.webp",
+    "cueva_1.webp",
+    "faro_1.webp",
+    "mar_1.webp",
+    "montana_1.webp",
+    "pantano_1.webp",
+    "pueblo_1.webp",
+    "ruinas_1.webp"
+   ],
+   "tokens_src": [
+    "f.jpg",
+    "m.jpg"
+   ],
+   "enemies_src": [
+    "cadaver.jpg",
+    "carronero_de_casco.jpg",
+    "companero_herido.jpg",
+    "contrabandista.jpg",
+    "ember.jpg",
+    "hollin.jpg",
+    "maelis.jpg",
+    "marinero_herido.jpg",
+    "mastin_de_ceniza.jpg",
+    "orsa_venn.jpg",
+    "sombra_de_ceniza.jpg"
+   ],
+   "tokens": [
+    "f.webp",
+    "m.webp"
+   ],
+   "battle": [
+    "fondo.webp",
+    "mochila.webp"
+   ]
+  },
+  "nota": "Las imágenes mismas no van en el JSON; solo los nombres de archivos y los prompts."
+ },
+ "nota_anexos": "Los anexos (análisis previos, motor, parser, scripts) están en metalibro_dossier_fable_COMPLETO.json"
+}
