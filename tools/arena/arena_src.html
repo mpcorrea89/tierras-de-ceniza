@@ -247,7 +247,9 @@ const ePar=c=>Math.min(c.shield?.8:.6,.2+.08*(c.skill-4)+(diffOf().ep||0)+(c.shi
 
 /* ======== capa de interfaz: real o automática ======== */
 const gauss=()=>{let u=0,v=0;while(!u)u=Math.random();while(!v)v=Math.random();return Math.sqrt(-2*Math.log(u))*Math.cos(2*Math.PI*v);};
-async function DIAL(zs,per,title,labs){if(!U.auto)return dial(zs,per,title,labs);
+/* Pulso es el modo más difícil: las zonas del dial (ataque y parry) se multiplican por este factor según la dificultad. */
+const PULSO_ZM={'Fácil':.45,'Normal':.8,'Difícil':.8};
+async function DIAL(zs,per,title,labs){zs=zs.map(z=>Math.max(6,Math.round(z*(PULSO_ZM[G.diff]||1))));if(!U.auto)return dial(zs,per,title,labs);
   zs=zs.map(z=>Math.max(8,Math.round(z*DZ())));for(let i=1;i<zs.length;i++)zs[i]=Math.min(zs[i],Math.round(zs[i-1]*.6));
   const err=Math.abs(gauss()*U.sig/per*360);let ok=0;for(const z of zs)if(err<=z/2)ok++;return ok;}
 async function R(label,faces){if(U.auto)return faces.map(f=>d_(f));return rollOv(label,faces);}
