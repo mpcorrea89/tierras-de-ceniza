@@ -338,12 +338,13 @@ function tick(who,c,isP){['veneno','sangrado'].forEach(k=>{if(who.st[k]>0){who.h
 function mkPlayer(){const p={stats:Object.assign({},CFG.stats),w:CFG.w,shield:CFG.shield&&ARMAS[CFG.w].manos===1,armor:CFG.armor,aff:CFG.aff,terr:CFG.terr,st:{},tis:CFG.tis,band:CFG.band,hoja:CFG.hoja,coat:0,food:CFG.food,eq:Object.assign({},CFG.equip),axeOut:false,picking:false,bag:new Set(CFG.bag.filter(k=>k!==CFG.w&&!(k==='escudo'&&CFG.shield&&ARMAS[CFG.w].manos===1)))};
   p.max=10+2*p.stats.aguante;p.hp=p.max;Object.keys(CFG.startSt).forEach(k=>{if(CFG.startSt[k])p.st[k]=ST[k].t;});return p;}
 function mkEnemy(e){const D=eDiff(e,G.diff);const sk=e.sk+D.sk,hp=Math.max(1,Math.round(e.hp*D.hp));
-  return {e,name:e.n,skill:sk,hp,maxHp:hp,dmg:Math.max(1,e.dmg+(D.dmg||0)),arm:e.arm||0,hv:e.hv||0,shield:!!e.shield,ranged:e.ranged||null,par:Math.max(1,sk-4)+(e.shield?2:0),
+  return {e,name:String(e.n).replace(/\s*\(.*\)\s*$/,''),skill:sk,hp,maxHp:hp,dmg:Math.max(1,e.dmg+(D.dmg||0)),arm:e.arm||0,hv:e.hv||0,shield:!!e.shield,ranged:e.ranged||null,par:Math.max(1,sk-4)+(e.shield?2:0),
     log:[],done:null,r:1,al:alMax(),adv:false,dying:false,st:{},open:0,openN:0,pre:true};}
 /* ======== sigilo, emboscada y cambio de equipo ======== */
 const stealth=()=>S('destreza')+(W().sig||0)+AR().sig+eqSig(P.eq)-(P.shield?3:0);
 function stealthInfo(c){const e=c.e,sg=stealth(),a=e.alert||0;
   if(e.boss)return {ok:false,txt:'Jefe: te está esperando, no se puede emboscar',cls:'w'};
+  if(a<=-50)return {ok:true,auto:true,txt:'Es un muñeco: no se entera de nada',cls:'g'};
   if(sg>=a+3)return {ok:true,auto:true,txt:'Sigilo '+sg+' ≥ Alerta '+a+' + 3: no te detecta',cls:'g'};
   if(sg>=a)return {ok:true,auto:false,txt:'Sigilo '+sg+' vs Alerta '+a+': tirada 1d6, con 4+ no te ve',cls:''};
   return {ok:false,txt:'Sigilo '+sg+' < Alerta '+a+': te detecta',cls:'w'};}
@@ -570,7 +571,7 @@ function renderFight(){const c=C;if(!c)return;const tac=CFG.mode==='tactico',w=W
   const pct=(a,b)=>Math.max(0,100*a/b);
   $('fE').innerHTML='<div class="nm">'+esc(c.name)+(c.shield?' 🛡':'')+'<small>'+(tac?'Def '+tDef(c):'Hab '+c.skill)+(c.e.boss?' · Jefe':'')+'</small></div><div class="bar"><i style="width:'+pct(c.hp,c.maxHp)+'%"></i></div><div class="row2"><span>'+c.hp+' / '+c.maxHp+'</span><span>'+(c.hv?'⚠ c/'+c.hv:'')+'</span></div><div class="chips">'+stChips(c.st)+'</div>';
   $('fP').innerHTML='<div class="nm">Tú<small>'+w.ic+(P.shield?'🛡':'')+' '+AR().ic+' · R'+c.r+'</small></div><div class="bar p"><i style="width:'+pct(P.hp,P.max)+'%"></i></div><div class="row2"><span>'+P.hp+' / '+P.max+'</span><span class="pips">Aliento'+Array.from({length:Math.max(c.al,alMax())},(_,k)=>'<i class="'+(k<c.al?'':'off')+'"></i>').join('')+'</span></div><div class="chips">'+stChips(P.st)+'</div>';
-  $('spE').textContent=SPR[c.name]||'👹';$('spP').textContent=P.shield?'🛡️':'🧍';
+  $('spE').textContent=SPR[c.e.n]||'👹';$('spP').textContent=P.shield?'🛡️':'🧍';
   $('spE').className='sprite e'+(c.done==='win'?' ko':'');$('spP').className='sprite p'+(c.done==='lose'?' ko':'');
   if(lastHp!=null&&P.hp<lastHp){const e=$('spP');e.classList.add('hitfx');}lastHp=P.hp;
   const last=c.log[0]||(c.pre?esc(c.name)+' aún no sabe que estás aquí.':c.open>0?esc(c.name)+' aparece a lo lejos.':'¡'+esc(c.name)+' te sale al paso!');
@@ -585,7 +586,7 @@ function renderFight(){const c=C;if(!c)return;const tac=CFG.mode==='tactico',w=W
     a+=btn('ambush','🗡 EMBOSCAR',W()===ARMAS.daga?'crítico +2':W().ranged?'disparo crítico':'golpe gratis','atk',!si.ok);
     a+=btn('pass','🤫 PASAR','evitas el combate','',!si.ok);
     a+=btn('equip','🛡 EQUIPO',cer?'cambio gratis: lugar cerrado':'ver tu equipo','');
-    a+=btn('start','⚔ DAR LA CARA','empieza el combate','');}
+    a+=btn('start','⚔ PELEAR','empieza el combate','');}
   else if(c.open>0){if(aw.open)a+=btn('atk',aw.ranged?'🏹 DISPARAR':'🔱 GOLPEAR PRIMERO','gratis','atk');
     if(aw.throw&&!P.axeOut)a+=btn('throw','🪓 LANZAR HACHA','gratis; luego recógela','atk');
     a+=btn('bag','🎒 MOCHILA','gratis mientras llega','');a+=btn('wait','✋ ESPERAR','que llegue','');}

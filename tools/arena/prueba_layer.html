@@ -41,10 +41,10 @@ table.res{width:100%;border-collapse:collapse;font-size:13px}table.res td,table.
 /* ===================== PRUEBA DE BATALLAS (para amigos) ===================== */
 (function(){
 const HEROES={
- guardian:{n:'Guardián',ic:'🛡️',d:'Espada corta, escudo y cota de malla.',s:'Aguanta golpes y bloquea flechas. No puede esquivar.',w:'espada_corta',shield:true,armor:'media',aff:'espada',stats:{fuerza:5,destreza:4,aguante:6,suerte:3},bag:[],equip:{cinto:'cinto'},tis:1,food:1,hoja:0},
- cazadora:{n:'Cazadora',ic:'🏹',d:'Arco, armadura de cuero y una daga en la mochila.',s:'Dispara antes de que lleguen. Si el lugar es estrecho, cambia a la daga.',w:'arco',shield:false,armor:'ligera',aff:'arco',stats:{fuerza:3,destreza:7,aguante:4,suerte:4},bag:['daga'],equip:{anillo1:'anillo_anzuelo'},tis:1,food:1,hoja:0},
- bruto:{n:'Bruto',ic:'🪓',d:'Hacha de guerra a dos manos y armadura de placas.',s:'Pega fuerte y resiste, pero es lento y se le oye llegar.',w:'hacha_guerra',shield:false,armor:'pesada',aff:'hacha',stats:{fuerza:6,destreza:4,aguante:5,suerte:3},bag:[],equip:{cabeza:'yelmo'},tis:1,food:1,hoja:0},
- sombra:{n:'Sombra',ic:'🗡️',d:'Daga, sin armadura y veneno para la hoja.',s:'Embosca antes de que la vean y esquiva. Contra el jefe, que la espera, sufre.',w:'daga',shield:false,armor:'ninguna',aff:'daga',stats:{fuerza:3,destreza:7,aguante:5,suerte:3},bag:[],equip:{cabeza:'capucha'},tis:1,food:1,hoja:2}};
+ guardian:{n:'Guerrero',ic:'🛡️',d:'Espada corta, escudo y cota de malla.',s:'Aguanta golpes y bloquea flechas. No puede esquivar.',w:'espada_corta',shield:true,armor:'media',aff:'espada',stats:{fuerza:5,destreza:4,aguante:6,suerte:3},bag:[],equip:{cinto:'cinto'},tis:1,food:1,hoja:0},
+ cazadora:{n:'Cazador',ic:'🏹',d:'Arco, armadura de cuero y una espada corta en la mochila.',s:'Dispara antes de que lleguen. Si lo alcanzan, cambia a la espada corta.',w:'arco',shield:false,armor:'ligera',aff:'arco',stats:{fuerza:3,destreza:7,aguante:4,suerte:4},bag:['espada_corta'],equip:{anillo1:'anillo_anzuelo'},tis:1,food:1,hoja:0},
+ bruto:{n:'Berserk',ic:'🪓',d:'Hacha de guerra a dos manos y armadura de placas.',s:'Pega fuerte y resiste, pero es lento y se le oye llegar.',w:'hacha_guerra',shield:false,armor:'pesada',aff:'hacha',stats:{fuerza:6,destreza:4,aguante:5,suerte:3},bag:[],equip:{cabeza:'yelmo'},tis:1,food:1,hoja:0},
+ sombra:{n:'Asesino',ic:'🗡️',d:'Daga, sin armadura y veneno para la hoja.',s:'Embosca antes de que la vean y esquiva. Contra el jefe, que la espera, sufre.',w:'daga',shield:false,armor:'ninguna',aff:'daga',stats:{fuerza:3,destreza:7,aguante:5,suerte:3},bag:[],equip:{cabeza:'capucha'},tis:1,food:1,hoja:2}};
 const ROUTE=[{e:13,t:'Práctica',tag:'practica'},{e:1,t:'Sombra de Ceniza'},{e:3,t:'Mastín de ceniza'},{e:4,t:'Hollin, el jefe'}];
 const ST8={step:'welcome',name:'',hero:null,mode:'pulso',diff:'Normal',tips:true,stage:0,fights:[],final:{},seen:{},taps:[],runId:null,saved:null};
 let DB=null,USR=null,UID=null,IS_OWNER=false,tapsFight=[];
@@ -54,7 +54,7 @@ const fight=$p('fight');
 window.__tap=(ms,zs)=>{tapsFight.push(ms==null?{miss:1}:{ms:Math.round(ms),z:zs&&zs[0]});};
 /* ---------- consejos (globos de ayuda) ---------- */
 const TIPS={
- pre:['Antes de pelear','Si el enemigo no te ha visto puedes <b>🗡 emboscarlo</b> o <b>🤫 pasar de largo</b>. Abajo ves tu Sigilo contra su Alerta. Para pelear normal, toca <b>⚔ DAR LA CARA</b>.'],
+ pre:['Antes de pelear','Si el enemigo no te ha visto puedes <b>🗡 emboscarlo</b> o <b>🤫 pasar de largo</b>. Abajo ves tu Sigilo contra su Alerta. Para pelear normal, toca <b>⚔ PELEAR</b>.'],
  menu:['Tu turno','Toca <b>⚔ LUCHAR</b> y luego <b>Atacar</b>. En <b>🎒 MOCHILA</b> tienes remedios; usarlos gasta tu turno.'],
  dialA:['El dial de ataque','La aguja gira. Toca <b>¡AHORA!</b> cuando pase por la <b>zona dorada</b>. Si cae en el <b>centro claro</b>, es un <b>crítico</b>. Fuera de la zona, el golpe sale flojo.'],
  d20:['El dado de 20','Tiras un d20 y le sumas tu bono. Si igualas o superas la <b>Defensa</b> del enemigo, aciertas. Arriba ves tu % de acierto. Un 20 es <b>crítico</b>.'],
@@ -95,7 +95,7 @@ function beginStage(retry){const st=ROUTE[ST8.stage];applyHero();CFG.enemy=st.e;
   if(st.tag==='practica'||!carry||retry&&!carry){P=mkPlayer();}
   else{P=mkPlayer();P.hp=carry.hp;P.tis=carry.tis;P.food=carry.food;P.band=carry.band;P.hoja=carry.hoja;}
   if(retry&&carry)P.hp=Math.max(P.hp,Math.ceil(P.max*.6));
-  C=mkEnemy(ENEM[st.e]);if(st.tag==='practica'){C.skill=3;C.hp=C.maxHp=8;C.dmg=1;C.par=1;}UIM='main';LOGV=false;lastHp=null;tapsFight=[];C.__t0=Date.now();C.__startHp=P.hp;C.__items={tis:P.tis,food:P.food,band:P.band,hoja:P.hoja};
+  C=mkEnemy(ENEM[st.e]);if(st.tag==='practica'){C.skill=3;C.hp=C.maxHp=8;C.dmg=1;C.par=1;C.e=Object.assign({},C.e,{alert:-99});}UIM='main';LOGV=false;lastHp=null;tapsFight=[];C.__t0=Date.now();C.__startHp=P.hp;C.__items={tis:P.tis,food:P.food,band:P.band,hoja:P.hoja};
   $p('pr').style.display='none';fight.style.display='block';window.scrollTo(0,0);renderFight();}
 function tapStats(arr){const ok=arr.filter(x=>x.ms!=null).map(x=>x.ms).sort((a,b)=>a-b),miss=arr.filter(x=>x.miss).length;
   return {n:ok.length+miss,miss,med:ok.length?ok[Math.floor(ok.length/2)]:null};}

@@ -37,6 +37,14 @@ keep_pref = ('#ov', '.dz', '.d20', '.dzr', '.erow', '.etx', '.dleg', '.dsum', '.
 keep_kf = ('@keyframes land', '@keyframes dz3', '@keyframes dzr')
 out = [r for r in rules if r.startswith(keep_pref) or r.startswith(keep_kf)]
 html = SRC.replace('/*__ENGINE__*/', js).replace('/*__CSS__*/', '\n'.join(out))
+# capa de arte, sonido y sensación de golpe (con las ilustraciones incrustadas)
+import base64, json
+FX = (ROOT / 'tools/arena/fx_layer.html').read_text(encoding='utf-8')
+art = {f.stem: 'data:image/webp;base64,' + base64.b64encode(f.read_bytes()).decode() for f in sorted((ROOT / 'tools/arena/art').glob('*.webp'))}
+fx_css = FX.split('<!--CSS-->')[1].split('<!--JS-->')[0].strip().replace('<style>', '').replace('</style>', '')
+fx_js = FX.split('<!--JS-->')[1].strip().replace('/*__ART__*/{}', json.dumps(art))
+assert html.count('</style>') == 1 and html.count('</body>') == 1
+html = html.replace('</style>', fx_css + '\n</style>').replace('</body>', fx_js + '\n</body>')
 dst = ROOT / 'dist_ultima' / 'Arena_batallas.html'
 dst.write_text(html, encoding='utf-8')
 print(dst, len(html), 'bytes;', len(out), 'reglas CSS')
