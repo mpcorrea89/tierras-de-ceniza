@@ -274,6 +274,8 @@ const ARMAS={
 };
 const PUNOS={n:'Puños',ic:'✊',sig:0,af:'',dmg:1,pm:.4,wt:0,al:0,manos:0,par:'Mala ×0,4'};
 const ESCUDO={wt:5,pz:1.8,tdef:2};
+/* Idea en prueba: con escudo no hay críticos propios (desactivada). */
+let NOCRIT_SH=false;
 const AFS=[['espada','Espada'],['hacha','Hacha'],['lanza','Lanza'],['arco','Arco'],['maza','Maza'],['daga','Daga']];
 const ST={veneno:{ic:'☠️',n:'Veneno',t:3,dot:1,d:'−1 de vida por ronda, 3 rondas. La tisana lo cura.'},
  sangrado:{ic:'🩸',n:'Sangrado',t:3,dot:1,d:'−1 de vida por ronda, 3 rondas. Vendarse lo detiene.'},
@@ -402,7 +404,8 @@ async function ambushAtk(c){const w=W();OV('<div class="ot">🗡 Golpe por la es
 async function atkPulso(c,o){const w=o.throw?ARMAS.hacha:W(),proj=!!(o.throw||w.ranged);
   OV('<div class="ot">'+(o.throw?'🪓 Lanzas el hacha':'⚔ '+esc(w.n))+'</div><div class="od"></div>');
   const [die]=await R('Fuerza',[3]);const b=wBase(w)+die+Math.floor(S('fuerza')/3),cx=w.critX||1.5;
-  let ok=await DIAL(o.second?[zA(c,1,w)]:[zA(c,1,w),zA(c,2,w)],perOf(c)*(o.second?.7:1),(o.throw?'🪓 Lanzamiento':o.second?'⏩ Segundo disparo, más rápido':'Precisión')+' · fuerza base '+b,['Flojo ×0,75','Certero','¡Crítico ×'+String(cx).replace('.',',')+'!']);
+  const noC=o.second||(NOCRIT_SH&&P.shield);
+  let ok=await DIAL(noC?[zA(c,1,w)]:[zA(c,1,w),zA(c,2,w)],perOf(c)*(o.second?.7:1),(o.throw?'🪓 Lanzamiento':o.second?'⏩ Segundo disparo, más rápido':'Precisión')+' · fuerza base '+b,['Flojo ×0,75','Certero','¡Crítico ×'+String(cx).replace('.',',')+'!']);
   if(o.throw)P.axeOut=true;
   if(ok===2&&proj&&c.shield){ok=1;L(c,'🛡 El escudo de '+c.name+' anula tu crítico.');}
   const q=['Flojo','Certero','Crítico'][ok],m=[.75,1,cx][ok],arm=Math.max(0,c.arm-(w.ign||0));
@@ -443,7 +446,7 @@ async function enePulso(c){const heavy=c.hv&&c.r%c.hv===0,w=W(),proj=!!c.ranged;
 /* ======== TÁCTICO ======== */
 async function atkTac(c,o){const w=o.throw?ARMAS.hacha:W(),proj=!!(o.throw||w.ranged),adv=c.adv;c.adv=false;
   OV('<div class="ot">'+(o.throw?'🪓 Lanzas el hacha':'⚔ '+esc(w.n))+' · '+Math.round(tChance(c,adv,w)*100)+'% de acierto'+(adv?' (ventaja)':'')+'</div><div class="od"></div>');
-  const rs=await R(adv?'2d20, te quedas el mejor':'d20',adv?[20,20]:[20]);const n=Math.max(...rs),tot=n+tB(w),fumble=n===1;let crit=!o.second&&n>=critMin(w);
+  const rs=await R(adv?'2d20, te quedas el mejor':'d20',adv?[20,20]:[20]);const n=Math.max(...rs),tot=n+tB(w),fumble=n===1;let crit=!o.second&&!(NOCRIT_SH&&P.shield)&&n>=critMin(w);
   if(o.throw)P.axeOut=true;
   if(crit&&proj&&c.shield){crit=false;L(c,'🛡 El escudo de '+c.name+' anula tu crítico.');}
   const h=crit||(!fumble&&tot>=tDef(c));
