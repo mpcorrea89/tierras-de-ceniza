@@ -284,14 +284,14 @@ const ENEM=[
  {n:'Sombra de Ceniza',alert:6,sk:5,hp:9,dmg:4,st:'cegado'},
  {n:'Carroñero de casco',alert:6,sk:5,hp:10,dmg:4,st:'sangrado'},
  {n:'Mastín de ceniza',alert:9,sk:6,hp:14,dmg:5,hv:4,st:'sangrado'},
- {n:'Hollin',alert:8,boss:true,sk:7,hp:15,dmg:6,arm:1,hv:3,st:'aturdido',stHv:true},
- {n:'Hollin (herido, §396)',alert:8,boss:true,sk:6,hp:14,dmg:6,arm:1,hv:3,st:'aturdido',stHv:true},
+ {n:'Hollin',alert:8,boss:true,abil:['cegar','brea','garfio'],rage:true,sk:7,hp:15,dmg:6,arm:1,hv:3,st:'aturdido',stHv:true},
+ {n:'Hollin (herido, §396)',alert:8,boss:true,abil:['cegar','brea','garfio'],rage:true,sk:6,hp:14,dmg:6,arm:1,hv:3,st:'aturdido',stHv:true},
  {n:'Ahogado de la cala',alert:7,sk:6,hp:12,dmg:5,st:'veneno'},
  {g:'La bruma (secuela)',n:'Remero del barco de luces',alert:6,sk:5,hp:9,dmg:3,st:'aturdido'},
  {g:'Otros libros',n:'Espectro del pozo (Alvareth)',alert:6,sk:5,hp:10,dmg:3,st:'cegado'},
- {n:'Alquimista corrupto (Alvareth)',alert:7,boss:true,sk:7,hp:14,dmg:4,st:'veneno'},
+ {n:'Alquimista corrupto (Alvareth)',alert:7,boss:true,abil:['vial','polvo'],sk:7,hp:14,dmg:4,st:'veneno'},
  {n:'Rata gigante (Castelmar)',alert:5,sk:3,hp:6,dmg:2,st:'veneno'},
- {n:'Caballero Gris (Castelmar)',alert:6,boss:true,sk:6,hp:16,dmg:4,shield:true,st:'aturdido',stHv:true},
+ {n:'Caballero Gris (Castelmar)',alert:6,boss:true,abil:['tajo'],rage:true,sk:6,hp:16,dmg:4,shield:true,st:'aturdido',stHv:true},
  {n:'Centinelas (Castelmar)',alert:7,sk:5,hp:12,dmg:3,shield:true},
  {n:'Muñeco de paja (Laboratorio)',alert:0,sk:4,hp:8,dmg:2},
  {n:'Guardián de piedra (Laboratorio)',alert:5,sk:5,hp:12,dmg:3,st:'aturdido'},
@@ -301,8 +301,17 @@ const ENEM=[
 ];
 (()=>{let g='';ENEM.forEach(e=>{if(e.g)g=e.g;else e.g=g;});})();
 const ST_P=.35;
-/* Jefes en Difícil: habilidad +2 (en vez de +1) y vida ×1,3 (en vez de ×1,15). Solo afecta a los jefes. */
-const BOSS_DIF={'Difícil':{sk:2,hp:1.3}};
+/* Habilidades de jefe (PROPUESTA). kind: save = resistes con Destreza; block = proyectil mágico: el escudo lo bloquea, sin escudo resistes con Destreza; melee = ataque normal que, si hiere, aplica el estado seguro. */
+const ABIL={
+ cegar:{n:'Soplo de ceniza',ic:'🌫️',st:'cegado',kind:'save',dmg:0,tx:'sopla la ceniza de su linterna hacia tus ojos'},
+ brea:{n:'Brea envenenada',ic:'☠️',st:'veneno',kind:'block',dmg:2,tx:'te arroja una bola de brea negra que humea'},
+ garfio:{n:'Garfio oxidado',ic:'🩸',st:'sangrado',kind:'melee',tx:'te lanza un tajo con el garfio de la linterna'},
+ vial:{n:'Vial corrosivo',ic:'☠️',st:'veneno',kind:'block',dmg:2,tx:'rompe un vial humeante contra ti'},
+ polvo:{n:'Polvo cegador',ic:'🌫️',st:'cegado',kind:'save',dmg:0,tx:'sopla un polvo amarillo'},
+ tajo:{n:'Tajo desgarrador',ic:'🩸',st:'sangrado',kind:'melee',tx:'busca un hueco en tu guardia'}};
+const ABIL_P=.35;
+/* Jefes en Difícil: habilidad +2 (en vez de +1); la vida queda ×1,15 porque sus habilidades ya los endurecen. Solo afecta a los jefes. */
+const BOSS_DIF={'Difícil':{sk:2,hp:1.15}};
 const eDiff=(e,dn)=>{const D=DIFS[dn]||DIFS.Normal,b=e.boss&&BOSS_DIF[dn];return b?{sk:b.sk,hp:b.hp}:{sk:D.sk,hp:D.hp};};
 
 /* ======== estado ======== */
@@ -350,7 +359,7 @@ function hit(){if(U.auto)return;const e=document.getElementById('fP');if(e){e.cl
 
 /* ======== estados ======== */
 function addSt(who,k,c,isP){if(!ST[k])return;who.st[k]=ST[k].t;L(c,ST[k].ic+' '+(isP?'Quedas':c.name+' queda')+' '+ST[k].n.toLowerCase()+(k==='aturdido'?'':' ('+ST[k].t+' rondas)')+'.');}
-function maybeSt(c,heavy){const e=c.e;if(!e.st)return;if(e.stHv?heavy:(heavy||Math.random()<ST_P))addSt(P,e.st,c,true);}
+function maybeSt(c,heavy){const e=c.e;if(c.forceSt){addSt(P,c.forceSt,c,true);return;}if(!e.st)return;if(e.stHv?heavy:(heavy||Math.random()<ST_P))addSt(P,e.st,c,true);}
 function tick(who,c,isP){['veneno','sangrado'].forEach(k=>{if(who.st[k]>0){who.hp=Math.max(0,who.hp-ST[k].dot);who.st[k]--;L(c,ST[k].ic+' '+(isP?'El '+ST[k].n.toLowerCase()+' te quita':ST[k].n+': '+c.name+' pierde')+' 1 de vida.');if(!who.st[k])delete who.st[k];}});
   if(who.st.cegado>0){who.st.cegado--;if(!who.st.cegado){delete who.st.cegado;L(c,'🌫️ '+(isP?'Recuperas la vista.':c.name+' recupera la vista.'));}}}
 
@@ -462,7 +471,25 @@ async function deathSaves(){let ok=0,bad=0;OV('<div class="ot">☠ A 0 de vida: 
 async function zeroCheck(c){if(P.hp>0)return;if(CFG.mode==='tactico'&&!c.dying){c.dying=true;if(await deathSaves()){P.hp=1;L(c,'Tiradas de muerte: te estabilizas con 1 de vida.');return;}}c.done='lose';}
 
 /* ======== turno ======== */
+function saveT(c){return CFG.mode==='tactico'?10+Math.ceil(c.skill/2):5+Math.ceil(c.skill/2);}
+async function resist(c,bonus){const t=saveT(c),db=Math.floor(S('destreza')/2)+(bonus||0);
+  if(CFG.mode==='tactico'){const [x]=await R('Resistes · d20 + '+db+' contra '+t,[20]);return x+db>=t;}
+  const [a,b]=await R('Resistes · 2d6 + '+db+' contra '+t,[6,6]);return a+b+db>=t;}
+async function castAbility(c,k){const A=ABIL[k];
+  if(A.kind==='melee'){L(c,A.ic+' '+c.name+' usa '+A.n+': '+A.tx+'.');c.forceSt=A.st;try{if(CFG.mode==='tactico')await eneTac(c);else await enePulso(c);}finally{c.forceSt=null;}return;}
+  OV('<div class="ot">'+A.ic+' '+esc(c.name)+': '+A.n+'</div><div class="od" style="font-size:15px">'+esc(A.tx)+'</div>');
+  let ok;
+  if(A.kind==='block'&&P.shield){const auto='p',ch=await ASK(A.ic+' '+A.n+' · '+(A.dmg?A.dmg+' de daño y ':'')+ST[A.st].n.toLowerCase(),[{id:'p',t:'🛡 Cubrirte con el escudo',s:CFG.mode==='tactico'?'d20 + 2 contra '+(10+c.skill):'dial con la zona del escudo'},{id:'r',t:'Aguantar',s:'sin defensa'}],null,auto);
+    if(ch==='p'){if(CFG.mode==='tactico'){const [x]=await R('Escudo · d20 + 2 contra '+(10+c.skill),[20]);ok=x+2>=10+c.skill;}
+      else ok=(await DIAL([zP(c,1,false)],perOf(c),'🛡 Cúbrete',['El escudo no llega','¡Bloqueado!']))>=1;}else ok=false;}
+  else{await ASK(A.ic+' '+A.n+' · '+(A.dmg?A.dmg+' de daño y ':'')+ST[A.st].n.toLowerCase(),[{id:'x',t:'Resistir',s:(CFG.mode==='tactico'?'d20':'2d6')+' + Destreza/2 contra '+saveT(c)}],null,'x');ok=await resist(c,0);}
+  if(ok){L(c,A.ic+' '+c.name+' usa '+A.n+', pero lo '+(A.kind==='block'&&P.shield?'bloqueas con el escudo':'resistes')+'.');OVC();return;}
+  if(A.dmg){P.hp=Math.max(0,P.hp-A.dmg);hit();}
+  L(c,A.ic+' '+c.name+' usa '+A.n+(A.dmg?': '+A.dmg+' de daño':'')+'.');addSt(P,A.st,c,true);OVC();}
 async function enemyTurn(c){if(c.st.aturdido){delete c.st.aturdido;L(c,'💫 '+c.name+' está aturdido y no ataca.');return;}
+  if(c.e.rage&&!c.raged&&c.hp<=c.maxHp/2){c.raged=true;c.dmg+=1;L(c,'🔥 '+c.name+' se enfurece al verse herido: +1 de daño desde ahora.');}
+  const heavy=c.hv&&c.r%c.hv===0;
+  if(c.e.abil&&!heavy&&Math.random()<ABIL_P){const pool=c.e.abil.filter(k=>ABIL[k].kind==='melee'||!P.st[ABIL[k].st]);if(pool.length){await castAbility(c,pool[Math.floor(Math.random()*pool.length)]);return;}}
   if(CFG.mode==='tactico')await eneTac(c);else await enePulso(c);}
 async function act(kind){const c=C;if(!c||c.done||busy)return;busy=true;
   try{if(c.pre){
@@ -512,7 +539,8 @@ function enemyCard(){const e=ENEM[CFG.enemy],D=eDiff(e,CFG.diff),sk=e.sk+D.sk,hp
   const t=['Habilidad '+sk,'Vida '+hp,'Daño '+e.dmg,'Defensa Táctico '+(2*sk-1+(e.shield?2:0))];if(e.arm)t.push('Armadura '+e.arm);if(e.hv)t.push('Golpe ineludible cada '+e.hv+' rondas');
   let h='<div class="tags">'+t.map(x=>'<span class="tag">'+x+'</span>').join('')+(e.shield?'<span class="tag g">🛡 Escudo: para proyectiles, +2 Defensa</span>':'')+(e.ranged?'<span class="tag w">'+(e.ranged==='flecha'?'🏹 Flechas (crítico ×2, 1 de cada 6)':'🪓 Hachas lanzadas')+': sin escudo solo se esquivan</span>':'')+'</div>';
   if(e.st)h+='<div class="note" style="margin-top:6px">'+ST[e.st].ic+' Causa <b>'+ST[e.st].n.toLowerCase()+'</b> '+(e.stHv?'con su golpe ineludible':'al herirte (35%)')+' <span class="prop">PROPUESTA</span></div>';
-  h+='<div class="note" style="margin-top:6px">👁 Alerta <b>'+(e.alert||0)+'</b>'+(e.boss?' · <b>Jefe</b>: no se puede emboscar'+(CFG.diff==='Difícil'?'; en Difícil, habilidad +2 y vida ×1,3':''):'')+' <span class="prop">PROPUESTA</span></div>';
+  if(e.abil)h+='<div class="note" style="margin-top:6px">✴ Habilidades ('+Math.round(ABIL_P*100)+'% de sus turnos): '+e.abil.map(k=>ABIL[k].ic+' <b>'+ABIL[k].n+'</b> → '+ST[ABIL[k].st].n.toLowerCase()+(ABIL[k].kind==='save'?' (resistes con Destreza)':ABIL[k].kind==='block'?' (proyectil: lo para el escudo; sin escudo, Destreza)':' (golpe: se puede parar)')).join(' · ')+(e.rage?' · 🔥 <b>Furia</b>: a mitad de vida, +1 de daño':'')+' <span class="prop">PROPUESTA</span></div>';
+  h+='<div class="note" style="margin-top:6px">👁 Alerta <b>'+(e.alert||0)+'</b>'+(e.boss?' · <b>Jefe</b>: no se puede emboscar'+(CFG.diff==='Difícil'?'; en Difícil, habilidad +2':''):'')+' <span class="prop">PROPUESTA</span></div>';
   if(e.test)h+='<div class="note"><span class="prop">PROPUESTA</span> Enemigo de prueba, no está en el libro.</div>';return h;}
 function weapCard(){const w=ARMAS[CFG.w],sh=CFG.shield&&w.manos===1,pp={stats:CFG.stats,arm:CFG.arm,w:CFG.w,shield:sh,axeOut:false};
   const t=['Daño '+w.dmg,'Parry: '+(sh?'escudo ×1,8':w.par),'Peso '+w.wt+(sh?' + 5 = '+(w.wt+5):''),'Alcance '+w.al,(w.manos===2?'Dos manos':'Una mano')];
