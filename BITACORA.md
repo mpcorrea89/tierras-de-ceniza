@@ -36,4 +36,4 @@ Formato: fecha · quién · qué se hizo · archivos · pendiente.
 - `tools/balance_check.py`: tabla por enemigo × arquetipo × modo contra los objetivos (vida perdida 20/40/70 %). Hallazgo: Táctico sale bastante más fácil que Pulso (Carroñero 4–7 % de vida perdida, Mastín 18 % en Destreza/Fuerza).
 - `tools/test_engine.py`: paridad parser JS/Python (4 libros iguales) y 8 pruebas de guardado. Todo pasa.
 - Subidos al repo los textos de `nuevas/` (Gemini, 15-11; sin el arte) y creado `docs/HISTORIAL.md`, que junta todos los chats del proyecto.
-- Pendiente: rehacer el bot de partida completa (el `run.py` de /tmp/rpg no está en el repo) para medir el 80–87 % al primer intento; decidir si se endurece Táctico.
+- Pendiente: adaptar el bot de partida completa (`analysis/prueba_rpg/run.py` + `bot.js`, hoy con rutas fijas a /tmp y /home/claude/metalibro) para medir el 80–87 % al primer intento; decidir si se endurece Táctico.
