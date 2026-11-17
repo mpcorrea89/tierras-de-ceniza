@@ -1,0 +1,67 @@
+# MISTERIO DE LA MISMA NOCHE — TRES VERSIONES (`§ NUEVO-A`, `§ NUEVO-B`, `§ NUEVO-C`)
+# Regla SOLO AGREGAR: No se edita ni se borra nada de books/cenizas.txt.
+# Todas las secciones existentes (§12, §14, §22, §33, §41, §50, §51, §66, §75) y sus pistas se citan con sus IDs reales.
+# Las 3 secciones nuevas usan los identificadores pedidos (NUEVO-A, NUEVO-B, NUEVO-C) y marcan sus pistas como [NUEVO].
+
+====================================================================
+1. EL MISTERIO Y LA REGLA DE JUEGO LIMPIO (QUÉ PASÓ ESA NOCHE)
+====================================================================
+- La noche investigada: la noche del «Último día» del diario de Orsa (§22), cuando el faro se apagó y volvió a dar un destello corto (§66) y Orsa quedó bajo las raíces (§51).
+- El enigma que el libro deja abierto entre §22, §51 y §66:
+  * En §22 («Último día»), Orsa escribe que baja a las raíces para que el pacto muera con ella y Ember quede libre.
+  * Sin embargo, en §51 encuentras a Orsa VIVA y ENCADENADA a la pared, y en §66 el viajero muerto dice que «la luz volvió la noche en que la farera dejó de subir».
+- El detalle clave en que se contradicen las 3 versiones:
+  * ¿Quién bajó a la cámara bajo las raíces (§51) a la primera campana de esa noche y quién cerró los grilletes?
+    1. NUEVO-A (El parte de guardia de Hollin, en §14): Hollin dejó escrito que Orsa bajó SOLA, que echó el cerrojo por dentro antes de que él llegara al pasillo (§12) y que él jamás pisó la cámara bajo las raíces. (Contradicción física: los pasadores del cerrojo y los grilletes de §51 se cierran desde fuera, y en el borde del parte hay grasa del mismo cuenco volcado en §14).
+    2. NUEVO-B (El rumor del contrabandista, en §50): El contrabandista miraba por el respiradero de los cimientos (§10) esa misma noche y vio DOS linternas bajar bajo las raíces —la lámpara de aceite de Orsa y el farol tapado de Hollin diez pasos detrás—, oyó golpe de cadenas contra piedra y vio a Hollin subir SOLO una hora después limpiándose el hollín de la mano en el marco de la puerta (§14).
+    3. NUEVO-C (El fragmento arrancado del diario, en §22): Es la mitad inferior de la hoja del «Último día» de §22, arrancada con dedos manchados de carbón. Orsa dejó escrito que Hollin acababa de descubrir que, si ella moría, el pacto se rompía; por eso Hollin bajó tras ella con los grilletes de la bodega para encadenarla VIVA a las raíces: mientras a Orsa le quedara un hilo de pulso abajo, la jaula de Ember arriba no se abriría del todo. Orsa escondió la Llave de Orsa (§51) entre su ropa segundos antes de que él le sujetara las muñecas.
+
+====================================================================
+2. CONEXIONES DESDE LAS SECCIONES EXISTENTES (SOLO AGREGAR)
+====================================================================
+- En § 14 (`Habitaciones del Guardián`), añadir una opción al final:
+  `Examina el parte de guardia clavado junto al diario húmedo, ve al NUEVO-A.`
+- En § 50 (`Refugio del Contrabandista`), añadir una opción al final:
+  `Pregúntale qué más vio la noche en que Orsa bajó a las raíces, ve al NUEVO-B.`
+- En § 22 (`Cámara del Mecanismo`), añadir una opción al final:
+  `Busca en el forro del cuaderno el trozo de página arrancado, ve al NUEVO-C.`
+
+====================================================================
+3. SECCIONES NUEVAS EN EL FORMATO DEL LIBRO
+====================================================================
+
+§ NUEVO-A
+@place Habitaciones del Guardián
+@terrain interior
+@clue m_parte_hollin [NUEVO] | Parte de Hollin: asegura que aquella noche Orsa se encerró sola bajo las raíces y que él nunca bajó porque el cerrojo estaba echado por dentro.
+Bajo el cuenco de pasta gris hay una hoja de registro sujeta a la tabla con un clavo oxidado. Lleva la firma de Hollin y la fecha de la última noche en que el faro parpadeó. La letra es cuadrada, apretada contra el margen:
+«Primera campana de la noche. La maestra Orsa Venn abandonó su cuarto sin tomar la ración. Cuando acudí al pasillo interior al oír el golpe de hierro, la trampilla de las raíces ya estaba trancada desde abajo. La llamé tres veces a través de la madera. No respondió. Yo no bajé ni un peldaño: ella se llevó la Llave de Orsa consigo para que nadie pudiera abrirle. Subí solo a la lente para mantener la guardia.»
+Miras el borde inferior del papel: alguien arrancó otra libreta encima de esta mesa y dejó cinco huellas de hollín fresco sobre la firma. Además, recuerdas la trampilla del pasillo interior: las argollas del pasador están por fuera, sobre las baldosas, nunca por dentro.
+Deja el parte sobre la mesa y vuelve a la habitación, ve al 14.
+
+§ NUEVO-B
+@place Refugio del Contrabandista
+@terrain cueva
+@npc Contrabandista
+@clue m_testigo_cala [NUEVO] | Testimonio del contrabandista: la noche en que el faro se apagó, dos linternas bajaron a las raíces; Hollin subió solo una hora después tras oírse ruido de cadenas.
+El contrabandista acerca los dedos al cuenco de brasas y baja aún más la voz. «No te lo conté todo porque las paredes del faro oyen», murmura, mirando hacia la entrada de la cueva. «Aquella noche, a la primera campana, yo estaba agachado junto a la grieta de los cimientos esperando la marea. Vi la luz de arriba apagarse de golpe. Pero por el tragaluz del sótano no bajó una sola persona: bajaron dos. Primero la lámpara de aceite de Orsa, que iba tarareando bajito para espantar el miedo, y diez pasos detrás el farol ahumado de Hollin.»
+Traga saliva y se frota la nuca. «Estuvieron abajo casi una hora. Oí hierro golpeando contra la roca, tres veces, el ruido seco de un candado de bodega cuando muerde el eslabón. Después Hollin subió solo por el pasillo, apoyó la mano negra de hollín en el marco de su cuarto para tomar aire y el faro volvió a encenderse arriba con una luz flaca y enferma. Si él te dice que no bajó, te miente a la cara.»
+Vuelve a mirar sus mercancías, ve al 46.
+Vuelve a sus otros rumores, ve al 50.
+
+§ NUEVO-C
+@place Cámara del Mecanismo
+@terrain interior
+@clue m_hoja_arrancada [NUEVO] | Hoja arrancada de Orsa: Orsa bajó para apagar el faro al morir, pero Hollin la siguió para encadenarla viva bajo las raíces y usar su pulso para retener a Ember.
+Al pasar el pulgar por el lomo cosido del cuaderno de Orsa notas un borde dentado tras la cuarta entrada, la del «Último día».Alguien arrancó la mitad inferior de la página de un tirón, pero el trozo de papel cayó al fondo del compartimento de hierro, manchado con las mismas huellas de carbón que viste en las habitaciones de abajo. Lo sacas con dos dedos y lo acercas a la linterna:
+«…No queda aceite en mi lámpara. Oigo las botas de Hollin detrás de la puerta; ha volcado la silla y el cuenco de mi mesa al entrar. Ya ha entendido por qué bajo a las raíces: sabe que si muero libre, el pacto se rompe y Ember sale de la jaula. Pero también sabe que mientras me quede un latido en las venas, aunque yo me niegue a dar mi sangre, la cadena de arriba aguanta. Trae en la mano los grilletes viejos de la bodega. No viene a matarme: viene a atarme viva a la piedra para que no pueda terminar de morirme. Escondo la llave contra mi pecho antes de que me alcance.»
+Doblas el fragmento y lo guardas de nuevo en el cuaderno, ve al 22.
+Cierra el compartimento del mecanismo, ve al 23.
+
+====================================================================
+4. PREMIO JUGABLE POR RESOLVER EL MISTERIO (REGLA DE ORO 4)
+====================================================================
+- En `§ 33` y `§ 41` (enfrentamiento contra Hollin en la `Linterna Apagada`), las tres pistas nuevas permiten premiar al jugador que investigó las tres versiones sin quitar nada del combate actual:
+  * Texto reactivo sugerido para añadir en `§ 33` / `§ 41`:
+    `{si:m_parte_hollin|«Mentiste en tu parte de guardia», le dices.}{si:m_testigo_cala|«Te vieron bajar detrás de ella con el farol tapado», añades.}{si:m_hoja_arrancada|Le muestras el papel arrancado del diario; Hollin baja el puño medio palmo al reconocer su propia mancha de hollín en el borde.}`
+  * Ventaja mecánica (`adv=`): añadir `adv=m_hoja_arrancada` al `@combat Hollin` de `§ 33` y `§ 41` (actualmente ninguno de los dos combates contra Hollin tiene etiqueta `adv=`), premiando directamente haber reconstruido la verdad de aquella noche.

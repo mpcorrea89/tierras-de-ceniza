@@ -1,0 +1,81 @@
+# Propuesta 5 — Cierre de la barcaza: 3 propuestas (de menor a mayor)
+
+# ============================================================================
+# PROPUESTA 1 (MENOR): Puente jugable de 1 sección tras el final (§ 76)
+# ============================================================================
+# Qué toca:
+# - En §37 (y opcionalmente en §36) se cambia `@end win` por una opción hacia §76 si tienes `q_barcaza_ok`, o se añade como escena de epílogo antes del cierre.
+# - 1 sección nueva (§ 76). Reutiliza `q_barcaza_ok` y `q_marinero_ok`.
+
+§ 76
+@place Cala de la Barcaza
+@terrain costa
+@end win
+# EPITAFIO: «Cortaste la soga antes de que la isla aprendiera tu nombre.»
+Bajas a la cala cuando la ceniza empieza a helarse sobre las piedras. La barcaza sigue donde la amarraste, seca por dentro: la brea de Sorba aguantó la subida de la marea. {si:q_marinero_ok|El marinero de la bodega te espera sentado sobre un cajón volcado, con la pierna vendada y el remo ya calzado en la chumacera. «Conozco el canal entre los bajos», dice sin levantar la voz.}{no:q_marinero_ok|Desatas el cabo con tus propias manos y encajas el único remo en la madera.} Empujas la proa. El casco raspa la grava una última vez y luego flota en el agua negra. A tu espalda, el faro se empequeñece hasta caber entre dos dedos. Delante, la bruma se abre un palmo y enseña una línea de costa que no sale en ningún mapa de la isla.
+
+
+# ============================================================================
+# PROPUESTA 2 (MEDIA): Quinto final en §35 + partida desde la cala (§ 76 y § 77)
+# ============================================================================
+# Qué toca:
+# - En §35 se añade una 5.ª opción:
+#   `Si sabes la pista q_barcaza_ok, da la espalda al faro y baja a la cala, ve al 76.`
+# - También se puede enlazar desde §72 si el jugador ya descubrió `m_pacto` y decide no subir a la lente.
+# - 2 secciones nuevas (§ 76 transición y elección de pasaje, § 77 final `@end win`).
+
+§ 76
+@place Cala de la Barcaza
+@terrain costa
+Dejas a Hollin respirando junto a la lente y bajas los peldaños de dos en dos sin mirar atrás. En la cala, el agua negra golpea el costado de la barcaza con un golpe hueco y limpio: la juntura sellada con brea no escupe ni una gota. Tienes la soga en una mano y el cuchillo en la otra. Arriba, en la ventana más alta del faro, la luz tiembla por última vez. {si:q_marinero_ok|Entre las rocas asoma el marinero de la bodega, apoyado en un tablón como muleta. Te mira la mano del cuchillo y no pide permiso: solo espera una señal para subir.}
+Si sabes la pista q_marinero_ok, tiende la mano al marinero para que suba a proa, ve al 77.
+Corta el amarre y empuja la barcaza en solitario, ve al 77.
+Vuelve al muelle antes de cortar la soga, ve al 56.
+
+§ 77
+@place Mar de Ceniza
+@terrain mar
+@end win
+# EPITAFIO: «Ni cadena ni llave: elegiste el agua.»
+El cabo cae partido sobre la piedra mojada y la corriente tira de la quilla hacia fuera. {si:q_marinero_ok|El marinero toma el remo de boga y marca un compás corto, de oficio viejo, que esquiva las agujas de roca bajo la espuma.}{no:q_marinero_ok|Clavas el remo en el agua espesa hasta que te arden las palmas y dejas atrás la rompiente.} {si:r_fuego|La brasa que Orsa te dejó en el pecho se calienta cuando la proa apunta al oeste, igual que la aguja de una brújula.} A cien brazas de la orilla, la niebla huele a leña verde y a tierra sin quemar. La isla del faro queda atrás, cerrada en su propia ceniza. Lo que hay al otro lado del agua ya pertenece a otra historia.
+
+
+# ============================================================================
+# PROPUESTA 3 (MAYOR): Rama completa de avituallamiento, tripulante y rompiente (§ 76 a § 79)
+# ============================================================================
+# Qué toca:
+# - Convierte la barcaza en un arco completo de 4 secciones nuevas (§76 a §79):
+#   1) En §7 (Restos del Barco): `Si sabes la pista q_barcaza, busca una lona entera entre el velamen caído, ve al 76.` -> da `Vela de lona`.
+#   2) En §72 (Cala de la Barcaza, ya sellada con brea): permite aparejar la barcaza si tienes `Vela de lona` -> va a §77.
+#   3) En §77: preparación en la cala (aviso de no retorno según Regla de Oro 7) -> va a §78.
+#   4) En §78: cruce de los Bajos de Ceniza (`@hazard destreza 8 | avoid=q_marinero_ok`) -> lleva a §79 (`@end win`).
+
+§ 76
+@place Restos del Barco
+@terrain costa
+@item special Vela de lona | Un paño de trinquete recio, remendado con hilo embreado.
+Apartas dos cuadernas podridas bajo el mástil partido. Debajo, enrollada y dura de sal, queda una vela de trinquete que el mar no terminó de rajar. Cortas las drizas con el filo de tu arma y te la echas al hombro. Huele a salmuera vieja, pero la costura aguanta un tirón fuerte. Con esto y la brea de Sorba, el casco de la cala no dependerá de un solo remo.
+Vuelve entre las tablas rotas, ve al 7.
+
+§ 77
+@place Cala de la Barcaza
+@terrain costa
+@take Vela de lona
+@clue q_barcaza_lista | La barcaza tiene casco sellado y vela aparejada. Si zarpas, no volverás a la isla.
+Atas la vela de lona al palo corto de proa con nudos de ballestrinque y compruebas la brea del casco con la uña: está dura como cuerno. La marea sube hasta lamer la quilla. Si empujas ahora la barcaza al canal, la corriente te sacará mar adentro y no habrá camino de vuelta al faro. {si:q_marinero_ok|El marinero que salvaste en la bodega aguarda junto al agua con su atado bajo el brazo.}
+Empuja la barcaza al agua y zarpa sin retorno, ve al 78.
+Deja la barcaza amarrada por ahora y vuelve al muelle, ve al 56.
+
+§ 78
+@place Bajos de Ceniza
+@terrain mar
+@hazard destreza 8 | dmg=2 | avoid=q_marinero_ok | know=El marinero apoya dos dedos en la caña del timón y desvía la proa medio palmo antes de que el hierro sumergido os abra la quilla. | fail=Un espolón de barco hundido raspa el costado con un chillido de clavos y el golpe te lanza de bruces contra el banco. | ok=Lees el remolino en la espuma gris y metes el remo a tiempo para esquivar el casco sumergido.
+La corriente te saca de la cala de un tirón. A ambos lados del canal asoman las costillas negras de barcos que buscaron el faro en noches de bruma y encontraron piedra. El agua golpea las tablas recién calafateadas y la vela da un chasquido seco al llenarse de viento.
+Mantén el rumbo hacia el banco de bruma, ve al 79.
+
+§ 79
+@place Mar Abierto
+@terrain mar
+@end win
+# EPITAFIO: «Sacaste madera viva de un cementerio de cascos.»
+La última aguja de roca queda a popa y el mar se vuelve hondo y silencioso. {si:q_marinero_ok|El marinero afloja la escota, escupe sal por la borda y señala una mancha oscura donde la bruma se levanta: «Allí hay puerto. La Rada aún enciende fuegos en los muelles».}{no:q_marinero_ok|Atas la escota al banco y te sientas en la popa con la linterna apagada entre los pies.} {si:orsa_viva|En tu bolsillo, la llave de Orsa ya no pesa, y el calor que te pasó en las raíces sigue despierto bajo tus costillas.} Cuando vuelves la vista, el faro ya no está. Delante, entre dos aguas, empieza otra costa.

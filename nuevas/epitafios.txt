@@ -1,0 +1,165 @@
+# EPITAFIOS Y PÁRRAFOS DE CIERRE (§36–§39 y §60–§63)
+# Regla SOLO AGREGAR: No se modifica la elección de §35 ni el texto original de cada sección.
+# Cada bloque incluye un párrafo de cierre de 80 a 120 palabras para añadir al final del texto existente.
+# Voz: segunda persona, presente, estilo Stephen King (detalle sensorial concreto, sin muletillas prohibidas).
+
+====================================================================
+CLASIFICACIÓN DE LOS FINALES (DESDE §35) Y MUERTES
+====================================================================
+- § 37 -> VICTORIA COMPLETA (único final que exige la Llave de Orsa de §51, libera a Ember y rompe el ciclo del faro).
+- § 36 -> FINAL AMARGO (la costa se salva pero renuevas la cadena de Ember; el precio sigue pagándose en sangre y ceniza).
+- § 38 -> FINAL AMARGO (sacrificio / trampa heredada: ocupas el puesto de Orsa como nuev{o|a} farer{o|a} encadenad{o|a}).
+- § 39 -> PACTO OSCURO / FINAL AMARGO (te alías con Hollin como cómplice de la jaula).
+- § 60, § 61, § 62, § 63 -> MUERTE (derrotas en los combates de §21, §27, §30 y §33/§41).
+
+====================================================================
+1. LOS CUATRO FINALES (§36, §37, §38, §39)
+====================================================================
+
+--------------------------------------------------------------------
+§ 36 — CLASIFICACIÓN: FINAL AMARGO (El pacto renovado)
+Elección en §35 (sin cambios): `* Renueva el pacto de Orsa, ve al 36.`
+Tono: Final amargo (supervivencia a costa de perpetuar el sacrificio ajeno).
+Longitud del párrafo añadido: 110 palabras.
+--------------------------------------------------------------------
+§ 36
+@place Linterna Apagada
+@terrain faro
+@end win
+Cierras la jaula de bronce y das una vuelta a la llave. Ember suelta un grito que hace vibrar el cristal roto y una ola de calor recorre la torre de arriba abajo. Afuera, la ceniza deja de caer sobre la bahía; el mar negro se abre en una franja de agua limpia y el faro vuelve a brillar como en los tiempos de los abuelos.
+{si:v_discipulo|Orsa te enseñó a cuidar la llama; no te dijo lo que costaba encerrarla.}
+{si:v_hijo|Así murió tu madre: de pie junto a una luz que no era suya.}
+{si:r_compasion|Bajas la escalera sin mirar atrás. Sabes que el pájaro sigue vivo ahí dentro, ardiendo solo.}
+{si:q_marinero_ok|Desde la ventana ves al viejo marinero de pie en el muelle, mirando la luz nueva con la gorra en la mano.}
+La costa se salva por ahora, y el precio sigue pagándose en sangre y ceniza.
+
+[PÁRRAFO DE CIERRE A AÑADIR — 110 palabras]
+Bajas los trescientos escalones de caracol con las piernas temblando y el olor a pluma chamuscada pegado a la garganta. Arriba, detrás de dos vueltas de piedra, el pájaro grita una sola vez contra el bronce caliente y luego calla para empezar otro siglo de guardia. Sales por la puerta del torreón hacia la Rada del Esqueleto; la ceniza que cae del cielo ya está tibia, igual que la ceniza de una chimenea recién barrida. En el Puente Roto los faroles vuelven a encenderse uno por uno, pero tú caminas con las manos hundidas en los bolsillos, sin mirar atrás, sabiendo quién arde allá arriba para que tú tengas sombra.
+
+
+--------------------------------------------------------------------
+§ 37 — CLASIFICACIÓN: VICTORIA COMPLETA (Ember liberado)
+Elección en §35 (sin cambios): `* Si tienes Llave de Orsa, suelta a Ember con la llave, ve al 37.`
+Tono: Victoria completa (liberación, deshielo, aire limpio tras romper la cadena con la Llave de Orsa).
+Longitud del párrafo añadido: 108 palabras.
+--------------------------------------------------------------------
+§ 37
+@place Linterna Apagada
+@terrain faro
+@end win
+Metes la llave de Orsa en el candado. Gira a la primera, como si llevara cuarenta años esperándote. La puerta de la jaula se abre y Ember sale despacio, sacude las alas —más grandes que tú— y se lanza por el hueco del cristal roto. Al cruzar el cielo deja atrás una estela de fuego limpio que parte las nubes de ceniza en dos; por primera vez en tu vida ves las estrellas sobre el mar. El faro queda a oscuras para siempre, pero la escarcha de las piedras empieza a derretirse sola.
+{si:orsa_viva|Abajo, en su rincón bajo el puente, Orsa levanta la vista y sonríe por primera vez en cuarenta años.}
+{si:v_nativo|La sal vuelve a oler a sal. Tu costa ya no tiene dueño, ni falta que le hace.}
+{si:r_fuego|Te quedas en el balcón hasta que la última chispa del pájaro se pierde en el horizonte.}
+Hollin no se mueve: mira el hueco de la lente como se mira una tumba. Al otro lado del agua, en una tierra que no conoces, alguien ve que esta luz se apaga.
+
+[PÁRRAFO DE CIERRE A AÑADIR — 108 palabras]
+La Llave de Orsa sigue caliente entre tus dedos cuando la guardas en el bolsillo junto a la linterna apagada. El viento del mar entra por el cristal roto y barre de una sola vez el polvo de cuarenta inviernos acumulados sobre el bronce. Allá abajo, en la Rada del Esqueleto, el hielo de los cascos hundidos empieza a resquebrajarse con chasquidos secos de madera viva, y el agua negra recupera el color verde de las olas de verdad. Apoyas los codos en la barandilla del balcón, respiras aire con sal por primera vez desde que pisaste la costa y ves una pluma encendida perderse rumbo al sur.
+
+
+--------------------------------------------------------------------
+§ 38 — CLASIFICACIÓN: FINAL AMARGO (El nuevo farero / Las cadenas heredadas)
+Elección en §35 (sin cambios): `* Toma el faro, ve al 38.`
+Tono: Final amargo (soledad, encierro voluntario, transformación en parte de la máquina del faro).
+Longitud del párrafo añadido: 108 palabras.
+--------------------------------------------------------------------
+§ 38
+@place Linterna Apagada
+@terrain faro
+@end win
+Apoyas las dos manos en la jaula y dejas que tu propio calor pase al bronce. Ember inclina la cabeza, te toca la frente con el pico a través de los barrotes y su fuego cambia de color: ya no es rojo, es del dorado sucio de tu linterna. Sabes, sin que nadie te lo diga, que ya no podrás bajar de esta torre. Eres {el|la} nuev{o|a} farer{o|a}.
+{si:v_deudor|Tu deuda queda pagada. Nadie vendrá a cobrarte aquí arriba.}
+{si:r_codicia|Querías el faro entero; ahora es tuyo, piedra por piedra, siglo por siglo.}
+{si:m_pacto|Abajo la costa despierta tibia, sin saber quién la mira desde la ventana alta.}
+Cuando abres los ojos, en tus muñecas hay marcas de unas cadenas que nunca llevaste. Son las de Orsa.
+{si:q_barcaza_ok|Desde el balcón ves la barcaza en la cala y cuentas las olas hasta el horizonte. Aún no es tu hora de zarpar.}
+
+[PÁRRAFO DE CIERRE A AÑADIR — 108 palabras]
+Te sientas en el escalón de hierro frente a la lente y estiras las piernas sobre las baldosas barridas por el viento. La puerta de la escalera de caracol se cierra sola allá abajo, con un golpe seco de cerrojo que sube rebotando por todo el hueco de piedra. Nadie volverá a subir en mucho tiempo. Sacas tu linterna del cinto, la dejas en el suelo porque ya no la necesitas y te frotas las muñecas marcadas de hollín contra la tela del abrigo. Cuando levantas la mano derecha para rascarte la mejilla, las puntas de tus dedos alumbran en la penumbra con un brillo naranja de brasa.
+
+
+--------------------------------------------------------------------
+§ 39 — CLASIFICACIÓN: PACTO OSCURO / FINAL AMARGO (Cómplice de Hollin)
+Elección en §35 (sin cambios): `* Pacta con Hollin, ve al 39.`
+Tono: Pacto oscuro / Final amargo (corrupción, complicidad con el carcelero, sabor a ceniza).
+Longitud del párrafo añadido: 107 palabras.
+--------------------------------------------------------------------
+§ 39
+@place Linterna Apagada
+@terrain faro
+@end win
+Le tiendes la mano a Hollin. Él tarda en aceptarla; cuando lo hace, su palma está fría como el hierro del balcón. Entre los dos cerráis la jaula con doble vuelta y cubrís el hueco del cristal roto con las lonas viejas. El faro da una luz corta, amarillenta, que apenas alcanza el arrecife, pero basta para que la torre siga en pie y vosotros dentro.
+{si:r_codicia|Hollin te entrega la llave del almacén de abajo. «Mitad y mitad», dice, y no vuelve a hablar.}
+{si:v_hijo|Te dices que tu madre habría hecho lo mismo si hubiera llegado tan cansada como tú. Casi te lo crees.}
+Ganas. Tienes la boca llena de ceniza.
+
+[PÁRRAFO DE CIERRE A AÑADIR — 107 palabras]
+Hollin saca un trapo sucio de aceite, limpia el cristal de la lente sin mirarte y te señala el banco de madera junto a la puerta. Te sientas allí, quiet{o|a}, mientras el pájaro encadenado dobla el cuello bajo el bronce y suelta una chispa que te quema el dorso de la mano sin dejarte ampolla. Ya no necesitas encender tu linterna para ver en la oscuridad del torreón. Allá abajo, en el Puente Roto y en la Capilla, la gente pagará mañana su ración de carbón y aceite a dos guardianes en vez de a uno. Escupes en el suelo de piedra, y tu saliva sale gris.
+
+
+====================================================================
+2. LAS CUATRO MUERTES (§60, §61, §62, §63)
+====================================================================
+
+--------------------------------------------------------------------
+§ 60 — CLASIFICACIÓN: MUERTE (Derrota ante la Sombra de Ceniza en §21)
+Origen (sin cambios): `@combat Sombra de Ceniza | skill=6 stamina=6 | win=24 lose=60` en §21.
+Tono: Muerte (hipotermia sobrenatural en el pasillo interior del faro).
+Longitud del párrafo añadido: 108 palabras.
+--------------------------------------------------------------------
+§ 60
+@place Oscuridad del Faro
+@terrain interior
+@end dead
+Los dedos largos de la Sombra de Ceniza te rozan el cuello y todo el calor te abandona de golpe, como el agua de una botella rota. Caes de rodillas en el pasillo. Lo último que notas es la ceniza del suelo en la mejilla, y es suave. Quizá la próxima vez no estés solo.
+
+[PÁRRAFO DE CIERRE A AÑADIR — 108 palabras]
+Tu linterna rueda tres baldosas más allá, choca contra el zócalo de piedra y se apaga con un chasquido de vidrio roto. La Sombra de Ceniza no tiene prisa: se inclina sobre tus botas, recoge el calor que aún guardaban tus medias de lana y se estira por la pared hasta confundirse con las manchas de humedad del pasillo. Intentas cerrar los dedos sobre el cabo de tu arma, pero las uñas ya no te obedecen y tienen el color blanco de la tiza. En el piso de arriba alguien camina despacio; tus ojos abiertos solo alcanzan a contar las grietas del techo antes de llenarse de polvo.
+
+
+--------------------------------------------------------------------
+§ 61 — CLASIFICACIÓN: MUERTE (Derrota ante el Carroñero de casco en §27)
+Origen (sin cambios): `@combat Carroñero de casco | skill=7 stamina=7 | win=28 lose=61` en §27.
+Tono: Muerte (ahogamiento y despojo en el agua estancada de la Rada del Esqueleto).
+Longitud del párrafo añadido: 106 palabras.
+--------------------------------------------------------------------
+§ 61
+@place Oscuridad del Faro
+@terrain interior
+@end dead
+El Carroñero te derriba sobre el agua negra de la bodega. Notas el hierro del casco contra tu cara y el olor a sal podrida. Alrededor, los cascos de los barcos hundidos crujen largo rato, y suenan a aplausos. Quizá otro camino te lleve a la bodega con más calor en los bolsillos.
+
+[PÁRRAFO DE CIERRE A AÑADIR — 106 palabras]
+El agua helada de la cala te entra por el cuello del abrigo y te llena los bolsillos de arena negra y astillas de roble. El Carroñero de casco apoya una bota claveteada sobre tu pecho, arranca la linterna de tu cinturón y la sacude hasta que la mecha se ahoga en el charco. Por el boquete del costado ves la luna gris colándose entre las cuadernas podridas de la Rada del Esqueleto. Un cangrejo ciego sale de debajo de una tabla, te toca el labio inferior con una pinza y espera quieto a que termines de soltar el último hilo de aire entre los dientes.
+
+
+--------------------------------------------------------------------
+§ 62 — CLASIFICACIÓN: MUERTE (Derrota ante el Mastín de ceniza en §30)
+Origen (sin cambios): `@combat Mastín de ceniza | skill=8 stamina=8 | win=31 lose=62` en §30.
+Tono: Muerte (vértigo y caída desde la Galería del Viento hacia el arrecife).
+Longitud del párrafo añadido: 105 palabras.
+--------------------------------------------------------------------
+§ 62
+@place Oscuridad del Faro
+@terrain interior
+@end dead
+El mastín te arrastra por el balcón hasta el borde. Lo último que ves es el mar de ceniza allá abajo, quieto, y sus ojos de brasa apagándose sobre ti. Esta noche nadie enciende el faro. Alguien tendría que haber subido antes con la llama bien alimentada.
+
+[PÁRRAFO DE CIERRE A AÑADIR — 105 palabras]
+Tus uñas dejan cuatro surcos blancos en el hierro oxidado de la barandilla antes de que tus dedos resbalen al vacío. El viento de la costa te silba en los oídos durante tres segundos interminables mientras el torreón del faro sube a tu izquierda, negro y derecho contra las nubes. Arriba, asomado entre los barrotes rotos del balcón, el Mastín de ceniza sacude el hocico y deja caer un trozo de tu manga desgarrada. No llegas a oír el golpe contra las rocas de la base: antes de tocar el suelo, la niebla de la Rada te envuelve la cara y te cierra los párpados.
+
+
+--------------------------------------------------------------------
+§ 63 — CLASIFICACIÓN: MUERTE (Derrota ante Hollin en §33 o §41)
+Origen (sin cambios): `@combat Hollin | skill=9 stamina=9 | win=35 lose=63` en §33 y `@combat Hollin | skill=7 stamina=7 | win=35 lose=63` en §41.
+Tono: Muerte (fracaso en el último umbral mientras el adversario enciende la luz).
+Longitud del párrafo añadido: 103 palabras.
+--------------------------------------------------------------------
+§ 63
+@place Oscuridad del Faro
+@terrain interior
+@end dead
+Hollin te mira caer con algo parecido a la pena. «Esa brasa no era tuya», dice. Se aleja hacia la lente, apoya la mano en el cristal y la luz del faro se enciende bajo ella. Ya no queda nadie que pueda decirle que se equivoca.
+
+[PÁRRAFO DE CIERRE A AÑADIR — 103 palabras]
+La frente te queda apoyada contra el primer peldaño de la escalera que sube a la Linterna Apagada, a solo diez pasos de la jaula de bronce. El fulgor amarillo que Hollin acaba de despertar atraviesa los cristales sucios y dibuja la sombra alargada de sus botas sobre tu espalda quieta. Notas el olor a aceite de ámbar quemado y el zumbido del metal que vuelve a calentarse para otro invierno más. Tu propia linterna parpadea una última vez junto a tu mano abierta, chupa la última gota del depósito y se extingue sin humo, mientras el faro entero resplandece sobre tu cabeza.

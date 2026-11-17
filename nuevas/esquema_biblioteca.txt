@@ -1,0 +1,53 @@
+# Propuesta 8 — Biblioteca bajo la isla: ESQUEMA (para aprobar antes de escribir el texto del punto 9)
+
+## 1. Concepto y función en el libro
+Debajo del sótano del faro (§11) y conectada por una grieta seca con el Pasillo Lateral (§24), existe una cámara abovedada anterior a la torre actual: el **Archivo de Piedra** (la Biblioteca bajo la isla), donde los primeros fareros guardaban las cartas náuticas, los censos de brasas y las tablillas de basalto antes de que el volcán cubriera la costa.
+- **Tono:** piedra seca tibia por una veta geotérmica, anaqueles de pizarra, rollos metidos en tubos de plomo y tablillas rascadas con punzón; olor a sal vieja y cera de abeja.
+- **Regla de Oro 7 (siempre con retorno):** se entra y se vuelve libremente desde §11 (Sótano) o §24 (Pasillo Lateral).
+- **Regla de Oro 4 (saber premia):** no es obligatorio para terminar el libro, pero explorarla premia con:
+  1. Respuesta o ventaja para el enigma de Ember (§32) y la naturaleza de la cadena.
+  2. Un ingrediente/objeto antiguo útil para el grimorio o los finales (`Ceniza de archivo` / `Carta de la Otra Orilla`).
+  3. Conexión directa con las tres versiones de aquella noche y el mapa más allá de la bruma (puente con La Rada / Libro 2).
+
+## 2. Mapa de nodos (6 secciones propuestas: § 84 a § 89)
+
+- **§ 84 — Umbral del Archivo (`@place Umbral del Archivo`, `@terrain ruinas`)**
+  - **Entradas:** desde §11 (Sótano del Faro: tras apartar una losa con marca de plomada) y desde §24 (Pasillo Lateral: bajando por la grieta bajo la inscripción «No mires hacia abajo cuando el faro parpadee»).
+  - **Contenido:** escalón de piedra seca donde deja de oírse el goteo; puerta de bronce verde con tres ranuras de censo.
+  - **Salidas:**
+    - Entrar a la nave de los anaqueles → `ve al 85`.
+    - Volver al sótano del faro → `ve al 11`.
+    - Subir al pasillo lateral → `ve al 24`.
+
+- **§ 85 — Nave de los Anaqueles (`@place Biblioteca Bajo la Isla`, `@terrain ruinas`, hub de la zona)**
+  - **Contenido:** estanterías de pizarra talladas en la roca viva; tubos de plomo sellados con brea; un pupitre central con un libro de cadenas y al fondo una mesa de cartografía cubierta de polvo volcánico.
+  - **Salidas:**
+    - Examinar los tubos de plomo del censo de fareros → `ve al 86`.
+    - Abrir el libro encadenado del pupitre central → `ve al 87`.
+    - Limpiar la mesa de piedra con las cartas de mar → `ve al 88`.
+    - Si conoces `Voz de las cenizas`, escuchar al escriba petrificado del rincón → `ve al 89`.
+    - Salir al umbral del archivo → `ve al 84`.
+
+- **§ 86 — El Censo de las Brasas (`@place Biblioteca Bajo la Isla`, `@terrain ruinas`)**
+  - **Directivas:** `@clue m_censo_brasas | Antes de Ember hubo otras dos brasas atadas a la torre; ninguna duró más de medio siglo.` · `@item material Sello de plomo` (o ingrediente ritual).
+  - **Contenido:** listas de fareros anteriores a Orsa Venn y el registro de cuándo se encendió la primera lente. Explica por qué el medallón de latón (§7) lleva una llama extinguida (el emblema de los archivistas que cerraban un faro cuando su brasa se agotaba).
+  - **Salida:** Volver a la nave de los anaqueles → `ve al 85`.
+
+- **§ 87 — El Libro del Primer Pacto (`@place Biblioteca Bajo la Isla`, `@terrain ruinas`)**
+  - **Directivas:** `@hazard suerte 8 | dmg=1 | avoid=medallon` (polvo de cal viva en el cierre del atril; si tienes el Medallón de latón encaja en el broche sin saltar el resorte) · `@clue m_primer_pacto | El pacto original prohibía encadenar al farero: la sangre debía darse de pie y por voluntad propia.`
+  - **Contenido:** el contrato original escrito en cuero crudo. Revela la trampa del final §38 y la mentira de Hollin: las cadenas bajo las raíces (§51) jamás fueron parte del rito antiguo, sino un añadido posterior para que el faro funcionara aunque el farero quisiera parar. También deja clara la respuesta al enigma de Ember («frío, tibio, ardiente»).
+  - **Salida:** Volver a la nave de los anaqueles → `ve al 85`.
+
+- **§ 88 — La Mesa de las Cartas (`@place Biblioteca Bajo la Isla`, `@terrain ruinas`)**
+  - **Directivas:** `@clue m_mapa_rada | Bajo la ceniza del mapa aparece trazada la ruta marítima hacia La Rada y los otros faros de la costa.` · `@item special Carta de pizarra | Traza el canal seguro más allá del banco de bruma.`
+  - **Contenido:** mapa grabado en una losa horizontal. Al barrer la ceniza con el antebrazo, se ve que esta isla es solo el diente exterior de un archipiélago y que al otro lado del canal está La Rada. Si el jugador repara la barcaza (§72), esta carta le sirve de guía.
+  - **Salida:** Volver a la nave de los anaqueles → `ve al 85`.
+
+- **§ 89 — El Escriba de Sal (`@place Biblioteca Bajo la Isla`, `@terrain ruinas`, opcional con `Voz de las cenizas`)**
+  - **Directivas:** `@clue v_escriba_voz | El último archivero murió cerrando la compuerta para que el lodo negro de los cimientos no inundara los libros.` · `@gold +4`
+  - **Contenido:** un cuerpo seco sentado junto a la compuerta de desagüe, con el punzón de bronce aún entre los dedos. Susurra dónde guardó las monedas del estipendio y advierte del parpadeo de la lente (§24).
+  - **Salida:** Volver a la nave de los anaqueles → `ve al 85`.
+
+## 3. Preguntas para aprobar antes de escribir el texto (punto 9)
+1. ¿Te parece bien que la entrada esté conectada desde **§11 (Sótano)** y **§24 (Pasillo Lateral)**, o prefieres que se entre desde **§51 (Bajo las Raíces)** / la cala?
+2. ¿Mantenemos 6 secciones (`§ 84` a `§ 89`) sin combate para que funcione como santuario de misterio/exploración, o quieres un guardián/peligro adicional dentro?

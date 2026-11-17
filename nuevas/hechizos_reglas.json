@@ -1,0 +1,111 @@
+{
+  "_nota": "P10 — Propuesta de 12 hechizos nuevos (6 de sangre y 6 arcanos). Los valores numéricos son PROPUESTAS iniciales para calibración por simulación de Claude. Sin nombres propios ni términos de D&D.",
+  "escuelas": {
+    "sangre": {
+      "recurso": "vida",
+      "regla_escalado": "Cuestan puntos de Vida al lanzarse y aumentan su potencia cuando el personaje está herido (a la mitad o menos de su Vida máxima, o según la Vida perdida)."
+    },
+    "arcano": {
+      "recurso": "chispa",
+      "regla_reserva": "Cuestan puntos de una reserva de Chispa (propuesta inicial: 4 a 6 puntos de Chispa máxima, recargable en estaciones de fuego o con aceite)."
+    }
+  },
+  "hechizos": [
+    {
+      "id": "astilla_pulso",
+      "nombre": "Astilla de pulso",
+      "escuela": "sangre",
+      "coste": "2 de vida",
+      "efecto": "Inflige 3 de daño directo sin tirada, o 5 de daño si tienes la mitad de tu vida máxima o menos.",
+      "texto_lanzamiento": "Aprietas el corte de tu palma y sacudes los dedos: tres gotas calientes cruzan el aire y se clavan en su pecho como agujas de hierro al rojo."
+    },
+    {
+      "id": "costra_sal",
+      "nombre": "Costra de sal",
+      "escuela": "sangre",
+      "coste": "2 de vida",
+      "efecto": "Otorga +1 de Defensa durante 3 rondas, o +2 de Defensa si estás a la mitad de tu vida máxima o menos.",
+      "texto_lanzamiento": "Frotas tu propia sangre contra tus antebrazos; al contacto con la ceniza del aire se endurece al instante en una placa blanca y áspera de sal marina."
+    },
+    {
+      "id": "hilo_coagulo",
+      "nombre": "Hilo de coágulo",
+      "escuela": "sangre",
+      "coste": "3 de vida",
+      "efecto": "Reduce en 2 el ataque del enemigo durante 2 rondas, o durante 3 rondas si te quedan 6 puntos de vida o menos.",
+      "texto_lanzamiento": "Escupes un hilo rojo sobre el suelo entre ambos; la mancha trepa por sus botas y le entumece los tendones con el frío de una vena vacía."
+    },
+    {
+      "id": "hervor_arteria",
+      "nombre": "Hervor de arteria",
+      "escuela": "sangre",
+      "coste": "2 de vida",
+      "efecto": "Suma +2 al daño de tus ataques con arma durante 2 rondas, o +4 si estás por debajo de la mitad de tu vida máxima.",
+      "texto_lanzamiento": "El latido de tus sienes baja hasta tus nudillos y calienta la empuñadura de tu arma hasta que el cuero humea contra tu piel."
+    },
+    {
+      "id": "sorbo_herida",
+      "nombre": "Sorbo de herida",
+      "escuela": "sangre",
+      "coste": "3 de vida",
+      "efecto": "Inflige 3 de daño y, si estás a la mitad de tu vida máxima o menos al lanzarlo, recuperas 5 de vida en el acto.",
+      "texto_lanzamiento": "Abres la mano herida hacia el enemigo y cierras el puño de golpe: le arrancas un trago de calor del pecho que te sube directo a la garganta."
+    },
+    {
+      "id": "ojos_febril",
+      "nombre": "Ojos de febril",
+      "escuela": "sangre",
+      "coste": "1 de vida",
+      "efecto": "Suma +2 a tu próxima prueba o tirada de ataque (+3 si te falta más de la mitad de la vida) y permite ver rastros de calor en la oscuridad.",
+      "texto_lanzamiento": "Te pasas el pulgar manchado de sangre por los párpados; el mundo pierde el color gris y cada grieta o vena viva arde como un alambre encendido."
+    },
+    {
+      "id": "filo_ambar",
+      "nombre": "Filo de ámbar",
+      "escuela": "arcano",
+      "coste": "1 Chispa",
+      "efecto": "Recubre tu arma con resina ardiente: suma +2 de daño en tus próximos 2 golpes y cuenta como fuego contra bestias de ceniza.",
+      "texto_lanzamiento": "Rozas la hoja con dos dedos y una película de resina dorada corre desde la guarda hasta la punta con olor a pino quemado."
+    },
+    {
+      "id": "tanido_herrumbre",
+      "nombre": "Tañido de herrumbre",
+      "escuela": "arcano",
+      "coste": "2 Chispa",
+      "efecto": "Inflige 3 de daño sin tirada y reduce en 1 la armadura del enemigo durante todo el combate.",
+      "texto_lanzamiento": "Golpeas el suelo con el talón y sueltas una chispa seca: el hierro que lleva encima vibra como una campana rajada y se deshace en escamas de óxido."
+    },
+    {
+      "id": "paso_bruma",
+      "nombre": "Paso de bruma",
+      "escuela": "arcano",
+      "coste": "2 Chispa",
+      "efecto": "Anula el próximo golpe recibido en combate o concede ventaja automática en una prueba de Destreza fuera de combate.",
+      "texto_lanzamiento": "Quemas una chispa en tu bota y tu cuerpo se deshilacha en humo gris durante un segundo; el golpe corta el aire vacío a un palmo de tu hombro."
+    },
+    {
+      "id": "sello_calafate",
+      "nombre": "Sello de calafate",
+      "escuela": "arcano",
+      "coste": "1 Chispa",
+      "efecto": "Detiene el daño por veneno durante 3 secciones (o 3 rondas) y otorga +2 en pruebas de Aguante contra lodo, frío o humedad.",
+      "texto_lanzamiento": "Trazas una línea de brea luminosa sobre tu muñeca; la piel se cierra al paso del frío y el pulso recupera su compás seco."
+    },
+    {
+      "id": "destello_lente",
+      "nombre": "Destello de lente",
+      "escuela": "arcano",
+      "coste": "3 Chispa",
+      "efecto": "Descarga un haz concentrado que inflige 5 de daño sin tirada (6 contra Sombra de Ceniza o Hollin) e ilumina cualquier pasillo a oscuras.",
+      "texto_lanzamiento": "Juntas las dos manos en cuenco y abres los dedos de golpe: un rayo blanco de faro cruza la estancia y deja la pared marcada de negro."
+    },
+    {
+      "id": "eco_plomo",
+      "nombre": "Eco de plomo",
+      "escuela": "arcano",
+      "coste": "2 Chispa",
+      "efecto": "Durante 2 rondas, cada vez que el enemigo te hiere recibe automáticamente 2 de daño de vuelta.",
+      "texto_lanzamiento": "Dibujas un círculo de chispas azules sobre tu pecho; cuando su golpe te alcanza, el aire estalla hacia afuera con olor a ozono y sal."
+    }
+  ]
+}
