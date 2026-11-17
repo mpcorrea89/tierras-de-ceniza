@@ -266,16 +266,17 @@ function eDialP(c){return new Promise(res=>{const p=c._pp,zw=Math.round(360*p),z
 const ARMAS={
  espada_corta:{n:'Espada corta',ic:'🗡️',sig:0,af:'espada',dmg:3,pm:.85,wt:1,al:1,manos:1,par:'Buena',rasgo:'Rápida en espacios cerrados (+2 a acertar en terreno cerrado)'},
  espada_larga:{n:'Espada larga',ic:'⚔️',sig:-1,af:'espada',dmg:4,pm:.95,wt:2,al:3,manos:2,par:'La mejor sin escudo',rasgo:'La mejor parada sin escudo'},
- hacha:{n:'Hacha',ic:'🪓',sig:-2,af:'hacha',dmg:4,pm:.5,wt:3,al:2,manos:1,ign:1,throw:true,par:'Difícil ×0,5',rasgo:'Ignora 1 de armadura · arrojadiza (recogerla cuesta 1 turno)'},
+ hacha:{n:'Hacha de mano',ic:'🪓',sig:-1,af:'hacha',dmg:3,pm:.5,wt:2,al:2,manos:1,ign:1,throw:true,par:'Difícil ×0,5',rasgo:'Ignora 1 de armadura · arrojadiza (recogerla cuesta 1 turno) · admite escudo'},
+ hacha_guerra:{n:'Hacha de guerra',ic:'⚒️',sig:-3,af:'hacha',dmg:4,pm:.4,wt:4,al:3,manos:2,ign:1,par:'Difícil ×0,4',rasgo:'Dos manos · ignora 1 de armadura · parry muy difícil'},
  maza:{n:'Maza',ic:'🔨',sig:-2,af:'maza',dmg:4,pm:.5,wt:3,al:2,manos:1,stun:true,par:'Difícil ×0,5',rasgo:'Cada golpe que acierta puede aturdir (30%): el enemigo pierde su ataque. Los jefes lo resisten mejor'},
  lanza:{n:'Lanza',ic:'🔱',sig:0,af:'lanza',dmg:3,pm:.7,wt:2,al:4,manos:2,open:1,par:'Media ×0,7',rasgo:'Golpea primero: 1 golpe gratis mientras el enemigo se acerca'},
  daga:{n:'Daga',ic:'🔪',sig:2,af:'daga',dmg:2,pm:.55,wt:1,al:1,manos:1,hit:2,critE:true,par:'Muy difícil ×0,55',rasgo:'+2 a acertar, crítico más fácil (19–20 / zona mayor)'},
- arco:{n:'Arco',ic:'🏹',sig:1,af:'arco',dmg:3,pm:0,wt:1,al:5,manos:2,ranged:true,open:2,critX:2,dodge:1,par:'No para',rasgo:'Dispara antes de que lleguen: 2 tiros gratis · crítico ×2 en Pulso, 19–20 en Táctico · esquiva +1'}
+ arco:{n:'Arco',ic:'🏹',sig:1,af:'arco',dmg:3,pm:0,wt:1,al:5,manos:2,ranged:true,open:2,critX:2,dodge:1,par:'No para',rasgo:'Dispara antes de que lleguen: 2 tiros gratis (1 contra jefes; crítico ×1,5) · en combate, crítico ×2 en Pulso (×1,5 contra jefes), 19–20 en Táctico · esquiva +1'}
 };
 const PUNOS={n:'Puños',ic:'✊',sig:0,af:'',dmg:1,pm:.4,wt:0,al:0,manos:0,par:'Mala ×0,4'};
 const ESCUDO={wt:5,pz:1.8,tdef:2};
-/* Idea en prueba: con escudo no hay críticos propios (desactivada). */
-let NOCRIT_SH=false;
+/* Con escudo no hay críticos propios (peleas cubierto). La maza aturde igual. */
+let NOCRIT_SH=true;
 /* Maza: cada golpe que acierta puede aturdir (STUN_P), no depende del crítico. Los jefes quedan inmunes 2 rondas después
    y, si les toca el golpe ineludible, el aturdimiento no lo anula: se tambalean y el golpe llega con −2. */
 let STUN_P=.3;
@@ -315,9 +316,9 @@ const ABIL={
  vial:{n:'Vial corrosivo',ic:'☠️',st:'veneno',kind:'block',dmg:2,tx:'rompe un vial humeante contra ti'},
  polvo:{n:'Polvo cegador',ic:'🌫️',st:'cegado',kind:'save',dmg:0,tx:'sopla un polvo amarillo'},
  tajo:{n:'Tajo desgarrador',ic:'🩸',st:'sangrado',kind:'melee',tx:'busca un hueco en tu guardia'}};
-const ABIL_P=.35;
-/* Jefes en Difícil: habilidad +2 (en vez de +1); la vida queda ×1,15 porque sus habilidades ya los endurecen. Solo afecta a los jefes. */
-const BOSS_DIF={'Difícil':{sk:2,hp:1.15}};
+let ABIL_P=.35;
+/* Jefes en Difícil: habilidad +2 (en vez de +1) y vida ×1,4 (en vez de ×1,15). Objetivo: ninguna arma pasa del 20% contra Hollin. Solo afecta a los jefes. */
+const BOSS_DIF={'Difícil':{sk:2,hp:1.4}};
 const eDiff=(e,dn)=>{const D=DIFS[dn]||DIFS.Normal,b=e.boss&&BOSS_DIF[dn];return b?{sk:b.sk,hp:b.hp}:{sk:D.sk,hp:D.hp};};
 
 /* ======== estado ======== */
@@ -387,7 +388,7 @@ function stealthInfo(c){const e=c.e,sg=stealth(),a=e.alert||0;
   if(sg>=a+3)return {ok:true,auto:true,txt:'Sigilo '+sg+' ≥ Alerta '+a+' + 3: no te detecta',cls:'g'};
   if(sg>=a)return {ok:true,auto:false,txt:'Sigilo '+sg+' vs Alerta '+a+': tirada 1d6, con 4+ no te ve',cls:''};
   return {ok:false,txt:'Sigilo '+sg+' < Alerta '+a+': te detecta',cls:'w'};}
-function openFor(c){const w=W();c.openN=P.terr==='abierto'?(w.open||(w.throw?1:0)):0;c.open=c.openN;}
+function openFor(c){const w=W();let n=P.terr==='abierto'?(w.open||(w.throw?1:0)):0;if(c.e.boss)n=Math.min(n,1);c.openN=n;c.open=n;}
 function swapOpts(){const out=[],ws=[...new Set([...(P.axeOut?[]:[P.w]),...[...P.bag].filter(k=>ARMAS[k])])],hasSh=P.shield||P.bag.has('escudo');
   ws.forEach(k=>{[false,true].forEach(sh=>{if(sh&&(!hasSh||ARMAS[k].manos!==1))return;if(!P.axeOut&&k===P.w&&sh===P.shield)return;out.push([k,sh]);});});return out;}
 function applySwap(k,sh,c){if(P.axeOut){P.axeOut=false;L(c,'🪓 Dejas el hacha en el suelo.');}else if(P.w!==k)P.bag.add(P.w);
@@ -407,7 +408,7 @@ async function ambushAtk(c){const w=W();OV('<div class="ot">🗡 Golpe por la es
 /* ======== PULSO ======== */
 async function atkPulso(c,o){const w=o.throw?ARMAS.hacha:W(),proj=!!(o.throw||w.ranged);
   OV('<div class="ot">'+(o.throw?'🪓 Lanzas el hacha':'⚔ '+esc(w.n))+'</div><div class="od"></div>');
-  const [die]=await R('Fuerza',[3]);const b=wBase(w)+die+Math.floor(S('fuerza')/3),cx=w.critX||1.5;
+  const [die]=await R('Fuerza',[3]);const b=wBase(w)+die+Math.floor(S('fuerza')/3),cx=(o.opening||c.e.boss)?1.5:(w.critX||1.5);
   const noC=o.second||(NOCRIT_SH&&P.shield);
   let ok=await DIAL(noC?[zA(c,1,w)]:[zA(c,1,w),zA(c,2,w)],perOf(c)*(o.second?.7:1),(o.throw?'🪓 Lanzamiento':o.second?'⏩ Segundo disparo, más rápido':'Precisión')+' · fuerza base '+b,['Flojo ×0,75','Certero','¡Crítico ×'+String(cx).replace('.',',')+'!']);
   if(o.throw)P.axeOut=true;
@@ -523,7 +524,7 @@ async function act(kind){const c=C;if(!c||c.done||busy)return;busy=true;
     else if(kind==='pick'){P.axeOut=false;P.picking=true;L(c,'🪓 Vas a por tu hacha: este turno no atacas.');}
     else if(kind==='tis'){P.tis--;delete P.st.veneno;L(c,'🧪 Bebes la tisana: el veneno se va.');}
     else if(kind==='band'){delete P.st.sangrado;P.band=false;L(c,'🩹 Te vendas la herida: deja de sangrar.');}
-    else{if(CFG.mode==='tactico')await atkTac(c,{throw:kind==='throw',second});else await atkPulso(c,{throw:kind==='throw',second});}
+    else{if(CFG.mode==='tactico')await atkTac(c,{throw:kind==='throw',second,opening});else await atkPulso(c,{throw:kind==='throw',second,opening});}
     if(opening){c.open=kind==='throw'?0:c.open-1;if(c.hp<=0)c.done='win';else if(!c.open)L(c,c.name+' llega hasta ti.');return;}
     if(c.hp<=0){c.done='win';return;}
     await enemyTurn(c);P.picking=false;await zeroCheck(c);if(c.done)return;
@@ -554,7 +555,7 @@ function enemyCard(){const e=ENEM[CFG.enemy],D=eDiff(e,CFG.diff),sk=e.sk+D.sk,hp
   let h='<div class="tags">'+t.map(x=>'<span class="tag">'+x+'</span>').join('')+(e.shield?'<span class="tag g">🛡 Escudo: para proyectiles, +2 Defensa</span>':'')+(e.ranged?'<span class="tag w">'+(e.ranged==='flecha'?'🏹 Flechas (crítico ×2, 1 de cada 6)':'🪓 Hachas lanzadas')+': sin escudo solo se esquivan</span>':'')+'</div>';
   if(e.st)h+='<div class="note" style="margin-top:6px">'+ST[e.st].ic+' Causa <b>'+ST[e.st].n.toLowerCase()+'</b> '+(e.stHv?'con su golpe ineludible':'al herirte (35%)')+' <span class="prop">PROPUESTA</span></div>';
   if(e.abil)h+='<div class="note" style="margin-top:6px">✴ Habilidades ('+Math.round(ABIL_P*100)+'% de sus turnos): '+e.abil.map(k=>ABIL[k].ic+' <b>'+ABIL[k].n+'</b> → '+ST[ABIL[k].st].n.toLowerCase()+(ABIL[k].kind==='save'?' (resistes con Destreza)':ABIL[k].kind==='block'?' (proyectil: lo para el escudo; sin escudo, Destreza)':' (golpe: se puede parar)')).join(' · ')+(e.rage?' · 🔥 <b>Furia</b>: a mitad de vida, +1 de daño':'')+' <span class="prop">PROPUESTA</span></div>';
-  h+='<div class="note" style="margin-top:6px">👁 Alerta <b>'+(e.alert||0)+'</b>'+(e.boss?' · <b>Jefe</b>: no se puede emboscar'+(CFG.diff==='Difícil'?'; en Difícil, habilidad +2':''):'')+' <span class="prop">PROPUESTA</span></div>';
+  h+='<div class="note" style="margin-top:6px">👁 Alerta <b>'+(e.alert||0)+'</b>'+(e.boss?' · <b>Jefe</b>: no se puede emboscar'+(CFG.diff==='Difícil'?'; en Difícil, habilidad +2 y vida ×1,4':''):'')+' <span class="prop">PROPUESTA</span></div>';
   if(e.test)h+='<div class="note"><span class="prop">PROPUESTA</span> Enemigo de prueba, no está en el libro.</div>';return h;}
 function weapCard(){const w=ARMAS[CFG.w],sh=CFG.shield&&w.manos===1,pp={stats:CFG.stats,arm:CFG.arm,w:CFG.w,shield:sh,axeOut:false};
   const t=['Daño '+w.dmg,'Parry: '+(sh?'escudo ×1,8':w.par),'Peso '+w.wt+(sh?' + 5 = '+(w.wt+5):''),'Alcance '+w.al,(w.manos===2?'Dos manos':'Una mano')];
