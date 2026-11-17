@@ -1,0 +1,991 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Prueba de batallas · Tierras de Ceniza</title>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;700&family=IM+Fell+English:ital@0;1&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#17110c;--ink:#2a1d10;--par:#e9dab6;--par2:#d8c395;--red:#8e2b1c;--gold:#c8a24a;--line:#8b6b3d;--card:#221910;--mut:#a89874}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--par);font-family:'IM Fell English',Georgia,serif;font-size:16px;-webkit-text-size-adjust:100%}
+body{padding:10px 10px 40px;max-width:640px;margin:0 auto;touch-action:manipulation}
+h1{font-family:Cinzel,serif;color:var(--gold);font-size:21px;margin:6px 0 2px;text-align:center}
+.sub{text-align:center;color:var(--mut);font-size:13px;margin-bottom:10px}
+h2{font-family:Cinzel,serif;color:var(--gold);font-size:15px;margin:16px 0 6px;letter-spacing:.04em}
+.card{background:var(--card);border:1px solid #4a3922;border-radius:10px;padding:10px;margin-bottom:8px}
+.seg{display:flex;gap:4px;flex-wrap:wrap}
+.seg button,.wbtn,.act,.big,.mini,select{font-family:Cinzel,serif;color:var(--par);background:#3a2a1a;border:1px solid var(--line);border-radius:8px;min-height:44px;font-size:14px;padding:6px 10px}
+.seg button{flex:1}
+.seg button.on,.wbtn.on{background:linear-gradient(#a8341c,#7a2412);border-color:#d6a548}
+select{width:100%;font-size:15px}
+.wgrid{display:grid;grid-template-columns:repeat(4,1fr);gap:5px}
+.wbtn{min-height:58px;padding:4px 2px;font-size:12px;line-height:1.15}
+.wbtn b{display:block;font-size:20px}
+.row{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:6px 0;border-bottom:1px solid #3a2c1a}
+.row:last-child{border-bottom:0}
+.row small{display:block;color:var(--mut);font-size:12px}
+.step{display:flex;align-items:center;gap:6px}
+.step b{min-width:22px;text-align:center;font-size:18px;color:var(--gold)}
+.mini{min-height:38px;min-width:38px;padding:2px 8px;font-size:16px}
+.mini:disabled,.act:disabled,.wbtn:disabled,.seg button:disabled{opacity:.35}
+.chk{display:flex;align-items:center;gap:8px;min-height:40px}
+.chk input{width:22px;height:22px;accent-color:#a8341c}
+.big{width:100%;min-height:58px;font-size:19px;background:linear-gradient(#a8341c,#7a2412);border-color:#d6a548;margin-top:6px}
+.big.alt{background:#3a2a1a;border-color:var(--line);font-size:16px;min-height:50px}
+.tags{display:flex;flex-wrap:wrap;gap:4px;margin-top:6px}
+.tag{font-size:12px;border:1px solid #5a4528;border-radius:12px;padding:2px 8px;color:#d8c395;background:#2b2015}
+.tag.w{border-color:#b0563f;color:#ffb4a0}
+.tag.g{border-color:#5f9a4e;color:#bfe3a8}
+.note{font-size:13px;color:var(--mut);line-height:1.35}
+.prop{color:#e0a53a;font-size:11px;font-family:Cinzel,serif;letter-spacing:.05em}
+/* combate */
+#fight{display:none}
+.fc{background:var(--card);border:1px solid #4a3922;border-radius:10px;padding:10px;margin-bottom:8px;position:relative}
+.fc .nm{font-family:Cinzel,serif;color:var(--gold);font-size:17px}
+.fc .meta{font-size:12px;color:var(--mut)}
+.bar{height:14px;background:#120c08;border:1px solid #5a4528;border-radius:7px;overflow:hidden;margin:6px 0 2px}
+.bar i{display:block;height:100%;background:linear-gradient(#c0452a,#7a2412);transition:width .35s}
+.bar.p i{background:linear-gradient(#6aa04f,#3d6a2c)}
+.hpn{font-size:13px;color:#e8d9b0}
+.acts{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:8px 0}
+.act{min-height:60px;font-size:15px;line-height:1.15}
+.act small{display:block;font-family:'IM Fell English',serif;font-size:12px;color:#c9b07a;margin-top:2px}
+.act.atk{background:linear-gradient(#a8341c,#7a2412);border-color:#d6a548}
+.log{background:#120c08;border:1px solid #3a2c1a;border-radius:8px;padding:8px;max-height:260px;overflow:auto;font-size:14px;line-height:1.35}
+.log div{padding:3px 0;border-bottom:1px dotted #3a2c1a}
+.log div:first-child{color:#fff0c8}
+.res{font-family:Cinzel,serif;text-align:center;font-size:22px;padding:10px;color:var(--gold)}
+.res.lose{color:#ff9b85}
+.shake{animation:shk .3s}
+@keyframes shk{0%,100%{transform:translate(0)}25%{transform:translate(-5px,2px)}75%{transform:translate(5px,-2px)}}
+table.sim{width:100%;border-collapse:collapse;font-size:13px}
+table.sim th,table.sim td{border-bottom:1px solid #3a2c1a;padding:5px 3px;text-align:right}
+table.sim th:first-child,table.sim td:first-child{text-align:left}
+table.sim th{font-family:Cinzel,serif;color:var(--gold);font-weight:500;font-size:12px}
+.pc{display:inline-block;min-width:44px;border-radius:5px;padding:1px 4px;text-align:center}
+.lo{background:#4a1d14}.mid{background:#4a3a14}.hi{background:#24401c}.vh{background:#3a2a50}
+/* batalla estilo Pokémon */
+.bfield{position:relative;height:290px;border:1px solid #4a3922;border-radius:14px;overflow:hidden;background:radial-gradient(120% 80% at 70% 0%,#3a2a1a 0%,#1d150d 60%,#120c08 100%)}
+.bfield .sky{position:absolute;inset:0;background:repeating-linear-gradient(180deg,transparent 0 23px,rgba(200,162,74,.035) 23px 24px)}
+.infob{position:absolute;background:rgba(34,25,16,.94);border:2px solid #8b6b3d;border-radius:10px;padding:7px 10px;width:60%;box-shadow:0 3px 0 #0b0704}
+.infob.e{left:10px;top:10px}.infob.p{right:10px;bottom:10px}
+.infob .nm{font-family:Cinzel,serif;color:var(--gold);font-size:15px;display:flex;justify-content:space-between;gap:6px}
+.infob .nm small{color:var(--mut);font-size:11px;font-family:'IM Fell English',serif}
+.infob .bar{height:10px;margin:5px 0 2px}
+.infob .row2{display:flex;justify-content:space-between;align-items:center;font-size:12px;color:#e8d9b0}
+.pips i{display:inline-block;width:9px;height:9px;border-radius:50%;background:#c8a24a;margin-left:2px}.pips i.off{background:#3a2c1a}
+.chips{display:flex;flex-wrap:wrap;gap:3px;margin-top:3px}.chips span{font-size:11px;border-radius:9px;padding:1px 6px;background:#4a1d14;color:#ffb4a0}
+.sprite{position:absolute;text-align:center;filter:drop-shadow(0 6px 6px rgba(0,0,0,.6))}
+.sprite.e{right:22px;top:58px;font-size:66px}.sprite.p{left:24px;bottom:58px;font-size:74px}
+.plat{position:absolute;border-radius:50%;background:radial-gradient(rgba(200,162,74,.35),rgba(200,162,74,.08) 60%,transparent 72%)}
+.plat.e{right:4px;top:118px;width:130px;height:30px}.plat.p{left:4px;bottom:44px;width:150px;height:34px}
+.sprite.hitfx{animation:shk .35s}.sprite.ko{opacity:.15;transition:opacity .6s}
+.tbox{margin-top:8px;background:#f1e4c2;color:#2a1d10;border:3px double #8b6b3d;border-radius:10px;padding:10px 12px;min-height:66px;font-size:16px;line-height:1.35;position:relative}
+.tbox small{display:block;color:#6a5536;font-size:12px;margin-top:3px}
+.tbox .more{position:absolute;right:8px;bottom:4px;font-size:12px;color:#8b6b3d;background:none;border:0}
+.cmd{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin-top:8px}
+.cmd .act{min-height:62px;font-size:17px;letter-spacing:.04em}
+.cmd .act.wide{grid-column:1/3}
+.cmd .act.back{min-height:46px;font-size:14px;background:#2b2015}
+/* equipo estilo Diablo */
+#eqp{position:fixed;inset:0;background:rgba(10,6,3,.93);z-index:50;display:none;overflow:auto;padding:12px}
+#eqp .in{max-width:520px;margin:0 auto}
+#eqp h3{font-family:Cinzel,serif;color:var(--gold);text-align:center;margin:4px 0 10px;font-size:18px}
+.doll{position:relative;display:grid;grid-template-columns:repeat(3,1fr);gap:10px;padding:12px;border:1px solid #4a3922;border-radius:14px;background:radial-gradient(60% 70% at 50% 50%,#2b2015,#17110c)}
+.doll .sil{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);font-size:170px;opacity:.09;pointer-events:none}
+.slot{position:relative;z-index:1;min-height:84px;border:2px solid #5a4528;border-radius:10px;background:rgba(18,12,8,.85);color:var(--par);font-family:inherit;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;padding:4px}
+.slot b{font-size:30px;line-height:1}.slot span{font-size:11px;color:#d8c395;text-align:center;line-height:1.1}.slot em{font-size:10px;color:var(--mut);font-style:normal;text-transform:uppercase;letter-spacing:.05em}
+.slot.full{border-color:#c8a24a;box-shadow:inset 0 0 12px rgba(200,162,74,.25)}.slot.lock{opacity:.45}
+.sumg{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:10px 0}
+.sumg div{background:#221910;border:1px solid #4a3922;border-radius:8px;padding:6px;text-align:center;font-size:12px;color:var(--mut)}.sumg b{display:block;font-size:18px;color:var(--gold);font-family:Cinzel,serif}
+.pick{margin-top:8px;border:1px solid #8b6b3d;border-radius:10px;background:#221910;padding:8px}
+.pick button{display:flex;gap:10px;align-items:center;width:100%;text-align:left;margin:4px 0;min-height:52px;background:#2b2015;border:1px solid #5a4528;border-radius:8px;color:var(--par);font-family:inherit;padding:6px 10px}
+.pick button b{font-size:24px}.pick button small{display:block;color:var(--mut);font-size:12px}.pick button.on{border-color:#c8a24a}
+/* motor v5.5 (copiado) */
+@keyframes land{0%{transform:scale(1.35)}100%{transform:scale(1)}}
+#ov{position:fixed;inset:0;background:rgba(10,6,3,.86);z-index:60;display:none;align-items:center;justify-content:center;touch-action:manipulation}
+#ov .oc{width:min(94vw,520px);text-align:center;color:var(--par);font-family:Cinzel,serif;padding:12px}
+#ov .ot{font-size:18px;color:var(--gold);min-height:26px;margin-bottom:6px}
+#ov .od{min-height:34px;font-size:20px;color:#e8d9b0}
+#ov canvas{width:min(62vw,300px);height:min(62vw,300px);display:block;margin:6px auto;touch-action:manipulation}
+#ov .oi{font-size:24px;letter-spacing:8px;min-height:32px}
+#ov .ob{display:grid;gap:8px;margin-top:10px}
+#ov .obtn{min-height:56px;width:100%;background:#3a2a1a;color:var(--par);border:1px solid var(--gold);border-radius:10px;font-family:inherit;font-size:17px;padding:6px 10px}
+#ov .obtn:disabled{opacity:.35}
+#ov .obtn small{display:block;font-size:12px;color:#c9b07a}
+.dleg .k1{color:#c9902f}
+.dleg .k2{color:#fff0b8}
+#ov canvas{width:min(70vw,310px);height:min(70vw,310px)}
+#ov .oi{letter-spacing:.04em;font-size:20px}
+#ov .oi.r0{color:#ff9b85}
+#ov .oi.r1{color:#a9db95}
+#ov .oi.r2{color:#ffe89a;text-shadow:0 0 12px rgba(255,220,120,.7)}
+#ov .obtn.big{min-height:76px;font-size:24px;letter-spacing:.12em;background:linear-gradient(#a8381f,#7a2314);border-color:#e0b45a;box-shadow:0 4px 0 #3a120a}
+#ov .obtn.big:active{transform:translateY(3px);box-shadow:0 1px 0 #3a120a}
+#ov .obtn:active{filter:brightness(1.25)}
+.dlab{display:block;font-size:14px;color:#cdbf99;margin-bottom:8px}
+.dzr{display:flex;gap:12px;justify-content:center;align-items:center;min-height:66px}
+.dsum{font-size:24px;color:var(--gold)}
+.dz{position:relative;width:58px;height:58px;flex:none}
+.dz.d6{border-radius:13px;background:linear-gradient(145deg,#fbf1d4,#d9c594);box-shadow:inset 0 -5px 0 rgba(60,35,10,.22),inset 0 2px 0 rgba(255,255,255,.6),0 6px 14px rgba(0,0,0,.6);display:grid;grid-template:repeat(3,1fr)/repeat(3,1fr);padding:9px;place-items:center}
+.dz.d6 i{width:10px;height:10px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#5a3a22,#1d1108);box-shadow:inset 0 1px 1px rgba(0,0,0,.6)}
+.dz.d3s{background:linear-gradient(145deg,#f1d9a8,#c69a55)}
+.dz.d20 svg{position:absolute;inset:0;width:100%;height:100%;filter:drop-shadow(0 5px 8px rgba(0,0,0,.6))}
+.dz.d20 .o{fill:#7a2314;stroke:#e0b45a;stroke-width:3}
+.dz.d20 .i{fill:#a8381f;stroke:#e0b45a;stroke-width:2}
+.dz.d20 .l{stroke:#e0b45a;stroke-width:1.6;opacity:.75;fill:none}
+.dz.d20 b{position:absolute;left:0;right:0;top:50%;transform:translateY(-58%);font-size:21px;color:#fff3d0;text-shadow:0 1px 2px #000}
+.dz.d20.crit .o,.dz.d20.crit .i{fill:#c8a24a}
+.dz.d20.crit b{color:#2a1d10;text-shadow:none}
+.dz.d20.fumb .o,.dz.d20.fumb .i{fill:#3a3530}
+.dz.roll{animation:dzr .28s linear infinite}
+.dz.land{animation:land .35s ease-out}
+@keyframes dzr{0%{transform:rotate(-14deg) translateY(0)}50%{transform:rotate(12deg) translateY(-9px)}100%{transform:rotate(-14deg) translateY(0)}}
+#ov .od.pica{color:#ffe89a;font-size:26px;line-height:1.3;letter-spacing:.1em;animation:land .3s}
+#ov .ot{line-height:1.3}
+#ov canvas#ecv{width:104px;height:104px;margin:0}
+.etx{text-align:left}
+.etx b{display:block;color:var(--gold);font-size:16px}
+.etx small{display:block;color:#cdbf99;font-size:13px;margin:2px 0 6px}
+.etx span{font-size:19px}
+.etx span.bad{color:#ff9b85}
+.etx span.good{color:#a9db95}
+.dz.roll{animation:dz3 .34s linear infinite}
+@keyframes dz3{0%{transform:rotate3d(1,1,0,0deg) translateY(0)}50%{transform:rotate3d(1,1,0,180deg) translateY(-10px)}100%{transform:rotate3d(1,1,0,360deg) translateY(0)}}
+.dz.d20.land.crit{filter:drop-shadow(0 0 10px rgba(255,220,120,.9))}
+#ov canvas.d20c{width:118px;height:118px;margin:0 2px}
+#ov canvas.d20c.crit{filter:drop-shadow(0 0 14px rgba(255,220,120,.95));animation:land .35s ease-out}
+#ov canvas.d20c.fumb{filter:grayscale(.4) brightness(.85)}
+#ov .dzr{min-height:124px}
+#ov .oc{font-family:Cinzel,serif}
+
+#setup,#bBack,h1,.sub{display:none!important}
+#pr{max-width:640px;margin:0 auto}
+.ph{display:flex;justify-content:space-between;align-items:center;gap:8px;margin:2px 0 10px}
+.ph b{font-family:Cinzel,serif;color:var(--gold);font-size:17px}
+.ph button{font-family:inherit;font-size:12px;color:var(--par);background:#2b2015;border:1px solid #5a4528;border-radius:14px;padding:5px 10px;min-height:32px}
+.steps{display:flex;gap:4px;margin-bottom:10px}.steps i{flex:1;height:5px;border-radius:3px;background:#3a2c1a}.steps i.on{background:var(--gold)}
+.pc2{background:var(--card);border:1px solid #4a3922;border-radius:12px;padding:14px;margin-bottom:10px;line-height:1.45}
+.pc2 h2{margin:0 0 8px;font-size:19px}
+.pc2 p{margin:6px 0}
+.hero{display:flex;gap:12px;align-items:center;width:100%;text-align:left;background:#2b2015;border:2px solid #5a4528;border-radius:12px;padding:10px;margin:8px 0;color:var(--par);font-family:inherit;min-height:84px}
+.hero.on{border-color:var(--gold);box-shadow:inset 0 0 14px rgba(200,162,74,.25)}
+.hero b{font-size:40px;line-height:1}
+.hero span{display:block}.hero strong{font-family:Cinzel,serif;color:var(--gold);font-size:17px}.hero small{display:block;color:#d8c395;font-size:13px;margin-top:2px}
+.hero em{display:block;font-style:normal;color:var(--mut);font-size:12px;margin-top:3px}
+.scale{display:flex;gap:6px;margin:6px 0 12px}
+.scale button{flex:1;min-height:52px;font-size:24px;background:#2b2015;border:2px solid #5a4528;border-radius:10px;color:var(--par);font-family:inherit}
+.scale button small{display:block;font-size:10px;color:var(--mut)}
+.scale button.on{border-color:var(--gold);background:#4a3a1a}
+.scale.txt button{font-size:14px}
+textarea{width:100%;min-height:70px;background:#120c08;color:var(--par);border:1px solid #5a4528;border-radius:8px;padding:8px;font-family:inherit;font-size:15px}
+input.nm{width:100%;min-height:46px;background:#120c08;color:var(--par);border:1px solid #5a4528;border-radius:8px;padding:8px 10px;font-family:inherit;font-size:16px}
+.route{display:flex;gap:6px;justify-content:space-between;margin:8px 0}
+.route div{flex:1;text-align:center;background:#2b2015;border:1px solid #5a4528;border-radius:10px;padding:8px 4px;font-size:12px;color:var(--mut)}
+.route div b{display:block;font-size:28px}
+.route div.done{border-color:#5f9a4e}.route div.lost{border-color:#b0563f}.route div.now{border-color:var(--gold);color:var(--par)}
+.kv{display:grid;grid-template-columns:1fr auto;gap:4px 10px;font-size:14px}.kv span:nth-child(even){color:var(--gold);text-align:right}
+#tip{position:fixed;inset:0;z-index:90;background:rgba(10,6,3,.72);display:none;align-items:flex-end;justify-content:center;padding:14px}
+#tip .c{max-width:520px;width:100%;background:#f1e4c2;color:#2a1d10;border:3px double #8b6b3d;border-radius:14px;padding:14px 16px;font-size:16px;line-height:1.45;box-shadow:0 10px 30px rgba(0,0,0,.6)}
+#tip .c b.t{display:block;font-family:Cinzel,serif;font-size:17px;margin-bottom:6px;color:#7a2314}
+#tip .c button{margin-top:10px;width:100%;min-height:50px;font-family:Cinzel,serif;font-size:17px;background:linear-gradient(#a8341c,#7a2412);color:#fff3d0;border:1px solid #d6a548;border-radius:10px}
+.ok{color:#a9db95}.warn{color:#ffb4a0}
+table.res{width:100%;border-collapse:collapse;font-size:13px}table.res td,table.res th{border-bottom:1px solid #3a2c1a;padding:5px 3px;text-align:left;vertical-align:top}table.res th{color:var(--gold);font-family:Cinzel,serif;font-weight:500}
+
+</style>
+</head>
+<body>
+<div id="pr"></div>
+<div id="tip"><div class="c" id="tipC"></div></div>
+<h1>⚔ Arena de batallas</h1>
+<div class="sub">Tierras de Ceniza · banco de pruebas de armas, escudo y estados · no afecta al juego</div>
+
+<div id="setup">
+  <h2>Modo y terreno</h2>
+  <div class="card">
+    <div class="seg" id="sMode"></div>
+    <div class="seg" id="sDiff" style="margin-top:6px"></div>
+    <div class="seg" id="sTerr" style="margin-top:6px"></div>
+    <div class="note" id="terrNote" style="margin-top:6px"></div>
+  </div>
+
+  <h2>Enemigo</h2>
+  <div class="card">
+    <select id="sEnemy"></select>
+    <div id="eInfo" style="margin-top:8px"></div>
+  </div>
+
+  <h2>Arma y escudo</h2>
+  <div class="card">
+    <div class="wgrid" id="sWeap"></div>
+    <div class="chk" style="margin-top:8px"><input type="checkbox" id="cShield"><label for="cShield">🛡 Escudo <small class="note" id="shNote"></small></label></div>
+    <div id="wInfo"></div>
+    <button class="big alt" id="bEquip" style="margin-top:8px">🛡 Abrir equipo (cabeza, manos, cinto, amuleto, anillos)</button>
+  </div>
+
+  <h2>Personaje</h2>
+  <div class="card" id="sChar"></div>
+
+  <h2>Objetos y estados iniciales</h2>
+  <div class="card" id="sItems"></div>
+
+  <button class="big" id="bFight">⚔ Combatir</button>
+
+  <h2>Simulación rápida</h2>
+  <div class="card">
+    <div class="note">Simula combates automáticos con las reglas de esta arena. En Pulso, el dial se resuelve con un error de toque gaussiano (como el bot del juego). Política: emboscar si su sigilo alcanza; parar si puede; si no, esquivar; tisana si hay veneno; recoger el hacha enseguida.</div>
+    <div class="row"><span>Precisión del jugador<small>error medio del toque en el dial</small></span><select id="sSig" style="width:auto"><option value="40">Buena (40 ms)</option><option value="60" selected>Media (60 ms)</option><option value="90">Torpe (90 ms)</option></select></div>
+    <div class="row"><span>Combates por prueba</span><select id="sN" style="width:auto"><option>200</option><option selected>400</option><option>1000</option></select></div>
+    <button class="big alt" id="bSim1">▶ Simular este combate</button>
+    <button class="big alt" id="bSimAll">▶ Comparar todas las armas contra este enemigo</button>
+    <button class="big alt" id="bSimGrp">▶ Comparar todas las armas contra el grupo (Sombra, Carroñero, Mastín, Ahogado, Hollin)</button>
+    <div id="simOut" style="margin-top:8px"></div>
+  </div>
+  <div class="note" style="margin-top:14px">Reglas aprobadas el 17-11: estados y habilidades de cada enemigo, Alerta y sigilo, los jefes no se emboscan, tirada del escudo en Táctico (d20 + 2 contra 10 + habilidad). Enemigos de práctica aprobados (fuera del libro). Sigue como <span class="prop">PROPUESTA</span> el veneno de hoja. Condición: mantener los porcentajes cerca de las metas (comunes 80/50/30 %, Hollin 50/30/15 % en Fácil/Normal/Difícil).</div>
+</div>
+
+<div id="fight">
+  <div class="bfield"><div class="sky"></div>
+    <div class="plat e"></div><div class="sprite e" id="spE"></div>
+    <div class="plat p"></div><div class="sprite p" id="spP"></div>
+    <div class="infob e" id="fE"></div><div class="infob p" id="fP"></div></div>
+  <div class="tbox" id="fText"></div>
+  <div class="cmd" id="fActs"></div>
+  <div class="log" id="fLog" style="display:none;margin-top:8px"></div>
+  <button class="big alt" id="bBack" style="margin-top:10px">↩ Volver a preparar</button>
+</div>
+<div id="eqp"><div class="in" id="eqIn"></div></div>
+
+<script>
+/* ======== utilidades del motor v5.5 ======== */
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const d_=n=>1+Math.floor(Math.random()*n);
+const zz=ms=>new Promise(r=>setTimeout(r,ms));
+const DIFS={'Fácil':{sk:-1,hp:.85,al:1,p:1.4,l:4,z:56,dz:.9},'Normal':{sk:0,hp:1,al:0,p:1.25,l:3,z:44,dz:.7},'Difícil':{sk:1,hp:1.15,al:0,p:1.1,l:3,z:34,dz:.7,jit:.18,ep:.06}};
+let G={diff:'Normal'};
+const diffOf=()=>DIFS[G.diff]||DIFS.Normal;
+const fastMo=()=>!!(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches);
+const PIPS={1:[5],2:[1,9],3:[1,5,9],4:[1,3,7,9],5:[1,3,5,7,9],6:[1,3,4,6,7,9]};
+function ov(html){let o=document.getElementById('ov');if(!o){o=document.createElement('div');o.id='ov';o.onpointerdown=e=>{if(dcur){e.preventDefault();dcur(e);}};document.body.appendChild(o);}o.innerHTML='<div class="oc">'+html+'</div>';o.style.display='flex';return o;}
+function ovClose(){const o=document.getElementById('ov');if(o)o.style.display='none';}
+
+function dface(v,f,cls){if(f>6)return '<div class="dz d20 '+cls+(v===20?' crit':v===1?' fumb':'')+'"><svg viewBox="0 0 100 100"><polygon class="o" points="50,3 93,27 93,73 50,97 7,73 7,27"/><polygon class="i" points="50,20 80,68 20,68"/><path class="l" d="M50 3V20M93 27L80 68M7 27L20 68M50 97L80 68M50 97L20 68M93 73L80 68M7 73L20 68M93 27L50 20M7 27L50 20"/></svg><b>'+v+'</b></div>';
+  let c='';for(let k=1;k<=9;k++)c+=(PIPS[v]||[]).includes(k)?'<i></i>':'<span></span>';return '<div class="dz d6'+(f===3?' d3s':'')+' '+cls+'">'+c+'</div>';}
+
+const ICO=(()=>{const p=(1+Math.sqrt(5))/2,V=[[-1,p,0],[1,p,0],[-1,-p,0],[1,-p,0],[0,-1,p],[0,1,p],[0,-1,-p],[0,1,-p],[p,0,-1],[p,0,1],[-p,0,-1],[-p,0,1]].map(v=>{const l=Math.hypot(v[0],v[1],v[2]);return v.map(x=>x/l);}),
+  F=[[0,11,5],[0,5,1],[0,1,7],[0,7,10],[0,10,11],[1,5,9],[5,11,4],[11,10,2],[10,7,6],[7,1,8],[3,9,4],[3,4,2],[3,2,6],[3,6,8],[3,8,9],[4,9,5],[2,4,11],[6,2,10],[8,6,7],[9,8,1]];
+  const cen=f=>[0,1,2].map(k=>(V[f[0]][k]+V[f[1]][k]+V[f[2]][k])/3),nrm=v=>{const l=Math.hypot(v[0],v[1],v[2]);return v.map(x=>x/l);},crs=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]];
+  const c0=cen(F[0]),n=nrm(c0),u=nrm([0,1,2].map(k=>V[F[0][0]][k]-c0[k])),x=crs(u,n);return {V,F,T:[x,u,n]};})();
+const m3mul=(A,B)=>A.map(r=>[0,1,2].map(j=>r[0]*B[0][j]+r[1]*B[1][j]+r[2]*B[2][j])),m3ap=(M,v)=>M.map(r=>r[0]*v[0]+r[1]*v[1]+r[2]*v[2]);
+const m3rx=a=>[[1,0,0],[0,Math.cos(a),-Math.sin(a)],[0,Math.sin(a),Math.cos(a)]],m3ry=a=>[[Math.cos(a),0,Math.sin(a)],[0,1,0],[-Math.sin(a),0,Math.cos(a)]];
+function d20Draw(x,s,M,labs,dy,fin,foe){const r=s*.45,cx=s/2,cy=s/2+dy;x.clearRect(0,0,s,s);
+  x.beginPath();x.ellipse(cx,s*.93,r*(.62-dy*-.004),r*.11,0,0,7);x.fillStyle='rgba(0,0,0,.45)';x.fill();
+  const base=fin===20?[214,172,74]:fin===1?[86,80,74]:foe?[62,84,96]:[168,52,32],fs=[];
+  ICO.F.forEach((f,i)=>{const p=f.map(k=>m3ap(M,ICO.V[k])),c=[0,1,2].map(k=>(p[0][k]+p[1][k]+p[2][k])/3),nz=c[2]/.795;if(nz>.02)fs.push({p,c,nz,i});});
+  fs.sort((a,b)=>a.nz-b.nz).forEach(f=>{const l=Math.max(.22,Math.min(1.15,(.3+.7*f.nz)*(1+.22*(f.c[1]-f.c[0]))));
+    x.beginPath();f.p.forEach((q,k)=>{const X=cx+q[0]*r,Y=cy-q[1]*r;k?x.lineTo(X,Y):x.moveTo(X,Y);});x.closePath();
+    x.fillStyle='rgb('+base.map(v=>Math.round(Math.min(255,v*l))).join(',')+')';x.fill();x.lineJoin='round';x.lineWidth=1.6;x.strokeStyle=fin===1?'#a89874':'#f0cf7a';x.stroke();
+    if(f.nz>.5){const big=fin!=null&&f.i===0;x.font='700 '+Math.round(r*(big?.5:.3)*f.nz)+'px Cinzel,Georgia,serif';x.textAlign='center';x.textBaseline='middle';
+      x.fillStyle=fin===20&&big?'#2a1d10':'rgba(255,244,214,'+(big?1:Math.min(1,f.nz*.9)).toFixed(2)+')';x.fillText(labs[f.i],cx+f.c[0]*r,cy-f.c[1]*r+(big?r*.04:0));}});}
+function d20Spin(cv,val,foe){return new Promise(res=>{const s=118,dpr=window.devicePixelRatio||1;cv.width=cv.height=s*dpr;const x=cv.getContext('2d');x.setTransform(dpr,0,0,dpr,0,0);
+  const rest=[];for(let i=1;i<=20;i++)if(i!==val)rest.push(i);rest.sort(()=>Math.random()-.5);const labs=[val].concat(rest);
+  const A=(4+Math.random()*2)*Math.PI*(Math.random()<.5?-1:1),B=(6+Math.random()*2)*Math.PI,dur=fastMo()?260:1000,t0=performance.now();
+  (function fr(){const k=Math.min(1,(performance.now()-t0)/dur),e=1-Math.pow(1-k,3),M=m3mul(ICO.T,m3mul(m3rx(A*(1-e)),m3ry(B*(1-e)))),dy=-Math.abs(Math.sin(k*Math.PI*2.5))*(1-k)*16;
+    d20Draw(x,s,M,labs,dy,k>=1?val:null,foe);if(k<1)requestAnimationFrame(fr);else{cv.classList.add(val===20?'crit':val===1?'fumb':'done');setTimeout(res,fastMo()?120:420);}})();});}
+
+async function rollOv(label,faces){let e=document.querySelector('#ov .od');if(!e){ov('<div class="ot"></div><div class="od"></div>');e=document.querySelector('#ov .od');}
+  if(faces.some(f=>f>6)){const v=faces.map(f=>d_(f)),foe=/^d20 de /.test(label);
+    e.innerHTML='<small class="dlab">'+label+'</small><div class="dzr">'+faces.map((f,i)=>f>6?'<canvas class="d20c" id="d20c'+i+'"></canvas>':dface(v[i],f,'land')).join('')+'</div>'+(faces.length>1&&faces.every(f=>f>6)?'<small class="dlab" id="d20best">&nbsp;</small>':'');
+    await Promise.all(faces.map((f,i)=>f>6?d20Spin(document.getElementById('d20c'+i),v[i],foe):zz(0)));
+    const bb=document.getElementById('d20best');if(bb)bb.textContent='Te quedas con el '+Math.max.apply(null,v);await zz(fastMo()?120:300);return v;}
+  const nf=fastMo()?1:7;for(let i=0;i<nf;i++){e.innerHTML='<small class="dlab">'+label+'</small><div class="dzr">'+faces.map(f=>dface(d_(f),f,'roll')).join('')+'</div>';await zz(70);}
+  const v=faces.map(f=>d_(f));e.innerHTML='<small class="dlab">'+label+'</small><div class="dzr">'+faces.map((f,i)=>dface(v[i],f,'land')).join('')+(v.length>1?'<span class="dsum">= '+v.reduce((x,y)=>x+y,0)+'</span>':'')+'</div>';await zz(fastMo()?250:560);return v;}
+function ask(title,opts,tmo){return new Promise(res=>{ov('<div class="ot">'+title+'</div><div class="od"></div><div class="ob">'+opts.map((o,i)=>'<button class="obtn '+(o.cls||'')+'" '+(o.off?'disabled':'')+' data-i="'+i+'">'+o.t+'<small>'+(o.s||'')+'</small></button>').join('')+'</div>');
+  let t=null;document.querySelectorAll('#ov .ob button').forEach(b=>b.onclick=()=>{clearTimeout(t);res(opts[+b.dataset.i].id);});if(tmo)t=setTimeout(()=>res(null),tmo);});}
+
+let dcur=null,draf=0;
+const DZ=()=>diffOf().dz||.8;
+const dialLat=()=>{try{const v=parseInt(localStorage.getItem('ml:dlat'),10);return isNaN(v)?45:v;}catch(e){return 45;}};
+const am360=a=>((a%360)+360)%360;
+function drawD(x,s,ang,zc,zs,res){const R=s/2;x.clearRect(0,0,s,s);x.save();x.translate(R,R);const rd=a=>(a-90)*Math.PI/180;
+  x.beginPath();x.arc(0,0,R*.92,0,7);x.fillStyle='#1d160e';x.fill();x.lineWidth=5;x.strokeStyle='#8b6b3d';x.stroke();
+  x.beginPath();x.arc(0,0,R*.58,0,7);x.fillStyle='#2b2116';x.fill();
+  for(let i=0;i<36;i++){const a=rd(i*10),l=i%9===0?.76:.82;x.beginPath();x.moveTo(Math.cos(a)*R*l,Math.sin(a)*R*l);x.lineTo(Math.cos(a)*R*.89,Math.sin(a)*R*.89);x.strokeStyle='#5a4a32';x.lineWidth=i%9===0?2.5:1.5;x.stroke();}
+  const arc=(w,col,r0,lw)=>{x.beginPath();x.arc(0,0,R*r0,rd(zc-w/2),rd(zc+w/2));x.lineWidth=R*lw;x.strokeStyle=col;x.lineCap='butt';x.stroke();};
+  const hit=res!=null;
+  arc(zs[0],hit?(res>=1?'#5f9a4e':'#8a3a2a'):'#c9902f',.74,.24);
+  if(zs.length>1)arc(zs[1],hit?(res>=2?'#f6e7a0':res===1?'#86b877':'#b0563f'):'#fff0b8',.74,.24);
+  [-1,1].forEach(k=>{const a=rd(zc+k*zs[0]/2);x.beginPath();x.moveTo(Math.cos(a)*R*.6,Math.sin(a)*R*.6);x.lineTo(Math.cos(a)*R*.9,Math.sin(a)*R*.9);x.strokeStyle='#1d160e';x.lineWidth=2;x.stroke();});
+  if(ang!=null){const a=rd(ang);x.beginPath();x.moveTo(0,0);x.lineTo(Math.cos(a)*R*.88,Math.sin(a)*R*.88);x.strokeStyle=hit?(res>=1?'#d8f5c8':'#ffb4a0'):'#f4ead0';x.lineWidth=5;x.lineCap='round';x.stroke();
+    x.beginPath();x.arc(Math.cos(a)*R*.74,Math.sin(a)*R*.74,6,0,7);x.fillStyle=x.strokeStyle;x.fill();x.beginPath();x.arc(0,0,9,0,7);x.fillStyle='#f4ead0';x.fill();}
+  x.restore();}
+function dphase(cv,zs,per,labs){return new Promise(res=>{const D=diffOf(),zc=Math.random()*360,dir=Math.random()<.5?1:-1,sp=1+(D.jit?(Math.random()*2-1)*D.jit:0),a0=am360(zc-dir*(80+Math.random()*190));let t0=null,done=false,ang=a0;const x=cv.getContext('2d'),s=cv._s;
+  function fin(n,a){done=true;cancelAnimationFrame(draf);dcur=null;drawD(x,s,a,zc,zs,n);const r=document.getElementById('dres');if(r&&labs){r.textContent=labs[n]||'';r.className='oi r'+n;}window.__dial=null;setTimeout(()=>res(n),620);}
+  function frame(ts){if(done)return;if(t0==null)t0=ts;const el=ts-t0;ang=am360(a0+dir*sp*el/per*360);drawD(x,s,ang,zc,zs);if(el>per*D.l){try{window.__tap&&window.__tap(null,zs);}catch(_){}fin(0,ang);return;}draf=requestAnimationFrame(frame);}
+  dcur=e=>{if(t0==null||done)return;const now=performance.now(),tn=(e&&e.timeStamp>0&&Math.abs(e.timeStamp-now)<400)?e.timeStamp:now,el=tn-t0-dialLat();if(tn-t0<160)return;
+    const a=am360(a0+dir*sp*el/per*360),d=Math.abs(am360(a-zc+180)-180);try{window.__tap&&window.__tap(d/360*per/sp,zs);}catch(_){}let n=0;zs.forEach(z=>{if(d<=z/2+1.5)n++;});fin(n,a);};
+  window.__dial={zc,zs,a0,per,dir,sp,get t0(){return t0;},lat:dialLat()};
+  draf=requestAnimationFrame(frame);});}
+async function dial(zs,per,title,labs){zs=zs.map(z=>Math.max(8,Math.round(z*DZ())));for(let i=1;i<zs.length;i++)zs[i]=Math.min(zs[i],Math.round(zs[i-1]*.6));
+  ov('<div class="ot">'+title+'</div><div class="od dleg"><span class="k1">■</span> '+(labs?labs[1]:'zona')+(zs.length>1?' &nbsp; <span class="k2">■</span> '+(labs?labs[2]:'centro'):'')+'</div><canvas id="dcv"></canvas><div class="oi" id="dres">&nbsp;</div><button class="obtn big" id="dnow" onpointerdown="event.preventDefault();event.stopPropagation();dcur&&dcur(event)">¡AHORA!</button>');
+  const cv=document.getElementById('dcv'),s=Math.round(cv.getBoundingClientRect().width)||260,dpr=window.devicePixelRatio||1;cv.width=cv.height=s*dpr;cv._s=s;cv.getContext('2d').setTransform(dpr,0,0,dpr,0,0);
+  return await dphase(cv,zs,per,labs);}
+
+function eDialP(c){return new Promise(res=>{const p=c._pp,zw=Math.round(360*p),zc=Math.random()*360,hit=Math.random()<p,
+  fa=hit?zc+(Math.random()-.5)*zw*.9:zc+zw/2+5+Math.random()*(350-zw),dur=fastMo()?260:820,a0=fa-600;
+  ov('<div class="ot">'+esc(c.name)+' intenta hacer parry</div><div class="erow"><canvas id="ecv"></canvas><div class="etx"><b>Parry enemigo</b><small>'+Math.round(p*100)+'% · le quedan '+c.par+'</small><span id="eres">…</span></div></div><div class="od" style="font-size:13px;color:#a89874">Un Crítico no se puede parar.</div>');
+  const cv=document.getElementById('ecv'),s=104,dpr=window.devicePixelRatio||1;cv.width=cv.height=s*dpr;const x=cv.getContext('2d');x.setTransform(dpr,0,0,dpr,0,0);const t0=performance.now();
+  (function fr(){const k=Math.min(1,(performance.now()-t0)/dur),e=1-Math.pow(1-k,3);drawD(x,s,am360(a0+600*e),zc,[zw],k>=1?(hit?0:1):null);
+    if(k<1)requestAnimationFrame(fr);else{const r=document.getElementById('eres');if(r){r.textContent=hit?'¡Hace parry!':'No llega';r.className=hit?'bad':'good';}setTimeout(()=>res(hit),560);}})();});}
+
+
+/* ======== datos de diseño (cuadro comparativo 17-11) ======== */
+const ARMAS={
+ espada_corta:{n:'Espada corta',free:true,freeDx:true,ic:'🗡️',sig:0,af:'espada',dmg:3,pm:.85,wt:1,al:1,manos:1,par:'Buena',rasgo:'Rápida en espacios cerrados (+2 a acertar en terreno cerrado) · Mano libre (sin escudo): Destreza al daño hasta +2, crítico más fácil, esquiva +1'},
+ espada_larga:{n:'Espada larga',ic:'⚔️',sig:-1,af:'espada',dmg:4,pm:.95,wt:2,al:3,manos:2,par:'La mejor sin escudo',rasgo:'La mejor parada sin escudo'},
+ hacha:{n:'Hacha de mano',free:true,freeDx:true,ic:'🪓',sig:-1,af:'hacha',dmg:3,pm:.5,wt:2,al:2,manos:1,ign:1,throw:true,par:'Difícil ×0,5',rasgo:'Ignora 1 de armadura · arrojadiza (recogerla cuesta 1 turno) · admite escudo · Mano libre (sin escudo): Destreza al daño hasta +2, crítico más fácil, esquiva +1'},
+ hacha_guerra:{n:'Hacha de guerra',ic:'⚒️',sig:-3,af:'hacha',dmg:4,pm:.4,wt:4,al:3,manos:2,ign:1,par:'Difícil ×0,4',rasgo:'Dos manos · ignora 1 de armadura · parry muy difícil'},
+ maza:{n:'Maza',free:true,ic:'🔨',sig:-2,af:'maza',dmg:4,pm:.5,wt:3,al:2,manos:1,stun:true,par:'Difícil ×0,5',rasgo:'Cada golpe que acierta puede aturdir (30%): el enemigo pierde su ataque. Los jefes lo resisten mejor · Mano libre (sin escudo): crítico más fácil, esquiva +1'},
+ lanza:{n:'Lanza',ic:'🔱',sig:0,af:'lanza',dmg:3,pm:.7,wt:2,al:4,manos:2,open:1,par:'Media ×0,7',rasgo:'Golpea primero: 1 golpe gratis mientras el enemigo se acerca'},
+ daga:{n:'Daga',ic:'🔪',sig:2,af:'daga',dmg:2,pm:.55,wt:1,al:1,manos:1,hit:2,critE:true,par:'Muy difícil ×0,55',rasgo:'+2 a acertar, crítico más fácil (19–20 / zona mayor)'},
+ arco:{n:'Arco',ic:'🏹',sig:1,af:'arco',dmg:3,pm:0,wt:1,al:5,manos:2,ranged:true,open:2,critX:2,dodge:1,par:'No para',rasgo:'Dispara antes de que lleguen: 2 tiros gratis (1 contra jefes; crítico ×1,5) · en combate, crítico ×2 en Pulso (×1,5 contra jefes), 19–20 en Táctico · esquiva +1'}
+};
+/* Armaduras: def resta daño (y suma Defensa en Táctico); wt va a la carga; hit = acierto; dg = esquiva; sig = sigilo. */
+const ARMOR={
+ ninguna:{n:'Sin armadura',ic:'👕',def:0,pct:0,wt:0,hit:2,dg:2,sig:1,tx:'Nada te estorba: +2 a acertar y +2 a esquivar, pero cada golpe entra entero.'},
+ ligera:{n:'Ligera (cuero)',ic:'🧥',def:1,pct:0,wt:1,hit:0,dg:1,sig:0,tx:'Cuero curtido: resta 1 de daño y te deja moverte (+1 a esquivar).'},
+ media:{n:'Media (cota de malla)',ic:'⛓️',def:1,pct:.1,wt:3,hit:0,dg:-1,sig:-2,tdx:1,tx:'Anillas de hierro: resta 1 de daño y un 10% más. Equilibrio entre protección y movimiento.'},
+ pesada:{n:'Pesada (placa)',ic:'🪖',def:1,pct:.3,wt:7,hit:-1,dg:-3,sig:-4,tdx:1,spd:.85,tx:'Placas de acero: resta 1 de daño y un 30% más. Eres lento (en Pulso el dial gira un 15% más rápido, −1 a acertar, −3 a esquivar) y se te oye llegar.'}};
+const AR=()=>ARMOR[P.armor]||ARMOR.ligera;
+/* Accesorios (PROPUESTA): pocos, escritos a mano, con bonos chicos que casi no mueven las métricas. */
+const EQUIP={
+ capucha:{slot:'cabeza',n:'Capucha de ceniza',ic:'🧣',wt:0,fx:{sig:1},tx:'Tela gris que se confunde con la ceniza. Sigilo +1.'},
+ yelmo:{slot:'cabeza',n:'Yelmo abollado',ic:'⛑️',wt:2,fx:{sig:-1,heavyRed:1},tx:'Abollado por un golpe que no fue mortal. Los golpes ineludibles te hacen 1 menos. Sigilo −1.'},
+ guantes:{slot:'manos',n:'Guantes de pescador',ic:'🧤',wt:0,fx:{parry:1},tx:'Agarre firme aunque esté mojado. Parry un poco mejor (zona ×1,1 en Pulso; −3 en vez de −2 en Táctico).'},
+ manoplas:{slot:'manos',n:'Manoplas de hierro',ic:'🥊',wt:2,fx:{shortBleed:1},tx:'Hierro sobre los antebrazos. El sangrado te dura 1 ronda.'},
+ cinto:{slot:'cinto',n:'Cinto de raicera',ic:'🎗️',wt:0,fx:{quick:1},tx:'Bolsillos a mano. Una vez por combate, la tisana, las vendas o el veneno de hoja no gastan tu turno (comer sí).'},
+ medallon:{slot:'amuleto',n:'Medallón de latón',ic:'🏅',wt:0,fx:{resBlind:1},tx:'Una llama extinguida grabada. Resistes mejor la ceguera (+3) y te dura 1 ronda.'},
+ anillo_hueso:{slot:'anillo',n:'Anillo de hueso',ic:'💍',wt:0,fx:{resPoison:1},tx:'Tallado por Sorba. El veneno te dura 2 rondas y lo resistes mejor (+2).'},
+ anillo_anzuelo:{slot:'anillo',n:'Anillo de anzuelo',ic:'🪝',wt:0,fx:{luck:1},tx:'Un anzuelo doblado en círculo. Suerte +1 (zona de crítico).'}};
+const SLOTS=[['amuleto','Amuleto'],['cabeza','Cabeza'],['anillo1','Anillo'],['arma','Arma'],['cuerpo','Cuerpo'],['segunda','2.ª mano'],['manos','Manos'],['cinto','Cinto'],['anillo2','Anillo']];
+const eqSum=f=>P&&P.eq?Object.values(P.eq).reduce((a,k)=>a+((k&&EQUIP[k]&&EQUIP[k].fx[f])||0),0):0;
+const eqWt=eq=>Object.values(eq||{}).reduce((a,k)=>a+((k&&EQUIP[k]&&EQUIP[k].wt)||0),0);
+const eqSig=eq=>Object.values(eq||{}).reduce((a,k)=>a+((k&&EQUIP[k]&&EQUIP[k].fx.sig)||0),0);
+const armRed=raw=>Math.max(1,Math.round((raw-armorDef())*(1-(AR().pct||0))));
+const PUNOS={n:'Puños',ic:'✊',sig:0,af:'',dmg:1,pm:.4,wt:0,al:0,manos:0,par:'Mala ×0,4'};
+const ESCUDO={wt:5,pz:1.8,tdef:2};
+/* Con escudo no hay críticos propios (peleas cubierto). La maza aturde igual. */
+let NOCRIT_SH=true;
+/* Maza: cada golpe que acierta puede aturdir (STUN_P), no depende del crítico. Los jefes quedan inmunes 2 rondas después
+   y, si les toca el golpe ineludible, el aturdimiento no lo anula: se tambalean y el golpe llega con −2. */
+let STUN_P=.3;
+/* Mano libre: espada corta, hacha de mano y maza SIN escudo ganan agilidad (crítico más fácil, esquiva +1); espada corta y hacha de mano además suman Destreza al daño (hasta +2).
+   ML={cz: zona de crítico en Pulso ×, tc: crítico en Táctico desde este número, dg: esquiva +, on: activo}. */
+let ML={on:true,cz:1.4,tc:19,dg:1,dx:2};
+const freeHand=()=>ML.on&&!P.shield&&!P.axeOut&&!!W().free;
+/* Ajustes en prueba (apagados): lanza +Defensa en Táctico, +acierto general en Táctico. */
+let VAR_LANZA_DEF=0,VAR_TAC_HIT=3; /* Táctico +3 a acertar: iguala Táctico con Pulso. */
+function stunTry(c){if(c.e.boss&&c.stunImm>0){L(c,'💫 '+c.name+' resiste el golpe de la maza.');return;}addSt(c,'aturdido',c,false);if(c.e.boss)c.stunImm=3;}
+const AFS=[['espada','Espada'],['hacha','Hacha'],['lanza','Lanza'],['arco','Arco'],['maza','Maza'],['daga','Daga']];
+const ST={veneno:{ic:'☠️',n:'Veneno',t:3,dot:1,d:'−1 de vida por ronda, 3 rondas. La tisana lo cura.'},
+ sangrado:{ic:'🩸',n:'Sangrado',t:3,dot:1,d:'−1 de vida por ronda, 3 rondas. Vendarse lo detiene.'},
+ cegado:{ic:'🌫️',n:'Cegado',t:2,d:'2 rondas: zona de ataque ×0,7 en Pulso, −3 a acertar en Táctico.'},
+ aturdido:{ic:'💫',n:'Aturdido',t:1,d:'Pierde su próxima acción.'}};
+const ENEM=[
+ {g:'El último faro',n:'Espantajo de turba',abil:['humo'],alert:4,sk:3,hp:6,dmg:1,st:'cegado',src:'§ cenizas'},
+ {n:'Sombra de Ceniza',abil:['velo'],alert:6,sk:5,hp:9,dmg:4,st:'cegado'},
+ {n:'Carroñero de casco',abil:['cuchillo'],alert:6,sk:5,hp:10,dmg:4,st:'sangrado'},
+ {n:'Mastín de ceniza',abil:['dentellada'],alert:9,sk:6,hp:14,dmg:5,hv:4,st:'sangrado'},
+ {n:'Hollin',alert:8,boss:true,abil:['cegar','brea','garfio'],rage:true,sk:7,hp:15,dmg:6,arm:1,hv:3,st:'aturdido',stHv:true},
+ {n:'Hollin (herido, §396)',alert:8,boss:true,abil:['cegar','brea','garfio'],rage:true,sk:6,hp:14,dmg:6,arm:1,hv:3,st:'aturdido',stHv:true},
+ {n:'Ahogado de la cala',abil:['agua'],alert:7,sk:6,hp:12,dmg:5,st:'veneno'},
+ {g:'La bruma (secuela)',n:'Remero del barco de luces',abil:['frio'],alert:6,sk:5,hp:9,dmg:3,st:'aturdido'},
+ {g:'Otros libros',n:'Espectro del pozo (Alvareth)',alert:6,sk:5,hp:10,dmg:3,st:'cegado'},
+ {n:'Alquimista corrupto (Alvareth)',alert:7,boss:true,abil:['vial','polvo'],sk:7,hp:14,dmg:4,st:'veneno'},
+ {n:'Rata gigante (Castelmar)',abil:['mordisco'],alert:5,sk:3,hp:6,dmg:2,st:'veneno'},
+ {n:'Caballero Gris (Castelmar)',alert:6,boss:true,abil:['tajo'],rage:true,sk:6,hp:16,dmg:4,shield:true,st:'aturdido',stHv:true},
+ {n:'Centinelas (Castelmar)',alert:7,sk:5,hp:12,dmg:3,shield:true},
+ {n:'Muñeco de paja (Laboratorio)',alert:0,sk:4,hp:8,dmg:2},
+ {n:'Guardián de piedra (Laboratorio)',alert:5,sk:5,hp:12,dmg:3,st:'aturdido'},
+ {g:'Enemigos de práctica',n:'Arquero de la guarnición',alert:7,sk:5,hp:9,dmg:3,ranged:'flecha',st:'sangrado',test:true},
+ {n:'Lanzador de hachas',alert:6,sk:5,hp:10,dmg:4,ranged:'hacha',test:true},
+ {n:'Guardia con escudo',alert:6,sk:5,hp:11,dmg:3,shield:true,test:true}
+];
+(()=>{let g='';ENEM.forEach(e=>{if(e.g)g=e.g;else e.g=g;});})();
+const ST_P=.35;
+/* Habilidades de jefe (aprobadas 17-11). kind: save = resistes con Destreza; block = proyectil mágico: el escudo lo bloquea, sin escudo resistes con Destreza; melee = ataque normal que, si hiere, aplica el estado seguro. */
+const ABIL={
+ cegar:{n:'Soplo de ceniza',ic:'🌫️',st:'cegado',kind:'save',dmg:0,tx:'sopla la ceniza de su linterna hacia tus ojos'},
+ brea:{n:'Brea envenenada',ic:'☠️',st:'veneno',kind:'block',dmg:2,tx:'te arroja una bola de brea negra que humea'},
+ garfio:{n:'Garfio oxidado',ic:'🩸',st:'sangrado',kind:'melee',tx:'te lanza un tajo con el garfio de la linterna'},
+ vial:{n:'Vial corrosivo',ic:'☠️',st:'veneno',kind:'block',dmg:2,tx:'rompe un vial humeante contra ti'},
+ polvo:{n:'Polvo cegador',ic:'🌫️',st:'cegado',kind:'save',dmg:0,tx:'sopla un polvo amarillo'},
+ tajo:{n:'Tajo desgarrador',ic:'🩸',st:'sangrado',kind:'melee',tx:'busca un hueco en tu guardia'},
+ humo:{n:'Humo de turba',ic:'🌫️',st:'cegado',kind:'save',dmg:0,tx:'se deshace en un humo espeso que te pica en los ojos'},
+ velo:{n:'Velo de ceniza',ic:'🌫️',st:'cegado',kind:'save',dmg:0,tx:'se funde con la ceniza y te la arroja a la cara'},
+ cuchillo:{n:'Cuchillo mellado',ic:'🩸',st:'sangrado',kind:'melee',tx:'saca un cuchillo mellado del cinto'},
+ dentellada:{n:'Dentellada',ic:'🩸',st:'sangrado',kind:'melee',tx:'se lanza a tu pierna con los dientes por delante'},
+ agua:{n:'Agua podrida',ic:'☠️',st:'veneno',kind:'save',dmg:1,tx:'te escupe un chorro de agua negra'},
+ frio:{n:'Mano helada',ic:'💫',st:'aturdido',kind:'save',dmg:1,tx:'te roza con una mano fría como el fondo del mar'},
+ mordisco:{n:'Mordisco infecto',ic:'☠️',st:'veneno',kind:'melee',tx:'te clava los dientes amarillos'}};
+/* Enemigos comunes: usan su habilidad en el 25% de sus turnos (aprobado 17-11). */
+let ABIL_PC=.25;
+let ABIL_P=.35;
+/* Jefes en Difícil: habilidad +2 (en vez de +1) y vida ×1,4 (en vez de ×1,15). Objetivo: ninguna arma pasa del 20% contra Hollin. Solo afecta a los jefes. */
+const BOSS_DIF={'Fácil':{sk:0,hp:1.4,dmg:1},'Normal':{sk:0,hp:1.6,dmg:1},'Difícil':{sk:3,hp:1.25,dmg:1}};
+/* Enemigos comunes por dificultad: habilidad, vida y daño (ajustados a las metas 80/50/30%). */
+const COMMON_DIF={'Fácil':{sk:1,hp:2.0,dmg:2},'Normal':{sk:3,hp:2.4,dmg:1},'Difícil':{sk:5,hp:2.4,dmg:1}};
+const eDiff=(e,dn)=>{const b=e.boss?BOSS_DIF[dn]:COMMON_DIF[dn];const D=DIFS[dn]||DIFS.Normal;return b?{sk:b.sk,hp:b.hp,dmg:b.dmg||0}:{sk:D.sk,hp:D.hp,dmg:0};};
+
+/* ======== estado ======== */
+const CFG={mode:'pulso',diff:'Normal',terr:'abierto',enemy:4,w:'espada_corta',shield:false,arm:1,aff:'espada',
+  armor:'ligera',stats:{fuerza:4,destreza:5,aguante:5,suerte:4},bag:['espada_corta'],tis:1,food:1,band:true,hoja:0,equip:{amuleto:null,cabeza:null,anillo1:null,manos:null,cinto:null,anillo2:null},startSt:{veneno:false,sangrado:false,cegado:false}};
+let P=null,C=null,busy=false;
+const U={auto:false,sig:60};
+const S=k=>P.stats[k]+(k==='suerte'?eqSum('luck'):0);
+const W=()=>P.axeOut?PUNOS:ARMAS[P.w];
+const aff=w=>!w.af?-2:(w.af===P.aff?2:-2);
+const armorDef=()=>AR().def;
+const wBase=w=>Math.max(0,(w.dmg||1)-1)+(w===ARMAS.daga?Math.min(2,Math.floor(S('destreza')/3)):0)+(ML.dx&&freeHand()&&w===W()&&w.freeDx?Math.min(ML.dx,Math.floor(S('destreza')/3)):0);
+const loadOf=p=>Math.max(0,(ARMOR[p.armor]||ARMOR.ligera).wt+eqWt(p.eq)+(p.axeOut?0:ARMAS[p.w].wt)+(p.shield?ESCUDO.wt:0)-p.stats.fuerza);
+const loadX=()=>loadOf(P);
+/* Carga: cada CARGA_DIV puntos de carga (armadura×2 + peso − Fuerza) restan 1 de Aliento. 0 = sin castigo. */
+let CARGA_DIV=2;
+const alPen=()=>CARGA_DIV?Math.floor(loadX()/CARGA_DIV):0;
+const alMax=()=>Math.max(1,3+Math.floor(S('aguante')/3)+diffOf().al-alPen());
+const terrB=w=>P.terr!=='cerrado'?0:(w.al===1?2:w.al>=3?-2:0);
+function zA(c,ph,w){let z=Math.max(14,diffOf().z+3*(S('destreza')-6)-3*(c.skill-5)+3*aff(w)+3*((w.hit||0)+terrB(w)+AR().hit));if(P.st.cegado)z=Math.round(z*.7);
+  return ph===1?z:Math.max(6,Math.round((z*.55+1.5*(S('suerte')-5))*(w.critE?1.4:1)*(freeHand()&&w===W()?ML.cz:1)));}
+const parMult=()=>(P.shield?ESCUDO.pz:W().pm)*(eqSum('parry')?1.1:1);
+/* Sin Aliento: la zona se achica ×0,7; con escudo cansa mucho más: ×0,35. */
+let TIRED_SH=.35;
+function zP(c,ph,tired){let z=Math.max(14,diffOf().z+10+2*(S('fuerza')-6)-3*(c.skill-5));z=Math.min(200,Math.max(8,Math.round(z*parMult()*(tired?(P.shield?TIRED_SH:.7):1))));return ph===1?z:Math.max(6,Math.round(z*.55));}
+const perOf=c=>diffOf().p*1000/(c.skill<=5?.92:c.skill>=7?1.08:1)*(fastMo()?1.4:1)*(P&&AR().spd||1);
+const dodgeBonus=()=>Math.floor((S('destreza')-5)/2)+AR().dg-Math.floor(loadX()/2)+(W().dodge||0)+(freeHand()?ML.dg:0);
+const dodgeT=c=>8+(c.skill-5);
+const dodgeOk=(c,a,b)=>a+b>=5&&a+b+dodgeBonus()>=dodgeT(c);
+function dodgePct(c){let n=0;for(let a=1;a<=6;a++)for(let b=1;b<=6;b++)if(dodgeOk(c,a,b))n++;return Math.round(n/.36);}
+const tB=w=>Math.ceil(S('destreza')/2)+aff(w)+(w.hit||0)+terrB(w)+AR().hit-(P.st.cegado?3:0)+VAR_TAC_HIT;
+const tDef=c=>2*c.skill-1+(c.shield?2:0);
+const tPDef=()=>10+Math.floor((S('destreza')-5)/2)+(AR().tdx!=null?AR().tdx:armorDef())+(P.shield?ESCUDO.tdef:0)+(W()===ARMAS.lanza?VAR_LANZA_DEF:0);
+const critMin=w=>Math.min((w.critE||w.ranged)?19:20,(freeHand()&&w===W())?ML.tc:20);
+function tChance(c,adv,w){w=w||W();const need=tDef(c)-tB(w),pc=Math.min(20-critMin(w)+1,20);let p=Math.min(.95,Math.max(pc/20,(21-need)/20));return adv?1-(1-p)*(1-p):p;}
+const ePar=c=>Math.min(c.shield?.8:.6,.2+.08*(c.skill-4)+(diffOf().ep||0)+(c.shield?.2:0));
+
+/* ======== capa de interfaz: real o automática ======== */
+const gauss=()=>{let u=0,v=0;while(!u)u=Math.random();while(!v)v=Math.random();return Math.sqrt(-2*Math.log(u))*Math.cos(2*Math.PI*v);};
+/* Pulso es el modo más difícil: las zonas del dial (ataque y parry) se multiplican por este factor según la dificultad. */
+const PULSO_ZM={'Fácil':.45,'Normal':.8,'Difícil':.8};
+async function DIAL(zs,per,title,labs){zs=zs.map(z=>Math.max(6,Math.round(z*(PULSO_ZM[G.diff]||1))));if(!U.auto)return dial(zs,per,title,labs);
+  zs=zs.map(z=>Math.max(8,Math.round(z*DZ())));for(let i=1;i<zs.length;i++)zs[i]=Math.min(zs[i],Math.round(zs[i-1]*.6));
+  const err=Math.abs(gauss()*U.sig/per*360);let ok=0;for(const z of zs)if(err<=z/2)ok++;return ok;}
+async function R(label,faces){if(U.auto)return faces.map(f=>d_(f));return rollOv(label,faces);}
+async function ASK(title,opts,tmo,autoId){if(U.auto)return autoId;return ask(title,opts,tmo);}
+async function EDIAL(c,p){if(U.auto)return Math.random()<p;c._pp=p;return eDialP(c);}
+function OV(h){if(!U.auto)ov(h);}
+function OVC(){if(!U.auto)ovClose();}
+function L(c,m){if(!U.auto)c.log.unshift(m);}
+function hit(){if(U.auto)return;const e=document.getElementById('fP');if(e){e.classList.remove('shake');void e.offsetWidth;e.classList.add('shake');}}
+
+/* ======== estados ======== */
+function addSt(who,k,c,isP){if(!ST[k])return;
+  who.st[k]=isP&&k==='veneno'&&eqSum('resPoison')?2:isP&&k==='cegado'&&eqSum('resBlind')?1:isP&&k==='sangrado'&&eqSum('shortBleed')?1:ST[k].t;L(c,ST[k].ic+' '+(isP?'Quedas':c.name+' queda')+' '+ST[k].n.toLowerCase()+(k==='aturdido'?'':' ('+who.st[k]+(who.st[k]===1?' ronda)':' rondas)'))+'.');}
+function maybeSt(c,heavy){const e=c.e;if(c.forceSt){addSt(P,c.forceSt,c,true);return;}if(!e.st)return;if(e.stHv?heavy:(heavy||Math.random()<ST_P))addSt(P,e.st,c,true);}
+function tick(who,c,isP){['veneno','sangrado'].forEach(k=>{if(who.st[k]>0){who.hp=Math.max(0,who.hp-ST[k].dot);who.st[k]--;L(c,ST[k].ic+' '+(isP?'El '+ST[k].n.toLowerCase()+' te quita':ST[k].n+': '+c.name+' pierde')+' 1 de vida.');if(!who.st[k])delete who.st[k];}});
+  if(who.st.cegado>0){who.st.cegado--;if(!who.st.cegado){delete who.st.cegado;L(c,'🌫️ '+(isP?'Recuperas la vista.':c.name+' recupera la vista.'));}}}
+
+/* ======== montar combate ======== */
+function mkPlayer(){const p={stats:Object.assign({},CFG.stats),w:CFG.w,shield:CFG.shield&&ARMAS[CFG.w].manos===1,armor:CFG.armor,aff:CFG.aff,terr:CFG.terr,st:{},tis:CFG.tis,band:CFG.band,hoja:CFG.hoja,coat:0,food:CFG.food,eq:Object.assign({},CFG.equip),axeOut:false,picking:false,bag:new Set(CFG.bag.filter(k=>k!==CFG.w&&!(k==='escudo'&&CFG.shield&&ARMAS[CFG.w].manos===1)))};
+  p.max=10+2*p.stats.aguante;p.hp=p.max;Object.keys(CFG.startSt).forEach(k=>{if(CFG.startSt[k])p.st[k]=ST[k].t;});return p;}
+function mkEnemy(e){const D=eDiff(e,G.diff);const sk=e.sk+D.sk,hp=Math.max(1,Math.round(e.hp*D.hp));
+  return {e,name:e.n,skill:sk,hp,maxHp:hp,dmg:Math.max(1,e.dmg+(D.dmg||0)),arm:e.arm||0,hv:e.hv||0,shield:!!e.shield,ranged:e.ranged||null,par:Math.max(1,sk-4)+(e.shield?2:0),
+    log:[],done:null,r:1,al:alMax(),adv:false,dying:false,st:{},open:0,openN:0,pre:true};}
+/* ======== sigilo, emboscada y cambio de equipo ======== */
+const stealth=()=>S('destreza')+(W().sig||0)+AR().sig+eqSig(P.eq)-(P.shield?3:0);
+function stealthInfo(c){const e=c.e,sg=stealth(),a=e.alert||0;
+  if(e.boss)return {ok:false,txt:'Jefe: te está esperando, no se puede emboscar',cls:'w'};
+  if(sg>=a+3)return {ok:true,auto:true,txt:'Sigilo '+sg+' ≥ Alerta '+a+' + 3: no te detecta',cls:'g'};
+  if(sg>=a)return {ok:true,auto:false,txt:'Sigilo '+sg+' vs Alerta '+a+': tirada 1d6, con 4+ no te ve',cls:''};
+  return {ok:false,txt:'Sigilo '+sg+' < Alerta '+a+': te detecta',cls:'w'};}
+function openFor(c){const w=W();let n=P.terr==='abierto'?(w.open||(w.throw?1:0)):0;if(c.e.boss)n=Math.min(n,1);c.openN=n;c.open=n;}
+function swapOpts(){const out=[],ws=[...new Set([...(P.axeOut?[]:[P.w]),...[...P.bag].filter(k=>ARMAS[k])])],hasSh=P.shield||P.bag.has('escudo');
+  ws.forEach(k=>{[false,true].forEach(sh=>{if(sh&&(!hasSh||ARMAS[k].manos!==1))return;if(!P.axeOut&&k===P.w&&sh===P.shield)return;out.push([k,sh]);});});return out;}
+function applySwap(k,sh,c){if(P.axeOut){P.axeOut=false;L(c,'🪓 Dejas el hacha en el suelo.');}else if(P.w!==k)P.bag.add(P.w);
+  P.bag.delete(k);if(sh&&!P.shield){P.bag.delete('escudo');P.shield=true;}else if(!sh&&P.shield){P.bag.add('escudo');P.shield=false;}P.w=k;
+  c.al=Math.min(c.al,alMax());L(c,'🎒 Te equipas: '+ARMAS[k].n+(sh?' + escudo':'')+'.');}
+async function chooseSwap(c,free){const o=swapOpts();if(!o.length)return false;
+  const si=o.findIndex(([k,sh])=>sh),auto=U.auto?String(si>=0?si:0):null;
+  const ch=await ASK(free?'🎒 Prepararte (gratis: aún no ha empezado)':'🎒 Cambiar equipo (gastas tu turno)',o.map(([k,sh],i)=>({id:String(i),t:ARMAS[k].ic+' '+ARMAS[k].n+(sh?' + 🛡':''),s:(ARMAS[k].manos===2?'dos manos':'una mano')+' · peso '+(ARMAS[k].wt+(sh?5:0))})).concat([{id:'x',t:'Cancelar',s:''}]),null,auto);
+  if(ch==='x'||ch==null)return false;const [k,sh]=o[+ch];applySwap(k,sh,c);return true;}
+async function ambushAtk(c){const w=W();OV('<div class="ot">🗡 Golpe por la espalda</div><div class="od"></div>');
+  const [die]=await R('Golpe por la espalda',[3]);const b=wBase(w)+die+Math.floor(S('fuerza')/3),arm=Math.max(0,c.arm-(w.ign||0));let dmg,t;
+  if(w===ARMAS.daga){dmg=Math.round(b*1.5)+2;t='crítico seguro +2';}
+  else if(w.ranged){const m=CFG.mode==='tactico'?1.5:(w.critX||1.5);dmg=Math.round(b*m);t='disparo crítico ×'+String(m).replace('.',',');}
+  else{dmg=Math.max(1,b-arm);t='golpe gratis, sin parry';}
+  c.hp=Math.max(0,c.hp-dmg);L(c,'🗡 Emboscada ('+t+'): '+dmg+' de daño.');OVC();}
+
+/* ======== PULSO ======== */
+async function atkPulso(c,o){const w=o.throw?ARMAS.hacha:W(),proj=!!(o.throw||w.ranged);
+  OV('<div class="ot">'+(o.throw?'🪓 Lanzas el hacha':'⚔ '+esc(w.n))+'</div><div class="od"></div>');
+  const [die]=await R('Fuerza',[3]);const b=wBase(w)+die+Math.floor(S('fuerza')/3),cx=(o.opening||c.e.boss)?1.5:(w.critX||1.5);
+  const noC=o.second||(NOCRIT_SH&&P.shield);
+  let ok=await DIAL(noC?[zA(c,1,w)]:[zA(c,1,w),zA(c,2,w)],perOf(c)*(o.second?.7:1),(o.throw?'🪓 Lanzamiento':o.second?'⏩ Segundo disparo, más rápido':'Precisión')+' · fuerza base '+b,['Flojo ×0,75','Certero','¡Crítico ×'+String(cx).replace('.',',')+'!']);
+  if(o.throw)P.axeOut=true;
+  if(ok===2&&proj&&c.shield){ok=1;L(c,'🛡 El escudo de '+c.name+' anula tu crítico.');}
+  const q=['Flojo','Certero','Crítico'][ok],m=[.75,1,cx][ok],arm=Math.max(0,c.arm-(w.ign||0));
+  if(ok<2&&c.par>0&&(!proj||c.shield)&&await EDIAL(c,ePar(c))){c.par--;const d2=ok===1?Math.max(1,Math.round(b*.5)-arm):0;c.hp=Math.max(0,c.hp-d2);
+    L(c,'R'+c.r+' · '+c.name+' hace parry'+(c.shield?' con el escudo':'')+' ('+q+'): '+(d2?'solo pasan '+d2+' de daño.':'no le haces nada.'));OVC();return;}
+  const dmg=Math.max(1,Math.round(b*m)-(ok===2?0:arm));c.hp=Math.max(0,c.hp-dmg);
+  L(c,'R'+c.r+' · '+(o.throw?'El hacha lanzada':(w.ranged?'Disparas':'Golpeas con '+w.n))+': '+q+' ('+b+' ×'+String(m).replace('.',',')+(ok===2?', ignora armadura':arm?' − arm. '+arm:'')+') = '+dmg+' de daño.');
+  if(w.stun&&Math.random()<STUN_P)stunTry(c);
+  if(P.coat>0&&!w.ranged&&w!==PUNOS){P.coat--;addSt(c,'veneno',c,false);}
+  OVC();}
+async function enePulso(c){const heavy=c.hv&&c.r%c.hv===0,w=W(),proj=!!c.ranged;
+  OV('<div class="ot">'+esc(c.name)+(proj?(c.ranged==='flecha'?' dispara':' lanza un hacha'):' ataca')+'</div><div class="od"></div>');
+  const [die]=await R(esc(c.name)+(proj?' dispara':' golpea'),[3]);let raw=Math.max(1,c.dmg+die-2+(heavy?2:0)-(c.stagger?2:0)),m=1,tag='';
+  let crit=c.ranged==='flecha'&&Math.random()<1/6;
+  if(crit&&P.shield){crit=false;L(c,'🛡 Tu escudo anula el crítico de la flecha.');}
+  if(crit){raw*=2;tag='crítico de flecha';}
+  if(heavy){tag='ineludible';raw=Math.max(1,raw-eqSum('heavyRed'));if(P.shield){raw=Math.ceil(raw/2);tag+=', el escudo absorbe la mitad';}
+    await ASK('⚠ ¡Golpe ineludible! ('+raw+')',[{id:'x',t:'Aguantar',s:P.shield?'el escudo absorbe la mitad':'no se puede parar ni esquivar'}],1400,'x');}
+  else{const canP=P.shield||(w.pm>0&&!proj&&!P.picking),canD=!P.shield,t0=c.al<=0;
+    const why=!canP?(proj?'contra proyectiles solo para el escudo':P.picking?'vas a por el hacha':'no con esta arma'):((P.shield?'escudo ×1,8':esc(w.n)+' ×'+String(w.pm).replace('.',','))+' · Aliento '+c.al+(t0?' · sin aliento: zona −30%':''));
+    const auto=canP?'p':(canD&&dodgePct(c)>=30?'d':'r');
+    const ch=await ASK(esc(c.name)+(proj?' te lanza':' ataca')+' ('+raw+(crit?', crítico':'')+')',[{id:'p',t:'🛡 Parry',s:why,off:!canP},{id:'d',t:'💨 Esquivar',s:canD?dodgePct(c)+'% · dados':'imposible con escudo: te ralentiza',off:!canD},{id:'r',t:'Recibir',s:'sin defensa'}],null,auto);
+    if(ch==='p'){const tired=c.al<=0;if(!tired)c.al--;const ok=await DIAL([zP(c,1,tired),zP(c,2,tired)],perOf(c),'🛡 Parry · golpe de '+raw,['Fallas el parry','Parry: 0 de daño','¡Perfecto! Contraataque']);
+      if(ok===1){L(c,'🛡 Haces parry'+(P.shield?' con el escudo':'')+': 0 de daño.');OVC();return;}
+      if(ok===2){if(proj){L(c,'🛡 Parry perfecto: 0 de daño.');OVC();return;}
+        const go=await ASK('¡Parry perfecto!',[{id:'c',t:'⚡ Contraatacar',s:'ventana de 0,8 s'}],800,'c');let r;const ww=W();
+        if(go==='c'){const [cd]=await R('Contraataque',[3]);const h=await DIAL([Math.max(12,Math.round(zA(c,1,ww)*.8))],perOf(c),'⚡ Contraataque',['Fallas','¡Aciertas!']);
+          r=Math.max(1,Math.round((wBase(ww)+cd+Math.floor(S('fuerza')/3))*(h?1.25:.4))-c.arm);L(c,'🛡 Parry perfecto + ⚡ contraataque '+(h?'acertado':'fallado')+': '+r+' de daño.');}
+        else{const [rd]=await R('Réplica',[3]);r=Math.max(1,Math.round((wBase(ww)+rd)*.75)-c.arm);L(c,'🛡 Parry perfecto: 0 de daño y réplica de '+r+'.');}
+        c.hp=Math.max(0,c.hp-r);OVC();return;}
+      tag='parry fallido';}
+    else if(ch==='d'){const [a,b]=await R('Esquiva 2d6',[6,6]);if(dodgeOk(c,a,b)){L(c,'💨 Esquivas ('+a+'+'+b+(dodgeBonus()>=0?'+':'')+dodgeBonus()+' ≥ '+dodgeT(c)+').');OVC();return;}
+      tag='esquiva fallida';m=1.25;}
+    else tag='sin defensa';}
+  const dmg=armRed(Math.round(raw*m));P.hp=Math.max(0,P.hp-dmg);hit();
+  L(c,'🗡 '+c.name+' te hiere ('+tag+'): '+dmg+' de daño.');maybeSt(c,heavy);OVC();}
+
+/* ======== TÁCTICO ======== */
+async function atkTac(c,o){const w=o.throw?ARMAS.hacha:W(),proj=!!(o.throw||w.ranged),adv=c.adv;c.adv=false;
+  OV('<div class="ot">'+(o.throw?'🪓 Lanzas el hacha':'⚔ '+esc(w.n))+' · '+Math.round(tChance(c,adv,w)*100)+'% de acierto'+(adv?' (ventaja)':'')+'</div><div class="od"></div>');
+  const rs=await R(adv?'2d20, te quedas el mejor':'d20',adv?[20,20]:[20]);const n=Math.max(...rs),tot=n+tB(w),fumble=n===1;let crit=!o.second&&!(NOCRIT_SH&&P.shield)&&n>=critMin(w);
+  if(o.throw)P.axeOut=true;
+  if(crit&&proj&&c.shield){crit=false;L(c,'🛡 El escudo de '+c.name+' anula tu crítico.');}
+  const h=crit||(!fumble&&tot>=tDef(c));
+  if(!h){L(c,'R'+c.r+' · '+(fumble?'Pifia (1)':'Fallas ('+n+' + '+tB(w)+' = '+tot+' contra Defensa '+tDef(c)+')')+'.');OVC();return;}
+  const [die]=await R('Daño 1d3',[3]);const b=wBase(w)+die+Math.floor(S('fuerza')/3),arm=Math.max(0,c.arm-(w.ign||0)),dmg=crit?Math.round(b*1.5):Math.max(1,b-arm);
+  c.hp=Math.max(0,c.hp-dmg);L(c,'R'+c.r+' · '+(crit?'¡CRÍTICO ('+n+')! ':'Aciertas ('+n+' + '+tB(w)+' = '+tot+' vs '+tDef(c)+'). ')+dmg+' de daño.');
+  if(w.stun&&Math.random()<STUN_P)stunTry(c);
+  if(P.coat>0&&!w.ranged&&w!==PUNOS){P.coat--;addSt(c,'veneno',c,false);}
+  OVC();}
+async function eneTac(c){const heavy=c.hv&&c.r%c.hv===0,proj=!!c.ranged,w=W();OV('<div class="ot">'+esc(c.name)+(proj?' dispara':' ataca')+'</div><div class="od"></div>');
+  const [n]=await R('d20 de '+esc(c.name),[20]);const bonus=c.skill-2,tot=n+bonus,def=tPDef(),h=heavy||n===20||(n!==1&&tot>=def);
+  if(!h){L(c,'🗡 '+c.name+' falla ('+n+' + '+bonus+' = '+tot+' contra tu Defensa '+def+').');OVC();return;}
+  const [die]=await R('Daño 1d3',[3]);let raw=Math.max(1,c.dmg+die-2+(heavy?2:0)-(c.stagger?2:0)),tag='';
+  if(c.ranged==='flecha'&&n>=19){if(P.shield)L(c,'🛡 Tu escudo anula el crítico de la flecha.');else{raw=Math.round(raw*1.5);tag='crítico de flecha';}}
+  if(heavy){tag='ineludible';raw=Math.max(1,raw-eqSum('heavyRed'));if(P.shield){raw=Math.ceil(raw/2);tag+=', el escudo absorbe la mitad';}
+    await ASK('⚠ ¡Golpe ineludible! ('+raw+')',[{id:'x',t:'Aguantar',s:'sin reacción'}],1400,'x');}
+  else if(c.al>0){const canP=P.shield||(w.pm>0&&!proj&&!P.picking),canE=!P.shield,dt=10+c.skill;
+    const ch=await ASK(esc(c.name)+' te alcanza ('+n+' + '+bonus+' = '+tot+' vs '+def+') · '+raw+' de daño',[
+      {id:'p',t:'🛡 Parry',s:canP?(P.shield?'escudo: d20+2 contra '+dt+' para 0 de daño; si fallas, −2':'−2 de daño')+' · Aliento '+c.al:(proj?'solo el escudo para proyectiles':P.picking?'vas a por el hacha':'no con esta arma'),off:!canP},
+      {id:'e',t:'💨 Esquivar',s:canE?'Defensa +'+(4+(w.dodge||0))+' · Aliento '+c.al:'imposible con escudo',off:!canE},{id:'r',t:'Recibir',s:'sin reacción'}],null,canP?'p':canE?'e':'r');
+    if(ch==='p'){c.al--;if(P.shield){const [x]=await R('Escudo · d20 + 2 contra '+dt,[20]);if(x+2>=dt){L(c,'🛡 El escudo detiene el golpe ('+x+' + 2 ≥ '+dt+'): 0 de daño.');OVC();return;}raw=Math.max(1,raw-2);tag='escudo, −2';}
+      else{raw=Math.max(1,raw-(eqSum('parry')?3:2));tag='parry';}}
+    else if(ch==='e'){c.al--;const dd=def+4+(w.dodge||0)+(freeHand()?ML.dg:0)+AR().dg;if(n!==20&&tot<dd){L(c,'💨 Esquivas: tu Defensa sube a '+dd+' y el golpe falla.');OVC();return;}tag='esquiva fallida';}}
+  const dmg=armRed(raw);P.hp=Math.max(0,P.hp-dmg);hit();L(c,'🗡 '+c.name+' te hiere'+(tag?' ('+tag+')':'')+': '+dmg+' de daño.');maybeSt(c,heavy);OVC();}
+
+async function deathSaves(){let ok=0,bad=0;OV('<div class="ot">☠ A 0 de vida: tiradas de muerte</div><div class="od"></div><div class="oi" id="ds">&nbsp;</div>');
+  while(ok<3&&bad<3){const [n]=await R('d20',[20]);if(n===20)ok=3;else if(n===1)bad+=2;else if(n>=10)ok++;else bad++;
+    if(!U.auto){const e=document.getElementById('ds');if(e)e.textContent='✔ '+'●'.repeat(Math.min(ok,3))+'○'.repeat(Math.max(0,3-ok))+'   ✖ '+'●'.repeat(Math.min(bad,3))+'○'.repeat(Math.max(0,3-bad));await zz(450);}}
+  return ok>=3;}
+async function zeroCheck(c){if(P.hp>0)return;if(CFG.mode==='tactico'&&!c.dying){c.dying=true;if(await deathSaves()){P.hp=1;L(c,'Tiradas de muerte: te estabilizas con 1 de vida.');return;}}c.done='lose';}
+
+/* ======== turno ======== */
+function saveT(c){return CFG.mode==='tactico'?10+Math.ceil(c.skill/2):5+Math.ceil(c.skill/2);}
+async function resist(c,bonus,st){bonus=(bonus||0)+(st==='cegado'&&eqSum('resBlind')?3:0)+(st==='veneno'&&eqSum('resPoison')?2:0);const t=saveT(c),db=Math.floor(S('destreza')/2)+(bonus||0);
+  if(CFG.mode==='tactico'){const [x]=await R('Resistes · d20 + '+db+' contra '+t,[20]);return x+db>=t;}
+  const [a,b]=await R('Resistes · 2d6 + '+db+' contra '+t,[6,6]);return a+b+db>=t;}
+async function castAbility(c,k){const A=ABIL[k];
+  if(A.kind==='melee'){L(c,A.ic+' '+c.name+' usa '+A.n+': '+A.tx+'.');c.forceSt=A.st;try{if(CFG.mode==='tactico')await eneTac(c);else await enePulso(c);}finally{c.forceSt=null;}return;}
+  OV('<div class="ot">'+A.ic+' '+esc(c.name)+': '+A.n+'</div><div class="od" style="font-size:15px">'+esc(A.tx)+'</div>');
+  let ok;
+  if(A.kind==='block'&&P.shield){const auto='p',ch=await ASK(A.ic+' '+A.n+' · '+(A.dmg?A.dmg+' de daño y ':'')+ST[A.st].n.toLowerCase(),[{id:'p',t:'🛡 Cubrirte con el escudo',s:CFG.mode==='tactico'?'d20 + 2 contra '+(10+c.skill):'dial con la zona del escudo'},{id:'r',t:'Aguantar',s:'sin defensa'}],null,auto);
+    if(ch==='p'){if(CFG.mode==='tactico'){const [x]=await R('Escudo · d20 + 2 contra '+(10+c.skill),[20]);ok=x+2>=10+c.skill;}
+      else ok=(await DIAL([zP(c,1,false)],perOf(c),'🛡 Cúbrete',['El escudo no llega','¡Bloqueado!']))>=1;}else ok=false;}
+  else{await ASK(A.ic+' '+A.n+' · '+(A.dmg?A.dmg+' de daño y ':'')+ST[A.st].n.toLowerCase(),[{id:'x',t:'Resistir',s:(CFG.mode==='tactico'?'d20':'2d6')+' + Destreza/2 contra '+saveT(c)}],null,'x');ok=await resist(c,0,A.st);}
+  if(ok){L(c,A.ic+' '+c.name+' usa '+A.n+', pero lo '+(A.kind==='block'&&P.shield?'bloqueas con el escudo':'resistes')+'.');OVC();return;}
+  if(A.dmg){P.hp=Math.max(0,P.hp-A.dmg);hit();}
+  L(c,A.ic+' '+c.name+' usa '+A.n+(A.dmg?': '+A.dmg+' de daño':'')+'.');addSt(P,A.st,c,true);OVC();}
+async function enemyTurn(c){if(c.st.aturdido){delete c.st.aturdido;const hv=c.hv&&c.r%c.hv===0;
+    if(c.e.boss&&hv){c.stagger=true;L(c,'💫 '+c.name+' se tambalea, pero su golpe ineludible llega igual (−2).');try{if(CFG.mode==='tactico')await eneTac(c);else await enePulso(c);}finally{c.stagger=false;}return;}
+    L(c,'💫 '+c.name+' está aturdido y no ataca.');return;}
+  if(c.e.rage&&!c.raged&&c.hp<=c.maxHp/2){c.raged=true;c.dmg+=1;L(c,'🔥 '+c.name+' se enfurece al verse herido: +1 de daño desde ahora.');}
+  const heavy=c.hv&&c.r%c.hv===0;
+  if(c.e.abil&&!heavy&&Math.random()<(c.e.boss?ABIL_P:ABIL_PC)){const pool=c.e.abil.filter(k=>ABIL[k].kind==='melee'||!P.st[ABIL[k].st]);if(pool.length){await castAbility(c,pool[Math.floor(Math.random()*pool.length)]);return;}}
+  if(CFG.mode==='tactico')await eneTac(c);else await enePulso(c);}
+async function act(kind){const c=C;if(!c||c.done||busy)return;busy=true;
+  try{if(c.pre){
+      if(kind==='prep'){await chooseSwap(c,true);return;}
+      if(kind==='start'){c.pre=false;openFor(c);L(c,c.open?c.name+' te ve y se acerca.':'Empieza el combate.');return;}
+      if(kind==='ambush'||kind==='pass'){const si=stealthInfo(c);let ok=si.ok&&si.auto;
+        if(si.ok&&!si.auto){const [x]=await R('Sigilo · 1d6 (4 o más)',[6]);ok=x>=4;L(c,'🤫 Tirada de sigilo: '+x+(ok?' — no te ve.':' — te oye.'));OVC();}
+        if(!ok){c.pre=false;openFor(c);L(c,'👁 '+c.name+' te detecta.'+(c.open?' Se lanza hacia ti.':''));return;}
+        if(kind==='pass'){c.done='evade';L(c,'🤫 Pasas de largo sin que '+c.name+' te vea.');return;}
+        c.pre=false;c.open=0;c.openN=0;await ambushAtk(c);if(c.hp<=0)c.done='win';else L(c,c.name+' se gira hacia ti.');return;}
+      return;}
+    const opening=c.open>0,second=opening&&(c.openN-c.open)>=1;
+    if(kind==='swap'){if(!await chooseSwap(c,false))return;}
+    else if(kind==='aim'){c.al--;c.adv=true;L(c,'🎯 Apuntas: ventaja en tu próximo ataque (Aliento '+c.al+').');return;}
+    if(kind==='wait'){c.open=0;L(c,'Esperas a que '+c.name+' llegue.');return;}
+    if(kind==='stun'){delete P.st.aturdido;L(c,'💫 Sacudes la cabeza: pierdes tu turno.');}
+    else if(kind==='pick'){P.axeOut=false;P.picking=true;L(c,'🪓 Vas a por tu hacha: este turno no atacas.');}
+    else if(['tis','band','eat','coat'].includes(kind)){
+      if(kind==='tis'){P.tis--;delete P.st.veneno;P.hp=Math.min(P.max,P.hp+2);L(c,'🧪 Bebes la tisana: el veneno se va (+2 de vida).');}
+      else if(kind==='band'){delete P.st.sangrado;P.band=false;L(c,'🩹 Te vendas la herida: deja de sangrar.');}
+      else if(kind==='eat'){P.food--;P.hp=Math.min(P.max,P.hp+4);L(c,'🍞 Comes a toda prisa: +4 de vida.');}
+      else{P.hoja--;P.coat=2;L(c,'🗡 Untas la hoja con veneno: tus próximos 2 golpes envenenan.');}
+      if(kind!=='eat'&&eqSum('quick')&&!c.beltUsed){c.beltUsed=true;L(c,'🎗️ El cinto lo tenía a mano: no pierdes el turno.');return;}}
+    else if(kind==='flee'){const des=S('destreza');let ok;
+      if(CFG.mode==='tactico'){const [x]=await R('Huida · d20 + Destreza '+des,[20]);ok=x+des>=9+2*(c.skill-5);}
+      else{const [a,b]=await R('Huida · 2d6 + Destreza '+des,[6,6]);ok=a+b+des-Math.floor(loadX()/2)>=10+(c.skill-5);}
+      OVC();if(ok){c.done='flee';L(c,'🏃 Escapas del combate.');return;}L(c,'🏃 La huida falla.');}
+    else{if(CFG.mode==='tactico')await atkTac(c,{throw:kind==='throw',second,opening});else await atkPulso(c,{throw:kind==='throw',second,opening});}
+    if(opening){c.open=kind==='throw'?0:c.open-1;if(c.hp<=0)c.done='win';else if(!c.open)L(c,c.name+' llega hasta ti.');return;}
+    if(c.hp<=0){c.done='win';return;}
+    await enemyTurn(c);P.picking=false;await zeroCheck(c);if(c.done)return;
+    tick(P,c,true);tick(c,c,false);await zeroCheck(c);if(c.done)return;
+    if(c.hp<=0){c.done='win';return;}
+    if(c.stunImm>0)c.stunImm--;c.r++;
+  }finally{busy=false;OVC();if(!U.auto)renderFight();}}
+
+/* ======== política automática (simulación) ======== */
+function policy(c,throwOpen){const w=ARMAS[P.w];
+  if(c.pre)return stealthInfo(c).ok?'ambush':'start';
+  if(c.open>0){if(w.open)return 'atk';if(w.throw&&throwOpen&&!P.axeOut)return 'throw';return 'wait';}
+  if(P.st.aturdido)return 'stun';if(P.axeOut)return 'pick';
+  if(P.st.veneno&&P.tis>0)return 'tis';if(P.food>0&&P.hp<=P.max*.4)return 'eat';if(P.st.sangrado>=2&&P.band&&P.hp<=P.max*.6)return 'band';return 'atk';}
+async function simFight(throwOpen){P=mkPlayer();C=mkEnemy(ENEM[CFG.enemy]);let g=0;while(!C.done&&g++<80)await act(policy(C,throwOpen));
+  return {win:C.done==='win',r:C.r,hp:P.hp,draw:!C.done};}
+async function simMany(n,throwOpen){U.auto=true;U.sig=+document.getElementById('sSig').value;let w=0,r=0,hp=0,dr=0;
+  try{for(let i=0;i<n;i++){const s=await simFight(throwOpen);if(s.win){w++;hp+=s.hp;}if(s.draw)dr++;r+=s.r;}}finally{U.auto=false;}
+  return {pct:w/n*100,r:r/n,hp:w?hp/w:0,dr};}
+const pcls=p=>p<45?'lo':p<60?'mid':p<=90?'hi':'vh';
+const pcell=p=>'<span class="pc '+pcls(p)+'">'+Math.round(p)+'%</span>';
+
+/* ======== interfaz de preparación ======== */
+const $=id=>document.getElementById(id);
+function segs(el,items,cur,fn){$(el).innerHTML=items.map(([v,t])=>'<button class="'+(v===cur?'on':'')+'" data-v="'+v+'">'+t+'</button>').join('');$(el).querySelectorAll('button').forEach(b=>b.onclick=()=>{fn(b.dataset.v);renderSetup();});}
+function enemyCard(){const e=ENEM[CFG.enemy],D=eDiff(e,CFG.diff),sk=e.sk+D.sk,hp=Math.max(1,Math.round(e.hp*D.hp));
+  const t=['Habilidad '+sk,'Vida '+hp,'Daño '+(e.dmg+(D.dmg||0)),'Defensa Táctico '+(2*sk-1+(e.shield?2:0))];if(e.arm)t.push('Armadura '+e.arm);if(e.hv)t.push('Golpe ineludible cada '+e.hv+' rondas');
+  let h='<div class="tags">'+t.map(x=>'<span class="tag">'+x+'</span>').join('')+(e.shield?'<span class="tag g">🛡 Escudo: para proyectiles, +2 Defensa</span>':'')+(e.ranged?'<span class="tag w">'+(e.ranged==='flecha'?'🏹 Flechas (crítico ×2, 1 de cada 6)':'🪓 Hachas lanzadas')+': sin escudo solo se esquivan</span>':'')+'</div>';
+  if(e.st)h+='<div class="note" style="margin-top:6px">'+ST[e.st].ic+' Causa <b>'+ST[e.st].n.toLowerCase()+'</b> '+(e.stHv?'con su golpe ineludible':'al herirte (35%)')+'</div>';
+  if(e.abil)h+='<div class="note" style="margin-top:6px">✴ Habilidades ('+Math.round((e.boss?ABIL_P:ABIL_PC)*100)+'% de sus turnos): '+e.abil.map(k=>ABIL[k].ic+' <b>'+ABIL[k].n+'</b> → '+ST[ABIL[k].st].n.toLowerCase()+(ABIL[k].kind==='save'?' (resistes con Destreza)':ABIL[k].kind==='block'?' (proyectil: lo para el escudo; sin escudo, Destreza)':' (golpe: se puede parar)')).join(' · ')+(e.rage?' · 🔥 <b>Furia</b>: a mitad de vida, +1 de daño':'')+'</div>';
+  h+='<div class="note" style="margin-top:6px">👁 Alerta <b>'+(e.alert||0)+'</b>'+(e.boss?' · <b>Jefe</b>: no se puede emboscar'+(CFG.diff==='Difícil'?'':''):'')+'</div>';
+  if(e.test)h+='<div class="note">🎯 Enemigo de práctica: no está en el libro, sirve para probar escudo y proyectiles.</div>';return h;}
+function weapCard(){const w=ARMAS[CFG.w],sh=CFG.shield&&w.manos===1,pp={stats:CFG.stats,armor:CFG.armor,w:CFG.w,shield:sh,axeOut:false},A=ARMOR[CFG.armor];
+  const t=['Daño '+w.dmg,'Parry: '+(sh?'escudo ×1,8':w.par),'Peso '+w.wt+(sh?' + 5 = '+(w.wt+5):''),'Alcance '+w.al,(w.manos===2?'Dos manos':'Una mano')];
+  return '<div class="tags">'+t.map(x=>'<span class="tag">'+x+'</span>').join('')+(w.af===CFG.aff?'<span class="tag g">Afín: +2</span>':'<span class="tag w">No afín: −2</span>')+'</div><div class="note" style="margin-top:6px">'+esc(w.rasgo)+'</div>'+
+    (sh?'<div class="note" style="margin-top:4px">🛡 Con escudo: solo cuenta el parry del escudo, para flechas y hachas (y anula el crítico de flecha), +2 Defensa en Táctico, absorbe la mitad del golpe ineludible. <b>No puedes esquivar.</b></div>':'')+
+    '<div class="note" style="margin-top:4px">Carga: <b>'+loadOf(pp)+'</b> (armadura×2 + peso − Fuerza). Resta a la esquiva y <b>−1 de Aliento cada '+CARGA_DIV+' puntos</b> (Aliento: '+Math.max(1,3+Math.floor(CFG.stats.aguante/3)+DIFS[CFG.diff].al-Math.floor(loadOf(pp)/CARGA_DIV))+')'+(sh?'. Sin Aliento, el escudo cansa: su zona de parry cae a ×0,35':'')+'.</div>'+
+    '<div class="note" style="margin-top:4px">🤫 Sigilo: <b>'+(CFG.stats.destreza+w.sig+A.sig-(sh?3:0))+'</b> = Destreza '+CFG.stats.destreza+(w.sig>=0?' + ':' − ')+Math.abs(w.sig)+' del arma '+(A.sig>=0?'+ ':'− ')+Math.abs(A.sig)+' de la armadura'+(sh?' − 3 del escudo':'')+'</div>';}
+function stepper(label,sub,val,min,max,fn){return '<div class="row"><span>'+label+(sub?'<small>'+sub+'</small>':'')+'</span><span class="step"><button class="mini" data-f="'+fn+'" data-d="-1" '+(val<=min?'disabled':'')+'>−</button><b>'+val+'</b><button class="mini" data-f="'+fn+'" data-d="1" '+(val>=max?'disabled':'')+'>+</button></span></div>';}
+const STEP={};
+function renderSetup(){G.diff=CFG.diff;
+  segs('sMode',[['pulso','⏱ Pulso'],['tactico','🎲 Táctico']],CFG.mode,v=>CFG.mode=v);
+  segs('sDiff',[['Fácil','Fácil'],['Normal','Normal'],['Difícil','Difícil']],CFG.diff,v=>CFG.diff=v);
+  segs('sTerr',[['abierto','🌄 Abierto'],['cerrado','🏚 Cerrado']],CFG.terr,v=>CFG.terr=v);
+  $('terrNote').innerHTML=CFG.terr==='abierto'?'Hay distancia: la lanza golpea primero, el arco dispara 2 veces y el hacha se puede lanzar antes de que llegue el enemigo.':'Sin distancia: no hay ataques de apertura. Espada corta y daga +2 a acertar; armas de alcance 3 o más, −2.';
+  const e=$('sEnemy');if(!e.options.length){let h='',g='';ENEM.forEach((x,i)=>{if(x.g!==g){if(g)h+='</optgroup>';g=x.g;h+='<optgroup label="'+esc(g)+'">';}h+='<option value="'+i+'">'+esc(x.n)+'</option>';});e.innerHTML=h+'</optgroup>';e.onchange=()=>{CFG.enemy=+e.value;renderSetup();};}
+  e.value=CFG.enemy;$('eInfo').innerHTML=enemyCard();
+  $('sWeap').innerHTML=Object.keys(ARMAS).map(k=>'<button class="wbtn '+(k===CFG.w?'on':'')+'" data-k="'+k+'"><b>'+ARMAS[k].ic+'</b>'+ARMAS[k].n+'</button>').join('');
+  $('sWeap').querySelectorAll('button').forEach(b=>b.onclick=()=>{CFG.w=b.dataset.k;renderSetup();});
+  const two=ARMAS[CFG.w].manos===2;$('cShield').disabled=two;$('cShield').checked=CFG.shield&&!two;$('cShield').onchange=()=>{CFG.shield=$('cShield').checked;renderSetup();};
+  $('shNote').textContent=two?'(no con armas de dos manos)':'peso 5 · sin esquiva';$('wInfo').innerHTML=weapCard();
+  const s=CFG.stats;
+  $('sChar').innerHTML='<div class="row"><span>Afinidad<small>el arma que elegiste al crear el personaje</small></span><select id="sAff" style="width:auto">'+AFS.map(([v,t])=>'<option value="'+v+'" '+(v===CFG.aff?'selected':'')+'>'+t+'</option>').join('')+'</select></div>'+
+    stepper('Fuerza','daño y parry',s.fuerza,1,8,'fuerza')+stepper('Destreza','acierto y esquiva',s.destreza,1,8,'destreza')+stepper('Aguante','vida = 10 + 2×Aguante = '+(10+2*s.aguante),s.aguante,1,8,'aguante')+stepper('Suerte','zona de crítico',s.suerte,1,8,'suerte')+
+    '<div class="note" style="margin-top:8px">Armadura:</div><div class="wgrid" style="margin:4px 0">'+Object.keys(ARMOR).map(k=>'<button class="wbtn armb '+(k===CFG.armor?'on':'')+'" data-a="'+k+'"><b>'+ARMOR[k].ic+'</b>'+ARMOR[k].n.split(' (')[0]+'</button>').join('')+'</div>'+(()=>{const A=ARMOR[CFG.armor];return '<div class="tags">'+['Resta '+A.def+(A.pct?' + '+Math.round(A.pct*100)+'%':'')+' de daño','Peso '+A.wt,'Acierto '+(A.hit>=0?'+':'')+A.hit,'Esquiva '+(A.dg>=0?'+':'')+A.dg,'Sigilo '+(A.sig>=0?'+':'')+A.sig].map(x=>'<span class="tag">'+x+'</span>').join('')+'</div><div class="note" style="margin-top:4px">'+A.tx+'</div>';})()+'<div class="note">Puntos: '+(s.fuerza+s.destreza+s.aguante+s.suerte)+' (en el juego: 18 al crear, máx. 8 por atributo)</div>';
+  document.querySelectorAll('.armb').forEach(b=>b.onclick=()=>{CFG.armor=b.dataset.a;renderSetup();});
+  $('sAff').onchange=()=>{CFG.aff=$('sAff').value;renderSetup();};
+  $('sItems').innerHTML='<div class="note">🎒 Mochila (para cambiar en combate o prepararte en lugar cerrado):</div><div class="wgrid" style="margin:4px 0 8px">'+Object.keys(ARMAS).concat(['escudo']).map(k=>{const eq=k===CFG.w||(k==='escudo'&&CFG.shield&&ARMAS[CFG.w].manos===1),on=eq||CFG.bag.includes(k);
+      return '<button class="wbtn bagb '+(on?'on':'')+'" data-b="'+k+'" '+(eq?'disabled':'')+'><b>'+(k==='escudo'?'🛡️':ARMAS[k].ic)+'</b>'+(k==='escudo'?'Escudo':ARMAS[k].n)+(eq?' (equipado)':'')+'</button>';}).join('')+'</div>'+stepper('🧪 Tisanas','curan el veneno · gastan tu turno',CFG.tis,0,3,'tis')+stepper('🍞 Provisiones','+4 de vida · gastan tu turno',CFG.food,0,3,'food')+stepper('🗡 Veneno de hoja','se unta desde la mochila: 2 golpes envenenan <span class="prop">PROPUESTA</span>',CFG.hoja,0,3,'hoja')+
+    '<div class="chk"><input type="checkbox" id="cBand" '+(CFG.band?'checked':'')+'><label for="cBand">🩹 Vendas (1 uso: detiene el sangrado, gasta el turno)</label></div>'+
+    '<div class="note" style="margin-top:6px">Empiezas el combate con:</div>'+['veneno','sangrado','cegado'].map(k=>'<div class="chk"><input type="checkbox" id="st_'+k+'" '+(CFG.startSt[k]?'checked':'')+'><label for="st_'+k+'">'+ST[k].ic+' '+ST[k].n+' <small class="note">'+ST[k].d+'</small></label></div>').join('');
+  document.querySelectorAll('.bagb').forEach(b=>b.onclick=()=>{const k=b.dataset.b,i=CFG.bag.indexOf(k);if(i>=0)CFG.bag.splice(i,1);else CFG.bag.push(k);renderSetup();});
+  $('cBand').onchange=()=>{CFG.band=$('cBand').checked;};
+  ['veneno','sangrado','cegado'].forEach(k=>$('st_'+k).onchange=()=>{CFG.startSt[k]=$('st_'+k).checked;});
+  document.querySelectorAll('#setup .mini').forEach(b=>b.onclick=()=>{const f=b.dataset.f,d=+b.dataset.d;
+    if(f in CFG.stats)CFG.stats[f]=Math.min(8,Math.max(1,CFG.stats[f]+d));else if(f==='arm')CFG.arm=Math.min(3,Math.max(0,CFG.arm+d));else CFG[f]=Math.min(3,Math.max(0,CFG[f]+d));renderSetup();});
+}
+
+/* ======== interfaz de combate ======== */
+const SPR={'Espantajo de turba':'🌾','Sombra de Ceniza':'👤','Carroñero de casco':'🪖','Mastín de ceniza':'🐕','Hollin':'🏮','Hollin (herido, §396)':'🏮','Ahogado de la cala':'🧟','Remero del barco de luces':'🛶','Espectro del pozo (Alvareth)':'👻','Alquimista corrupto (Alvareth)':'⚗️','Rata gigante (Castelmar)':'🐀','Caballero Gris (Castelmar)':'🛡️','Centinelas (Castelmar)':'💂','Muñeco de paja (Laboratorio)':'🎯','Guardián de piedra (Laboratorio)':'🗿','Arquero de la guarnición':'🏹','Lanzador de hachas':'🪓','Guardia con escudo':'🛡️'};
+const stChips=st=>Object.keys(st).filter(k=>st[k]>0).map(k=>'<span title="'+esc(ST[k].d)+'">'+ST[k].ic+' '+ST[k].n+(k==='aturdido'?'':' '+st[k])+'</span>').join('');
+function btn(id,t,s,cls,off){return '<button class="act '+(cls||'')+'" data-a="'+id+'" '+(off?'disabled':'')+'>'+t+(s?'<small>'+s+'</small>':'')+'</button>';}
+let UIM='main',LOGV=false,lastHp=null;
+function bagItems(){return [['tis','🧪','Tisana de raíz',P.tis,'Cura el veneno y +2 de vida'],['eat','🍞','Provisión',P.food,'+4 de vida'],['band','🩹','Vendas',P.band?1:0,'Detiene el sangrado'],['coat','🗡','Veneno de hoja',P.hoja,'Tus 2 próximos golpes envenenan']];}
+function renderFight(){const c=C;if(!c)return;const tac=CFG.mode==='tactico',w=W(),aw=ARMAS[P.w];
+  const pct=(a,b)=>Math.max(0,100*a/b);
+  $('fE').innerHTML='<div class="nm">'+esc(c.name)+(c.shield?' 🛡':'')+'<small>'+(tac?'Def '+tDef(c):'Hab '+c.skill)+(c.e.boss?' · Jefe':'')+'</small></div><div class="bar"><i style="width:'+pct(c.hp,c.maxHp)+'%"></i></div><div class="row2"><span>'+c.hp+' / '+c.maxHp+'</span><span>'+(c.hv?'⚠ c/'+c.hv:'')+'</span></div><div class="chips">'+stChips(c.st)+'</div>';
+  $('fP').innerHTML='<div class="nm">Tú<small>'+w.ic+(P.shield?'🛡':'')+' '+AR().ic+' · R'+c.r+'</small></div><div class="bar p"><i style="width:'+pct(P.hp,P.max)+'%"></i></div><div class="row2"><span>'+P.hp+' / '+P.max+'</span><span class="pips">Aliento'+Array.from({length:Math.max(c.al,alMax())},(_,k)=>'<i class="'+(k<c.al?'':'off')+'"></i>').join('')+'</span></div><div class="chips">'+stChips(P.st)+'</div>';
+  $('spE').textContent=SPR[c.name]||'👹';$('spP').textContent=P.shield?'🛡️':'🧍';
+  $('spE').className='sprite e'+(c.done==='win'?' ko':'');$('spP').className='sprite p'+(c.done==='lose'?' ko':'');
+  if(lastHp!=null&&P.hp<lastHp){const e=$('spP');e.classList.add('hitfx');}lastHp=P.hp;
+  const last=c.log[0]||(c.pre?esc(c.name)+' aún no sabe que estás aquí.':c.open>0?esc(c.name)+' aparece a lo lejos.':'¡'+esc(c.name)+' te sale al paso!');
+  let sub='';if(c.pre){const si=stealthInfo(c);sub='🤫 '+si.txt;}else if(c.open>0)sub='🌄 Aún se acerca: ataques gratis ('+c.open+')';else if(!c.done)sub='¿Qué harás?';
+  $('fText').innerHTML=esc(last)+(sub?'<small>'+esc(sub)+'</small>':'')+'<button class="more" id="bLog">'+(LOGV?'ocultar ▲':'registro ▼')+'</button>';
+  $('bLog').onclick=()=>{LOGV=!LOGV;renderFight();};
+  $('fLog').style.display=LOGV?'block':'none';$('fLog').innerHTML=c.log.map(x=>'<div>'+esc(x)+'</div>').join('');
+  let a='';
+  if(c.done){const t={win:'🏆 ¡Victoria en '+c.r+' rondas!',lose:'☠ Caes ante '+c.name,evade:'🤫 Pasas de largo',flee:'🏃 Escapaste'}[c.done];
+    $('fText').innerHTML='<b>'+esc(t)+'</b><small>'+esc(c.log[0]||'')+'</small>';a=btn('again','↻ Revancha','','atk')+btn('back','↩ Cambiar','');}
+  else if(c.pre){const si=stealthInfo(c),cer=P.terr==='cerrado';
+    a+=btn('ambush','🗡 EMBOSCAR',W()===ARMAS.daga?'crítico +2':W().ranged?'disparo crítico':'golpe gratis','atk',!si.ok);
+    a+=btn('pass','🤫 PASAR','evitas el combate','',!si.ok);
+    a+=btn('equip','🛡 EQUIPO',cer?'cambio gratis: lugar cerrado':'ver tu equipo','');
+    a+=btn('start','⚔ DAR LA CARA','empieza el combate','');}
+  else if(c.open>0){if(aw.open)a+=btn('atk',aw.ranged?'🏹 DISPARAR':'🔱 GOLPEAR PRIMERO','gratis','atk');
+    if(aw.throw&&!P.axeOut)a+=btn('throw','🪓 LANZAR HACHA','gratis; luego recógela','atk');
+    a+=btn('bag','🎒 MOCHILA','gratis mientras llega','');a+=btn('wait','✋ ESPERAR','que llegue','');}
+  else if(UIM==='fight'){
+    if(P.st.aturdido)a+=btn('stun','💫 Aturdido','pierdes el turno','atk wide');
+    else if(P.axeOut){a+=btn('pick','🪓 Recoger hacha','no atacas'+(P.shield?'; escudo listo':'; solo esquivas'),'atk');a+=btn('atk','✊ Puños',tac?Math.round(tChance(c,c.adv,PUNOS)*100)+'%':'daño 1','');}
+    else{a+=btn('atk',aw.ranged?'🏹 Disparar':'⚔ Atacar',tac?Math.round(tChance(c,c.adv)*100)+'% de acierto'+(c.adv?' ▲':''):'dados + dial','atk');
+      if(aw.throw)a+=btn('throw','🪓 Lanzar hacha','daño '+wBase(ARMAS.hacha)+'+; recogerla cuesta 1 turno','');}
+    if(tac)a+=btn('aim','🎯 Apuntar','ventaja · Aliento '+c.al,'',c.adv||c.al<1||P.st.aturdido);
+    a+=btn('ui:main','← Volver','','back wide');}
+  else if(UIM==='bag'){bagItems().forEach(([k,ic,n,q,d])=>{const need=k==='tis'?(P.st.veneno||P.hp<P.max):k==='band'?P.st.sangrado:k==='eat'?P.hp<P.max:k==='coat'?!P.coat&&!w.ranged:true;
+      a+=btn(k,ic+' '+n+' ×'+q,d+(k!=='eat'&&eqSum('quick')&&!c.beltUsed?' · gratis (cinto)':' · gasta tu turno'),'',!(q>0&&need));});
+    a+=btn('ui:main','← Volver','','back wide');}
+  else{a+=btn('ui:fight','⚔ LUCHAR',P.st.aturdido?'aturdido':P.axeOut?'hacha en el suelo':esc(w.n),'atk');
+    a+=btn('ui:bag','🎒 MOCHILA',bagItems().filter(x=>x[3]>0).length+' objetos','');
+    a+=btn('equip','🛡 EQUIPO','cambiar arma gasta turno','',P.st.aturdido);
+    a+=btn('flee','🏃 HUIR',c.e.boss?'no se puede: jefe':'tirada de huida','',!!c.e.boss);}
+  $('fActs').innerHTML=a;
+  $('fActs').querySelectorAll('button').forEach(b=>b.onclick=()=>{const k=b.dataset.a;
+    if(k==='again')startFight();else if(k==='back')back();else if(k.startsWith('ui:')){UIM=k.slice(3);renderFight();}
+    else if(k==='equip')openEquip(true);else if(k==='bag'){UIM='bag';renderFight();}
+    else{UIM='main';act(k);}});}
+/* ======== panel de equipo estilo Diablo ======== */
+let EQSEL=null;
+function slotInfo(slot,inF){const st=inF?{w:P.w,shield:P.shield,armor:P.armor,eq:P.eq,axe:P.axeOut}:{w:CFG.w,shield:CFG.shield&&ARMAS[CFG.w].manos===1,armor:CFG.armor,eq:CFG.equip};
+  if(slot==='arma'){const w=st.axe?PUNOS:ARMAS[st.w];return {ic:w.ic,n:w.n};}
+  if(slot==='segunda'){const two=ARMAS[st.w].manos===2;return st.shield?{ic:'🛡️',n:'Escudo'}:{ic:two?'🔒':'✋',n:two?'Ocupada (dos manos)':'Mano libre',lock:two};}
+  if(slot==='cuerpo'){const A=ARMOR[st.armor];return {ic:A.ic,n:A.n.split(' (')[0]};}
+  const k=st.eq[slot];return k?{ic:EQUIP[k].ic,n:EQUIP[k].n}:{ic:'·',n:'vacío',empty:true};}
+function openEquip(inF){EQSEL=null;$('eqp').style.display='block';renderEquip(inF);}
+function closeEquip(){$('eqp').style.display='none';if(C&&!C.done)renderFight();else renderSetup();}
+function renderEquip(inF){const fightLock=inF&&C&&!C.pre;const free=inF&&C&&C.pre&&P.terr==='cerrado';
+  let h='<h3>🛡 Equipo</h3><div class="note" style="text-align:center;margin-bottom:8px">'+(fightLock?'En combate solo puedes cambiar el arma y la segunda mano, y gastas tu turno.':free?'Lugar cerrado: puedes prepararte gratis antes de entrar.':inF&&C&&C.pre?'Aún no empieza: cambiar el arma o la segunda mano gasta el turno al empezar, salvo en lugar cerrado.':'Toca una casilla para ver qué cabe en ella.')+'</div><div class="doll"><div class="sil">🧍</div>';
+  SLOTS.forEach(([k,lab])=>{const i=slotInfo(k,inF);const lock=fightLock&&!['arma','segunda'].includes(k);h+='<button class="slot'+(i.empty?'':' full')+(lock||i.lock?' lock':'')+'" data-s="'+k+'"><em>'+lab+'</em><b>'+i.ic+'</b><span>'+esc(i.n)+'</span></button>';});
+  h+='</div>';
+  const pp=inF?P:{stats:CFG.stats,armor:CFG.armor,w:CFG.w,shield:CFG.shield&&ARMAS[CFG.w].manos===1,axeOut:false,eq:CFG.equip};
+  const A=ARMOR[pp.armor],ld=loadOf(pp),al=Math.max(1,3+Math.floor(pp.stats.aguante/3)+DIFS[CFG.diff].al-Math.floor(ld/CARGA_DIV)),sg=pp.stats.destreza+(ARMAS[pp.w].sig||0)+A.sig+eqSig(pp.eq)-(pp.shield?3:0);
+  h+='<div class="sumg"><div><b>'+A.def+(A.pct?'+'+Math.round(A.pct*100)+'%':'')+'</b>resta de daño</div><div><b>'+ld+'</b>carga</div><div><b>'+al+'</b>aliento</div><div><b>'+sg+'</b>sigilo</div><div><b>'+(pp.shield?'—':(A.dg>=0?'+':'')+A.dg)+'</b>esquiva</div><div><b>'+(A.hit>=0?'+':'')+A.hit+'</b>acierto</div></div>';
+  if(EQSEL){const opts=eqOptions(EQSEL,inF);h+='<div class="pick"><div class="note">'+SLOTS.find(x=>x[0]===EQSEL)[1]+':</div>'+(opts.length?opts.map((o,i)=>'<button class="'+(o.on?'on':'')+'" data-o="'+i+'"><b>'+o.ic+'</b><span>'+esc(o.n)+'<small>'+esc(o.d)+'</small></span></button>').join(''):'<div class="note">No tienes nada para esta casilla.</div>')+'</div>';}
+  h+='<button class="big alt" id="eqClose" style="margin-top:10px">Cerrar</button>';
+  $('eqIn').innerHTML=h;$('eqClose').onclick=closeEquip;
+  $('eqIn').querySelectorAll('.slot').forEach(b=>b.onclick=()=>{const k=b.dataset.s;if(fightLock&&!['arma','segunda'].includes(k))return;EQSEL=EQSEL===k?null:k;renderEquip(inF);});
+  if(EQSEL){const opts=eqOptions(EQSEL,inF);$('eqIn').querySelectorAll('.pick button').forEach(b=>b.onclick=()=>pickEquip(opts[+b.dataset.o],inF));}}
+function eqOptions(slot,inF){const out=[];
+  if(slot==='arma'){const ks=inF?[...new Set([P.w,...[...P.bag].filter(k=>ARMAS[k])])]:Object.keys(ARMAS);ks.forEach(k=>out.push({ic:ARMAS[k].ic,n:ARMAS[k].n,d:(ARMAS[k].manos===2?'Dos manos':'Una mano')+' · daño '+ARMAS[k].dmg+' · peso '+ARMAS[k].wt,on:k===(inF?P.w:CFG.w),apply:()=>({w:k})}));}
+  else if(slot==='segunda'){const w=inF?P.w:CFG.w;if(ARMAS[w].manos===2)return out;const has=!inF||P.shield||P.bag.has('escudo');
+    out.push({ic:'✋',n:'Mano libre',d:'Sin escudo'+(ARMAS[w].free?': agilidad de mano libre':''),on:!(inF?P.shield:CFG.shield),apply:()=>({shield:false})});if(has)out.push({ic:'🛡️',n:'Escudo',d:'Peso 5 · parry ×1,8 · sin esquiva ni críticos',on:inF?P.shield:CFG.shield,apply:()=>({shield:true})});}
+  else if(slot==='cuerpo'){Object.keys(ARMOR).forEach(k=>out.push({ic:ARMOR[k].ic,n:ARMOR[k].n,d:ARMOR[k].tx,on:k===(inF?P.armor:CFG.armor),apply:()=>({armor:k})}));}
+  else{const base=slot.startsWith('anillo')?'anillo':slot;out.push({ic:'·',n:'Nada',d:'Dejar vacío',on:!(inF?P.eq:CFG.equip)[slot],apply:()=>({eq:[slot,null]})});
+    Object.keys(EQUIP).filter(k=>EQUIP[k].slot===base).forEach(k=>out.push({ic:EQUIP[k].ic,n:EQUIP[k].n,d:EQUIP[k].tx+(EQUIP[k].wt?' Peso '+EQUIP[k].wt+'.':''),on:(inF?P.eq:CFG.equip)[slot]===k,apply:()=>({eq:[slot,k]})}));}
+  return out;}
+async function pickEquip(o,inF){const ch=o.apply();
+  if(!inF){if(ch.w){CFG.w=ch.w;if(ARMAS[ch.w].manos===2)CFG.shield=false;}if('shield' in ch)CFG.shield=ch.shield;if(ch.armor)CFG.armor=ch.armor;if(ch.eq)CFG.equip[ch.eq[0]]=ch.eq[1];renderEquip(false);return;}
+  const c=C;if(ch.eq||ch.armor){if(c.pre){if(ch.eq)P.eq[ch.eq[0]]=ch.eq[1];if(ch.armor)P.armor=ch.armor;c.al=Math.min(Math.max(c.al,alMax()),alMax());renderEquip(true);}return;}
+  const k=ch.w||P.w,sh='shield' in ch?ch.shield:(ARMAS[k].manos===2?false:P.shield);if(k===P.w&&sh===P.shield&&!P.axeOut){renderEquip(true);return;}
+  if(c.pre&&P.terr==='cerrado'){applySwap(k,sh,c);renderEquip(true);return;}
+  $('eqp').style.display='none';if(busy)return;busy=true;
+  try{applySwap(k,sh,c);if(c.pre){c.pre=false;openFor(c);}
+    else{const opening=c.open>0;if(opening){c.open--;}else{await enemyTurn(c);P.picking=false;await zeroCheck(c);if(!c.done){tick(P,c,true);tick(c,c,false);await zeroCheck(c);if(!c.done&&c.hp<=0)c.done='win';if(!c.done){if(c.stunImm>0)c.stunImm--;c.r++;}}}}}
+  finally{busy=false;OVC();renderFight();}}
+function startFight(){G.diff=CFG.diff;P=mkPlayer();C=mkEnemy(ENEM[CFG.enemy]);UIM='main';LOGV=false;lastHp=null;$('setup').style.display='none';$('fight').style.display='block';window.scrollTo(0,0);renderFight();}
+function back(){$('fight').style.display='none';$('setup').style.display='block';C=null;renderSetup();}
+
+/* ======== simulación ======== */
+async function sim1(){const n=+$('sN').value;$('simOut').innerHTML='<div class="note">Simulando…</div>';await zz(30);G.diff=CFG.diff;
+  const r=await simMany(n,true);$('simOut').innerHTML='<table class="sim"><tr><th>'+esc(ARMAS[CFG.w].n)+(CFG.shield&&ARMAS[CFG.w].manos===1?' + escudo':'')+' vs '+esc(ENEM[CFG.enemy].n)+'</th><th>Victoria</th><th>Rondas</th><th>Vida final</th></tr><tr><td>'+(CFG.mode==='tactico'?'Táctico':'Pulso')+' · '+CFG.diff+'</td><td>'+pcell(r.pct)+'</td><td>'+r.r.toFixed(1)+'</td><td>'+r.hp.toFixed(1)+'</td></tr></table>';}
+async function simAll(){const n=+$('sN').value,keep={w:CFG.w,shield:CFG.shield,mode:CFG.mode},rows=[];G.diff=CFG.diff;
+  Object.keys(ARMAS).forEach(k=>{rows.push([k,false,false]);if(ARMAS[k].throw)rows.push([k,false,true]);if(ARMAS[k].manos===1)rows.push([k,true,false]);});
+  let h='<table class="sim"><tr><th>Arma vs '+esc(ENEM[CFG.enemy].n)+'</th><th>Pulso</th><th>Táctico</th><th>Rondas P/T</th></tr>';
+  $('simOut').innerHTML='<div class="note">Simulando '+rows.length*2+' configuraciones…</div>';
+  try{for(const [k,sh,th] of rows){CFG.w=k;CFG.shield=sh;const res=[];for(const m of ['pulso','tactico']){CFG.mode=m;res.push(await simMany(n,th));await zz(0);}
+    h+='<tr><td>'+ARMAS[k].ic+' '+ARMAS[k].n+(sh?' + 🛡':'')+(ARMAS[k].throw?(th?' (la lanza al inicio)':' (sin lanzar)'):'')+'</td><td>'+pcell(res[0].pct)+'</td><td>'+pcell(res[1].pct)+'</td><td>'+res[0].r.toFixed(1)+' / '+res[1].r.toFixed(1)+'</td></tr>';
+    $('simOut').innerHTML=h+'</table><div class="note">Simulando…</div>';}}
+  finally{Object.assign(CFG,keep);}
+  $('simOut').innerHTML=h+'</table><div class="note" style="margin-top:6px">'+n+' combates por casilla · '+CFG.diff+' · terreno '+CFG.terr+' · precisión '+$('sSig').selectedOptions[0].text.toLowerCase()+'. Colores: rojo &lt;45%, ámbar 45–60%, verde 60–90% (objetivo), violeta &gt;90% (demasiado fácil).</div>';}
+const GRUPO=[1,2,3,6,4];
+async function simGroup(n,dn,onRow){const keep={w:CFG.w,shield:CFG.shield,mode:CFG.mode,enemy:CFG.enemy,diff:CFG.diff,aff:CFG.aff},out=[];CFG.diff=dn;G.diff=dn;
+  const rows=[];Object.keys(ARMAS).forEach(k=>{rows.push([k,false]);if(ARMAS[k].manos===1)rows.push([k,true]);});
+  try{for(const [k,sh] of rows){CFG.w=k;CFG.shield=sh;CFG.aff=ARMAS[k].af;const r={name:ARMAS[k].n+(sh?' + escudo':''),pulso:0,tactico:0,hP:0,hT:0};
+      for(const m of ['pulso','tactico']){CFG.mode=m;let t=0;for(const e of GRUPO){CFG.enemy=e;const x=await simMany(n,false);t+=x.pct;if(e===4)r[m==='pulso'?'hP':'hT']=x.pct;}r[m]=t/GRUPO.length;await zz(0);}
+      out.push(r);if(onRow)onRow(out);}}
+  finally{Object.assign(CFG,keep);G.diff=CFG.diff;}return out;}
+function grpTable(out,dn){const avg=k=>out.reduce((a,r)=>a+r[k],0)/out.length;
+  return '<table class="sim"><tr><th>'+dn+' · arma</th><th>Grupo P</th><th>Grupo T</th><th>Hollin P</th><th>Hollin T</th></tr>'+out.map(r=>'<tr><td>'+esc(r.name)+'</td><td>'+pcell(r.pulso)+'</td><td>'+pcell(r.tactico)+'</td><td>'+pcell(r.hP)+'</td><td>'+pcell(r.hT)+'</td></tr>').join('')+
+    '<tr><td><b>Promedio</b></td><td>'+pcell(avg('pulso'))+'</td><td>'+pcell(avg('tactico'))+'</td><td>'+pcell(avg('hP'))+'</td><td>'+pcell(avg('hT'))+'</td></tr></table>';}
+let simBusy=false;
+$('bSimGrp').onclick=async()=>{if(busy||simBusy)return;simBusy=true;const n=Math.max(100,Math.round(+$('sN').value/2));try{$('simOut').innerHTML='<div class="note">Simulando…</div>';
+  const o=await simGroup(n,CFG.diff,out=>{$('simOut').innerHTML=grpTable(out,CFG.diff)+'<div class="note">Simulando…</div>';});
+  $('simOut').innerHTML=grpTable(o,CFG.diff)+'<div class="note" style="margin-top:6px">'+n+' combates por enemigo · cada arma con su afinidad · terreno '+CFG.terr+'. Objetivo: Normal 65–85% en el grupo; Difícil 10–20% contra Hollin.</div>';}finally{simBusy=false;}};
+$('bFight').onclick=startFight;$('bEquip').onclick=()=>openEquip(false);$('bBack').onclick=back;
+$('bSim1').onclick=()=>{if(!busy)sim1();};$('bSimAll').onclick=()=>{if(!busy)simAll();};
+renderSetup();
+</script>
+<script>
+/* ===================== PRUEBA DE BATALLAS (para amigos) ===================== */
+(function(){
+const HEROES={
+ guardian:{n:'Guardián',ic:'🛡️',d:'Espada corta, escudo y cota de malla.',s:'Aguanta golpes y bloquea flechas. No puede esquivar.',w:'espada_corta',shield:true,armor:'media',aff:'espada',stats:{fuerza:5,destreza:4,aguante:6,suerte:3},bag:[],equip:{cinto:'cinto'},tis:1,food:1,hoja:0},
+ cazadora:{n:'Cazadora',ic:'🏹',d:'Arco, armadura de cuero y una daga en la mochila.',s:'Dispara antes de que lleguen. Si el lugar es estrecho, cambia a la daga.',w:'arco',shield:false,armor:'ligera',aff:'arco',stats:{fuerza:3,destreza:7,aguante:4,suerte:4},bag:['daga'],equip:{anillo1:'anillo_anzuelo'},tis:1,food:1,hoja:0},
+ bruto:{n:'Bruto',ic:'🪓',d:'Hacha de guerra a dos manos y armadura de placas.',s:'Pega fuerte y resiste, pero es lento y se le oye llegar.',w:'hacha_guerra',shield:false,armor:'pesada',aff:'hacha',stats:{fuerza:6,destreza:4,aguante:5,suerte:3},bag:[],equip:{cabeza:'yelmo'},tis:1,food:1,hoja:0},
+ sombra:{n:'Sombra',ic:'🗡️',d:'Daga, sin armadura y veneno para la hoja.',s:'Embosca antes de que la vean y esquiva. Contra el jefe, que la espera, sufre.',w:'daga',shield:false,armor:'ninguna',aff:'daga',stats:{fuerza:3,destreza:7,aguante:5,suerte:3},bag:[],equip:{cabeza:'capucha'},tis:1,food:1,hoja:2}};
+const ROUTE=[{e:13,t:'Práctica',tag:'practica'},{e:1,t:'Sombra de Ceniza'},{e:3,t:'Mastín de ceniza'},{e:4,t:'Hollin, el jefe'}];
+const ST8={step:'welcome',name:'',hero:null,mode:'pulso',diff:'Normal',tips:true,stage:0,fights:[],final:{},seen:{},taps:[],runId:null,saved:null};
+let DB=null,USR=null,UID=null,IS_OWNER=false,tapsFight=[];
+const $p=id=>document.getElementById(id);
+const fight=$p('fight');
+/* ---------- medición del toque real en el dial ---------- */
+window.__tap=(ms,zs)=>{tapsFight.push(ms==null?{miss:1}:{ms:Math.round(ms),z:zs&&zs[0]});};
+/* ---------- consejos (globos de ayuda) ---------- */
+const TIPS={
+ pre:['Antes de pelear','Si el enemigo no te ha visto puedes <b>🗡 emboscarlo</b> o <b>🤫 pasar de largo</b>. Abajo ves tu Sigilo contra su Alerta. Para pelear normal, toca <b>⚔ DAR LA CARA</b>.'],
+ menu:['Tu turno','Toca <b>⚔ LUCHAR</b> y luego <b>Atacar</b>. En <b>🎒 MOCHILA</b> tienes remedios; usarlos gasta tu turno.'],
+ dialA:['El dial de ataque','La aguja gira. Toca <b>¡AHORA!</b> cuando pase por la <b>zona dorada</b>. Si cae en el <b>centro claro</b>, es un <b>crítico</b>. Fuera de la zona, el golpe sale flojo.'],
+ d20:['El dado de 20','Tiras un d20 y le sumas tu bono. Si igualas o superas la <b>Defensa</b> del enemigo, aciertas. Arriba ves tu % de acierto. Un 20 es <b>crítico</b>.'],
+ eneAtk:['¡Te atacan!','<b>🛡 Parry</b>: si aciertas el dial, no recibes daño (en Táctico, resta daño). <b>💨 Esquivar</b>: tiras dados; si fallas, duele más. <b>Recibir</b>: aguantas el golpe. Parry y esquiva gastan <b>Aliento</b> (los puntos dorados).'],
+ dialP:['El dial de parry','Detén la aguja en la zona para bloquear. En el centro: <b>parry perfecto</b> y puedes contraatacar.'],
+ status:['Un estado alterado','Mira el aviso rojo junto a tu vida: veneno, sangrado, ceguera o aturdimiento. La <b>tisana</b> cura el veneno y las <b>vendas</b> el sangrado.'],
+ heavy:['Golpe ineludible','Algunos enemigos cargan un golpe que <b>no se puede parar ni esquivar</b>. Con escudo absorbes la mitad. Arriba ves cada cuántas rondas llega.'],
+ abil:['Una habilidad','El enemigo usó una habilidad especial. Algunas se resisten con tu <b>Destreza</b>; los proyectiles los bloquea el <b>escudo</b>.'],
+ bag:['La mochila','Usar un objeto gasta tu turno: el enemigo ataca igual. Úsalos cuando valga la pena.'],
+ boss:['El jefe','Hollin te estaba esperando: no se le puede emboscar ni huir de él. Usa lo que te quede en la mochila.']};
+const tipQ=[];let tipBusy=false;
+function showTip(k){if(!ST8.tips||ST8.seen[k])return Promise.resolve();ST8.seen[k]=1;
+  return new Promise(res=>{const [t,h]=TIPS[k];$p('tipC').innerHTML='<b class="t">💡 '+t+'</b>'+h+'<button id="tipOk">Entendido</button>';$p('tip').style.display='flex';
+    $p('tipOk').onclick=()=>{$p('tip').style.display='none';res();};});}
+async function flushTips(){if(tipBusy)return;tipBusy=true;try{while(tipQ.length)await showTip(tipQ.shift());}finally{tipBusy=false;}}
+/* envolver funciones del motor (sin cambiar sus reglas) */
+const _DIAL=DIAL;window.DIAL=async function(zs,per,title,labs){if(!U.auto){const t=String(title||'');if(t.indexOf('Parry')>=0||t.indexOf('Cúbrete')>=0)await showTip('dialP');else await showTip('dialA');}return _DIAL(zs,per,title,labs);};
+const _ASK=ASK;window.ASK=async function(title,opts,tmo,autoId){if(!U.auto){const t=String(title||'');if(/ataca \(|te lanza|te alcanza/.test(t))await showTip('eneAtk');if(t.indexOf('ineludible')>=0)await showTip('heavy');}return _ASK(title,opts,tmo,autoId);};
+const _R=R;window.R=async function(label,faces){if(!U.auto&&faces&&faces[0]===20&&/^2?d20$|^2d20/.test(String(label)))await showTip('d20');return _R(label,faces);};
+const _cast=castAbility;window.castAbility=async function(c,k){if(!U.auto)await showTip('abil');return _cast(c,k);};
+const _add=addSt;window.addSt=function(who,k,c,isP){const r=_add(who,k,c,isP);if(!U.auto&&isP&&who.st&&who.st[k])tipQ.push('status');return r;};
+/* ---------- pantalla de combate: botones propios al terminar ---------- */
+const _render=renderFight;
+window.renderFight=function(){_render();if(!C||U.auto)return;const st=ROUTE[ST8.stage];
+  if(C.done){const won=C.done==='win'||C.done==='evade'||C.done==='flee';
+    $p('fActs').innerHTML='<button class="act atk wide" id="prNext">'+(st.tag==='practica'?'▶ Seguir':'▶ Contar cómo fue')+'</button>'+(!won?'<button class="act wide" id="prRetry">↻ Repetir este combate</button>':'');
+    $p('prNext').onclick=()=>endFight();const rr=$p('prRetry');if(rr)rr.onclick=()=>{logFight(true);beginStage(true);};return;}
+  if(C.pre&&ST8.stage>0&&C.e.boss)tipQ.push('boss');else if(C.pre)tipQ.push('pre');else if(!C.open&&UIM==='main')tipQ.push('menu');
+  if(UIM==='bag')tipQ.push('bag');
+  // en la práctica no se huye ni se cambia de lugar
+  flushTips();};
+/* ---------- recorrido ---------- */
+function applyHero(){const h=HEROES[ST8.hero];Object.assign(CFG,{mode:ST8.mode,diff:ST8.diff,terr:'abierto',w:h.w,shield:h.shield,armor:h.armor,aff:h.aff,stats:Object.assign({},h.stats),bag:h.bag.slice(),
+  equip:Object.assign({amuleto:null,cabeza:null,anillo1:null,manos:null,cinto:null,anillo2:null},h.equip),tis:h.tis,food:h.food,band:true,hoja:h.hoja,startSt:{veneno:false,sangrado:false,cegado:false}});G.diff=ST8.diff;}
+let carry=null,retries=0;
+function beginStage(retry){const st=ROUTE[ST8.stage];applyHero();CFG.enemy=st.e;
+  if(retry)retries++;else retries=0;
+  if(st.tag==='practica'||!carry||retry&&!carry){P=mkPlayer();}
+  else{P=mkPlayer();P.hp=carry.hp;P.tis=carry.tis;P.food=carry.food;P.band=carry.band;P.hoja=carry.hoja;}
+  if(retry&&carry)P.hp=Math.max(P.hp,Math.ceil(P.max*.6));
+  C=mkEnemy(ENEM[st.e]);if(st.tag==='practica'){C.skill=3;C.hp=C.maxHp=8;C.dmg=1;C.par=1;}UIM='main';LOGV=false;lastHp=null;tapsFight=[];C.__t0=Date.now();C.__startHp=P.hp;C.__items={tis:P.tis,food:P.food,band:P.band,hoja:P.hoja};
+  $p('pr').style.display='none';fight.style.display='block';window.scrollTo(0,0);renderFight();}
+function tapStats(arr){const ok=arr.filter(x=>x.ms!=null).map(x=>x.ms).sort((a,b)=>a-b),miss=arr.filter(x=>x.miss).length;
+  return {n:ok.length+miss,miss,med:ok.length?ok[Math.floor(ok.length/2)]:null};}
+function logFight(isRetry){if(!C)return null;const st=ROUTE[ST8.stage];
+  const f={stage:st.t,enemy:C.name,result:C.done||'abandono',rounds:C.r,hpStart:C.__startHp,hpEnd:P.hp,hpMax:P.max,secs:Math.round((Date.now()-C.__t0)/1000),
+    used:{tisana:C.__items.tis-P.tis,provision:C.__items.food-P.food,vendas:C.__items.band&&!P.band?1:0,veneno:C.__items.hoja-P.hoja},taps:tapStats(tapsFight),retry:retries,repetido:!!isRetry};
+  ST8.taps=ST8.taps.concat(tapsFight);ST8.fights.push(f);save();return f;}
+function endFight(){const f=logFight(false);const won=C.done!=='lose';
+  carry={hp:won?Math.min(P.max,P.hp+Math.ceil((P.max-P.hp)/2)):Math.ceil(P.max*.6),tis:P.tis,food:P.food,band:P.band,hoja:P.hoja};
+  if(ROUTE[ST8.stage].tag==='practica')carry=null;
+  fight.style.display='none';$p('pr').style.display='block';ST8.step='survey';ST8.cur=f;render();}
+/* ---------- guardado ---------- */
+function summaryText(){const h=HEROES[ST8.hero]||{n:'?'},t=tapStats(ST8.taps);
+  let s='⚔ Prueba de batallas · Tierras de Ceniza\n'+(ST8.name||'(sin nombre)')+' · '+h.n+' · '+(ST8.mode==='pulso'?'Pulso':'Táctico')+' · '+ST8.diff+'\n';
+  ST8.fights.forEach(f=>{s+='- '+f.stage+': '+({win:'ganó',lose:'perdió',evade:'pasó de largo',flee:'huyó',abandono:'abandonó'}[f.result]||f.result)+' en '+f.rounds+' rondas, vida '+f.hpStart+'→'+f.hpEnd+'/'+f.hpMax+', '+f.secs+' s'+(f.repetido?' (intento repetido)':'')+(f.fun?' · diversión '+f.fun+'/5, claridad '+f.clear+', dificultad '+f.diff:'')+(f.comment?' · "'+f.comment.replace(/\s+/g,' ')+'"':'')+'\n';});
+  if(t.n)s+='Dial: '+t.n+' toques, error típico '+(t.med!=null?t.med+' ms':'—')+', '+t.miss+' sin tocar\n';
+  const F=ST8.final;if(F.again)s+='¿Jugaría el libro?: '+F.again+' · Prefiere: '+(F.pref||'—')+'\n';if(F.like)s+='Le gustó: '+F.like+'\n';if(F.change)s+='Cambiaría: '+F.change+'\n';
+  return s;}
+function runDoc(){return {runId:ST8.runId,name:ST8.name||'',hero:ST8.hero,mode:ST8.mode,diff:ST8.diff,tips:ST8.tips,fights:ST8.fights,final:ST8.final,taps:tapStats(ST8.taps),mobile:/Mobi|Android|iPhone/i.test(navigator.userAgent),date:new Date().toISOString()};}
+let saving=Promise.resolve();
+function save(){if(!DB||!UID){ST8.saved=false;return;}saving=saving.then(async()=>{try{const ref=DB.doc('results/'+UID);let cur=null;try{const g=await ref.get();cur=g&&(g.data?g.data():g);}catch(e){}
+  const runs=(cur&&Array.isArray(cur.runs)?cur.runs:[]).filter(r=>r.runId!==ST8.runId);runs.push(runDoc());await ref.set({runs:runs.slice(-10),updated:new Date().toISOString()});ST8.saved=true;}catch(e){ST8.saved=false;}});return saving;}
+/* ---------- pantallas ---------- */
+const STEPS=['welcome','hero','mode','route','final','done'];
+function stepsBar(){const i=Math.max(0,STEPS.indexOf(ST8.step==='survey'?'route':ST8.step));return '<div class="steps">'+STEPS.map((s,k)=>'<i class="'+(k<=i?'on':'')+'"></i>').join('')+'</div>';}
+function header(){return '<div class="ph"><b>⚔ Prueba de batallas</b><span>'+(IS_OWNER?'<button id="prOwner">📊 Resultados</button> ':'')+'<button id="prTips">Ayudas: '+(ST8.tips?'sí':'no')+'</button></span></div>'+stepsBar();}
+function scale(id,opts,val){return '<div class="scale'+(opts[0].length>2?' txt':'')+'" data-q="'+id+'">'+opts.map((o,i)=>'<button class="'+(val===i+1?'on':'')+'" data-v="'+(i+1)+'">'+o+'</button>').join('')+'</div>';}
+function render(){let h=header();const s=ST8.step;
+  if(s==='welcome')h+='<div class="pc2"><h2>¡Hola! Gracias por probar</h2><p><b>Tierras de Ceniza</b> es un librojuego para el teléfono: lees una historia oscura y, cuando aparece un enemigo, peleas.</p><p>Hoy solo probamos <b>las batallas</b>: eliges un héroe, haces un combate de práctica con ayudas y luego <b>3 combates seguidos</b>, el último contra el jefe. Son unos <b>10 minutos</b>.</p><p>Después de cada combate te hago 3 preguntas rápidas. No hay respuestas malas: si algo te confunde o te aburre, eso es justo lo que necesitamos saber.</p></div>'+
+    '<div class="pc2"><label>¿Cómo te llamo? <span class="note">(opcional)</span></label><input class="nm" id="prName" maxlength="30" placeholder="Tu nombre o apodo" value="'+esc(ST8.name)+'"></div><button class="big" id="prGo">Empezar ▶</button>';
+  else if(s==='hero'){h+='<div class="pc2"><h2>Elige tu héroe</h2><p class="note">Cada uno pelea distinto. Ya viene equipado: no tienes que repartir nada.</p>'+Object.keys(HEROES).map(k=>{const x=HEROES[k];return '<button class="hero'+(ST8.hero===k?' on':'')+'" data-h="'+k+'"><b>'+x.ic+'</b><span><strong>'+x.n+'</strong><small>'+x.d+'</small><em>'+x.s+'</em></span></button>';}).join('')+'</div><button class="big" id="prGo" '+(ST8.hero?'':'disabled')+'>Siguiente ▶</button>';}
+  else if(s==='mode'){h+='<div class="pc2"><h2>¿Cómo quieres pelear?</h2>'+
+    '<button class="hero'+(ST8.mode==='pulso'?' on':'')+'" data-m="pulso"><b>⏱</b><span><strong>Pulso · reflejos</strong><small>Una aguja gira y tocas en el momento justo para golpear y bloquear.</small><em>El modo más exigente.</em></span></button>'+
+    '<button class="hero'+(ST8.mode==='tactico'?' on':'')+'" data-m="tactico"><b>🎲</b><span><strong>Táctico · estrategia</strong><small>Tiras un dado de 20 y ves tu probabilidad de acertar antes de decidir.</small><em>Más pausado: piensas cada jugada.</em></span></button></div>'+
+    '<div class="pc2"><b>Dificultad</b>'+scale('diff',['Fácil','Normal','Difícil'],['Fácil','Normal','Difícil'].indexOf(ST8.diff)+1)+'<p class="note">Si es tu primera vez, deja Normal.</p></div><button class="big" id="prGo">Ir a la práctica ▶</button>';}
+  else if(s==='route'){const H=HEROES[ST8.hero];h+='<div class="pc2"><h2>'+(ST8.stage===0?'Combate de práctica':'Siguiente combate')+'</h2>'+routeBar()+
+    (ST8.stage===0?'<p>Primero un <b>muñeco de paja</b> que no hace mucho daño. Irán apareciendo ayudas en cada paso. Puedes apagarlas arriba.</p>':
+     '<p>Contra: <b>'+ROUTE[ST8.stage].t+'</b>.'+(carry?' Empiezas con <b>'+carry.hp+'</b> de vida: entre combates recuperas solo la mitad de lo perdido.':'')+'</p>'+(ST8.stage===3?'<p class="warn">Es el jefe: no se puede emboscar ni huir.</p>':''))+
+    '<p class="note">Llevas: '+H.ic+' '+H.n+' · '+(ST8.mode==='pulso'?'Pulso':'Táctico')+' · '+ST8.diff+'</p></div><button class="big" id="prGo">⚔ Pelear</button>';}
+  else if(s==='survey'){const f=ST8.cur||{};h+='<div class="pc2"><h2>'+({win:'🏆 ¡Ganaste!',lose:'☠ Esta vez perdiste',evade:'🤫 Pasaste sin pelear',flee:'🏃 Escapaste'}[f.result]||'Combate terminado')+'</h2><p class="note">'+esc(f.enemy||'')+' · '+f.rounds+' rondas · '+f.secs+' segundos</p>'+
+    (ROUTE[ST8.stage].tag==='practica'?'<p>Listo, ya conoces lo básico. Ahora vienen los 3 combates de verdad.</p></div><button class="big" id="prGo">Seguir ▶</button>':
+    '<b>¿Fue divertido?</b>'+scale('fun',['😖<small>nada</small>','🙁','😐','🙂','😄<small>mucho</small>'],f.fun)+
+    '<b>¿Entendiste qué hacer?</b>'+scale('clear',['No','Más o menos','Sí'],f.clearN)+
+    '<b>¿Qué tan difícil fue?</b>'+scale('diffq',['Muy fácil','Fácil','Justo','Difícil','Muy difícil'],f.diffN)+
+    '<b>¿Algo que comentar?</b> <span class="note">(opcional)</span><textarea id="prCom" placeholder="Qué te gustó, qué te confundió…">'+esc(f.comment||'')+'</textarea></div><button class="big" id="prGo" '+(f.fun&&f.clearN&&f.diffN?'':'disabled')+'>'+(ST8.stage>=3?'Terminar ▶':'Siguiente combate ▶')+'</button>');}
+  else if(s==='final'){const F=ST8.final;h+='<div class="pc2"><h2>Últimas preguntas</h2>'+
+    '<b>¿Te gustaría jugar el libro completo?</b>'+scale('again',['No','Tal vez','Sí'],F.againN)+
+    '<b>¿Qué modo preferirías?</b>'+scale('pref',['Pulso','Táctico','Me da igual'],F.prefN)+
+    '<b>¿Qué fue lo que más te gustó?</b><textarea id="prLike">'+esc(F.like||'')+'</textarea>'+
+    '<b>¿Qué cambiarías?</b><textarea id="prChange">'+esc(F.change||'')+'</textarea></div><button class="big" id="prGo" '+(F.againN&&F.prefN?'':'disabled')+'>Ver mis resultados ▶</button>';}
+  else if(s==='done'){const t=tapStats(ST8.taps),wins=ST8.fights.filter(f=>f.stage!=='Práctica'&&!f.repetido&&f.result==='win').length;
+    h+='<div class="pc2"><h2>¡Gracias'+(ST8.name?', '+esc(ST8.name):'')+'!</h2>'+routeBar()+'<div class="kv"><span>Héroe</span><span>'+HEROES[ST8.hero].ic+' '+HEROES[ST8.hero].n+'</span><span>Modo</span><span>'+(ST8.mode==='pulso'?'Pulso':'Táctico')+' · '+ST8.diff+'</span><span>Combates ganados</span><span>'+wins+' de 3</span>'+(t.n?'<span>Tu precisión en el dial</span><span>'+(t.med!=null?t.med+' ms':'—')+'</span>':'')+'</div>'+
+      '<p id="prSaved" class="note">'+(ST8.saved===true?'<span class="ok">✔ Tus resultados quedaron guardados.</span>':DB?'Guardando…':'No se pudieron guardar solos: usa el botón de abajo y mándaselos a quien te invitó.')+'</p></div>'+
+      '<button class="big" id="prCopy">📋 Copiar resultados</button><textarea id="prTxt" style="display:none;margin-top:8px"></textarea><button class="big alt" id="prAgain" style="margin-top:8px">↻ Probar otro héroe o modo</button>';}
+  $p('pr').innerHTML=h;wire();}
+function routeBar(){return '<div class="route">'+ROUTE.map((r,i)=>{const f=ST8.fights.filter(x=>x.stage===r.t&&!x.repetido).slice(-1)[0];const cls=f?(f.result==='lose'?'lost':'done'):i===ST8.stage&&ST8.step!=='done'?'now':'';
+  return '<div class="'+cls+'"><b>'+(SPR[ENEM[r.e].n]||'👹')+'</b>'+(i===0?'Práctica':ENEM[r.e].n.split(' ')[0])+(f?'<br>'+(f.result==='lose'?'✖':'✔'):'')+'</div>';}).join('')+'</div>';}
+function wire(){const go=$p('prGo'),s=ST8.step;
+  $p('prTips').onclick=()=>{ST8.tips=!ST8.tips;render();};if($p('prOwner'))$p('prOwner').onclick=ownerView;
+  document.querySelectorAll('#pr .scale button').forEach(b=>b.onclick=()=>{const q=b.parentNode.dataset.q,v=+b.dataset.v;
+    if(q==='diff')ST8.diff=['Fácil','Normal','Difícil'][v-1];
+    else if(q==='fun')ST8.cur.fun=v;else if(q==='clear'){ST8.cur.clearN=v;ST8.cur.clear=['no','más o menos','sí'][v-1];}else if(q==='diffq'){ST8.cur.diffN=v;ST8.cur.diff=['muy fácil','fácil','justo','difícil','muy difícil'][v-1];}
+    else if(q==='again'){ST8.final.againN=v;ST8.final.again=['no','tal vez','sí'][v-1];}else if(q==='pref'){ST8.final.prefN=v;ST8.final.pref=['Pulso','Táctico','me da igual'][v-1];}
+    const c=$p('prCom');if(c&&ST8.cur)ST8.cur.comment=c.value;const l=$p('prLike');if(l){ST8.final.like=l.value;ST8.final.change=$p('prChange').value;}render();});
+  document.querySelectorAll('#pr [data-h]').forEach(b=>b.onclick=()=>{ST8.hero=b.dataset.h;render();});
+  document.querySelectorAll('#pr [data-m]').forEach(b=>b.onclick=()=>{ST8.mode=b.dataset.m;render();});
+  if(s==='welcome')go.onclick=()=>{ST8.name=$p('prName').value.trim().slice(0,30);ST8.step='hero';render();};
+  else if(s==='hero')go.onclick=()=>{ST8.step='mode';render();};
+  else if(s==='mode')go.onclick=()=>{ST8.runId=Date.now().toString(36)+Math.random().toString(36).slice(2,6);ST8.stage=0;ST8.fights=[];ST8.taps=[];carry=null;ST8.step='route';render();};
+  else if(s==='route')go.onclick=()=>beginStage(false);
+  else if(s==='survey')go.onclick=()=>{const c=$p('prCom');if(c)ST8.cur.comment=c.value.trim().slice(0,500);save();
+    if(ST8.stage>=3){ST8.step='final';}else{ST8.stage++;ST8.step='route';}render();};
+  else if(s==='final')go.onclick=async()=>{ST8.final.like=$p('prLike').value.trim().slice(0,500);ST8.final.change=$p('prChange').value.trim().slice(0,500);ST8.step='done';render();await save();const e=$p('prSaved');if(e)e.innerHTML=ST8.saved?'<span class="ok">✔ Tus resultados quedaron guardados.</span>':'No se pudieron guardar solos: usa el botón de abajo y mándaselos a quien te invitó.';};
+  else if(s==='done'){$p('prCopy').onclick=async()=>{const t=summaryText();try{await navigator.clipboard.writeText(t);$p('prCopy').textContent='✔ Copiado: pégalo en WhatsApp';}catch(e){const a=$p('prTxt');a.style.display='block';a.value=t;a.focus();a.select();$p('prCopy').textContent='Selecciona el texto y cópialo';}};
+    $p('prAgain').onclick=()=>{ST8.step='hero';ST8.final={};render();};}}
+/* ---------- panel del dueño ---------- */
+async function ownerView(){let h=header()+'<div class="pc2"><h2>📊 Resultados de tus amigos</h2><div id="ow">Cargando…</div></div><button class="big alt" id="owBack">← Volver</button>';$p('pr').innerHTML=h;$p('owBack').onclick=render;$p('prTips').onclick=()=>{ST8.tips=!ST8.tips;ownerView();};
+  try{const snap=await DB.collection('results').get();const docs=(snap.docs||snap||[]).map(d=>d.data?d.data():d);const runs=[];docs.forEach(d=>(d.runs||[]).forEach(r=>runs.push(r)));
+    if(!runs.length){$p('ow').textContent='Todavía no hay resultados.';return;}
+    let t='<table class="res"><tr><th>Quién</th><th>Héroe · modo</th><th>Combates</th><th>Opinión</th></tr>';
+    runs.sort((a,b)=>String(b.date).localeCompare(String(a.date))).forEach(r=>{t+='<tr><td>'+esc(r.name||'—')+'<br><span class="note">'+esc(String(r.date||'').slice(0,16).replace('T',' '))+'</span></td><td>'+esc((HEROES[r.hero]||{}).n||r.hero)+'<br>'+(r.mode==='pulso'?'Pulso':'Táctico')+' · '+esc(r.diff)+'<br><span class="note">dial '+(r.taps&&r.taps.med!=null?r.taps.med+' ms':'—')+'</span></td><td>'+(r.fights||[]).filter(f=>!f.repetido).map(f=>esc(f.stage.split(',')[0])+': '+(f.result==='win'?'✔':f.result==='lose'?'✖':'·')+' '+f.rounds+'r').join('<br>')+'</td><td>'+(r.fights||[]).filter(f=>f.fun).map(f=>'😀'+f.fun+' · '+esc(f.diff||'')).join('<br>')+(r.final&&r.final.again?'<br>Jugaría: '+esc(r.final.again):'')+'</td></tr>';});
+    $p('ow').innerHTML=t+'</table><p class="note">'+runs.length+' partidas. Para el informe completo, pídeselo a Claude: puede leer estos resultados.</p>';}
+  catch(e){$p('ow').textContent='No pude leer los resultados.';}}
+/* ---------- arranque ---------- */
+fight.style.display='none';render();
+(async()=>{try{const [db,u]=await Promise.all([claude.use('db'),claude.use('user')]);DB=db;USR=u;if(u){IS_OWNER=!!(u.isOwner&&u.isOwner());try{UID=await u.id();}catch(e){}}if(ST8.step==='welcome'||ST8.step==='hero')render();}catch(e){}})();
+})();
+</script>
+</body>
+</html>
