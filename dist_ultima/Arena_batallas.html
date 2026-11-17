@@ -326,12 +326,17 @@ const armorDef=()=>P.arm;
 const wBase=w=>Math.max(0,(w.dmg||1)-1)+(w===ARMAS.daga?Math.min(2,Math.floor(S('destreza')/3)):0);
 const loadOf=p=>Math.max(0,p.arm*2+(p.axeOut?0:ARMAS[p.w].wt)+(p.shield?ESCUDO.wt:0)-p.stats.fuerza);
 const loadX=()=>loadOf(P);
-const alMax=()=>3+Math.floor(S('aguante')/3)+diffOf().al;
+/* Carga: cada CARGA_DIV puntos de carga (armadura×2 + peso − Fuerza) restan 1 de Aliento. 0 = sin castigo. */
+let CARGA_DIV=2;
+const alPen=()=>CARGA_DIV?Math.floor(loadX()/CARGA_DIV):0;
+const alMax=()=>Math.max(1,3+Math.floor(S('aguante')/3)+diffOf().al-alPen());
 const terrB=w=>P.terr!=='cerrado'?0:(w.al===1?2:w.al>=3?-2:0);
 function zA(c,ph,w){let z=Math.max(14,diffOf().z+3*(S('destreza')-6)-3*(c.skill-5)+3*aff(w)+3*((w.hit||0)+terrB(w)));if(P.st.cegado)z=Math.round(z*.7);
   return ph===1?z:Math.max(6,Math.round((z*.55+1.5*(S('suerte')-5))*(w.critE?1.4:1)));}
 const parMult=()=>P.shield?ESCUDO.pz:W().pm;
-function zP(c,ph,tired){let z=Math.max(14,diffOf().z+10+2*(S('fuerza')-6)-3*(c.skill-5));z=Math.min(200,Math.max(8,Math.round(z*parMult()*(tired?.7:1))));return ph===1?z:Math.max(6,Math.round(z*.55));}
+/* Sin Aliento: la zona se achica ×0,7; con escudo cansa mucho más: ×0,35. */
+let TIRED_SH=.35;
+function zP(c,ph,tired){let z=Math.max(14,diffOf().z+10+2*(S('fuerza')-6)-3*(c.skill-5));z=Math.min(200,Math.max(8,Math.round(z*parMult()*(tired?(P.shield?TIRED_SH:.7):1))));return ph===1?z:Math.max(6,Math.round(z*.55));}
 const perOf=c=>diffOf().p*1000/(c.skill<=5?.92:c.skill>=7?1.08:1)*(fastMo()?1.4:1);
 const dodgeBonus=()=>Math.floor((S('destreza')-5)/2)-armorDef()-Math.floor(loadX()/2)+(W().dodge||0);
 const dodgeT=c=>8+(c.skill-5);
@@ -381,7 +386,7 @@ function swapOpts(){const out=[],ws=[...new Set([...(P.axeOut?[]:[P.w]),...[...P
   ws.forEach(k=>{[false,true].forEach(sh=>{if(sh&&(!hasSh||ARMAS[k].manos!==1))return;if(!P.axeOut&&k===P.w&&sh===P.shield)return;out.push([k,sh]);});});return out;}
 function applySwap(k,sh,c){if(P.axeOut){P.axeOut=false;L(c,'🪓 Dejas el hacha en el suelo.');}else if(P.w!==k)P.bag.add(P.w);
   P.bag.delete(k);if(sh&&!P.shield){P.bag.delete('escudo');P.shield=true;}else if(!sh&&P.shield){P.bag.add('escudo');P.shield=false;}P.w=k;
-  L(c,'🎒 Te equipas: '+ARMAS[k].n+(sh?' + escudo':'')+'.');}
+  c.al=Math.min(c.al,alMax());L(c,'🎒 Te equipas: '+ARMAS[k].n+(sh?' + escudo':'')+'.');}
 async function chooseSwap(c,free){const o=swapOpts();if(!o.length)return false;
   const si=o.findIndex(([k,sh])=>sh),auto=U.auto?String(si>=0?si:0):null;
   const ch=await ASK(free?'🎒 Prepararte (gratis: aún no ha empezado)':'🎒 Cambiar equipo (gastas tu turno)',o.map(([k,sh],i)=>({id:String(i),t:ARMAS[k].ic+' '+ARMAS[k].n+(sh?' + 🛡':''),s:(ARMAS[k].manos===2?'dos manos':'una mano')+' · peso '+(ARMAS[k].wt+(sh?5:0))})).concat([{id:'x',t:'Cancelar',s:''}]),null,auto);
@@ -546,7 +551,7 @@ function weapCard(){const w=ARMAS[CFG.w],sh=CFG.shield&&w.manos===1,pp={stats:CF
   const t=['Daño '+w.dmg,'Parry: '+(sh?'escudo ×1,8':w.par),'Peso '+w.wt+(sh?' + 5 = '+(w.wt+5):''),'Alcance '+w.al,(w.manos===2?'Dos manos':'Una mano')];
   return '<div class="tags">'+t.map(x=>'<span class="tag">'+x+'</span>').join('')+(w.af===CFG.aff?'<span class="tag g">Afín: +2</span>':'<span class="tag w">No afín: −2</span>')+'</div><div class="note" style="margin-top:6px">'+esc(w.rasgo)+'</div>'+
     (sh?'<div class="note" style="margin-top:4px">🛡 Con escudo: solo cuenta el parry del escudo, para flechas y hachas (y anula el crítico de flecha), +2 Defensa en Táctico, absorbe la mitad del golpe ineludible. <b>No puedes esquivar.</b></div>':'')+
-    '<div class="note" style="margin-top:4px">Carga: <b>'+loadOf(pp)+'</b> (armadura×2 + peso − Fuerza). Resta a la esquiva.</div>'+
+    '<div class="note" style="margin-top:4px">Carga: <b>'+loadOf(pp)+'</b> (armadura×2 + peso − Fuerza). Resta a la esquiva y <b>−1 de Aliento cada '+CARGA_DIV+' puntos</b> (Aliento: '+Math.max(1,3+Math.floor(CFG.stats.aguante/3)+DIFS[CFG.diff].al-Math.floor(loadOf(pp)/CARGA_DIV))+')'+(sh?'. Sin Aliento, el escudo cansa: su zona de parry cae a ×0,35':'')+'.</div>'+
     '<div class="note" style="margin-top:4px">🤫 Sigilo: <b>'+(CFG.stats.destreza+w.sig-CFG.arm-(sh?3:0))+'</b> = Destreza '+CFG.stats.destreza+(w.sig>=0?' + ':' − ')+Math.abs(w.sig)+' del arma − armadura '+CFG.arm+(sh?' − 3 del escudo':'')+'</div>';}
 function stepper(label,sub,val,min,max,fn){return '<div class="row"><span>'+label+(sub?'<small>'+sub+'</small>':'')+'</span><span class="step"><button class="mini" data-f="'+fn+'" data-d="-1" '+(val<=min?'disabled':'')+'>−</button><b>'+val+'</b><button class="mini" data-f="'+fn+'" data-d="1" '+(val>=max?'disabled':'')+'>+</button></span></div>';}
 const STEP={};
