@@ -140,11 +140,11 @@ const PIPS={1:[5],2:[1,9],3:[1,5,9],4:[1,3,7,9],5:[1,3,5,7,9],6:[1,3,4,6,7,9]};
 
 /* ======== datos de diseño (cuadro comparativo 17-11) ======== */
 const ARMAS={
- espada_corta:{n:'Espada corta',ic:'🗡️',sig:0,af:'espada',dmg:3,pm:.85,wt:1,al:1,manos:1,par:'Buena',rasgo:'Rápida en espacios cerrados (+2 a acertar en terreno cerrado)'},
+ espada_corta:{n:'Espada corta',free:true,freeDx:true,ic:'🗡️',sig:0,af:'espada',dmg:3,pm:.85,wt:1,al:1,manos:1,par:'Buena',rasgo:'Rápida en espacios cerrados (+2 a acertar en terreno cerrado) · Mano libre (sin escudo): Destreza al daño hasta +2, crítico más fácil, esquiva +1'},
  espada_larga:{n:'Espada larga',ic:'⚔️',sig:-1,af:'espada',dmg:4,pm:.95,wt:2,al:3,manos:2,par:'La mejor sin escudo',rasgo:'La mejor parada sin escudo'},
- hacha:{n:'Hacha de mano',ic:'🪓',sig:-1,af:'hacha',dmg:3,pm:.5,wt:2,al:2,manos:1,ign:1,throw:true,par:'Difícil ×0,5',rasgo:'Ignora 1 de armadura · arrojadiza (recogerla cuesta 1 turno) · admite escudo'},
+ hacha:{n:'Hacha de mano',free:true,freeDx:true,ic:'🪓',sig:-1,af:'hacha',dmg:3,pm:.5,wt:2,al:2,manos:1,ign:1,throw:true,par:'Difícil ×0,5',rasgo:'Ignora 1 de armadura · arrojadiza (recogerla cuesta 1 turno) · admite escudo · Mano libre (sin escudo): Destreza al daño hasta +2, crítico más fácil, esquiva +1'},
  hacha_guerra:{n:'Hacha de guerra',ic:'⚒️',sig:-3,af:'hacha',dmg:4,pm:.4,wt:4,al:3,manos:2,ign:1,par:'Difícil ×0,4',rasgo:'Dos manos · ignora 1 de armadura · parry muy difícil'},
- maza:{n:'Maza',ic:'🔨',sig:-2,af:'maza',dmg:4,pm:.5,wt:3,al:2,manos:1,stun:true,par:'Difícil ×0,5',rasgo:'Cada golpe que acierta puede aturdir (30%): el enemigo pierde su ataque. Los jefes lo resisten mejor'},
+ maza:{n:'Maza',free:true,ic:'🔨',sig:-2,af:'maza',dmg:4,pm:.5,wt:3,al:2,manos:1,stun:true,par:'Difícil ×0,5',rasgo:'Cada golpe que acierta puede aturdir (30%): el enemigo pierde su ataque. Los jefes lo resisten mejor · Mano libre (sin escudo): crítico más fácil, esquiva +1'},
  lanza:{n:'Lanza',ic:'🔱',sig:0,af:'lanza',dmg:3,pm:.7,wt:2,al:4,manos:2,open:1,par:'Media ×0,7',rasgo:'Golpea primero: 1 golpe gratis mientras el enemigo se acerca'},
  daga:{n:'Daga',ic:'🔪',sig:2,af:'daga',dmg:2,pm:.55,wt:1,al:1,manos:1,hit:2,critE:true,par:'Muy difícil ×0,55',rasgo:'+2 a acertar, crítico más fácil (19–20 / zona mayor)'},
  arco:{n:'Arco',ic:'🏹',sig:1,af:'arco',dmg:3,pm:0,wt:1,al:5,manos:2,ranged:true,open:2,critX:2,dodge:1,par:'No para',rasgo:'Dispara antes de que lleguen: 2 tiros gratis (1 contra jefes; crítico ×1,5) · en combate, crítico ×2 en Pulso (×1,5 contra jefes), 19–20 en Táctico · esquiva +1'}
@@ -156,6 +156,10 @@ let NOCRIT_SH=true;
 /* Maza: cada golpe que acierta puede aturdir (STUN_P), no depende del crítico. Los jefes quedan inmunes 2 rondas después
    y, si les toca el golpe ineludible, el aturdimiento no lo anula: se tambalean y el golpe llega con −2. */
 let STUN_P=.3;
+/* Mano libre: espada corta, hacha de mano y maza SIN escudo ganan agilidad (crítico más fácil, esquiva +1); espada corta y hacha de mano además suman Destreza al daño (hasta +2).
+   ML={cz: zona de crítico en Pulso ×, tc: crítico en Táctico desde este número, dg: esquiva +, on: activo}. */
+let ML={on:true,cz:1.4,tc:19,dg:1,dx:2};
+const freeHand=()=>ML.on&&!P.shield&&!P.axeOut&&!!W().free;
 /* Ajustes en prueba (apagados): lanza +Defensa en Táctico, +acierto general en Táctico. */
 let VAR_LANZA_DEF=0,VAR_TAC_HIT=3; /* Táctico +3 a acertar: iguala Táctico con Pulso. */
 function stunTry(c){if(c.e.boss&&c.stunImm>0){L(c,'💫 '+c.name+' resiste el golpe de la maza.');return;}addSt(c,'aturdido',c,false);if(c.e.boss)c.stunImm=3;}
@@ -205,7 +209,7 @@ const ABIL={
 let ABIL_PC=.25;
 let ABIL_P=.35;
 /* Jefes en Difícil: habilidad +2 (en vez de +1) y vida ×1,4 (en vez de ×1,15). Objetivo: ninguna arma pasa del 20% contra Hollin. Solo afecta a los jefes. */
-const BOSS_DIF={'Fácil':{sk:0,hp:1.4,dmg:1},'Normal':{sk:0,hp:1.6,dmg:1},'Difícil':{sk:3,hp:1.15,dmg:1}};
+const BOSS_DIF={'Fácil':{sk:0,hp:1.4,dmg:1},'Normal':{sk:0,hp:1.6,dmg:1},'Difícil':{sk:3,hp:1.2,dmg:1}};
 /* Enemigos comunes por dificultad: habilidad, vida y daño (ajustados a las metas 80/50/30%). */
 const COMMON_DIF={'Fácil':{sk:1,hp:2.0,dmg:2},'Normal':{sk:3,hp:2.4,dmg:1},'Difícil':{sk:5,hp:2.4,dmg:1}};
 const eDiff=(e,dn)=>{const b=e.boss?BOSS_DIF[dn]:COMMON_DIF[dn];const D=DIFS[dn]||DIFS.Normal;return b?{sk:b.sk,hp:b.hp,dmg:b.dmg||0}:{sk:D.sk,hp:D.hp,dmg:0};};
@@ -219,7 +223,7 @@ const S=k=>P.stats[k];
 const W=()=>P.axeOut?PUNOS:ARMAS[P.w];
 const aff=w=>!w.af?-2:(w.af===P.aff?2:-2);
 const armorDef=()=>P.arm;
-const wBase=w=>Math.max(0,(w.dmg||1)-1)+(w===ARMAS.daga?Math.min(2,Math.floor(S('destreza')/3)):0);
+const wBase=w=>Math.max(0,(w.dmg||1)-1)+(w===ARMAS.daga?Math.min(2,Math.floor(S('destreza')/3)):0)+(ML.dx&&freeHand()&&w===W()&&w.freeDx?Math.min(ML.dx,Math.floor(S('destreza')/3)):0);
 const loadOf=p=>Math.max(0,p.arm*2+(p.axeOut?0:ARMAS[p.w].wt)+(p.shield?ESCUDO.wt:0)-p.stats.fuerza);
 const loadX=()=>loadOf(P);
 /* Carga: cada CARGA_DIV puntos de carga (armadura×2 + peso − Fuerza) restan 1 de Aliento. 0 = sin castigo. */
@@ -228,20 +232,20 @@ const alPen=()=>CARGA_DIV?Math.floor(loadX()/CARGA_DIV):0;
 const alMax=()=>Math.max(1,3+Math.floor(S('aguante')/3)+diffOf().al-alPen());
 const terrB=w=>P.terr!=='cerrado'?0:(w.al===1?2:w.al>=3?-2:0);
 function zA(c,ph,w){let z=Math.max(14,diffOf().z+3*(S('destreza')-6)-3*(c.skill-5)+3*aff(w)+3*((w.hit||0)+terrB(w)));if(P.st.cegado)z=Math.round(z*.7);
-  return ph===1?z:Math.max(6,Math.round((z*.55+1.5*(S('suerte')-5))*(w.critE?1.4:1)));}
+  return ph===1?z:Math.max(6,Math.round((z*.55+1.5*(S('suerte')-5))*(w.critE?1.4:1)*(freeHand()&&w===W()?ML.cz:1)));}
 const parMult=()=>P.shield?ESCUDO.pz:W().pm;
 /* Sin Aliento: la zona se achica ×0,7; con escudo cansa mucho más: ×0,35. */
 let TIRED_SH=.35;
 function zP(c,ph,tired){let z=Math.max(14,diffOf().z+10+2*(S('fuerza')-6)-3*(c.skill-5));z=Math.min(200,Math.max(8,Math.round(z*parMult()*(tired?(P.shield?TIRED_SH:.7):1))));return ph===1?z:Math.max(6,Math.round(z*.55));}
 const perOf=c=>diffOf().p*1000/(c.skill<=5?.92:c.skill>=7?1.08:1)*(fastMo()?1.4:1);
-const dodgeBonus=()=>Math.floor((S('destreza')-5)/2)-armorDef()-Math.floor(loadX()/2)+(W().dodge||0);
+const dodgeBonus=()=>Math.floor((S('destreza')-5)/2)-armorDef()-Math.floor(loadX()/2)+(W().dodge||0)+(freeHand()?ML.dg:0);
 const dodgeT=c=>8+(c.skill-5);
 const dodgeOk=(c,a,b)=>a+b>=5&&a+b+dodgeBonus()>=dodgeT(c);
 function dodgePct(c){let n=0;for(let a=1;a<=6;a++)for(let b=1;b<=6;b++)if(dodgeOk(c,a,b))n++;return Math.round(n/.36);}
 const tB=w=>Math.ceil(S('destreza')/2)+aff(w)+(w.hit||0)+terrB(w)-(P.st.cegado?3:0)+VAR_TAC_HIT;
 const tDef=c=>2*c.skill-1+(c.shield?2:0);
 const tPDef=()=>10+Math.floor((S('destreza')-5)/2)+armorDef()+(P.shield?ESCUDO.tdef:0)+(W()===ARMAS.lanza?VAR_LANZA_DEF:0);
-const critMin=w=>(w.critE||w.ranged)?19:20;
+const critMin=w=>Math.min((w.critE||w.ranged)?19:20,(freeHand()&&w===W())?ML.tc:20);
 function tChance(c,adv,w){w=w||W();const need=tDef(c)-tB(w),pc=Math.min(20-critMin(w)+1,20);let p=Math.min(.95,Math.max(pc/20,(21-need)/20));return adv?1-(1-p)*(1-p):p;}
 const ePar=c=>Math.min(c.shield?.8:.6,.2+.08*(c.skill-4)+(diffOf().ep||0)+(c.shield?.2:0));
 
@@ -365,7 +369,7 @@ async function eneTac(c){const heavy=c.hv&&c.r%c.hv===0,proj=!!c.ranged,w=W();OV
       {id:'e',t:'💨 Esquivar',s:canE?'Defensa +'+(4+(w.dodge||0))+' · Aliento '+c.al:'imposible con escudo',off:!canE},{id:'r',t:'Recibir',s:'sin reacción'}],null,canP?'p':canE?'e':'r');
     if(ch==='p'){c.al--;if(P.shield){const [x]=await R('Escudo · d20 + 2 contra '+dt,[20]);if(x+2>=dt){L(c,'🛡 El escudo detiene el golpe ('+x+' + 2 ≥ '+dt+'): 0 de daño.');OVC();return;}raw=Math.max(1,raw-2);tag='escudo, −2';}
       else{raw=Math.max(1,raw-2);tag='parry';}}
-    else if(ch==='e'){c.al--;const dd=def+4+(w.dodge||0);if(n!==20&&tot<dd){L(c,'💨 Esquivas: tu Defensa sube a '+dd+' y el golpe falla.');OVC();return;}tag='esquiva fallida';}}
+    else if(ch==='e'){c.al--;const dd=def+4+(w.dodge||0)+(freeHand()?ML.dg:0);if(n!==20&&tot<dd){L(c,'💨 Esquivas: tu Defensa sube a '+dd+' y el golpe falla.');OVC();return;}tag='esquiva fallida';}}
   const dmg=Math.max(1,raw-armorDef());P.hp=Math.max(0,P.hp-dmg);hit();L(c,'🗡 '+c.name+' te hiere'+(tag?' ('+tag+')':'')+': '+dmg+' de daño.');maybeSt(c,heavy);OVC();}
 
 async function deathSaves(){let ok=0,bad=0;OV('<div class="ot">☠ A 0 de vida: tiradas de muerte</div><div class="od"></div><div class="oi" id="ds">&nbsp;</div>');
