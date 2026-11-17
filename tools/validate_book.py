@@ -154,6 +154,10 @@ def validate(book, rules, stem=None):
     nodes, start = book["nodes"], book["start"]
     ids = set(nodes)
     adj = graph(book)
+    epi = rules.get("epilogue") or {}          # v5.5: tras ciertos finales el motor vuelve a una sección (función epilogue)
+    for f in epi.get("from", []):
+        if f in adj and epi.get("to") in nodes:
+            adj[f].append(epi["to"])
     prov = providers(book, rules)
     st0 = start_state(rules)
     lg = legacy_state(stem, rules)

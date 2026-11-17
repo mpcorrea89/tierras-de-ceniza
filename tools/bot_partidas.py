@@ -98,8 +98,11 @@ def main():
                 cfg = {"mode": mode, "ending": lens[k % len(lens)] if lens else None, "explore": 120}
                 if k % 7 == 5 and extra:   # ruta a la barcaza: rumor (§50), brea (§70), calafatear (§72) y quinta salida
                     cfg.update(route=[50, 70, 72], ending=extra[0])
-                if k % 7 == 6 and has_lib:  # v5.6: biblioteca bajo la isla
-                    cfg.update(route=[22, 51, 50, 70, 72, 324, 322, 326], prefer={34: 320, 320: 321, 326: 327, 327: 330, 330: 331}, ending=330)
+                if k % 7 == 6 and extra and has_lib:  # v5.7: barcaza pasando por la biblioteca (Orsa en §51, salida §77)
+                    cfg.update(route=[22, 51, 50, 70, 72], ending=extra[0],
+                               prefer={76: 101, 101: 77, 77: 320, 320: 321, 321: 322, 322: 324, 324: 323, 323: 326, 326: 327, 327: 328})
+                if k % 7 == 4 and has_lib:  # v5.7: la Rada y el misterio completo
+                    cfg.update(route=[7, 301, 300, 303, 4, 302, 50, 103, 22, 104])
                 if "prefer" in cfg:
                     cfg["prefer"] = {str(k2): v for k2, v in cfg["prefer"].items()}
                 r = pg.evaluate(BOT, cfg)

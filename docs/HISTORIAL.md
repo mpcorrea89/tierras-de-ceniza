@@ -25,8 +25,9 @@ Motor de librojuegos RPG en español, móvil primero, un solo HTML sin servidor.
 | v4.x | Chat principal | Dial de 2 fases (Pulso), peligros `@hazard`, veneno, Sorba, raíces y tisana |
 | v5.3 | **Repo** (`dist_ultima/`, `template.html`) | 3 modos sincronizados (Relato, Pulso, Táctico), botón Atrás con mapa tocable, vueltas §1–§8, magias con turno, bendiciones, Voz de las cenizas con usos (§73–§75) |
 | v5.4 | Chat Sorcery (Fable) | Arreglos de su auditoría |
-| **v5.5** | Chat Sorcery (Fable) y tu computador, **no está en el repo** | Tutorial §110, prólogo del Libro 2 §201 («bruma»), música por emoción (`@mood`), epitafios §81 y §214, epílogo |
-| **v5.6** | Repo, rama `claude/validacion-skills`, `dist_ultima/MetaLibro_cenizas_v5_6.html` | Sobre la v5.3: Rada, misterio, biblioteca, barcaza (5.º final), epitafios, correcciones, guardado v2, ventajas de armas visibles; validador, bot y pruebas |
+| **v5.5** | Repo (base oficial desde el 17-11; dos copias: 12-11 con motor completo y «(1)» con texto pulido) | Tutorial §110, prólogo del Libro 2 §201 («bruma»), música por emoción (`@mood`), epitafios §81 y §214, epílogo |
+| v5.6 | DESCARTADA | Hecha sobre la v5.3 sin la v5.5: perdía Pulso, dados 3D, intro, música y duplicaba la barcaza |
+| **v5.7** | Repo, rama `claude/validacion-skills`, `dist_ultima/MetaLibro_cenizas_v5_7.html` | **Versión actual.** v5.5 (motor 12-11 + texto pulido) con correcciones, la Rada, el misterio y la biblioteca de Antigravity, ajustados por el panel |
 
 Los archivos de la v5.5 que faltan subir son estos: `MetaLibro_cenizas_v5_5.html`, `cenizas_v5_5_completo.txt`, `libro2_prologo_bruma_v5_5.txt`, `ashlands_v5_5.json`, `cambios_v5_5.md`, `plan_maestro_v6.md`, `libro2_biblia.md`, `cartografia_isla.md`, `diseno_niveles_isla.md`, `isla_mapa_medido.json`, `auditoria_suspenso.md`, `revision_continuidad.md` y los scripts `build54.py`, `build54b.py`, `edits55.py` y `build55.py`.
 

@@ -54,3 +54,48 @@ Formato: fecha · quién · qué se hizo · archivos · pendiente.
 - Pruebas: validador 0 errores; motor 12/12; `tools/bot_partidas.py` con 150 partidas: los 5 finales de victoria salen en Relato, Pulso y Táctico, sin errores de JS ni atascos. El bot gana 37 % en Pulso tanto en la v5.3 como en la v5.6 (200 partidas cada una): sin regresión.
 - Entrega: `dist_ultima/MetaLibro_cenizas_v5_6.html`.
 - Pendiente: unir con la v5.5 (tutorial §110, Libro 2 §201, música); arte nuevo; motor v6.
+
+## 2026-11-17 · Claude — base v5.5 y v5.7
+- **Base oficial: v5.5.** El motor y las reglas son de `MetaLibro_cenizas_v5_5.html` del 12-11 (dados 3D, d20 3D, pantalla fija, fichas de armas con pros y contras). El texto de los libros es de la copia «(1)», con ~20 frases mejor redactadas y la misma estructura. Recompila idéntica al HTML original. La v5.6 (hecha sobre la v5.3) queda DESCARTADA.
+- Antigravity (Gemini): todo lo suyo son los textos de `nuevas/` y las imágenes de `nuevas/arte/` (transcripción revisada). No hizo nada de motor, Pulso, dados ni equipo.
+- Panel: UX, cartógrafo y diseñador de niveles. Informes en `analysis/cartografia_v5_5.md` y `analysis/diseno_niveles_v5_5.md`. Rol, literatura y arquitectura se detuvieron sin informe.
+- **v5.7** = v5.5 + `tools/integrar_v5_7.py`:
+  - **Correcciones:**
+    - §1: «lunas» en vez de «años».
+    - §22: «encerrado en la linterna».
+    - §42→§305: el marinero ya no paga dos veces.
+    - §73: cuatro monedas.
+    - §56→§105: pescar exige la caña.
+  - **La Rada** (§300, §301, §303):
+    - Entrada desde §7.
+    - Brena sin fogón; textos ajustados al libro (bote, chinchorro, «anoche»).
+    - El aviso de Brena evita el lodo de §10.
+    - Tesa (§302) pasa a ser un camino Acantilado (§4) → Cimientos (§10).
+  - **El misterio:**
+    - Se descarta NUEVO-A, porque §40 ya es el parte.
+    - §103 (las dos linternas) desde §50.
+    - §104 (hoja arrancada) desde §22, con `m_testigo_cala`.
+    - `adv=m_hoja_arrancada` contra Hollin en §33 y §41.
+  - **La biblioteca** (§320–328):
+    - Entradas desde §77 y §79 (si sabes `orsa_viva`) y desde §51 en el epílogo (`v_fin_faro`).
+    - La nave central queda con un máximo de 4 opciones.
+    - §327 reescrita (84 palabras).
+    - La salida por §328 lleva a §78, o a §88 si sabes `r_codicia`. En el epílogo vuelve al pasillo.
+  - Descartados: la barcaza de Gemini (la v5.5 tiene la suya) y sus epitafios (contradicen el libro; la v5.5 tiene los suyos).
+- Herramientas:
+  - El validador ahora sigue el epílogo y la secuela.
+  - El bot tiene rutas para la Rada, el misterio y la biblioteca.
+  - Las pruebas del guardado se omiten si el motor no tiene `SAVE_VERSION`.
+- Pruebas:
+  - Validador: 0 errores. Paridad de parsers en 5 libros.
+  - Bot (147 partidas): los 7 finales de victoria aparecen en los 3 modos; victorias Relato 90 %, Pulso 57 %, Táctico 49 %, parecido a la v5.5. Cobertura 116/124.
+  - Sin errores de JS.
+- Entrega: `dist_ultima/MetaLibro_cenizas_v5_7.html`.
+- **Pendiente:**
+  - Pantalla de equipo y guardado nuevo (con versión y respaldo) sobre el motor v5.5.
+  - Efecto real de `r_parada_sereno` (el Mastín ya usa su único `adv=r_fuego`).
+  - Acortar §301, §302, §303 a unas 170 palabras.
+  - §7 tiene 5 opciones.
+  - Revisar la muerte en §42 justo después de ganar al Carroñero (vista 2 veces con el bot).
+  - Arreglar los vecinos del mapa de hexágonos (17 pares, ver diseño de niveles §7).
+  - Mapa ilustrado (pausado).

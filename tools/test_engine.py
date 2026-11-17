@@ -67,6 +67,12 @@ def main():
                   "difieren " + ", ".join("§" + d for d in sorted(diff, key=int)[:8]))
 
         print("Guardado")
+        if not pg.evaluate("typeof SAVE_VERSION!=='undefined'"):
+            print("  · omitidas: este motor aún no tiene el guardado versionado (SAVE_VERSION)")
+            check("sin errores de JavaScript", not errs, "; ".join(errs[:3]))
+            br.close()
+            print(f"\n{len(fails)} pruebas fallidas." if fails else "\nTodo bien.")
+            sys.exit(1 if fails else 0)
         pg.evaluate("""()=>{localStorage.clear();draft=newDraft();
           newGame({name:'Prueba',gender:'m',stats:{fuerza:5,destreza:5,aguante:4,suerte:3},skill:RULES.skills[0].id,
           spells:RULES.magic?RULES.magic.spells.filter(s=>!s.hidden).slice(0,RULES.magic.pick).map(s=>s.id):[],
