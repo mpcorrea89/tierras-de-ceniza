@@ -114,7 +114,7 @@ table.sim th{font-family:Cinzel,serif;color:var(--gold);font-weight:500;font-siz
     <button class="big alt" id="bSimGrp">▶ Comparar todas las armas contra el grupo (Sombra, Carroñero, Mastín, Ahogado, Hollin)</button>
     <div id="simOut" style="margin-top:8px"></div>
   </div>
-  <div class="note" style="margin-top:14px">Valores tomados del cuadro comparativo del 17-11. Lo marcado como <span class="prop">PROPUESTA</span> son ideas aún sin aprobar (estados que causa cada enemigo, Alerta y jefes, enemigos de prueba, dificultad del escudo en Táctico). Decisiones provisionales: solo el primer disparo de apertura puede ser crítico (el segundo va más rápido) y los jefes no se emboscan.</div>
+  <div class="note" style="margin-top:14px">Reglas aprobadas el 17-11: estados y habilidades de cada enemigo, Alerta y sigilo, los jefes no se emboscan, tirada del escudo en Táctico (d20 + 2 contra 10 + habilidad). Siguen como <span class="prop">PROPUESTA</span> el veneno de hoja y los enemigos de prueba. Condición: mantener los porcentajes cerca de las metas (comunes 80/50/30 %, Hollin 50/30/15 % en Fácil/Normal/Difícil).</div>
 </div>
 
 <div id="fight">
@@ -190,7 +190,7 @@ const ENEM=[
 ];
 (()=>{let g='';ENEM.forEach(e=>{if(e.g)g=e.g;else e.g=g;});})();
 const ST_P=.35;
-/* Habilidades de jefe (PROPUESTA). kind: save = resistes con Destreza; block = proyectil mágico: el escudo lo bloquea, sin escudo resistes con Destreza; melee = ataque normal que, si hiere, aplica el estado seguro. */
+/* Habilidades de jefe (aprobadas 17-11). kind: save = resistes con Destreza; block = proyectil mágico: el escudo lo bloquea, sin escudo resistes con Destreza; melee = ataque normal que, si hiere, aplica el estado seguro. */
 const ABIL={
  cegar:{n:'Soplo de ceniza',ic:'🌫️',st:'cegado',kind:'save',dmg:0,tx:'sopla la ceniza de su linterna hacia tus ojos'},
  brea:{n:'Brea envenenada',ic:'☠️',st:'veneno',kind:'block',dmg:2,tx:'te arroja una bola de brea negra que humea'},
@@ -205,7 +205,7 @@ const ABIL={
  agua:{n:'Agua podrida',ic:'☠️',st:'veneno',kind:'save',dmg:1,tx:'te escupe un chorro de agua negra'},
  frio:{n:'Mano helada',ic:'💫',st:'aturdido',kind:'save',dmg:1,tx:'te roza con una mano fría como el fondo del mar'},
  mordisco:{n:'Mordisco infecto',ic:'☠️',st:'veneno',kind:'melee',tx:'te clava los dientes amarillos'}};
-/* Enemigos comunes: usan su habilidad en el 25% de sus turnos (PROPUESTA). */
+/* Enemigos comunes: usan su habilidad en el 25% de sus turnos (aprobado 17-11). */
 let ABIL_PC=.25;
 let ABIL_P=.35;
 /* Jefes en Difícil: habilidad +2 (en vez de +1) y vida ×1,4 (en vez de ×1,15). Objetivo: ninguna arma pasa del 20% contra Hollin. Solo afecta a los jefes. */
@@ -448,10 +448,10 @@ function segs(el,items,cur,fn){$(el).innerHTML=items.map(([v,t])=>'<button class
 function enemyCard(){const e=ENEM[CFG.enemy],D=eDiff(e,CFG.diff),sk=e.sk+D.sk,hp=Math.max(1,Math.round(e.hp*D.hp));
   const t=['Habilidad '+sk,'Vida '+hp,'Daño '+(e.dmg+(D.dmg||0)),'Defensa Táctico '+(2*sk-1+(e.shield?2:0))];if(e.arm)t.push('Armadura '+e.arm);if(e.hv)t.push('Golpe ineludible cada '+e.hv+' rondas');
   let h='<div class="tags">'+t.map(x=>'<span class="tag">'+x+'</span>').join('')+(e.shield?'<span class="tag g">🛡 Escudo: para proyectiles, +2 Defensa</span>':'')+(e.ranged?'<span class="tag w">'+(e.ranged==='flecha'?'🏹 Flechas (crítico ×2, 1 de cada 6)':'🪓 Hachas lanzadas')+': sin escudo solo se esquivan</span>':'')+'</div>';
-  if(e.st)h+='<div class="note" style="margin-top:6px">'+ST[e.st].ic+' Causa <b>'+ST[e.st].n.toLowerCase()+'</b> '+(e.stHv?'con su golpe ineludible':'al herirte (35%)')+' <span class="prop">PROPUESTA</span></div>';
-  if(e.abil)h+='<div class="note" style="margin-top:6px">✴ Habilidades ('+Math.round((e.boss?ABIL_P:ABIL_PC)*100)+'% de sus turnos): '+e.abil.map(k=>ABIL[k].ic+' <b>'+ABIL[k].n+'</b> → '+ST[ABIL[k].st].n.toLowerCase()+(ABIL[k].kind==='save'?' (resistes con Destreza)':ABIL[k].kind==='block'?' (proyectil: lo para el escudo; sin escudo, Destreza)':' (golpe: se puede parar)')).join(' · ')+(e.rage?' · 🔥 <b>Furia</b>: a mitad de vida, +1 de daño':'')+' <span class="prop">PROPUESTA</span></div>';
-  h+='<div class="note" style="margin-top:6px">👁 Alerta <b>'+(e.alert||0)+'</b>'+(e.boss?' · <b>Jefe</b>: no se puede emboscar'+(CFG.diff==='Difícil'?'':''):'')+' <span class="prop">PROPUESTA</span></div>';
-  if(e.test)h+='<div class="note"><span class="prop">PROPUESTA</span> Enemigo de prueba, no está en el libro.</div>';return h;}
+  if(e.st)h+='<div class="note" style="margin-top:6px">'+ST[e.st].ic+' Causa <b>'+ST[e.st].n.toLowerCase()+'</b> '+(e.stHv?'con su golpe ineludible':'al herirte (35%)')+'</div>';
+  if(e.abil)h+='<div class="note" style="margin-top:6px">✴ Habilidades ('+Math.round((e.boss?ABIL_P:ABIL_PC)*100)+'% de sus turnos): '+e.abil.map(k=>ABIL[k].ic+' <b>'+ABIL[k].n+'</b> → '+ST[ABIL[k].st].n.toLowerCase()+(ABIL[k].kind==='save'?' (resistes con Destreza)':ABIL[k].kind==='block'?' (proyectil: lo para el escudo; sin escudo, Destreza)':' (golpe: se puede parar)')).join(' · ')+(e.rage?' · 🔥 <b>Furia</b>: a mitad de vida, +1 de daño':'')+'</div>';
+  h+='<div class="note" style="margin-top:6px">👁 Alerta <b>'+(e.alert||0)+'</b>'+(e.boss?' · <b>Jefe</b>: no se puede emboscar'+(CFG.diff==='Difícil'?'':''):'')+'</div>';
+  if(e.test)h+='<div class="note"><span class="prop">PRUEBA</span> Enemigo de prueba, no está en el libro.</div>';return h;}
 function weapCard(){const w=ARMAS[CFG.w],sh=CFG.shield&&w.manos===1,pp={stats:CFG.stats,arm:CFG.arm,w:CFG.w,shield:sh,axeOut:false};
   const t=['Daño '+w.dmg,'Parry: '+(sh?'escudo ×1,8':w.par),'Peso '+w.wt+(sh?' + 5 = '+(w.wt+5):''),'Alcance '+w.al,(w.manos===2?'Dos manos':'Una mano')];
   return '<div class="tags">'+t.map(x=>'<span class="tag">'+x+'</span>').join('')+(w.af===CFG.aff?'<span class="tag g">Afín: +2</span>':'<span class="tag w">No afín: −2</span>')+'</div><div class="note" style="margin-top:6px">'+esc(w.rasgo)+'</div>'+
