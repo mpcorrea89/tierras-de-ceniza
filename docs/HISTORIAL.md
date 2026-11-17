@@ -26,7 +26,7 @@ Motor de librojuegos RPG en español, móvil primero, un solo HTML sin servidor.
 | v5.3 | **Repo** (`dist_ultima/`, `template.html`) | 3 modos sincronizados (Relato, Pulso, Táctico), botón Atrás con mapa tocable, vueltas §1–§8, magias con turno, bendiciones, Voz de las cenizas con usos (§73–§75) |
 | v5.4 | Chat Sorcery (Fable) | Arreglos de su auditoría |
 | **v5.5** | Chat Sorcery (Fable) y tu computador, **no está en el repo** | Tutorial §110, prólogo del Libro 2 §201 («bruma»), música por emoción (`@mood`), epitafios §81 y §214, epílogo |
-| Rama `claude/validacion-skills` | Repo, 16-11 | Validador del libro, guardado v2 con respaldo, balance, pruebas del motor |
+| **v5.6** | Repo, rama `claude/validacion-skills`, `dist_ultima/MetaLibro_cenizas_v5_6.html` | Sobre la v5.3: Rada, misterio, biblioteca, barcaza (5.º final), epitafios, correcciones, guardado v2, ventajas de armas visibles; validador, bot y pruebas |
 
 Los archivos de la v5.5 que faltan subir son estos: `MetaLibro_cenizas_v5_5.html`, `cenizas_v5_5_completo.txt`, `libro2_prologo_bruma_v5_5.txt`, `ashlands_v5_5.json`, `cambios_v5_5.md`, `plan_maestro_v6.md`, `libro2_biblia.md`, `cartografia_isla.md`, `diseno_niveles_isla.md`, `isla_mapa_medido.json`, `auditoria_suspenso.md`, `revision_continuidad.md` y los scripts `build54.py`, `build54b.py`, `edits55.py` y `build55.py`.
 
@@ -148,6 +148,6 @@ Detalle completo en `nuevas/entrega_para_claude.md`.
 
 ## 10. Próximos pasos
 
-1. **Subir al repo** la v5.5 y el plan v6 (sección 3) a `v5_5/` y `docs/`, y `nuevas/arte/`.
-2. **Responder las 4 decisiones del Libro 1.** Con eso Claude integra `nuevas/` sobre la v5.5 con el validador, y sale la v5.6 para probar en el celular.
+1. **Jugar la v5.6 en el celular** y anotar lo que falle.
+2. **Subir al repo** la v5.5 y el plan v6 (sección 3) a `v5_5/` y `docs/`, para unir el tutorial, el Libro 2 y la música; también `nuevas/arte/`.
 3. **Empezar F0 del plan v6** y, dentro de F2, las armas (sección 6).

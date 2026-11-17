@@ -150,6 +150,12 @@ def validate(book, rules):
         if n["end"] and (n["choices"] or n["combat"] or n["test"]):
             warn.append(f"§{n['id']} tiene @end y además salidas: el final corta la partida antes")
 
+    # 1b. restos de formato de los borradores (markdown, separadores, notas)
+    for n in nodes.values():
+        for line in n["text"]:
+            if re.match(r"^(={3,}|-{3,}|#|```|\||[-*] |\d+\. [A-ZÁÉÍÓÚ]{3,})", line.strip()):
+                err.append(f"§{n['id']}: línea con restos de formato del borrador: «{line.strip()[:60]}»")
+
     # 2. alcanzables y trampas
     seen = reach(adj, start)
     for i in sorted(ids - seen):

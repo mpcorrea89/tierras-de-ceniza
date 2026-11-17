@@ -37,3 +37,20 @@ Formato: fecha · quién · qué se hizo · archivos · pendiente.
 - `tools/test_engine.py`: paridad parser JS/Python (4 libros iguales) y 8 pruebas de guardado. Todo pasa.
 - Subidos al repo los textos de `nuevas/` (Gemini, 15-11; sin el arte) y creado `docs/HISTORIAL.md`, que junta todos los chats del proyecto.
 - Pendiente: adaptar el bot de partida completa (`analysis/prueba_rpg/run.py` + `bot.js`, hoy con rutas fijas a /tmp y /home/claude/metalibro) para medir el 80–87 % al primer intento; decidir si se endurece Táctico.
+
+## 2026-11-16 (noche) · Claude — v5.6
+- Base: v5.3 del repo (la v5.5 de Fable no está en el repo ni en la carpeta local). Numeración elegida para no chocar con la v5.5 al unirlas: Rada §300–303, puerta del marinero §305, misterio §310–312, biblioteca §320–327, barcaza §330–332.
+- Integrado `nuevas/` con `tools/integrar_v5_6.py` (reproducible desde la v5.3):
+  - La Rada (§300–303), con entradas desde §6, §7 y §56.
+  - Misterio de la misma noche (§310–312), con entradas desde §14, §50 y §22. En §33 y §41 hay frases que reaccionan a las pistas y `adv=m_hoja_arrancada` contra Hollin.
+  - Biblioteca (§320–327), tras vencer a Hollin desde §34 con la pista `orsa_viva`. Sale a la barcaza si está calafateada o vuelve a la lente.
+  - Barcaza, propuesta B (§330–332): quinto final desde §35 con `q_barcaza_ok`. Se agregó §331 a `noReturn`.
+  - Epitafios en los 8 finales. Se ajustaron a Ember y a la Rada (los borradores decían «pájaro», Puente Roto y Capilla).
+  - Correcciones: §22 (encerrado en la linterna), §42→§305 (sin doble recompensa), §72 (cabo), §73 (cuatro monedas).
+- Los 12 hechizos nuevos de `nuevas/hechizos_reglas.json` NO se integraron: quedan para el Libro 2, después de calibrarlos.
+- Problemas de los borradores corregidos al integrar: atributo «vigor» inexistente (pasa a aguante), salida de la biblioteca a una barcaza sin calafatear, pistas con «[NUEVO]» pegado y restos de formato. Ahora el validador detecta estos restos.
+- Arte: las imágenes de la v5.3 se recuperaron de `dist_ultima` a `assets/` (46 webp, 1,1 MB). Las nuevas de `nuevas/arte/` quedan para después.
+- Pantalla de inicio: cada arma muestra su daño, su parada y su peso reales. Se quitó el «Ataque +1», que no hacía nada.
+- Pruebas: validador 0 errores; motor 12/12; `tools/bot_partidas.py` con 150 partidas: los 5 finales de victoria salen en Relato, Pulso y Táctico, sin errores de JS ni atascos. El bot gana 37 % en Pulso tanto en la v5.3 como en la v5.6 (200 partidas cada una): sin regresión.
+- Entrega: `dist_ultima/MetaLibro_cenizas_v5_6.html`.
+- Pendiente: unir con la v5.5 (tutorial §110, Libro 2 §201, música); arte nuevo; motor v6.

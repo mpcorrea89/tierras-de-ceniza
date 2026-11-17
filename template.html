@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>MetaLibroEngine – La Sombra de Castelmar</title>
+<title>MetaLibro · Las Tierras de Ceniza v5.6</title>
 <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;700&family=IM+Fell+English:ital@0;1&display=swap" rel="stylesheet">
 <style>
 :root{--bg:#17110c;--ink:#2a1d10;--par:#e9dab6;--par2:#d8c395;--red:#8e2b1c;--gold:#c8a24a;--line:#8b6b3d}
@@ -378,6 +378,8 @@ const DIFS={'Fácil':{sk:-1,hp:.85,al:1,p:1.4,l:4,z:56},'Normal':{sk:0,hp:1,al:0
 const diffOf=()=>DIFS[(G&&G.diff)||'Normal']||DIFS.Normal;
 const MODES=[['relato','📖 Relato','Lector · Lee y decide; los combates se cuentan, no se juegan. Tus elecciones escriben el final.'],['pulso','⏱ Pulso','Jugador · Dados de fuerza y un dial de precisión para atacar y parar. Esquiva y huida por dados.'],['tactico','🎲 Táctico','Estratega · d20 contra Defensa, % de acierto visible, ventaja, reacciones y tiradas de muerte.']];
 const WK={espada:{pm:.85,wt:2},daga:{pm:.55,wt:1},hacha:{pm:.5,wt:3},lanza:{pm:.7,wt:2},maza:{pm:.5,wt:3},arco:{pm:0,wt:1},punos:{pm:.4,wt:0}};
+/* Ventajas reales de cada arma (lo que hoy calcula el motor): parada con el dial y peso que suma a la carga. */
+function wTraits(id){const w=WK[id];if(!w)return '';const p=w.pm>=.8?'Parada buena':w.pm>=.65?'Parada media':w.pm>0?'Parada mala':'No para';return p+' · Peso '+w.wt;}
 function wkind(w){if(w.skill&&WK[w.skill])return w.skill;const n=norm(w.name);for(const k in WK)if(n.includes(k))return k;return 'punos';}
 const buffN=k=>(G&&G.buff&&G.buff.stat===k&&G.buff.left>0)?G.buff.n:0;
 const stv=k=>((G&&G.stats[k])||0)+buffN(k);
@@ -769,7 +771,7 @@ function renderCreate(){
   R.stats.map(s=>'<div class="stat"><div><b>'+esc(s.name)+'</b><small>'+esc(s.desc||'')+'</small></div><div class="stepper">'+(pb?'<button onclick="adj(\''+s.id+'\',-1)">−</button>':'')+'<span>'+draft.stats[s.id]+'</span>'+(pb?'<button onclick="adj(\''+s.id+'\',1)">+</button>':'')+'</div></div>').join('')+
   '<div class="derived">Vida: <b>'+hpFor(draft.stats)+'</b> · Oro inicial: <b>'+(R.startGold||0)+'</b></div><button class="ghost" onclick="randStats()">🎲 '+(pb?'Repartir al azar':'Tirar de nuevo')+'</button></div>'+
   (hasSk?'<div class="card"><b>Arma afín</b>'+(R.affinity?'<small>Con tu arma afín atacas con '+fmt(R.affinity.match)+'; con cualquier otro tipo de arma, '+fmt(R.affinity.mismatch)+'.</small>':'')+'<div class="skills">'+
-  R.skills.map(k=>'<button class="skill '+(draft.skill===k.id?'on':'')+'" onclick="pickSkill(\''+k.id+'\')"><span>'+(k.icon||'')+'</span><b>'+esc(k.weapon)+'</b><small>Ataque '+fmt(k.atk)+' · Daño '+k.dmg+'</small></button>').join('')+'</div></div>':'')+
+  R.skills.map(k=>'<button class="skill '+(draft.skill===k.id?'on':'')+'" onclick="pickSkill(\''+k.id+'\')"><span>'+(k.icon||'')+'</span><b>'+esc(k.weapon)+'</b><small>Daño '+k.dmg+' · '+wTraits(k.id)+'</small></button>').join('')+'</div></div>':'')+
   '<div class="card"><b>Modo de juego</b><small>La misma historia, tres formas de vivirla. Puedes cambiarlo fuera de combate desde la Ficha.</small><div class="modes">'+MODES.map(m=>'<button class="skill '+((draft.mode||'pulso')===m[0]?'on':'')+'" onclick="pickMode(\''+m[0]+'\')"><b>'+m[1]+'</b><small>'+m[2]+'</small></button>').join('')+'</div>'+((draft.mode||'pulso')!=='relato'?'<b style="display:block;margin-top:10px">Dificultad</b><div class="skills" style="grid-template-columns:repeat(3,1fr)">'+['Fácil','Normal','Difícil'].map(x=>'<button class="skill '+((draft.diff||'Normal')===x?'on':'')+'" onclick="pickDiff(\''+x+'\')"><b>'+x+'</b></button>').join('')+'</div><small>Equivalente en Pulso y Táctico: elegir la mecánica no cambia el desafío.</small>':'')+'</div>'+
   (R.bonds?'<div class="card"><b>Tu vínculo</b><small>Cómo conociste a la farera Orsa Venn. Cambia lo que te dice la historia.</small><div class="skills" style="grid-template-columns:1fr">'+R.bonds.map(b=>'<button class="skill '+(draft.bond===b.id?'on':'')+'" onclick="pickBond(\''+b.id+'\')"><b>'+esc(b.label)+'</b><small>'+esc(b.desc)+'</small></button>').join('')+'</div></div>':'')+
   (R.magic?'<div class="card"><div class="row between"><b>Hechizos</b><span class="pill">'+draft.spells.length+' / '+R.magic.pick+'</span></div><small>Cada lanzamiento cuesta vida. Elige con cuidado.</small>'+R.magic.spells.filter(s=>!s.hidden).map(s=>'<div class="item"><div>'+esc(s.name)+'<small>'+esc(s.desc||'')+' · coste '+s.cost+'</small></div><button class="mini '+(draft.spells.includes(s.id)?'on':'')+'" onclick="toggleSpell(\''+s.id+'\')">'+(draft.spells.includes(s.id)?'Elegido':'Elegir')+'</button></div>').join('')+'</div>':'')+
