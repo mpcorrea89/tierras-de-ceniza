@@ -686,14 +686,32 @@ if(typeof BATTLEBG!=='undefined')document.documentElement.style.setProperty('--b
 function shortText(n){const j=n.text.join(' ');const m=j.match(/^.{20,170}?[.!?»](?=\s|$)/);return m?m[0]+' …':(j.length>170?j.slice(0,170)+'…':j);}
 function allMysteries(){const s=new Set();Object.values(book.nodes).forEach(n=>n.effects.forEach(e=>{if(e.type==='clue'&&e.id.startsWith('m_'))s.add(e.id);}));return [...s];}
 const bkey=()=>'metalibro:'+(book.title||'libro');
-function snapObj(){const o={};for(const k in G){const v=G[k];o[k]=v instanceof Set?{__set:[...v]}:(k==='cp'?null:v);}o.combat=G.combat;o.v=1;o.book=book.title;return o;}
+/* Guardado (skill save-systems): versión entera, migraciones en cadena vN→vN+1 que nunca se borran,
+   partidas de versiones más nuevas se rechazan, se valida antes de aplicar y hay copia .bak.
+   Si se renumeran secciones o se renombran pistas/objetos, sube SAVE_VERSION y agrega aquí la migración. */
+const SAVE_VERSION=2;
+const SAVE_MIGRATIONS={
+  1:o=>{if(!o.hist)o.hist=[];if(o.mode==='dados')o.mode='pulso';if(!o.diff)o.diff='Normal';return o;}, // v1 → v2: valores por defecto que antes se ponían al cargar
+};
+function migrateSave(o){let v=parseInt(o.v,10)||1;
+  if(v>SAVE_VERSION)throw new Error('La partida es de una versión más nueva del juego (v'+v+'). Actualiza el juego para cargarla.');
+  while(v<SAVE_VERSION){if(!SAVE_MIGRATIONS[v])throw new Error('Falta la migración de la versión '+v+'.');o=SAVE_MIGRATIONS[v](o);v++;o.v=v;}return o;}
+function checkSave(g){const p=[];
+  if(!g.char)p.push('sin personaje');
+  if(!book.nodes[g.node])p.push('la sección §'+g.node+' ya no existe en el libro');
+  ['hp','maxHp','gold'].forEach(k=>{if(typeof g[k]!=='number'||!isFinite(g[k]))p.push(k+' no es un número');});
+  if(!Array.isArray(g.inv))p.push('mochila dañada');
+  if(p.length)throw new Error('Partida dañada: '+p.join(', ')+'.');return g;}
+function snapObj(){const o={};for(const k in G){const v=G[k];o[k]=v instanceof Set?{__set:[...v]}:(k==='cp'?null:v);}o.combat=G.combat;o.v=SAVE_VERSION;o.book=book.title;return o;}
 function snap(){return JSON.stringify(snapObj());}
-function unsnap(s){const o=typeof s==='string'?JSON.parse(s):s;if(o.book!==book.title)throw new Error('Esta partida es de otro libro: «'+o.book+'».');const g={};for(const k in o){const v=o[k];g[k]=(v&&v.__set)?new Set(v.__set):v;}if(!g.hist)g.hist=[];if(g.mode==='dados')g.mode='pulso';if(!g.diff)g.diff='Normal';g.cp=G&&G.cp||null;return g;}
-function saveAuto(){try{if(G&&!G.ended)localStorage.setItem(bkey()+':save',snap());if(G&&G.cp)localStorage.setItem(bkey()+':cp',G.cp);}catch(e){}}
-function hasSave(){try{return !!localStorage.getItem(bkey()+':save');}catch(e){return false;}}
-function loadAuto(){try{const g=unsnap(localStorage.getItem(bkey()+':save'));g.cp=localStorage.getItem(bkey()+':cp');G=g;shownNode=null;render();}catch(e){alert('No se pudo cargar: '+e.message);}}
+function unsnap(s){let o=typeof s==='string'?JSON.parse(s):s;if(!o||typeof o!=='object')throw new Error('No es una partida.');if(o.book!==book.title)throw new Error('Esta partida es de otro libro: «'+o.book+'».');o=migrateSave(o);const g={};for(const k in o){const v=o[k];g[k]=(v&&v.__set)?new Set(v.__set):v;}g.cp=G&&G.cp||null;return checkSave(g);}
+function saveAuto(){try{if(G&&!G.ended){const k=bkey()+':save',prev=localStorage.getItem(k);localStorage.setItem(k,snap());if(prev)try{localStorage.setItem(k+'.bak',prev);}catch(e){}}if(G&&G.cp)localStorage.setItem(bkey()+':cp',G.cp);}catch(e){if(G)G.msgs=(G.msgs||[]).concat('⚠ No se pudo guardar la partida (memoria del navegador llena o bloqueada).');}}
+function hasSave(){try{return !!(localStorage.getItem(bkey()+':save')||localStorage.getItem(bkey()+':save.bak'));}catch(e){return false;}}
+function loadAuto(){const k=bkey()+':save';let err='';
+  for(const key of [k,k+'.bak']){try{const s=localStorage.getItem(key);if(!s)continue;const g=unsnap(s);g.cp=localStorage.getItem(bkey()+':cp');G=g;shownNode=null;if(key!==k)G.msgs=['La partida principal estaba dañada: se cargó la copia de respaldo.'];render();return;}catch(e){err=err||e.message;}}
+  alert('No se pudo cargar: '+(err||'no hay partida guardada.'));}
 function importSave(){try{const g=unsnap($('#svin').value);G=g;shownNode=null;sheet=null;render();}catch(e){$('#svmsg').textContent='Partida no válida. '+e.message;}}
-function toCheckpoint(){try{const cp=G.cp;const g=unsnap(cp);g.cp=cp;g.hp=g.maxHp;g.ended=null;G=g;shownNode=null;render();}catch(e){}}
+function toCheckpoint(){try{const cp=G.cp;const g=unsnap(cp);g.cp=cp;g.hp=g.maxHp;g.ended=null;G=g;shownNode=null;render();}catch(e){G.msgs=['No se pudo volver al punto de control: '+e.message];render();}}
 function endingIds(){return Object.values(book.nodes).filter(n=>n.end==='win').map(n=>n.id);}
 function endingsSeen(r){try{return JSON.parse(localStorage.getItem(bkey()+(r?':endsR':':ends'))||'[]');}catch(e){return [];}}
 function markEnding(id){if(book.nodes[id].end!=='win')return;try{const r=relato(),a=endingsSeen(r);if(!a.includes(id)){a.push(id);localStorage.setItem(bkey()+(r?':endsR':':ends'),JSON.stringify(a));}}catch(e){}}

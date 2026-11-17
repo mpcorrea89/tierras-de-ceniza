@@ -1,0 +1,298 @@
+#!/usr/bin/env python3
+"""MetaLibroEngine - validador del libro como grafo (formato del skill dialogue-systems).
+
+Uso:
+  python3 tools/validate_book.py cenizas            # un libro de books/
+  python3 tools/validate_book.py --all              # todos los libros
+  python3 tools/validate_book.py nuevas/x.txt --ruleset ashlands
+
+Revisa, sin tocar ningún archivo:
+  ERRORES (el script termina con código 1)
+    - destinos que no existen
+    - secciones sin salida ni final (callejón sin salida)
+    - secciones inalcanzables desde el inicio
+    - trampas: lugares desde los que ya no se llega a ningún final
+    - requisitos imposibles: pista, objeto o hechizo que no se puede conseguir
+      antes de llegar a la opción que lo pide
+    - pistas usadas en {si:id|..}/{no:id|..} o en condiciones que nadie entrega
+    - costes {pay:N} mayores que todo el oro que existe en el libro
+  AVISOS
+    - lugares sin camino de vuelta (regla 7 de CONTEXTO.md), salvo noReturn del ruleset
+    - costes en secciones @repeat (se cobran otra vez al volver)
+    - finales: lista con la ruta más corta desde §inicio
+"""
+import argparse, json, pathlib, re, sys
+from collections import deque
+
+ROOT = pathlib.Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(ROOT / "tools"))
+from metalibro_parse import parse_book, node_edges, norm  # noqa: E402
+
+
+def has_like(inv, name):
+    """Misma regla que `has` en template.html: coincidencia parcial normalizada."""
+    return any(a in name or name in a for a in inv)
+
+
+def load_ruleset(book, override=None):
+    rid = override or book.get("ruleset")
+    if not rid:
+        return {}
+    p = ROOT / "rulesets" / f"{rid}.json"
+    return json.loads(p.read_text(encoding="utf-8")) if p.exists() else {}
+
+
+def providers(book, rules):
+    """Qué entrega cada sección: pistas, objetos, hechizos, oro."""
+    prov = {}
+    for n in book["nodes"].values():
+        p = {"clue": set(), "item": set(), "spell": set(), "take": set(), "gold": 0}
+        for e in n["effects"]:
+            t = e["type"]
+            if t == "clue":
+                p["clue"].add(e["id"])
+            elif t == "item":
+                p["item"].add(norm(e["item"]["name"]))
+            elif t == "learn":
+                p["spell"].add(norm(e["name"]))
+            elif t == "take":
+                p["take"].add(norm(e["name"]))
+            elif t == "gold" and e["n"] > 0:
+                p["gold"] += e["n"]
+        if n.get("corpse"):
+            p["gold"] += n["corpse"]["n"] * n["corpse"]["s"]
+        cb = n.get("combat") or {}
+        if cb.get("loot"):
+            p["gold"] += cb["loot"]["n"] * cb["loot"]["s"]
+        if n.get("station"):
+            for r in rules.get("recipes", []):
+                if r.get("station") == n["station"]:
+                    p.setdefault("craft", []).append(r)
+        prov[n["id"]] = p
+    return prov
+
+
+def start_state(rules):
+    s = {"clue": set(), "item": set(), "spell": set()}
+    for it in rules.get("startItems", []):
+        s["item"].add(norm(it["name"]))
+    for sk in rules.get("skills", []):
+        if sk.get("weapon"):
+            s["item"].add(norm(sk["weapon"]))
+    for b in rules.get("bonds", []):            # cada vínculo es una pista posible al inicio
+        s["clue"].add("v_" + b["id"])
+    mg = rules.get("magic") or {}
+    for sp in mg.get("spells", []):
+        if not sp.get("hidden"):
+            s["spell"].add(norm(sp["name"]))
+    return s
+
+
+def graph(book):
+    adj = {i: [] for i in book["nodes"]}
+    for e in node_edges(book):
+        if e["from"] in adj:
+            adj[e["from"]].append(e["to"])
+    return adj
+
+
+def reach(adj, src, banned_edge=None):
+    seen, st = set(), [src]
+    while st:
+        u = st.pop()
+        if u in seen or u not in adj:
+            continue
+        seen.add(u)
+        skipped = False
+        for v in adj[u]:
+            if banned_edge and not skipped and (u, v) == banned_edge:
+                skipped = True          # quita solo esa opción, no otras que vayan al mismo destino
+                continue
+            st.append(v)
+    return seen
+
+
+def shortest(adj, src, dst):
+    prev, q = {src: None}, deque([src])
+    while q:
+        u = q.popleft()
+        if u == dst:
+            path = []
+            while u is not None:
+                path.append(u)
+                u = prev[u]
+            return path[::-1]
+        for v in adj.get(u, []):
+            if v not in prev and v in adj:
+                prev[v] = u
+                q.append(v)
+    return None
+
+
+def validate(book, rules):
+    err, warn, info = [], [], []
+    nodes, start = book["nodes"], book["start"]
+    ids = set(nodes)
+    adj = graph(book)
+    prov = providers(book, rules)
+    st0 = start_state(rules)
+
+    for w in book["warnings"]:
+        err.append(w)
+
+    # 1. destinos y salidas
+    for e in node_edges(book):
+        if e["to"] not in ids:
+            err.append(f"§{e['from']} ({e['kind']}) apunta a §{e['to']}, que no existe")
+    for n in nodes.values():
+        if not n["choices"] and not n["combat"] and not n["test"] and not n["end"]:
+            err.append(f"§{n['id']} es un callejón sin salida: no tiene opciones ni @end")
+        if n["end"] and (n["choices"] or n["combat"] or n["test"]):
+            warn.append(f"§{n['id']} tiene @end y además salidas: el final corta la partida antes")
+
+    # 2. alcanzables y trampas
+    seen = reach(adj, start)
+    for i in sorted(ids - seen):
+        err.append(f"§{i} es inalcanzable desde §{start}")
+    ends = {i for i, n in nodes.items() if n["end"]}
+    rev = {i: [] for i in ids}
+    for u, vs in adj.items():
+        for v in vs:
+            if v in rev:
+                rev[v].append(u)
+    can_end = set()
+    st = list(ends)
+    while st:
+        u = st.pop()
+        if u in can_end:
+            continue
+        can_end.add(u)
+        st += rev.get(u, [])
+    for i in sorted(seen - can_end):
+        err.append(f"§{i} es una trampa: desde ahí no se llega a ningún final")
+
+    # 3. pistas usadas vs entregadas
+    given_clues = set(st0["clue"]) | {c for p in prov.values() for c in p["clue"]}
+    given_items = set(st0["item"]) | {c for p in prov.values() for c in p["item"]}
+    for p in prov.values():
+        for r in p.get("craft", []):
+            given_items.add(norm(r["out"]["name"]))
+    given_spells = set(st0["spell"]) | {c for p in prov.values() for c in p["spell"]}
+    for n in nodes.values():
+        for t in n["text"]:
+            for k, cid in re.findall(r"\{(si|no):([\w]+)\|", t):
+                if cid not in given_clues:
+                    err.append(f"§{n['id']}: {{{k}:{cid}|…}} usa una pista que nadie entrega")
+
+    # 4. requisitos de cada opción: ¿se puede conseguir antes?
+    def ok_from(src_ids, kind, name):
+        for pid in src_ids:
+            p = prov[pid]
+            if kind == "clue" and name in p["clue"]:
+                return True
+            if kind == "item" and has_like(p["item"], name):
+                return True
+            if kind == "item" and any(has_like({norm(r["out"]["name"])}, name) for r in p.get("craft", [])):
+                return True
+            if kind == "spell" and has_like(p["spell"], name):
+                return True
+        return False
+
+    for n in nodes.values():
+        for c in n["choices"]:
+            for r in c["req"]:
+                if r["not"]:
+                    continue
+                kind = "clue" if r.get("clue") else "spell" if r.get("spell") else "item"
+                name = r["item"]
+                pool = {"clue": given_clues, "item": given_items, "spell": given_spells}[kind]
+                at_start = (name in st0["clue"]) if kind == "clue" else has_like(st0[kind], name)
+                if not at_start and not (name in pool if kind == "clue" else has_like(pool, name)):
+                    err.append(f"§{n['id']} → §{c['to']}: pide {kind} «{r['raw']}», que no existe en el libro")
+                    continue
+                if at_start:
+                    continue
+                before = reach(adj, start, banned_edge=(n["id"], c["to"]))
+                anc = {u for u in before if n["id"] in reach(adj, u, banned_edge=(n["id"], c["to"]))}
+                if not ok_from(anc, kind, name):
+                    err.append(f"§{n['id']} → §{c['to']}: «{r['raw']}» solo se consigue después de esta opción")
+
+    # 5. oro
+    gold_total = rules.get("startGold", 0) + sum(p["gold"] for i, p in prov.items() if i in seen)
+    for n in nodes.values():
+        for c in n["choices"]:
+            if c["pay"] > gold_total:
+                err.append(f"§{n['id']} → §{c['to']}: cuesta {c['pay']} monedas y en todo el libro hay como mucho {gold_total}")
+        if n["repeat"]:
+            for e in n["effects"]:
+                if (e["type"] in ("gold", "hp") and e["n"] < 0) or e["type"] == "take":
+                    warn.append(f"§{n['id']} es @repeat y cobra {e['type']} {e.get('n', e.get('name'))} en cada visita")
+
+    # 6. lugares sin vuelta (regla 7)
+    no_ret = set(rules.get("noReturn", []))
+    after_nr = set().union(*[reach(adj, x) for x in no_ret]) if no_ret else set()
+    one_way = []
+    for u in sorted(seen):
+        if u in ends or u in after_nr:
+            continue
+        for v in adj[u]:
+            if v in ends or v not in ids or nodes[v].get("combat") or nodes[u].get("combat") or nodes[u].get("test"):
+                continue
+            if nodes[u]["place"] == nodes[v]["place"]:
+                continue
+            if u not in reach(adj, v):
+                one_way.append((u, v))
+    for u, v in one_way:
+        warn.append(f"§{u} → §{v} ({nodes[v]['place']}): no hay camino de vuelta y no está marcado en noReturn")
+
+    # 7. finales
+    for e in sorted(ends):
+        path = shortest(adj, start, e)
+        gated = []
+        if path:
+            for a, b in zip(path, path[1:]):
+                for c in nodes[a]["choices"]:
+                    if c["to"] == b and c["req"]:
+                        gated.append(("no " if c["req"][0]["not"] else "") + c["req"][0]["raw"])
+        info.append(f"final §{e} ({nodes[e]['end']}): {'sin ruta' if not path else len(path) - 1} pasos"
+                    + (f", ruta {'→'.join(map(str, path))}" if path else "")
+                    + (f", requiere {', '.join(gated)}" if gated else ""))
+    return err, warn, info
+
+
+def run(path, rules_id=None, quiet=False):
+    text = pathlib.Path(path).read_text(encoding="utf-8")
+    book = parse_book(text)
+    rules = load_ruleset(book, rules_id)
+    err, warn, info = validate(book, rules)
+    print(f"\n=== {pathlib.Path(path).name}: {len(book['nodes'])} secciones, ruleset {rules.get('id', '—')}")
+    for x in err:
+        print("  ✗", x)
+    for x in warn:
+        print("  ⚠", x)
+    if not quiet:
+        for x in info:
+            print("  ·", x)
+    print(f"  → {len(err)} errores, {len(warn)} avisos")
+    return len(err)
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("book", nargs="?")
+    ap.add_argument("--all", action="store_true")
+    ap.add_argument("--ruleset")
+    ap.add_argument("-q", "--quiet", action="store_true")
+    a = ap.parse_args()
+    paths = sorted((ROOT / "books").glob("*.txt")) if a.all else []
+    if a.book:
+        p = pathlib.Path(a.book)
+        paths.append(p if p.exists() else ROOT / "books" / f"{a.book}.txt")
+    if not paths:
+        ap.error("indica un libro o --all")
+    total = sum(run(p, a.ruleset, a.quiet) for p in paths)
+    sys.exit(1 if total else 0)
+
+
+if __name__ == "__main__":
+    main()
