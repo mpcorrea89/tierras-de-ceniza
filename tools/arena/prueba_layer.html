@@ -23,7 +23,7 @@ textarea{width:100%;min-height:70px;background:#120c08;color:var(--par);border:1
 input.nm{width:100%;min-height:46px;background:#120c08;color:var(--par);border:1px solid #5a4528;border-radius:8px;padding:8px 10px;font-family:inherit;font-size:16px}
 .route{display:flex;gap:6px;justify-content:space-between;margin:8px 0}
 .route div{flex:1;text-align:center;background:#2b2015;border:1px solid #5a4528;border-radius:10px;padding:8px 4px;font-size:12px;color:var(--mut)}
-.route div b{display:block;font-size:28px}
+.route{gap:3px}.route div{padding:6px 1px;font-size:10px}.route div b{display:block;font-size:22px}
 .route div.done{border-color:#5f9a4e}.route div.lost{border-color:#b0563f}.route div.now{border-color:var(--gold);color:var(--par)}
 .kv{display:grid;grid-template-columns:1fr auto;gap:4px 10px;font-size:14px}.kv span:nth-child(even){color:var(--gold);text-align:right}
 #tip{position:fixed;inset:0;z-index:90;background:rgba(10,6,3,.72);display:none;align-items:flex-end;justify-content:center;padding:14px}
@@ -41,12 +41,14 @@ table.res{width:100%;border-collapse:collapse;font-size:13px}table.res td,table.
 /* ===================== PRUEBA DE BATALLAS (para amigos) ===================== */
 (function(){
 const HEROES={
- guardian:{n:'Guerrero',ic:'🛡️',d:'Espada corta, escudo y cota de malla.',s:'Aguanta golpes y bloquea flechas. No puede esquivar.',w:'espada_corta',shield:true,armor:'media',aff:'espada',stats:{fuerza:5,destreza:4,aguante:6,suerte:3},bag:[],equip:{cinto:'cinto'},tis:1,food:1,hoja:0},
- cazadora:{n:'Cazador',ic:'🏹',d:'Arco, armadura de cuero y una espada corta en la mochila.',s:'Dispara antes de que lleguen. Si lo alcanzan, cambia a la espada corta.',w:'arco',shield:false,armor:'ligera',aff:'arco',stats:{fuerza:3,destreza:7,aguante:4,suerte:4},bag:['espada_corta'],equip:{anillo1:'anillo_anzuelo'},tis:1,food:1,hoja:0},
- bruto:{n:'Berserk',ic:'🪓',d:'Hacha de guerra a dos manos y armadura de placas.',s:'Pega fuerte y resiste, pero es lento y se le oye llegar.',w:'hacha_guerra',shield:false,armor:'pesada',aff:'hacha',stats:{fuerza:6,destreza:4,aguante:5,suerte:3},bag:[],equip:{cabeza:'yelmo'},tis:1,food:1,hoja:0},
- sombra:{n:'Asesino',ic:'🗡️',d:'Daga, sin armadura y veneno para la hoja.',s:'Embosca antes de que la vean y esquiva. Contra el jefe, que la espera, sufre.',w:'daga',shield:false,armor:'ninguna',aff:'daga',stats:{fuerza:3,destreza:7,aguante:5,suerte:3},bag:[],equip:{cabeza:'capucha'},tis:1,food:1,hoja:2}};
-const ROUTE=[{e:13,t:'Práctica',tag:'practica'},{e:1,t:'Sombra de Ceniza'},{e:3,t:'Mastín de ceniza'},{e:4,t:'Hollin, el jefe'}];
-const ST8={step:'welcome',name:'',hero:null,mode:'pulso',diff:'Normal',tips:true,stage:0,fights:[],final:{},seen:{},taps:[],runId:null,saved:null};
+ barbaro:{n:'Bárbaro',ic:'🪓',art:'barbaro',d:'Hacha de mano y escudo; hacha de guerra a dos manos en la mochila. Cuero.',s:'Fuerza, agilidad y crítico. Lanza el hacha y luego saca la grande.',w:'hacha',shield:true,armor:'ligera',aff:'hacha',stats:{fuerza:6,destreza:5,aguante:3,suerte:4},bag:['hacha_guerra'],equip:{},spells:['brasa','piel','pulso'],tis:1,food:1,hoja:0},
+ guerrero:{n:'Guerrero',ic:'🛡️',art:'guerrero',d:'Espada corta y escudo; espada larga en la mochila. Cota de malla.',s:'Fuerza, destreza y aguante. Bloquea y resiste.',w:'espada_corta',shield:true,armor:'media',aff:'espada',stats:{fuerza:5,destreza:5,aguante:6,suerte:2},bag:['espada_larga'],equip:{cinto:'cinto'},spells:['piel','velo','brasa'],tis:1,food:1,hoja:0},
+ arquero:{n:'Arquero',ic:'🏹',art:'arquero',d:'Arco y cuero; espada corta en la mochila.',s:'Fuerza, destreza y suerte para el crítico. Dispara antes de que lleguen.',w:'arco',shield:false,armor:'ligera',aff:'arco',stats:{fuerza:4,destreza:6,aguante:3,suerte:5},bag:['espada_corta'],equip:{anillo1:'anillo_anzuelo'},spells:['pulso','velo','brasa'],tis:1,food:1,hoja:0},
+ asesino:{n:'Asesino',ic:'🗡️',art:'asesino',d:'Daga, sin armadura, botas blandas; hacha de mano lanzable en la mochila.',s:'Agilidad y crítico. Embosca y esquiva; frágil si lo atrapan.',w:'daga',shield:false,armor:'ninguna',aff:'daga',stats:{fuerza:3,destreza:7,aguante:2,suerte:6},bag:['hacha'],equip:{cabeza:'capucha',pies:'botas'},spells:['velo','pulso','brasa'],tis:1,food:1,hoja:2}};
+const eIdx=n=>ENEM.findIndex(x=>x.n===n);
+const ROUTE=[{e:eIdx('Muñeco de paja (Laboratorio)'),t:'Práctica',tag:'practica',ic:'🎯'},{e:eIdx('Sombra de Ceniza'),t:'Sombra de Ceniza',ic:'👤'},{e:eIdx('Ballestero de la costa'),t:'Ballestero',ic:'🏹'},{e:eIdx('Brujo de ceniza'),t:'Brujo de ceniza',ic:'✨'},{rest:true,t:'Fogata',ic:'🔥'},{e:eIdx('Mastín de ceniza'),t:'Mastín',ic:'🐕'},{e:eIdx('Hollin'),t:'Hollin',ic:'🏮',boss:true}];
+const LAST=ROUTE.length-1,NFIGHTS=ROUTE.filter(r=>!r.rest&&r.tag!=='practica').length;
+const ST8={step:'welcome',name:'',hero:null,stats:null,mode:'pulso',diff:'Normal',tips:true,stage:0,fights:[],final:{},seen:{},taps:[],runId:null,saved:null};
 let DB=null,USR=null,UID=null,IS_OWNER=false,tapsFight=[];
 const $p=id=>document.getElementById(id);
 const fight=$p('fight');
@@ -64,6 +66,7 @@ const TIPS={
  heavy:['Golpe ineludible','Algunos enemigos cargan un golpe que <b>no se puede parar ni esquivar</b>. Con escudo absorbes la mitad. Arriba ves cada cuántas rondas llega.'],
  abil:['Una habilidad','El enemigo usó una habilidad especial. Algunas se resisten con tu <b>Destreza</b>; los proyectiles los bloquea el <b>escudo</b>.'],
  bag:['La mochila','Usar un objeto gasta tu turno: el enemigo ataca igual. Úsalos cuando valga la pena.'],
+ magic:['Magia','Lanzar un hechizo <b>no gasta tu turno</b>, pero <b>cuesta vida</b>. Brasa hace daño seguro (máximo 2 por combate); Velo de humo anula el próximo golpe; Pulso y Piel te refuerzan 3 rondas.'],
  boss:['El jefe','Hollin te estaba esperando: no se le puede emboscar ni huir de él. Usa lo que te quede en la mochila.']};
 const tipQ=[];let tipBusy=false;
 function showTip(k){if(!ST8.tips||ST8.seen[k])return Promise.resolve();ST8.seen[k]=1;
@@ -82,13 +85,14 @@ window.renderFight=function(){_render();if(!C||U.auto)return;const st=ROUTE[ST8.
   if(C.done){const won=C.done==='win'||C.done==='evade'||C.done==='flee';
     $p('fActs').innerHTML='<button class="act atk wide" id="prNext">'+(st.tag==='practica'?'▶ Seguir':'▶ Contar cómo fue')+'</button>'+(!won?'<button class="act wide" id="prRetry">↻ Repetir este combate</button>':'');
     $p('prNext').onclick=()=>endFight();const rr=$p('prRetry');if(rr)rr.onclick=()=>{logFight(true);beginStage(true);};return;}
+  if(UIM==='magic')tipQ.push('magic');
   if(C.pre&&ST8.stage>0&&C.e.boss)tipQ.push('boss');else if(C.pre)tipQ.push('pre');else if(!C.open&&UIM==='main')tipQ.push('menu');
   if(UIM==='bag')tipQ.push('bag');
   // en la práctica no se huye ni se cambia de lugar
   flushTips();};
 /* ---------- recorrido ---------- */
-function applyHero(){const h=HEROES[ST8.hero];Object.assign(CFG,{mode:ST8.mode,diff:ST8.diff,terr:'abierto',w:h.w,shield:h.shield,armor:h.armor,aff:h.aff,stats:Object.assign({},h.stats),bag:h.bag.slice(),
-  equip:Object.assign({amuleto:null,cabeza:null,anillo1:null,manos:null,cinto:null,anillo2:null},h.equip),tis:h.tis,food:h.food,band:true,hoja:h.hoja,startSt:{veneno:false,sangrado:false,cegado:false}});G.diff=ST8.diff;}
+function applyHero(){const h=HEROES[ST8.hero];window.HERO_ART=h.art;Object.assign(CFG,{mode:ST8.mode,diff:ST8.diff,terr:'abierto',w:h.w,shield:h.shield,armor:h.armor,aff:h.aff,stats:Object.assign({},ST8.stats||h.stats),bag:h.bag.slice(),spells:h.spells.slice(),
+  equip:Object.assign({amuleto:null,cabeza:null,anillo1:null,manos:null,cinto:null,anillo2:null,pies:null},h.equip),tis:h.tis,food:h.food,band:true,hoja:h.hoja,startSt:{veneno:false,sangrado:false,cegado:false}});G.diff=ST8.diff;}
 let carry=null,retries=0;
 function beginStage(retry){const st=ROUTE[ST8.stage];applyHero();CFG.enemy=st.e;
   if(retry)retries++;else retries=0;
@@ -114,45 +118,52 @@ function summaryText(){const h=HEROES[ST8.hero]||{n:'?'},t=tapStats(ST8.taps);
   if(t.n)s+='Dial: '+t.n+' toques, error típico '+(t.med!=null?t.med+' ms':'—')+', '+t.miss+' sin tocar\n';
   const F=ST8.final;if(F.again)s+='¿Jugaría el libro?: '+F.again+' · Prefiere: '+(F.pref||'—')+'\n';if(F.like)s+='Le gustó: '+F.like+'\n';if(F.change)s+='Cambiaría: '+F.change+'\n';
   return s;}
-function runDoc(){return {runId:ST8.runId,name:ST8.name||'',hero:ST8.hero,mode:ST8.mode,diff:ST8.diff,tips:ST8.tips,fights:ST8.fights,final:ST8.final,taps:tapStats(ST8.taps),mobile:/Mobi|Android|iPhone/i.test(navigator.userAgent),date:new Date().toISOString()};}
+function runDoc(){return {runId:ST8.runId,name:ST8.name||'',hero:ST8.hero,stats:ST8.stats,mode:ST8.mode,diff:ST8.diff,tips:ST8.tips,fights:ST8.fights,final:ST8.final,taps:tapStats(ST8.taps),mobile:/Mobi|Android|iPhone/i.test(navigator.userAgent),date:new Date().toISOString()};}
 let saving=Promise.resolve();
 function save(){if(!DB||!UID){ST8.saved=false;return;}saving=saving.then(async()=>{try{const ref=DB.doc('results/'+UID);let cur=null;try{const g=await ref.get();cur=g&&(g.data?g.data():g);}catch(e){}
   const runs=(cur&&Array.isArray(cur.runs)?cur.runs:[]).filter(r=>r.runId!==ST8.runId);runs.push(runDoc());await ref.set({runs:runs.slice(-10),updated:new Date().toISOString()});ST8.saved=true;}catch(e){ST8.saved=false;}});return saving;}
 /* ---------- pantallas ---------- */
-const STEPS=['welcome','hero','mode','route','final','done'];
+const STEPS=['welcome','hero','stats','mode','route','final','done'];
 function stepsBar(){const i=Math.max(0,STEPS.indexOf(ST8.step==='survey'?'route':ST8.step));return '<div class="steps">'+STEPS.map((s,k)=>'<i class="'+(k<=i?'on':'')+'"></i>').join('')+'</div>';}
 function header(){return '<div class="ph"><b>⚔ Prueba de batallas</b><span>'+(IS_OWNER?'<button id="prOwner">📊 Resultados</button> ':'')+'<button id="prTips">Ayudas: '+(ST8.tips?'sí':'no')+'</button></span></div>'+stepsBar();}
 function scale(id,opts,val){return '<div class="scale'+(opts[0].length>2?' txt':'')+'" data-q="'+id+'">'+opts.map((o,i)=>'<button class="'+(val===i+1?'on':'')+'" data-v="'+(i+1)+'">'+o+'</button>').join('')+'</div>';}
 function render(){let h=header();const s=ST8.step;
   if(s==='welcome')h+='<div class="pc2"><h2>¡Hola! Gracias por probar</h2><p><b>Tierras de Ceniza</b> es un librojuego para el teléfono: lees una historia oscura y, cuando aparece un enemigo, peleas.</p><p>Hoy solo probamos <b>las batallas</b>: eliges un héroe, haces un combate de práctica con ayudas y luego <b>3 combates seguidos</b>, el último contra el jefe. Son unos <b>10 minutos</b>.</p><p>Después de cada combate te hago 3 preguntas rápidas. No hay respuestas malas: si algo te confunde o te aburre, eso es justo lo que necesitamos saber.</p></div>'+
     '<div class="pc2"><label>¿Cómo te llamo? <span class="note">(opcional)</span></label><input class="nm" id="prName" maxlength="30" placeholder="Tu nombre o apodo" value="'+esc(ST8.name)+'"></div><button class="big" id="prGo">Empezar ▶</button>';
-  else if(s==='hero'){h+='<div class="pc2"><h2>Elige tu héroe</h2><p class="note">Cada uno pelea distinto. Ya viene equipado: no tienes que repartir nada.</p>'+Object.keys(HEROES).map(k=>{const x=HEROES[k];return '<button class="hero'+(ST8.hero===k?' on':'')+'" data-h="'+k+'"><b>'+x.ic+'</b><span><strong>'+x.n+'</strong><small>'+x.d+'</small><em>'+x.s+'</em></span></button>';}).join('')+'</div><button class="big" id="prGo" '+(ST8.hero?'':'disabled')+'>Siguiente ▶</button>';}
+  else if(s==='hero'){h+='<div class="pc2"><h2>Elige tu héroe</h2><p class="note">Cada uno pelea distinto y ya viene equipado. En el paso siguiente puedes ajustar sus atributos.</p>'+Object.keys(HEROES).map(k=>{const x=HEROES[k];return '<button class="hero'+(ST8.hero===k?' on':'')+'" data-h="'+k+'"><b>'+x.ic+'</b><span><strong>'+x.n+'</strong><small>'+x.d+'</small><em>'+x.s+'</em></span></button>';}).join('')+'</div><button class="big" id="prGo" '+(ST8.hero?'':'disabled')+'>Siguiente ▶</button>';}
+  else if(s==='stats'){const H=HEROES[ST8.hero],st=ST8.stats,tot=Object.values(st).reduce((a,b)=>a+b,0);
+    const lab={fuerza:['Fuerza','daño y parry'],destreza:['Destreza','agilidad: acertar y esquivar'],aguante:['Aguante','vida = 10 + 2 × Aguante = '+(10+2*st.aguante)],suerte:['Suerte','crítico']};
+    h+='<div class="pc2"><h2>'+H.ic+' Atributos del '+H.n+'</h2><p class="note">Vienen recomendados para tu clase. Puedes cambiarlos: el total debe sumar 18 y cada uno va de 1 a 8.</p>'+
+    Object.keys(lab).map(k=>'<div class="row"><span>'+lab[k][0]+'<small>'+lab[k][1]+'</small></span><span class="step"><button class="mini" data-st="'+k+'" data-d="-1" '+(st[k]<=1?'disabled':'')+'>−</button><b>'+st[k]+'</b><button class="mini" data-st="'+k+'" data-d="1" '+(st[k]>=8||tot>=18?'disabled':'')+'>+</button></span></div>').join('')+
+    '<p class="'+(tot===18?'ok':'warn')+'">Puntos: '+tot+' / 18</p><button class="big alt" id="prReset">↺ Volver a lo recomendado</button>'+
+    '<p class="note" style="margin-top:8px">Hechizos: '+H.spells.map(k=>SPELLS[k].ic+' '+SPELLS[k].n).join(' · ')+'</p></div><button class="big" id="prGo" '+(tot===18?'':'disabled')+'>Siguiente ▶</button>';}
   else if(s==='mode'){h+='<div class="pc2"><h2>¿Cómo quieres pelear?</h2>'+
     '<button class="hero'+(ST8.mode==='pulso'?' on':'')+'" data-m="pulso"><b>⏱</b><span><strong>Pulso · reflejos</strong><small>Una aguja gira y tocas en el momento justo para golpear y bloquear.</small><em>El modo más exigente.</em></span></button>'+
     '<button class="hero'+(ST8.mode==='tactico'?' on':'')+'" data-m="tactico"><b>🎲</b><span><strong>Táctico · estrategia</strong><small>Tiras un dado de 20 y ves tu probabilidad de acertar antes de decidir.</small><em>Más pausado: piensas cada jugada.</em></span></button></div>'+
     '<div class="pc2"><b>Dificultad</b>'+scale('diff',['Fácil','Normal','Difícil'],['Fácil','Normal','Difícil'].indexOf(ST8.diff)+1)+'<p class="note">Si es tu primera vez, deja Normal.</p></div><button class="big" id="prGo">Ir a la práctica ▶</button>';}
+  else if(s==='route'&&ROUTE[ST8.stage].rest){h+='<div class="pc2"><h2>🔥 Fogata</h2>'+routeBar()+'<p>Encuentras restos de un fuego entre las rocas y lo avivas. Descansas un rato: <b>recuperas toda la vida</b>.</p><p class="note">Te esperan el Mastín y Hollin.</p></div><button class="big" id="prGo">Seguir ▶</button>';}
   else if(s==='route'){const H=HEROES[ST8.hero];h+='<div class="pc2"><h2>'+(ST8.stage===0?'Combate de práctica':'Siguiente combate')+'</h2>'+routeBar()+
     (ST8.stage===0?'<p>Primero un <b>muñeco de paja</b> que no hace mucho daño. Irán apareciendo ayudas en cada paso. Puedes apagarlas arriba.</p>':
-     '<p>Contra: <b>'+ROUTE[ST8.stage].t+'</b>.'+(carry?' Empiezas con <b>'+carry.hp+'</b> de vida: entre combates recuperas solo la mitad de lo perdido.':'')+'</p>'+(ST8.stage===3?'<p class="warn">Es el jefe: no se puede emboscar ni huir.</p>':''))+
+     '<p>Contra: <b>'+ROUTE[ST8.stage].t+'</b>.'+(carry?' Empiezas con <b>'+carry.hp+'</b> de vida: entre combates recuperas solo la mitad de lo perdido.':'')+'</p>'+(ROUTE[ST8.stage].boss?'<p class="warn">Es el jefe: no se puede emboscar ni huir.</p>':''))+
     '<p class="note">Llevas: '+H.ic+' '+H.n+' · '+(ST8.mode==='pulso'?'Pulso':'Táctico')+' · '+ST8.diff+'</p></div><button class="big" id="prGo">⚔ Pelear</button>';}
   else if(s==='survey'){const f=ST8.cur||{};h+='<div class="pc2"><h2>'+({win:'🏆 ¡Ganaste!',lose:'☠ Esta vez perdiste',evade:'🤫 Pasaste sin pelear',flee:'🏃 Escapaste'}[f.result]||'Combate terminado')+'</h2><p class="note">'+esc(f.enemy||'')+' · '+f.rounds+' rondas · '+f.secs+' segundos</p>'+
-    (ROUTE[ST8.stage].tag==='practica'?'<p>Listo, ya conoces lo básico. Ahora vienen los 3 combates de verdad.</p></div><button class="big" id="prGo">Seguir ▶</button>':
+    (ROUTE[ST8.stage].tag==='practica'?'<p>Listo, ya conoces lo básico. Ahora vienen los '+NFIGHTS+' combates de verdad.</p></div><button class="big" id="prGo">Seguir ▶</button>':
     '<b>¿Fue divertido?</b>'+scale('fun',['😖<small>nada</small>','🙁','😐','🙂','😄<small>mucho</small>'],f.fun)+
     '<b>¿Entendiste qué hacer?</b>'+scale('clear',['No','Más o menos','Sí'],f.clearN)+
     '<b>¿Qué tan difícil fue?</b>'+scale('diffq',['Muy fácil','Fácil','Justo','Difícil','Muy difícil'],f.diffN)+
-    '<b>¿Algo que comentar?</b> <span class="note">(opcional)</span><textarea id="prCom" placeholder="Qué te gustó, qué te confundió…">'+esc(f.comment||'')+'</textarea></div><button class="big" id="prGo" '+(f.fun&&f.clearN&&f.diffN?'':'disabled')+'>'+(ST8.stage>=3?'Terminar ▶':'Siguiente combate ▶')+'</button>');}
+    '<b>¿Algo que comentar?</b> <span class="note">(opcional)</span><textarea id="prCom" placeholder="Qué te gustó, qué te confundió…">'+esc(f.comment||'')+'</textarea></div><button class="big" id="prGo" '+(f.fun&&f.clearN&&f.diffN?'':'disabled')+'>'+(ST8.stage>=LAST?'Terminar ▶':'Siguiente ▶')+'</button>');}
   else if(s==='final'){const F=ST8.final;h+='<div class="pc2"><h2>Últimas preguntas</h2>'+
     '<b>¿Te gustaría jugar el libro completo?</b>'+scale('again',['No','Tal vez','Sí'],F.againN)+
     '<b>¿Qué modo preferirías?</b>'+scale('pref',['Pulso','Táctico','Me da igual'],F.prefN)+
     '<b>¿Qué fue lo que más te gustó?</b><textarea id="prLike">'+esc(F.like||'')+'</textarea>'+
     '<b>¿Qué cambiarías?</b><textarea id="prChange">'+esc(F.change||'')+'</textarea></div><button class="big" id="prGo" '+(F.againN&&F.prefN?'':'disabled')+'>Ver mis resultados ▶</button>';}
   else if(s==='done'){const t=tapStats(ST8.taps),wins=ST8.fights.filter(f=>f.stage!=='Práctica'&&!f.repetido&&f.result==='win').length;
-    h+='<div class="pc2"><h2>¡Gracias'+(ST8.name?', '+esc(ST8.name):'')+'!</h2>'+routeBar()+'<div class="kv"><span>Héroe</span><span>'+HEROES[ST8.hero].ic+' '+HEROES[ST8.hero].n+'</span><span>Modo</span><span>'+(ST8.mode==='pulso'?'Pulso':'Táctico')+' · '+ST8.diff+'</span><span>Combates ganados</span><span>'+wins+' de 3</span>'+(t.n?'<span>Tu precisión en el dial</span><span>'+(t.med!=null?t.med+' ms':'—')+'</span>':'')+'</div>'+
+    h+='<div class="pc2"><h2>¡Gracias'+(ST8.name?', '+esc(ST8.name):'')+'!</h2>'+routeBar()+'<div class="kv"><span>Héroe</span><span>'+HEROES[ST8.hero].ic+' '+HEROES[ST8.hero].n+'</span><span>Modo</span><span>'+(ST8.mode==='pulso'?'Pulso':'Táctico')+' · '+ST8.diff+'</span><span>Combates ganados</span><span>'+wins+' de '+NFIGHTS+'</span>'+(t.n?'<span>Tu precisión en el dial</span><span>'+(t.med!=null?t.med+' ms':'—')+'</span>':'')+'</div>'+
       '<p id="prSaved" class="note">'+(ST8.saved===true?'<span class="ok">✔ Tus resultados quedaron guardados.</span>':DB?'Guardando…':'No se pudieron guardar solos: usa el botón de abajo y mándaselos a quien te invitó.')+'</p></div>'+
       '<button class="big" id="prCopy">📋 Copiar resultados</button><textarea id="prTxt" style="display:none;margin-top:8px"></textarea><button class="big alt" id="prAgain" style="margin-top:8px">↻ Probar otro héroe o modo</button>';}
   $p('pr').innerHTML=h;wire();}
-function routeBar(){return '<div class="route">'+ROUTE.map((r,i)=>{const f=ST8.fights.filter(x=>x.stage===r.t&&!x.repetido).slice(-1)[0];const cls=f?(f.result==='lose'?'lost':'done'):i===ST8.stage&&ST8.step!=='done'?'now':'';
-  return '<div class="'+cls+'"><b>'+(SPR[ENEM[r.e].n]||'👹')+'</b>'+(i===0?'Práctica':ENEM[r.e].n.split(' ')[0])+(f?'<br>'+(f.result==='lose'?'✖':'✔'):'')+'</div>';}).join('')+'</div>';}
+function routeBar(){return '<div class="route">'+ROUTE.map((r,i)=>{const f=ST8.fights.filter(x=>x.stage===r.t&&!x.repetido).slice(-1)[0];const cls=f?(f.result==='lose'?'lost':'done'):(r.rest&&i<ST8.stage)?'done':i===ST8.stage&&ST8.step!=='done'?'now':'';
+  return '<div class="'+cls+'"><b>'+r.ic+'</b>'+(i===0?'Práctica':r.t.split(' ')[0])+(f?'<br>'+(f.result==='lose'?'✖':'✔'):'')+'</div>';}).join('')+'</div>';}
 function wire(){const go=$p('prGo'),s=ST8.step;
   $p('prTips').onclick=()=>{ST8.tips=!ST8.tips;render();};if($p('prOwner'))$p('prOwner').onclick=ownerView;
   document.querySelectorAll('#pr .scale button').forEach(b=>b.onclick=()=>{const q=b.parentNode.dataset.q,v=+b.dataset.v;
@@ -160,14 +171,17 @@ function wire(){const go=$p('prGo'),s=ST8.step;
     else if(q==='fun')ST8.cur.fun=v;else if(q==='clear'){ST8.cur.clearN=v;ST8.cur.clear=['no','más o menos','sí'][v-1];}else if(q==='diffq'){ST8.cur.diffN=v;ST8.cur.diff=['muy fácil','fácil','justo','difícil','muy difícil'][v-1];}
     else if(q==='again'){ST8.final.againN=v;ST8.final.again=['no','tal vez','sí'][v-1];}else if(q==='pref'){ST8.final.prefN=v;ST8.final.pref=['Pulso','Táctico','me da igual'][v-1];}
     const c=$p('prCom');if(c&&ST8.cur)ST8.cur.comment=c.value;const l=$p('prLike');if(l){ST8.final.like=l.value;ST8.final.change=$p('prChange').value;}render();});
-  document.querySelectorAll('#pr [data-h]').forEach(b=>b.onclick=()=>{ST8.hero=b.dataset.h;render();});
+  document.querySelectorAll('#pr [data-h]').forEach(b=>b.onclick=()=>{ST8.hero=b.dataset.h;ST8.stats=Object.assign({},HEROES[ST8.hero].stats);render();});
+  document.querySelectorAll('#pr [data-st]').forEach(b=>b.onclick=()=>{const k=b.dataset.st;ST8.stats[k]=Math.max(1,Math.min(8,ST8.stats[k]+(+b.dataset.d)));render();});
+  if($p('prReset'))$p('prReset').onclick=()=>{ST8.stats=Object.assign({},HEROES[ST8.hero].stats);render();};
   document.querySelectorAll('#pr [data-m]').forEach(b=>b.onclick=()=>{ST8.mode=b.dataset.m;render();});
   if(s==='welcome')go.onclick=()=>{ST8.name=$p('prName').value.trim().slice(0,30);ST8.step='hero';render();};
-  else if(s==='hero')go.onclick=()=>{ST8.step='mode';render();};
+  else if(s==='hero')go.onclick=()=>{if(!ST8.stats)ST8.stats=Object.assign({},HEROES[ST8.hero].stats);ST8.step='stats';render();};
+  else if(s==='stats')go.onclick=()=>{ST8.step='mode';render();};
   else if(s==='mode')go.onclick=()=>{ST8.runId=Date.now().toString(36)+Math.random().toString(36).slice(2,6);ST8.stage=0;ST8.fights=[];ST8.taps=[];carry=null;ST8.step='route';render();};
-  else if(s==='route')go.onclick=()=>beginStage(false);
+  else if(s==='route')go.onclick=()=>{if(ROUTE[ST8.stage].rest){if(carry){applyHero();const mx=10+2*CFG.stats.aguante;carry.hp=mx;}ST8.stage++;render();return;}beginStage(false);};
   else if(s==='survey')go.onclick=()=>{const c=$p('prCom');if(c)ST8.cur.comment=c.value.trim().slice(0,500);save();
-    if(ST8.stage>=3){ST8.step='final';}else{ST8.stage++;ST8.step='route';}render();};
+    if(ST8.stage>=LAST){ST8.step='final';}else{ST8.stage++;ST8.step='route';}render();};
   else if(s==='final')go.onclick=async()=>{ST8.final.like=$p('prLike').value.trim().slice(0,500);ST8.final.change=$p('prChange').value.trim().slice(0,500);ST8.step='done';render();await save();const e=$p('prSaved');if(e)e.innerHTML=ST8.saved?'<span class="ok">✔ Tus resultados quedaron guardados.</span>':'No se pudieron guardar solos: usa el botón de abajo y mándaselos a quien te invitó.';};
   else if(s==='done'){$p('prCopy').onclick=async()=>{const t=summaryText();try{await navigator.clipboard.writeText(t);$p('prCopy').textContent='✔ Copiado: pégalo en WhatsApp';}catch(e){const a=$p('prTxt');a.style.display='block';a.value=t;a.focus();a.select();$p('prCopy').textContent='Selecciona el texto y cópialo';}};
     $p('prAgain').onclick=()=>{ST8.step='hero';ST8.final={};render();};}}

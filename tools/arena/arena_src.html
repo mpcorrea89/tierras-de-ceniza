@@ -195,10 +195,13 @@ const ARMOR={
  ninguna:{n:'Sin armadura',ic:'👕',def:0,pct:0,wt:0,hit:2,dg:2,sig:1,tx:'Nada te estorba: +2 a acertar y +2 a esquivar, pero cada golpe entra entero.'},
  ligera:{n:'Ligera (cuero)',ic:'🧥',def:1,pct:0,wt:1,hit:0,dg:1,sig:0,tx:'Cuero curtido: resta 1 de daño y te deja moverte (+1 a esquivar).'},
  media:{n:'Media (cota de malla)',ic:'⛓️',def:1,pct:.1,wt:3,hit:0,dg:-1,sig:-2,tdx:1,tx:'Anillas de hierro: resta 1 de daño y un 10% más. Equilibrio entre protección y movimiento.'},
+ capa:{n:'Capa de humo',ic:'🌫️',def:0,pct:0,wt:1,hit:0,dg:3,sig:2,tx:'Tela que se deshace en humo: esquiva +3 y sigilo +2, pero no resta daño.'},
  pesada:{n:'Pesada (placa)',ic:'🪖',def:1,pct:.3,wt:7,hit:-1,dg:-3,sig:-4,tdx:1,spd:.85,tx:'Placas de acero: resta 1 de daño y un 30% más. Eres lento (en Pulso el dial gira un 15% más rápido, −1 a acertar, −3 a esquivar) y se te oye llegar.'}};
 const AR=()=>ARMOR[P.armor]||ARMOR.ligera;
 /* Accesorios (PROPUESTA): pocos, escritos a mano, con bonos chicos que casi no mueven las métricas. */
 const EQUIP={
+ botas:{slot:'pies',n:'Botas de suela blanda',ic:'🥾',wt:0,fx:{dg:1,sig:1},tx:'Pasos que no suenan. Esquiva +1 y sigilo +1.'},
+ anillo_pluma:{slot:'anillo',n:'Anillo de pluma',ic:'🪶',wt:0,fx:{dg:1},tx:'Ligero como una pluma. Esquiva +1.'},
  capucha:{slot:'cabeza',n:'Capucha de ceniza',ic:'🧣',wt:0,fx:{sig:1},tx:'Tela gris que se confunde con la ceniza. Sigilo +1.'},
  yelmo:{slot:'cabeza',n:'Yelmo abollado',ic:'⛑️',wt:2,fx:{sig:-1,heavyRed:1},tx:'Abollado por un golpe que no fue mortal. Los golpes ineludibles te hacen 1 menos. Sigilo −1.'},
  guantes:{slot:'manos',n:'Guantes de pescador',ic:'🧤',wt:0,fx:{parry:1},tx:'Agarre firme aunque esté mojado. Parry un poco mejor (zona ×1,1 en Pulso; −3 en vez de −2 en Táctico).'},
@@ -207,7 +210,8 @@ const EQUIP={
  medallon:{slot:'amuleto',n:'Medallón de latón',ic:'🏅',wt:0,fx:{resBlind:1},tx:'Una llama extinguida grabada. Resistes mejor la ceguera (+3) y te dura 1 ronda.'},
  anillo_hueso:{slot:'anillo',n:'Anillo de hueso',ic:'💍',wt:0,fx:{resPoison:1},tx:'Tallado por Sorba. El veneno te dura 2 rondas y lo resistes mejor (+2).'},
  anillo_anzuelo:{slot:'anillo',n:'Anillo de anzuelo',ic:'🪝',wt:0,fx:{luck:1},tx:'Un anzuelo doblado en círculo. Suerte +1 (zona de crítico).'}};
-const SLOTS=[['amuleto','Amuleto'],['cabeza','Cabeza'],['anillo1','Anillo'],['arma','Arma'],['cuerpo','Cuerpo'],['segunda','2.ª mano'],['manos','Manos'],['cinto','Cinto'],['anillo2','Anillo']];
+const SLOTS=[['',''],['cabeza','Cabeza'],['amuleto','Amuleto'],['arma','Arma'],['cuerpo','Cuerpo'],['segunda','2.ª mano'],['anillo1','Anillo'],['cinto','Cinto'],['anillo2','Anillo'],['manos','Manos'],['',''],['pies','Pies']];
+const eqDg=()=>Math.min(2,eqSum('dg')); /* el equipo suma como máximo +2 a la esquiva */
 const eqSum=f=>P&&P.eq?Object.values(P.eq).reduce((a,k)=>a+((k&&EQUIP[k]&&EQUIP[k].fx[f])||0),0):0;
 const eqWt=eq=>Object.values(eq||{}).reduce((a,k)=>a+((k&&EQUIP[k]&&EQUIP[k].wt)||0),0);
 const eqSig=eq=>Object.values(eq||{}).reduce((a,k)=>a+((k&&EQUIP[k]&&EQUIP[k].fx.sig)||0),0);
@@ -249,7 +253,9 @@ const ENEM=[
  {n:'Guardián de piedra (Laboratorio)',alert:5,sk:5,hp:12,dmg:3,st:'aturdido'},
  {g:'Enemigos de práctica',n:'Arquero de la guarnición',alert:7,sk:5,hp:9,dmg:3,ranged:'flecha',st:'sangrado',test:true},
  {n:'Lanzador de hachas',alert:6,sk:5,hp:10,dmg:4,ranged:'hacha',test:true},
- {n:'Guardia con escudo',alert:6,sk:5,hp:11,dmg:3,shield:true,test:true}
+ {n:'Guardia con escudo',alert:6,sk:5,hp:11,dmg:3,shield:true,test:true},
+ {g:'Nuevos (prueba de amigos)',n:'Ballestero de la costa',alert:7,sk:5,hp:9,dmg:3,ranged:'flecha'},
+ {n:'Brujo de ceniza',alert:6,sk:5,hp:8,dmg:2,abil:['brasa_e','humo_b','ceniza_b'],abilP:.5}
 ];
 (()=>{let g='';ENEM.forEach(e=>{if(e.g)g=e.g;else e.g=g;});})();
 const ST_P=.35;
@@ -260,6 +266,9 @@ const ABIL={
  garfio:{n:'Garfio oxidado',ic:'🩸',st:'sangrado',kind:'melee',tx:'te lanza un tajo con el garfio de la linterna'},
  vial:{n:'Vial corrosivo',ic:'☠️',st:'veneno',kind:'block',dmg:2,tx:'rompe un vial humeante contra ti'},
  polvo:{n:'Polvo cegador',ic:'🌫️',st:'cegado',kind:'save',dmg:0,tx:'sopla un polvo amarillo'},
+ brasa_e:{n:'Brasa',ic:'🔥',kind:'block',dmg:3,tx:'te arroja una brasa viva'},
+ humo_b:{n:'Velo de humo',ic:'🌫️',kind:'self',tx:'se envuelve en humo: tu próximo golpe no lo alcanzará'},
+ ceniza_b:{n:'Puñado de ceniza',ic:'🌫️',st:'cegado',kind:'save',dmg:0,tx:'te arroja ceniza a los ojos'},
  tajo:{n:'Tajo desgarrador',ic:'🩸',st:'sangrado',kind:'melee',tx:'busca un hueco en tu guardia'},
  humo:{n:'Humo de turba',ic:'🌫️',st:'cegado',kind:'save',dmg:0,tx:'se deshace en un humo espeso que te pica en los ojos'},
  velo:{n:'Velo de ceniza',ic:'🌫️',st:'cegado',kind:'save',dmg:0,tx:'se funde con la ceniza y te la arroja a la cara'},
@@ -279,13 +288,20 @@ const eDiff=(e,dn)=>{const b=e.boss?BOSS_DIF[dn]:COMMON_DIF[dn];const D=DIFS[dn]
 
 /* ======== estado ======== */
 const CFG={mode:'pulso',diff:'Normal',terr:'abierto',enemy:4,w:'espada_corta',shield:false,arm:1,aff:'espada',
-  armor:'ligera',stats:{fuerza:4,destreza:5,aguante:5,suerte:4},bag:['espada_corta'],tis:1,food:1,band:true,hoja:0,equip:{amuleto:null,cabeza:null,anillo1:null,manos:null,cinto:null,anillo2:null},startSt:{veneno:false,sangrado:false,cegado:false}};
+  armor:'ligera',stats:{fuerza:4,destreza:5,aguante:5,suerte:4},bag:['espada_corta'],tis:1,food:1,band:true,hoja:0,equip:{amuleto:null,cabeza:null,anillo1:null,manos:null,cinto:null,anillo2:null,pies:null},spells:[],startSt:{veneno:false,sangrado:false,cegado:false}};
 let P=null,C=null,busy=false;
 const U={auto:false,sig:60};
-const S=k=>P.stats[k]+(k==='suerte'?eqSum('luck'):0);
+const S=k=>P.stats[k]+(k==='suerte'?eqSum('luck'):0)+(P.buffs&&P.buffs[k]?P.buffs[k].val:0);
+/* Hechizos del juego (ashlands.json): lanzarlos no gasta el turno, cuestan vida; máximo 2 golpes mágicos por combate. */
+const SPELLS={
+ brasa:{n:'Brasa',ic:'🔥',cost:3,kind:'strike',power:4,d:'4 de daño sin tirada'},
+ velo:{n:'Velo de humo',ic:'🌫️',cost:1,kind:'ward',d:'anula el próximo golpe que recibas'},
+ pulso:{n:'Pulso de brasa',ic:'⚡',cost:2,kind:'buff',stat:'destreza',val:2,turns:3,d:'Destreza +2 por 3 rondas'},
+ piel:{n:'Piel de ceniza',ic:'🪨',cost:2,kind:'buff',stat:'defensa',val:1,turns:3,d:'Defensa +1 por 3 rondas'}};
+const STRIKES_MAX=2;
 const W=()=>P.axeOut?PUNOS:ARMAS[P.w];
 const aff=w=>!w.af?-2:(w.af===P.aff?2:-2);
-const armorDef=()=>AR().def;
+const armorDef=()=>AR().def+(P&&P.buffs&&P.buffs.defensa?1:0);
 const wBase=w=>Math.max(0,(w.dmg||1)-1)+(w===ARMAS.daga?Math.min(2,Math.floor(S('destreza')/3)):0)+(ML.dx&&freeHand()&&w===W()&&w.freeDx?Math.min(ML.dx,Math.floor(S('destreza')/3)):0);
 const loadOf=p=>Math.max(0,(ARMOR[p.armor]||ARMOR.ligera).wt+eqWt(p.eq)+(p.axeOut?0:ARMAS[p.w].wt)+(p.shield?ESCUDO.wt:0)-p.stats.fuerza);
 const loadX=()=>loadOf(P);
@@ -301,13 +317,13 @@ const parMult=()=>(P.shield?ESCUDO.pz:W().pm)*(eqSum('parry')?1.1:1);
 let TIRED_SH=.35;
 function zP(c,ph,tired){let z=Math.max(14,diffOf().z+10+2*(S('fuerza')-6)-3*(c.skill-5));z=Math.min(200,Math.max(8,Math.round(z*parMult()*(tired?(P.shield?TIRED_SH:.7):1))));return ph===1?z:Math.max(6,Math.round(z*.55));}
 const perOf=c=>diffOf().p*1000/(c.skill<=5?.92:c.skill>=7?1.08:1)*(fastMo()?1.4:1)*(P&&AR().spd||1);
-const dodgeBonus=()=>Math.floor((S('destreza')-5)/2)+AR().dg-Math.floor(loadX()/2)+(W().dodge||0)+(freeHand()?ML.dg:0);
+const dodgeBonus=()=>Math.floor((S('destreza')-5)/2)+AR().dg-Math.floor(loadX()/2)+(W().dodge||0)+(freeHand()?ML.dg:0)+eqDg();
 const dodgeT=c=>8+(c.skill-5);
 const dodgeOk=(c,a,b)=>a+b>=5&&a+b+dodgeBonus()>=dodgeT(c);
 function dodgePct(c){let n=0;for(let a=1;a<=6;a++)for(let b=1;b<=6;b++)if(dodgeOk(c,a,b))n++;return Math.round(n/.36);}
 const tB=w=>Math.ceil(S('destreza')/2)+aff(w)+(w.hit||0)+terrB(w)+AR().hit-(P.st.cegado?3:0)+VAR_TAC_HIT;
 const tDef=c=>2*c.skill-1+(c.shield?2:0);
-const tPDef=()=>10+Math.floor((S('destreza')-5)/2)+(AR().tdx!=null?AR().tdx:armorDef())+(P.shield?ESCUDO.tdef:0)+(W()===ARMAS.lanza?VAR_LANZA_DEF:0);
+const tPDef=()=>10+Math.floor((S('destreza')-5)/2)+(AR().tdx!=null?AR().tdx:AR().def)+(P.buffs&&P.buffs.defensa?1:0)+(P.shield?ESCUDO.tdef:0)+(W()===ARMAS.lanza?VAR_LANZA_DEF:0);
 const critMin=w=>Math.min((w.critE||w.ranged)?19:20,(freeHand()&&w===W())?ML.tc:20);
 function tChance(c,adv,w){w=w||W();const need=tDef(c)-tB(w),pc=Math.min(20-critMin(w)+1,20);let p=Math.min(.95,Math.max(pc/20,(21-need)/20));return adv?1-(1-p)*(1-p):p;}
 const ePar=c=>Math.min(c.shield?.8:.6,.2+.08*(c.skill-4)+(diffOf().ep||0)+(c.shield?.2:0));
@@ -331,11 +347,20 @@ function hit(){if(U.auto)return;const e=document.getElementById('fP');if(e){e.cl
 function addSt(who,k,c,isP){if(!ST[k])return;
   who.st[k]=isP&&k==='veneno'&&eqSum('resPoison')?2:isP&&k==='cegado'&&eqSum('resBlind')?1:isP&&k==='sangrado'&&eqSum('shortBleed')?1:ST[k].t;L(c,ST[k].ic+' '+(isP?'Quedas':c.name+' queda')+' '+ST[k].n.toLowerCase()+(k==='aturdido'?'':' ('+who.st[k]+(who.st[k]===1?' ronda)':' rondas)'))+'.');}
 function maybeSt(c,heavy){const e=c.e;if(c.forceSt){addSt(P,c.forceSt,c,true);return;}if(!e.st)return;if(e.stHv?heavy:(heavy||Math.random()<ST_P))addSt(P,e.st,c,true);}
-function tick(who,c,isP){['veneno','sangrado'].forEach(k=>{if(who.st[k]>0){who.hp=Math.max(0,who.hp-ST[k].dot);who.st[k]--;L(c,ST[k].ic+' '+(isP?'El '+ST[k].n.toLowerCase()+' te quita':ST[k].n+': '+c.name+' pierde')+' 1 de vida.');if(!who.st[k])delete who.st[k];}});
+function wardBlock(c){if(!P.ward)return false;P.ward=false;L(c,'🌫️ El velo de humo desvía el golpe: no recibes daño.');OVC();return true;}
+function eWardBlock(c){if(!c.ward)return false;c.ward=false;L(c,'🌫️ Tu golpe se pierde en el humo de '+c.name+'.');OVC();return true;}
+async function castSp(c,id){const s=SPELLS[id];if(!s||!P.spells.includes(id))return;
+  if(P.hp<=s.cost){L(c,'Te falta vida para lanzar '+s.n+'.');return;}
+  if(s.kind==='strike'&&(c.strikes||0)>=STRIKES_MAX){L(c,'Tu magia no da para más golpes en este combate.');return;}
+  P.hp-=s.cost;
+  if(s.kind==='strike'){c.strikes=(c.strikes||0)+1;if(eWardBlock(c))return;c.hp=Math.max(0,c.hp-s.power);L(c,s.ic+' Lanzas '+s.n+': '+c.name+' pierde '+s.power+' (te cuesta '+s.cost+' de vida).');if(c.hp<=0)c.done='win';}
+  else if(s.kind==='ward'){P.ward=true;L(c,s.ic+' Lanzas '+s.n+': el próximo golpe no te alcanzará (te cuesta '+s.cost+').');}
+  else{P.buffs[s.stat]={val:s.val,left:s.turns};L(c,s.ic+' Lanzas '+s.n+': '+s.d+' (te cuesta '+s.cost+').');}}
+function tick(who,c,isP){if(isP&&who.buffs)Object.keys(who.buffs).forEach(k=>{if(--who.buffs[k].left<=0){delete who.buffs[k];L(c,'✨ Se acaba el efecto '+(k==='destreza'?'del Pulso de brasa':'de la Piel de ceniza')+'.');}});['veneno','sangrado'].forEach(k=>{if(who.st[k]>0){who.hp=Math.max(0,who.hp-ST[k].dot);who.st[k]--;L(c,ST[k].ic+' '+(isP?'El '+ST[k].n.toLowerCase()+' te quita':ST[k].n+': '+c.name+' pierde')+' 1 de vida.');if(!who.st[k])delete who.st[k];}});
   if(who.st.cegado>0){who.st.cegado--;if(!who.st.cegado){delete who.st.cegado;L(c,'🌫️ '+(isP?'Recuperas la vista.':c.name+' recupera la vista.'));}}}
 
 /* ======== montar combate ======== */
-function mkPlayer(){const p={stats:Object.assign({},CFG.stats),w:CFG.w,shield:CFG.shield&&ARMAS[CFG.w].manos===1,armor:CFG.armor,aff:CFG.aff,terr:CFG.terr,st:{},tis:CFG.tis,band:CFG.band,hoja:CFG.hoja,coat:0,food:CFG.food,eq:Object.assign({},CFG.equip),axeOut:false,picking:false,bag:new Set(CFG.bag.filter(k=>k!==CFG.w&&!(k==='escudo'&&CFG.shield&&ARMAS[CFG.w].manos===1)))};
+function mkPlayer(){const p={stats:Object.assign({},CFG.stats),w:CFG.w,shield:CFG.shield&&ARMAS[CFG.w].manos===1,armor:CFG.armor,aff:CFG.aff,terr:CFG.terr,st:{},tis:CFG.tis,band:CFG.band,hoja:CFG.hoja,coat:0,food:CFG.food,eq:Object.assign({},CFG.equip),spells:(CFG.spells||[]).slice(),buffs:{},ward:false,axeOut:false,picking:false,bag:new Set(CFG.bag.filter(k=>k!==CFG.w&&!(k==='escudo'&&CFG.shield&&ARMAS[CFG.w].manos===1)))};
   p.max=10+2*p.stats.aguante;p.hp=p.max;Object.keys(CFG.startSt).forEach(k=>{if(CFG.startSt[k])p.st[k]=ST[k].t;});return p;}
 function mkEnemy(e){const D=eDiff(e,G.diff);const sk=e.sk+D.sk,hp=Math.max(1,Math.round(e.hp*D.hp));
   return {e,name:String(e.n).replace(/\s*\(.*\)\s*$/,''),skill:sk,hp,maxHp:hp,dmg:Math.max(1,e.dmg+(D.dmg||0)),arm:e.arm||0,hv:e.hv||0,shield:!!e.shield,ranged:e.ranged||null,par:Math.max(1,sk-4)+(e.shield?2:0),
@@ -376,7 +401,7 @@ async function atkPulso(c,o){const w=o.throw?ARMAS.hacha:W(),proj=!!(o.throw||w.
   const q=['Flojo','Certero','Crítico'][ok],m=[.75,1,cx][ok],arm=Math.max(0,c.arm-(w.ign||0));
   if(ok<2&&c.par>0&&(!proj||c.shield)&&await EDIAL(c,ePar(c))){c.par--;const d2=ok===1?Math.max(1,Math.round(b*.5)-arm):0;c.hp=Math.max(0,c.hp-d2);
     L(c,'R'+c.r+' · '+c.name+' hace parry'+(c.shield?' con el escudo':'')+' ('+q+'): '+(d2?'solo pasan '+d2+' de daño.':'no le haces nada.'));OVC();return;}
-  const dmg=Math.max(1,Math.round(b*m)-(ok===2?0:arm));c.hp=Math.max(0,c.hp-dmg);
+  if(eWardBlock(c))return;const dmg=Math.max(1,Math.round(b*m)-(ok===2?0:arm));c.hp=Math.max(0,c.hp-dmg);
   L(c,'R'+c.r+' · '+(o.throw?'El hacha lanzada':(w.ranged?'Disparas':'Golpeas con '+w.n))+': '+q+' ('+b+' ×'+String(m).replace('.',',')+(ok===2?', ignora armadura':arm?' − arm. '+arm:'')+') = '+dmg+' de daño.');
   if(w.stun&&Math.random()<STUN_P)stunTry(c);
   if(P.coat>0&&!w.ranged&&w!==PUNOS){P.coat--;addSt(c,'veneno',c,false);}
@@ -405,7 +430,7 @@ async function enePulso(c){const heavy=c.hv&&c.r%c.hv===0,w=W(),proj=!!c.ranged;
     else if(ch==='d'){const [a,b]=await R('Esquiva 2d6',[6,6]);if(dodgeOk(c,a,b)){L(c,'💨 Esquivas ('+a+'+'+b+(dodgeBonus()>=0?'+':'')+dodgeBonus()+' ≥ '+dodgeT(c)+').');OVC();return;}
       tag='esquiva fallida';m=1.25;}
     else tag='sin defensa';}
-  const dmg=armRed(Math.round(raw*m));P.hp=Math.max(0,P.hp-dmg);hit();
+  if(wardBlock(c))return;const dmg=armRed(Math.round(raw*m));P.hp=Math.max(0,P.hp-dmg);hit();
   L(c,'🗡 '+c.name+' te hiere ('+tag+'): '+dmg+' de daño.');maybeSt(c,heavy);OVC();}
 
 /* ======== TÁCTICO ======== */
@@ -417,7 +442,7 @@ async function atkTac(c,o){const w=o.throw?ARMAS.hacha:W(),proj=!!(o.throw||w.ra
   const h=crit||(!fumble&&tot>=tDef(c));
   if(!h){L(c,'R'+c.r+' · '+(fumble?'Pifia (1)':'Fallas ('+n+' + '+tB(w)+' = '+tot+' contra Defensa '+tDef(c)+')')+'.');OVC();return;}
   const [die]=await R('Daño 1d3',[3]);const b=wBase(w)+die+Math.floor(S('fuerza')/3),arm=Math.max(0,c.arm-(w.ign||0)),dmg=crit?Math.round(b*1.5):Math.max(1,b-arm);
-  c.hp=Math.max(0,c.hp-dmg);L(c,'R'+c.r+' · '+(crit?'¡CRÍTICO ('+n+')! ':'Aciertas ('+n+' + '+tB(w)+' = '+tot+' vs '+tDef(c)+'). ')+dmg+' de daño.');
+  if(eWardBlock(c))return;c.hp=Math.max(0,c.hp-dmg);L(c,'R'+c.r+' · '+(crit?'¡CRÍTICO ('+n+')! ':'Aciertas ('+n+' + '+tB(w)+' = '+tot+' vs '+tDef(c)+'). ')+dmg+' de daño.');
   if(w.stun&&Math.random()<STUN_P)stunTry(c);
   if(P.coat>0&&!w.ranged&&w!==PUNOS){P.coat--;addSt(c,'veneno',c,false);}
   OVC();}
@@ -434,8 +459,8 @@ async function eneTac(c){const heavy=c.hv&&c.r%c.hv===0,proj=!!c.ranged,w=W();OV
       {id:'e',t:'💨 Esquivar',s:canE?'Defensa +'+(4+(w.dodge||0))+' · Aliento '+c.al:'imposible con escudo',off:!canE},{id:'r',t:'Recibir',s:'sin reacción'}],null,canP?'p':canE?'e':'r');
     if(ch==='p'){c.al--;if(P.shield){const [x]=await R('Escudo · d20 + 2 contra '+dt,[20]);if(x+2>=dt){L(c,'🛡 El escudo detiene el golpe ('+x+' + 2 ≥ '+dt+'): 0 de daño.');OVC();return;}raw=Math.max(1,raw-2);tag='escudo, −2';}
       else{raw=Math.max(1,raw-(eqSum('parry')?3:2));tag='parry';}}
-    else if(ch==='e'){c.al--;const dd=def+4+(w.dodge||0)+(freeHand()?ML.dg:0)+AR().dg;if(n!==20&&tot<dd){L(c,'💨 Esquivas: tu Defensa sube a '+dd+' y el golpe falla.');OVC();return;}tag='esquiva fallida';}}
-  const dmg=armRed(raw);P.hp=Math.max(0,P.hp-dmg);hit();L(c,'🗡 '+c.name+' te hiere'+(tag?' ('+tag+')':'')+': '+dmg+' de daño.');maybeSt(c,heavy);OVC();}
+    else if(ch==='e'){c.al--;const dd=def+4+(w.dodge||0)+(freeHand()?ML.dg:0)+AR().dg+eqDg();if(n!==20&&tot<dd){L(c,'💨 Esquivas: tu Defensa sube a '+dd+' y el golpe falla.');OVC();return;}tag='esquiva fallida';}}
+  if(wardBlock(c))return;const dmg=armRed(raw);P.hp=Math.max(0,P.hp-dmg);hit();L(c,'🗡 '+c.name+' te hiere'+(tag?' ('+tag+')':'')+': '+dmg+' de daño.');maybeSt(c,heavy);OVC();}
 
 async function deathSaves(){let ok=0,bad=0;OV('<div class="ot">☠ A 0 de vida: tiradas de muerte</div><div class="od"></div><div class="oi" id="ds">&nbsp;</div>');
   while(ok<3&&bad<3){const [n]=await R('d20',[20]);if(n===20)ok=3;else if(n===1)bad+=2;else if(n>=10)ok++;else bad++;
@@ -448,26 +473,28 @@ function saveT(c){return CFG.mode==='tactico'?10+Math.ceil(c.skill/2):5+Math.cei
 async function resist(c,bonus,st){bonus=(bonus||0)+(st==='cegado'&&eqSum('resBlind')?3:0)+(st==='veneno'&&eqSum('resPoison')?2:0);const t=saveT(c),db=Math.floor(S('destreza')/2)+(bonus||0);
   if(CFG.mode==='tactico'){const [x]=await R('Resistes · d20 + '+db+' contra '+t,[20]);return x+db>=t;}
   const [a,b]=await R('Resistes · 2d6 + '+db+' contra '+t,[6,6]);return a+b+db>=t;}
-async function castAbility(c,k){const A=ABIL[k];
+async function castAbility(c,k){const A=ABIL[k];const stn=A.st?ST[A.st].n.toLowerCase():'';
+  if(A.kind==='self'){c.ward=true;L(c,A.ic+' '+c.name+' usa '+A.n+': '+A.tx+'.');return;}
   if(A.kind==='melee'){L(c,A.ic+' '+c.name+' usa '+A.n+': '+A.tx+'.');c.forceSt=A.st;try{if(CFG.mode==='tactico')await eneTac(c);else await enePulso(c);}finally{c.forceSt=null;}return;}
   OV('<div class="ot">'+A.ic+' '+esc(c.name)+': '+A.n+'</div><div class="od" style="font-size:15px">'+esc(A.tx)+'</div>');
   let ok;
-  if(A.kind==='block'&&P.shield){const auto='p',ch=await ASK(A.ic+' '+A.n+' · '+(A.dmg?A.dmg+' de daño y ':'')+ST[A.st].n.toLowerCase(),[{id:'p',t:'🛡 Cubrirte con el escudo',s:CFG.mode==='tactico'?'d20 + 2 contra '+(10+c.skill):'dial con la zona del escudo'},{id:'r',t:'Aguantar',s:'sin defensa'}],null,auto);
+  if(A.kind==='block'&&P.shield){const auto='p',ch=await ASK(A.ic+' '+A.n+' · '+(A.dmg?A.dmg+' de daño'+(stn?' y ':''):'')+stn,[{id:'p',t:'🛡 Cubrirte con el escudo',s:CFG.mode==='tactico'?'d20 + 2 contra '+(10+c.skill):'dial con la zona del escudo'},{id:'r',t:'Aguantar',s:'sin defensa'}],null,auto);
     if(ch==='p'){if(CFG.mode==='tactico'){const [x]=await R('Escudo · d20 + 2 contra '+(10+c.skill),[20]);ok=x+2>=10+c.skill;}
       else ok=(await DIAL([zP(c,1,false)],perOf(c),'🛡 Cúbrete',['El escudo no llega','¡Bloqueado!']))>=1;}else ok=false;}
-  else{await ASK(A.ic+' '+A.n+' · '+(A.dmg?A.dmg+' de daño y ':'')+ST[A.st].n.toLowerCase(),[{id:'x',t:'Resistir',s:(CFG.mode==='tactico'?'d20':'2d6')+' + Destreza/2 contra '+saveT(c)}],null,'x');ok=await resist(c,0,A.st);}
+  else{await ASK(A.ic+' '+A.n+' · '+(A.dmg?A.dmg+' de daño'+(stn?' y ':''):'')+stn,[{id:'x',t:'Resistir',s:(CFG.mode==='tactico'?'d20':'2d6')+' + Destreza/2 contra '+saveT(c)}],null,'x');ok=await resist(c,0,A.st);}
   if(ok){L(c,A.ic+' '+c.name+' usa '+A.n+', pero lo '+(A.kind==='block'&&P.shield?'bloqueas con el escudo':'resistes')+'.');OVC();return;}
-  if(A.dmg){P.hp=Math.max(0,P.hp-A.dmg);hit();}
-  L(c,A.ic+' '+c.name+' usa '+A.n+(A.dmg?': '+A.dmg+' de daño':'')+'.');addSt(P,A.st,c,true);OVC();}
+  if(A.dmg&&wardBlock(c))return;if(A.dmg){P.hp=Math.max(0,P.hp-A.dmg);hit();}
+  L(c,A.ic+' '+c.name+' usa '+A.n+(A.dmg?': '+A.dmg+' de daño':'')+'.');if(A.st)addSt(P,A.st,c,true);OVC();}
 async function enemyTurn(c){if(c.st.aturdido){delete c.st.aturdido;const hv=c.hv&&c.r%c.hv===0;
     if(c.e.boss&&hv){c.stagger=true;L(c,'💫 '+c.name+' se tambalea, pero su golpe ineludible llega igual (−2).');try{if(CFG.mode==='tactico')await eneTac(c);else await enePulso(c);}finally{c.stagger=false;}return;}
     L(c,'💫 '+c.name+' está aturdido y no ataca.');return;}
   if(c.e.rage&&!c.raged&&c.hp<=c.maxHp/2){c.raged=true;c.dmg+=1;L(c,'🔥 '+c.name+' se enfurece al verse herido: +1 de daño desde ahora.');}
   const heavy=c.hv&&c.r%c.hv===0;
-  if(c.e.abil&&!heavy&&Math.random()<(c.e.boss?ABIL_P:ABIL_PC)){const pool=c.e.abil.filter(k=>ABIL[k].kind==='melee'||!P.st[ABIL[k].st]);if(pool.length){await castAbility(c,pool[Math.floor(Math.random()*pool.length)]);return;}}
+  if(c.e.abil&&!heavy&&Math.random()<(c.e.abilP||(c.e.boss?ABIL_P:ABIL_PC))){const pool=c.e.abil.filter(k=>ABIL[k].kind==='self'?!c.ward:(ABIL[k].kind==='melee'||!ABIL[k].st||!P.st[ABIL[k].st]));if(pool.length){await castAbility(c,pool[Math.floor(Math.random()*pool.length)]);return;}}
   if(CFG.mode==='tactico')await eneTac(c);else await enePulso(c);}
 async function act(kind){const c=C;if(!c||c.done||busy)return;busy=true;
-  try{if(c.pre){
+  try{if(String(kind).startsWith('sp:')){if(!c.pre)await castSp(c,kind.slice(3));return;}
+    if(c.pre){
       if(kind==='prep'){await chooseSwap(c,true);return;}
       if(kind==='start'){c.pre=false;openFor(c);L(c,c.open?c.name+' te ve y se acerca.':'Empieza el combate.');return;}
       if(kind==='ambush'||kind==='pass'){const si=stealthInfo(c);let ok=si.ok&&si.auto;
@@ -504,6 +531,11 @@ async function act(kind){const c=C;if(!c||c.done||busy)return;busy=true;
 /* ======== política automática (simulación) ======== */
 function policy(c,throwOpen){const w=ARMAS[P.w];
   if(c.pre)return stealthInfo(c).ok?'ambush':'start';
+  if(c.open<=0&&P.spells&&P.spells.length){const hv=c.hv&&c.r%c.hv===0;
+    if(P.spells.includes('velo')&&!P.ward&&(hv||c.e.boss&&c.r===1)&&P.hp>4)return 'sp:velo';
+    if(P.spells.includes('pulso')&&!P.buffs.destreza&&P.hp>6&&c.r<=2)return 'sp:pulso';
+    if(P.spells.includes('piel')&&!P.buffs.defensa&&P.hp>6&&c.r<=2)return 'sp:piel';
+    if(P.spells.includes('brasa')&&(c.strikes||0)<STRIKES_MAX&&P.hp>9)return 'sp:brasa';}
   if(c.open>0){if(w.open)return 'atk';if(w.throw&&throwOpen&&!P.axeOut)return 'throw';return 'wait';}
   if(P.st.aturdido)return 'stun';if(P.axeOut)return 'pick';
   if(P.st.veneno&&P.tis>0)return 'tis';if(P.food>0&&P.hp<=P.max*.4)return 'eat';if(P.st.sangrado>=2&&P.band&&P.hp<=P.max*.6)return 'band';return 'atk';}
@@ -555,6 +587,8 @@ function renderSetup(){G.diff=CFG.diff;
     '<div class="chk"><input type="checkbox" id="cBand" '+(CFG.band?'checked':'')+'><label for="cBand">🩹 Vendas (1 uso: detiene el sangrado, gasta el turno)</label></div>'+
     '<div class="note" style="margin-top:6px">Empiezas el combate con:</div>'+['veneno','sangrado','cegado'].map(k=>'<div class="chk"><input type="checkbox" id="st_'+k+'" '+(CFG.startSt[k]?'checked':'')+'><label for="st_'+k+'">'+ST[k].ic+' '+ST[k].n+' <small class="note">'+ST[k].d+'</small></label></div>').join('');
   document.querySelectorAll('.bagb').forEach(b=>b.onclick=()=>{const k=b.dataset.b,i=CFG.bag.indexOf(k);if(i>=0)CFG.bag.splice(i,1);else CFG.bag.push(k);renderSetup();});
+  $('sItems').insertAdjacentHTML('beforeend','<div class="note" style="margin-top:8px">✨ Hechizos (hasta 3; no gastan turno, cuestan vida):</div><div class="wgrid" style="margin-top:4px">'+Object.keys(SPELLS).map(k=>'<button class="wbtn spb '+(CFG.spells.includes(k)?'on':'')+'" data-sp="'+k+'"><b>'+SPELLS[k].ic+'</b>'+SPELLS[k].n+'</button>').join('')+'</div>');
+  document.querySelectorAll('.spb').forEach(b=>b.onclick=()=>{const k=b.dataset.sp,i=CFG.spells.indexOf(k);if(i>=0)CFG.spells.splice(i,1);else if(CFG.spells.length<3)CFG.spells.push(k);renderSetup();});
   $('cBand').onchange=()=>{CFG.band=$('cBand').checked;};
   ['veneno','sangrado','cegado'].forEach(k=>$('st_'+k).onchange=()=>{CFG.startSt[k]=$('st_'+k).checked;});
   document.querySelectorAll('#setup .mini').forEach(b=>b.onclick=()=>{const f=b.dataset.f,d=+b.dataset.d;
@@ -574,7 +608,7 @@ function renderFight(){const c=C;if(!c)return;const tac=CFG.mode==='tactico',w=W
   $('spE').textContent=SPR[c.e.n]||'👹';$('spP').textContent=P.shield?'🛡️':'🧍';
   $('spE').className='sprite e'+(c.done==='win'?' ko':'');$('spP').className='sprite p'+(c.done==='lose'?' ko':'');
   if(lastHp!=null&&P.hp<lastHp){const e=$('spP');e.classList.add('hitfx');}lastHp=P.hp;
-  const last=c.log[0]||(c.pre?esc(c.name)+' aún no sabe que estás aquí.':c.open>0?esc(c.name)+' aparece a lo lejos.':'¡'+esc(c.name)+' te sale al paso!');
+  const last=c.log[0]||(c.pre?(stealthInfo(c).ok?esc(c.name)+' aún no sabe que estás aquí.':esc(c.name)+' te ha visto.'):c.open>0?esc(c.name)+' aparece a lo lejos.':'¡'+esc(c.name)+' te sale al paso!');
   let sub='';if(c.pre){const si=stealthInfo(c);sub='🤫 '+si.txt;}else if(c.open>0)sub='🌄 Aún se acerca: ataques gratis ('+c.open+')';else if(!c.done)sub='¿Qué harás?';
   $('fText').innerHTML=esc(last)+(sub?'<small>'+esc(sub)+'</small>':'')+'<button class="more" id="bLog">'+(LOGV?'ocultar ▲':'registro ▼')+'</button>';
   $('bLog').onclick=()=>{LOGV=!LOGV;renderFight();};
@@ -600,10 +634,13 @@ function renderFight(){const c=C;if(!c)return;const tac=CFG.mode==='tactico',w=W
   else if(UIM==='bag'){bagItems().forEach(([k,ic,n,q,d])=>{const need=k==='tis'?(P.st.veneno||P.hp<P.max):k==='band'?P.st.sangrado:k==='eat'?P.hp<P.max:k==='coat'?!P.coat&&!w.ranged:true;
       a+=btn(k,ic+' '+n+' ×'+q,d+(k!=='eat'&&eqSum('quick')&&!c.beltUsed?' · gratis (cinto)':' · gasta tu turno'),'',!(q>0&&need));});
     a+=btn('ui:main','← Volver','','back wide');}
+  else if(UIM==='magic'){P.spells.forEach(id=>{const sp=SPELLS[id],off=P.hp<=sp.cost||(sp.kind==='strike'&&(c.strikes||0)>=STRIKES_MAX)||(sp.kind==='ward'&&P.ward)||(sp.kind==='buff'&&P.buffs[sp.stat]);
+      a+=btn('sp:'+id,sp.ic+' '+sp.n,sp.d+' · −'+sp.cost+' vida · no gasta turno','',off);});a+=btn('ui:main','← Volver','','back wide');}
   else{a+=btn('ui:fight','⚔ LUCHAR',P.st.aturdido?'aturdido':P.axeOut?'hacha en el suelo':esc(w.n),'atk');
+    if(P.spells&&P.spells.length)a+=btn('ui:magic','✨ MAGIA',P.ward?'velo activo':Object.keys(P.buffs).length?'efecto activo':P.spells.length+' hechizos','');
     a+=btn('ui:bag','🎒 MOCHILA',bagItems().filter(x=>x[3]>0).length+' objetos','');
     a+=btn('equip','🛡 EQUIPO','cambiar arma gasta turno','',P.st.aturdido);
-    a+=btn('flee','🏃 HUIR',c.e.boss?'no se puede: jefe':'tirada de huida','',!!c.e.boss);}
+    a+=btn('flee','🏃 HUIR',c.e.boss?'no se puede: jefe':'tirada de huida',P.spells&&P.spells.length?'wide':'',!!c.e.boss);}
   $('fActs').innerHTML=a;
   $('fActs').querySelectorAll('button').forEach(b=>b.onclick=()=>{const k=b.dataset.a;
     if(k==='again')startFight();else if(k==='back')back();else if(k.startsWith('ui:')){UIM=k.slice(3);renderFight();}
@@ -620,7 +657,7 @@ function openEquip(inF){EQSEL=null;$('eqp').style.display='block';renderEquip(in
 function closeEquip(){$('eqp').style.display='none';if(C&&!C.done)renderFight();else renderSetup();}
 function renderEquip(inF){const fightLock=inF&&C&&!C.pre;const free=inF&&C&&C.pre&&P.terr==='cerrado';
   let h='<h3>🛡 Equipo</h3><div class="note" style="text-align:center;margin-bottom:8px">'+(fightLock?'En combate solo puedes cambiar el arma y la segunda mano, y gastas tu turno.':free?'Lugar cerrado: puedes prepararte gratis antes de entrar.':inF&&C&&C.pre?'Aún no empieza: cambiar el arma o la segunda mano gasta el turno al empezar, salvo en lugar cerrado.':'Toca una casilla para ver qué cabe en ella.')+'</div><div class="doll"><div class="sil">🧍</div>';
-  SLOTS.forEach(([k,lab])=>{const i=slotInfo(k,inF);const lock=fightLock&&!['arma','segunda'].includes(k);h+='<button class="slot'+(i.empty?'':' full')+(lock||i.lock?' lock':'')+'" data-s="'+k+'"><em>'+lab+'</em><b>'+i.ic+'</b><span>'+esc(i.n)+'</span></button>';});
+  SLOTS.forEach(([k,lab])=>{if(!k){h+='<div></div>';return;}const i=slotInfo(k,inF);const lock=fightLock&&!['arma','segunda'].includes(k);h+='<button class="slot'+(i.empty?'':' full')+(lock||i.lock?' lock':'')+'" data-s="'+k+'"><em>'+lab+'</em><b>'+i.ic+'</b><span>'+esc(i.n)+'</span></button>';});
   h+='</div>';
   const pp=inF?P:{stats:CFG.stats,armor:CFG.armor,w:CFG.w,shield:CFG.shield&&ARMAS[CFG.w].manos===1,axeOut:false,eq:CFG.equip};
   const A=ARMOR[pp.armor],ld=loadOf(pp),al=Math.max(1,3+Math.floor(pp.stats.aguante/3)+DIFS[CFG.diff].al-Math.floor(ld/CARGA_DIV)),sg=pp.stats.destreza+(ARMAS[pp.w].sig||0)+A.sig+eqSig(pp.eq)-(pp.shield?3:0);

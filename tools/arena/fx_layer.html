@@ -23,7 +23,7 @@
 .item-img{width:30px;height:30px;object-fit:contain;vertical-align:middle;margin-right:4px}
 .slot b img,.pick button b img{width:40px;height:40px;object-fit:contain}
 #fText{padding-right:52px;min-height:84px}
-#fText .more{right:auto;left:10px}
+#fText .more{position:static;display:block;margin-top:4px;padding:0}
 #sndBtn{position:absolute;right:6px;top:6px;z-index:4;width:44px;height:44px;border-radius:50%;border:1px solid #8b6b3d;background:rgba(34,25,16,.92);color:#f1e4c2;font-size:20px}
 #sndPanel{position:fixed;right:10px;top:auto;bottom:220px;z-index:70;background:#221910;border:1px solid #8b6b3d;border-radius:12px;padding:10px 12px;display:none;width:220px;color:#e9dab6;font-size:14px}
 #sndPanel label{display:block;margin:6px 0 2px}#sndPanel input[type=range]{width:100%;accent-color:#c8a24a}
@@ -38,8 +38,13 @@
    Skills: audio-juego-web, sensacion-de-golpe, interfaz-juego-movil. Nada de esto cambia la simulación. */
 (function(){
 const ART=/*__ART__*/{};
-const ENE_ART={'Muñeco de paja (Laboratorio)':'muneco','Sombra de Ceniza':'sombra','Carroñero de casco':'carronero','Mastín de ceniza':'mastin','Hollin':'hollin','Hollin (herido, §396)':'hollin'};
-const W_ART={arco:'arco',espada_larga:'espada_larga',hacha:'hacha',maza:'maza',daga:'daga',lanza:'lanza'};
+const ENE_ART={'Ballestero de la costa':'ballestero','Brujo de ceniza':'brujo','Muñeco de paja (Laboratorio)':'muneco','Sombra de Ceniza':'sombra','Carroñero de casco':'carronero','Mastín de ceniza':'mastin','Hollin':'hollin','Hollin (herido, §396)':'hollin'};
+const W_ART={arco:'arco',espada_larga:'espada_larga',espada_corta:'espada_corta',hacha:'hacha',hacha_guerra:'hacha_guerra',maza:'maza',daga:'daga',lanza:'lanza'};
+const ARM_ART={ligera:'cuero',media:'cota',pesada:'placa',capa:'capa_humo'};
+const EQ_ART={capucha:'capucha',yelmo:'yelmo',guantes:'guantes',manoplas:'manoplas',cinto:'cinto',medallon:'medallon',anillo_hueso:'anillo_hueso',anillo_anzuelo:'anillo_anzuelo',botas:'botas',anillo_pluma:'anillo_pluma'};
+const BAG_ART={tis:'tisana',eat:'provision',band:'vendas',coat:'veneno'};
+/* héroe: el que fija la prueba de amigos, o según el arma en la arena */
+const heroKey=()=>window.HERO_ART||({arco:'arquero',daga:'asesino',hacha:'barbaro',hacha_guerra:'barbaro',maza:'barbaro'}[P&&P.w]||'guerrero');
 const img=(k,cls)=>ART[k]?'<img class="'+(cls||'')+'" alt="" src="'+ART[k]+'">':'';
 const reduce=()=>window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;
 /* ---------------- AUDIO (Web Audio, generado en código) ---------------- */
@@ -136,10 +141,10 @@ const ARROW='<svg width="64" height="14" viewBox="0 0 64 14"><line x1="4" y1="7"
 function projectile(kind,from,dur){return new Promise(res=>{const f=document.querySelector('#fight .bfield');if(!f||reduce()){res();return;}
   const a=document.getElementById(from==='p'?'spP':'spE').getBoundingClientRect(),z=document.getElementById(from==='p'?'spE':'spP').getBoundingClientRect(),fr=f.getBoundingClientRect();
   const x0=a.left-fr.left+a.width*(from==='p'?.7:.3),y0=a.top-fr.top+a.height*.35,x1=z.left-fr.left+z.width*.5,y1=z.top-fr.top+z.height*.4;
-  const d=document.createElement('div');d.className='proj';const axe=kind==='hacha';d.innerHTML=axe?(ART.hacha?'<img src="'+ART.hacha+'">':'<span style="font-size:36px">🪓</span>'):ARROW;f.appendChild(d);
-  const w=axe?46:64,h=axe?46:14,ang=Math.atan2(y1-y0,x1-x0)*180/Math.PI,lift=axe?-60:-22;
+  const d=document.createElement('div');d.className='proj';const axe=kind==='hacha',fire=kind==='brasa';d.innerHTML=axe?(ART.hacha?'<img src="'+ART.hacha+'">':'<span style="font-size:36px">🪓</span>'):fire?'<span style="font-size:34px;filter:drop-shadow(0 0 8px #e0661c)">🔥</span>':ARROW;f.appendChild(d);
+  const w=axe||fire?46:64,h=axe||fire?46:14,ang=Math.atan2(y1-y0,x1-x0)*180/Math.PI,lift=axe?-60:-22;
   const kf=[];for(let i=0;i<=10;i++){const t=i/10,x=x0+(x1-x0)*t-w/2,y=y0+(y1-y0)*t+lift*4*t*(1-t)-h/2;
-    const dy=(y1-y0)+lift*4*(1-2*t),rot=axe?(from==='p'?1:-1)*720*t:Math.atan2(dy,(x1-x0))*180/Math.PI;kf.push({transform:'translate('+x+'px,'+y+'px) rotate('+rot+'deg)'});}
+    const dy=(y1-y0)+lift*4*(1-2*t),rot=fire?0:axe?(from==='p'?1:-1)*720*t:Math.atan2(dy,(x1-x0))*180/Math.PI;kf.push({transform:'translate('+x+'px,'+y+'px) rotate('+rot+'deg)'});}
   play(axe?'spin':'whoosh');const an=d.animate(kf,{duration:dur||(axe?520:330),easing:'linear'});an.onfinish=()=>{d.remove();res();};setTimeout(()=>{if(d.parentNode){d.remove();res();}},(dur||600)+300);});}
 /* Lee los eventos del registro del combate y los cambios de vida (sin tocar las reglas) */
 let lastE=null,lastP=null,lastC=null;
@@ -147,7 +152,9 @@ const _L=L;window.L=function(c,m){_L(c,m);if(U.auto||!C||!P)return;if(lastC!==C)
   const s=String(m),dE=lastE-C.hp,dP=lastP-P.hp;lastE=C.hp;lastP=P.hp;
   /* ¿hubo proyectil? flecha o hacha del jugador, o del enemigo que dispara */
   let pk=null,from=null;
-  if(/hacha lanzada|Lanzas el hacha/.test(s)||(/^R\d+ · /.test(s)&&P.axeOut&&/Fallas|Pifia|hace parry/.test(s)&&LAST_THROW))pk='hacha',from='p';
+  if(/Lanzas Brasa/.test(s))pk='brasa',from='p';
+  else if(/usa Brasa/.test(s))pk='brasa',from='e';
+  else if(/hacha lanzada|Lanzas el hacha/.test(s)||(/^R\d+ · /.test(s)&&P.axeOut&&/Fallas|Pifia|hace parry/.test(s)&&LAST_THROW))pk='hacha',from='p';
   else if(/Disparas|disparo crítico/.test(s)||(/^R\d+ · (Fallas|Pifia|CRÍTICO|¡CRÍTICO|Aciertas)/.test(s)&&ARMAS[P.w]&&ARMAS[P.w].ranged&&!P.axeOut)||(/hace parry/.test(s)&&ARMAS[P.w]&&ARMAS[P.w].ranged))pk='flecha',from='p';
   else if(C.ranged&&(/te hiere|falla \(|Esquivas|Haces parry|El escudo detiene|bloqueas|parry perfecto|no recibes/i.test(s)))pk=C.ranged==='hacha'?'hacha':'flecha',from='e';
   if(pk){const args=[s,dE,dP];setTimeout(()=>projectile(pk,from).then(()=>react(...args)),40);return;}
@@ -156,6 +163,8 @@ let LAST_THROW=false;
 const _ap=atkPulso;window.atkPulso=async function(c,o){LAST_THROW=!!(o&&o.throw);try{return await _ap(c,o);}finally{LAST_THROW=false;}};
 const _at=atkTac;window.atkTac=async function(c,o){LAST_THROW=!!(o&&o.throw);try{return await _at(c,o);}finally{LAST_THROW=false;}};
 function react(s,dE,dP){
+  if(/ Lanzas (Brasa|Velo|Pulso|Piel)/.test(s)){if(dP>0)floatNum('p','−'+dP+' ✨','info');play('ability');if(dE>0)feedback('crit','e',dE);return;}
+  if(/velo de humo desvía|se pierde en el humo/.test(s)){play('dodge');floatNum(/desvía/.test(s)?'p':'e','Humo','info');return;}
   const dot=/te quita 1 de vida|pierde 1 de vida/.test(s);
   if(dE>0){if(dot)feedback('dot','e',dE);else feedback(/cr[ií]tico|CRÍTICO|Emboscada/.test(s)?'crit':'hit','e',dE);}
   if(dP>0){if(dot)feedback('dot','p',dP);else feedback(/ineludible/.test(s)?'heavy':'hurt','p',dP);}
@@ -182,17 +191,20 @@ const _rf=renderFight;window.renderFight=function(){_rf();if(!C)return;const f=d
   if(ART.fondo){f.classList.add('art');f.style.backgroundImage='url('+ART.fondo+')';}
   const ek=ENE_ART[C.e.n],se=document.getElementById('spE'),spp=document.getElementById('spP');
   if(ek&&ART[ek]){se.innerHTML=img(ek);se.classList.remove('emoji');}else se.classList.add('emoji');
-  if(ART.heroe){spp.innerHTML=img('heroe');spp.classList.remove('emoji');}
+  const hk=ART[heroKey()]?heroKey():'heroe';if(ART[hk]){spp.innerHTML=img(hk);spp.classList.remove('emoji');}
   const nm=document.querySelector('#fE .nm');if(nm&&nm.firstChild&&nm.firstChild.nodeType===3)nm.firstChild.textContent=shortName(C.name);
-  document.querySelectorAll('#fActs [data-a]').forEach(b=>{const k=b.dataset.a,a=k==='eat'?'provision':null;if(a&&ART[a]&&!b.querySelector('img'))b.insertAdjacentHTML('afterbegin',img(a,'item-img'));});
+  document.querySelectorAll('#fActs [data-a]').forEach(b=>{const k=b.dataset.a,a=BAG_ART[k]||(k.startsWith('sp:')?'sp_'+k.slice(3):null);if(a&&ART[a]&&!b.querySelector('img'))b.insertAdjacentHTML('afterbegin',img(a,'item-img'));});
   const tb=document.getElementById('fText');if(tb&&!tb.contains(b))tb.appendChild(b);
   if(!U.auto){if(!C.done){if(!AU.music||AU.music.boss!==!!C.e.boss)musicStart(!!C.e.boss);if(C.raged&&AU.music)AU.music.rage=true;}
     if(C.done&&wasDone!==C){wasDone=C;musicStop();play(C.done==='lose'?'lose':'win');}}};
 /* iconos del equipo con ilustración donde existe */
 const _si=slotInfo;window.slotInfo=function(slot,inF){const i=_si(slot,inF);
   if(slot==='arma'){const w=inF?(P.axeOut?null:P.w):CFG.w;if(w&&W_ART[w]&&ART[W_ART[w]])i.ic=img(W_ART[w]);}
-  if(['amuleto'].includes(slot)){const k=(inF?P.eq:CFG.equip)[slot];if(k==='medallon'&&ART.medallon)i.ic=img('medallon');}return i;};
-const _eo=eqOptions;window.eqOptions=function(slot,inF){const o=_eo(slot,inF);o.forEach(x=>{const k=Object.keys(ARMAS).find(k=>ARMAS[k].n===x.n);if(k&&W_ART[k]&&ART[W_ART[k]])x.ic=img(W_ART[k]);if(x.n==='Medallón de latón'&&ART.medallon)x.ic=img('medallon');});return o;};
+  if(slot==='segunda'&&(inF?P.shield:CFG.shield)&&ART.escudo)i.ic=img('escudo');
+  if(slot==='cuerpo'){const a=ARM_ART[inF?P.armor:CFG.armor];if(a&&ART[a])i.ic=img(a);}
+  const k=(inF?P.eq:CFG.equip)[slot];if(k&&EQ_ART[k]&&ART[EQ_ART[k]])i.ic=img(EQ_ART[k]);return i;};
+const _eo=eqOptions;window.eqOptions=function(slot,inF){const o=_eo(slot,inF);o.forEach(x=>{const k=Object.keys(ARMAS).find(k=>ARMAS[k].n===x.n);if(k&&W_ART[k]&&ART[W_ART[k]])x.ic=img(W_ART[k]);const e=Object.keys(EQUIP).find(k=>EQUIP[k].n===x.n);if(e&&EQ_ART[e]&&ART[EQ_ART[e]])x.ic=img(EQ_ART[e]);
+  const a=Object.keys(ARMOR).find(k=>ARMOR[k].n===x.n);if(a&&ARM_ART[a]&&ART[ARM_ART[a]])x.ic=img(ARM_ART[a]);if(x.n==='Escudo'&&ART.escudo)x.ic=img('escudo');});return o;};
 /* al salir del combate, callar la música */
 const _back=back;window.back=function(){musicStop();return _back();};
 /* ---------------- BOTÓN DE SONIDO (siempre visible) ---------------- */
