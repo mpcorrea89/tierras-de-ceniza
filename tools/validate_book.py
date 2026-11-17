@@ -129,13 +129,38 @@ def shortest(adj, src, dst):
     return None
 
 
-def validate(book, rules):
+def legacy_state(book_stem, rules):
+    """v5.5: al zarpar (función sequel del motor) el libro secuela (ruleset.sequel.book) recibe del anterior
+    toda la mochila, los hechizos y las pistas v_/r_/m_, más la pista fin_<final> del final desde el que zarpó."""
+    seq = rules.get("sequel") or {}
+    if not seq or seq.get("book") != book_stem:
+        return None
+    s = {"clue": {f"fin_{f}" for f in seq.get("from", [])}, "item": set(), "spell": set()}
+    for p in sorted((ROOT / "books").glob("*.txt")):
+        if p.stem == book_stem:
+            continue
+        prev = parse_book(p.read_text(encoding="utf-8"))
+        if all(f in prev["nodes"] for f in seq.get("from", [])):
+            s["item"] |= start_state(rules)["item"]
+            for pr in providers(prev, rules).values():
+                s["clue"] |= {c for c in pr["clue"] if re.match(r"^(v_|r_|m_)", c)}
+                s["item"] |= pr["item"] | {norm(r["out"]["name"]) for r in pr.get("craft", [])}
+                s["spell"] |= pr["spell"]
+    return s
+
+
+def validate(book, rules, stem=None):
     err, warn, info = [], [], []
     nodes, start = book["nodes"], book["start"]
     ids = set(nodes)
     adj = graph(book)
     prov = providers(book, rules)
     st0 = start_state(rules)
+    lg = legacy_state(stem, rules)
+    if lg:
+        for k in st0:
+            st0[k] |= lg[k]
+        info.append(f"secuela: hereda {len(lg['clue'])} pistas y {len(lg['item'])} objetos del libro anterior")
 
     for w in book["warnings"]:
         err.append(w)
@@ -236,6 +261,8 @@ def validate(book, rules):
 
     # 6. lugares sin vuelta (regla 7)
     no_ret = set(rules.get("noReturn", []))
+    if lg:                                   # la secuela es un viaje por mar: sin vuelta por diseño
+        no_ret.add(start)
     after_nr = set().union(*[reach(adj, x) for x in no_ret]) if no_ret else set()
     one_way = []
     for u in sorted(seen):
@@ -270,7 +297,7 @@ def run(path, rules_id=None, quiet=False):
     text = pathlib.Path(path).read_text(encoding="utf-8")
     book = parse_book(text)
     rules = load_ruleset(book, rules_id)
-    err, warn, info = validate(book, rules)
+    err, warn, info = validate(book, rules, pathlib.Path(path).stem)
     print(f"\n=== {pathlib.Path(path).name}: {len(book['nodes'])} secciones, ruleset {rules.get('id', '—')}")
     for x in err:
         print("  ✗", x)

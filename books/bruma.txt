@@ -1,0 +1,123 @@
+# Crónicas de las Tierras de Ceniza II: Las islas de la bruma (prólogo)
+@ruleset ashlands
+
+§ 201
+@mood inquietud
+@place La Barcaza
+@terrain mar
+@clue q_orilla | Misión: cruzar la bruma y llegar a la otra orilla.
+El claro dura lo que un parpadeo. La costa que viste se borra, y la bruma se cierra a tu espalda como una puerta. No hay isla, no hay faro, no hay arriba ni abajo: solo el remo, el agua negra y un círculo de tres brazadas donde las cosas todavía tienen forma. La barcaza cruje en la juntura de proa, la que sellaste con brea, y aguanta. {si:r_brasa_libre|La brasa late en la linterna. «No remes contra la corriente», dice Ember. «La corriente sabe volver a casa. Yo también.»}{si:fin_81|El marinero rema a proa sin hablar. Cada tanto moja un dedo y lo levanta, y corrige el rumbo un palmo.}{si:fin_80|A popa, durante un rato, la niebla estuvo roja. Ya no. Estás a solas con lo que no dijiste.} Tienes hambre, y el agua que te salpica los labios sabe a ceniza y a sal.
+Rema siguiendo la corriente, ve al 202.
+Recoge el remo, deja que la barcaza derive y descansa, ve al 203.
+
+§ 202
+@mood inquietud
+@place La Corriente
+@terrain mar
+@hazard aguante 8 | dmg=1 | fail=Los brazos se te agarrotan a media palada y el remo te salta de las manos contra la rodilla. Tardas en recuperarlo. | ok=Encuentras el compás: tres paladas, una respiración. El cuerpo deja de quejarse y solo rema.
+La corriente es un río dentro del mar. La notas en el remo antes que en la vista: de pronto el agua empuja contigo. A los lados pasan cosas que flotan en sentido contrario, despacio. Una tabla con clavos. Un zapato pequeño. Una linterna apagada, idéntica a la tuya, que gira sobre sí misma y se pierde. No eres {el primero|la primera} que cruza. Tampoco sabes cuántos llegaron.
+Sigue remando, ve al 204.
+
+§ 203
+@mood calma
+@place A la Deriva
+@terrain mar
+@safe
+@hp +3
+Cruzas el remo sobre las bordas y te tumbas en el fondo de la barcaza, con lo puesto por toda manta. El casco se mece. Por primera vez desde que viste la luz en la ventana del faro, nadie te pide nada, y duermes sin soñar. Cuando abres los ojos la bruma tiene otro color, más blanco, y no sabes si has dormido una hora o un día. La barcaza se ha movido sola. {si:fin_81|El marinero duerme sentado a proa, con el remo sobre las rodillas: él tampoco ha remado.} Alguien, o algo, la ha traído hasta la corriente. En la borda, por fuera, hay cinco marcas húmedas, juntas. Dedos. Algo se agarró para mirarte dormir, y se soltó.
+Toma el remo, ve al 204.
+
+§ 204
+@mood misterio
+@place El Barco de Luces
+@terrain mar
+@clue m_barco | Bajo la bruma navega un barco con todas las luces encendidas. Lleva música, y no flota: va por debajo del agua.
+El barco de las luces vuelve, y esta vez no pasa lejos. Primero es un resplandor bajo la quilla, verde y dorado, que sube desde el fondo. Luego es música: violines, un tambor, risas. Un barco entero pasa por debajo de ti, con las velas desplegadas dentro del agua y cien faroles encendidos en la arboladura, y ninguno se apaga. En la cubierta hay gente que baila. Uno levanta la cabeza y mira hacia arriba, hacia la sombra pequeña de tu casco. {si:m_orilla|Recuerdas la ceniza de Orsa en tu boca: allá el fuego tiene dueño.} La música baja un tono.
+Si tienes Brasa de Ember, tapa la linterna con lo primero que encuentras, ve al 205.
+Quédate inmóvil y deja que pase, ve al 206.
+Llámalos: quizá sepan dónde está la orilla, ve al 207.
+
+§ 205
+@mood pena
+@place El Barco de Luces
+@terrain mar
+@npc Ember
+@clue m_duenos | Al otro lado, toda llama se debe a alguien. Los del barco de luces vienen a cobrarla, y Ember también se debía.
+Te quitas lo que llevas sobre los hombros y lo echas sobre la linterna y la proa queda a oscuras. Debajo, la música duda y sigue. «No mires», susurra Ember, con la voz apretada. «Vienen a cobrar. Allá toda llama se debe: la del hogar, la de la vela, la del muerto.» Calla mientras el resplandor pasa. «Yo también me debía. Orsa no me encontró. Me robó.» La luz se aleja hacia el fondo. «Y yo la dejé», añade la brasa, más bajo. «Eso no se lo dije nunca.»
+Espera a que el mar vuelva a estar negro, ve al 208.
+
+§ 206
+@mood peligro
+@place El Barco de Luces
+@terrain mar
+@test suerte 8 win=208 lose=207
+No te mueves. No respiras. El remo gotea sobre el agua, una gota, otra, y cada una te parece un grito. Abajo, el que miraba hacia arriba sigue mirando. Levanta un farol por encima de la cabeza, despacio, como quien busca una mosca en el techo.
+
+§ 207
+@mood peligro
+@place El Barco de Luces
+@terrain mar
+@combat Remero del barco de luces | 5 | 9 | 3 | win=208 | lose=213 | loot=1d6 | adv=m_orilla
+El agua se abre junto a la borda sin salpicar y una mano con anillos se agarra al casco. Sube un hombre empapado que no gotea, con un farol encendido colgado del cuello y un bichero en la otra mano. Tiene escamas pequeñas en el dorso de los dedos, como un pez o como otra cosa. Sonríe con todos los dientes. «Fuego sin sello», dice, señalando tu linterna. «Viene de la Humeante. Eso se paga, o se devuelve.» Detrás de él, bajo el agua, la música no ha parado. {si:fin_81|El marinero levanta su remo roto, y otra mano con anillos sale del agua y se lo sujeta sin esfuerzo. Esto es cosa tuya.}
+
+§ 208
+@mood peligro
+@place La Tormenta
+@terrain mar
+@hazard destreza 8 | dmg=2 | avoid=m_mareas | know=Cuentas como contaba Orsa: siete olas, y en la octava el mar descansa. Pones la proa en ese hueco y la barcaza sube y baja sin embarcar agua. | fail=Una ola te coge de través. La barcaza se llena hasta las rodillas y achicas con las manos, tragando sal, hasta que vuelve a flotar. | ok=Pones la proa a la ola y aguantas el remo como un timón. El casco sube, se queda un instante en el aire y cae del otro lado.
+El mar negro se levanta sin viento. No es una tormenta de cielo: es el paso del barco, allá abajo, que remueve el agua como una cuchara. Las olas vienen de siete en siete. La brea de la juntura cruje. Algo golpea el casco por debajo, una vez, sin fuerza, como quien llama a una puerta para saber si hay alguien.
+Aguanta hasta que amaine, ve al 209.
+
+§ 209
+@mood inquietud
+@place Mar en Calma
+@terrain mar
+La calma llega de golpe. El agua queda lisa, del color del estaño, y la bruma se levanta un palmo sobre ella. Llevas demasiado sin comer: te tiemblan las manos y ves puntos de luz donde no hay nada. {si:fin_81|El marinero te mira y dice lo que ya sabes: «O comemos, o no llegamos.»}{si:r_brasa_libre|«Come», dice Ember. «Yo no puedo remar por ti.»} Bajo la barcaza pasan sombras largas, tranquilas. Peces. O algo que come peces.
+Si tienes Caña improvisada del marinero, echa el sedal por la borda, ve al 210.
+Come de lo que llevas, ve al 211.
+
+§ 210
+@mood inquietud
+@place Mar en Calma
+@terrain mar
+@test suerte 7 win=215 lose=211
+Dejas caer el anzuelo. El sedal baja y baja, mucho más de lo que mide, y no toca fondo. Esperas. Las sombras largas dan una vuelta alrededor de la línea, sin prisa, como quien lee una carta antes de contestar.
+
+§ 211
+@mood inquietud
+@place Mar en Calma
+@terrain mar
+@eat
+Buscas en la mochila con los dedos torpes. Lo que haya, lo comes despacio, masticando cada bocado hasta que no sabe a nada. Si no hay nada, masticas una correa de la mochila y bebes el agua de lluvia del fondo de la barcaza, que sabe a brea. El cuerpo te lo cobra. La noche cae sin estrellas. Antes de que oscurezca del todo ves, en el agua lisa, la estela de tu barcaza. Y a su lado otra, más fina, que te sigue desde hace rato.
+Rema hacia donde la bruma clarea, ve al 212.
+
+§ 212
+@mood alivio
+@place Playa de Sal
+@terrain costa
+@safe
+La quilla rasca arena. Saltas al agua, que te llega a la cintura y está tibia, y arrastras la barcaza hasta una playa blanca, fina como sal molida. Hay árboles mojados más arriba, enormes, y ni una mota de ceniza. Huele a tierra. No es la costa que viste desde la bruma: esta es más pequeña, y nadie espera en ella. Te ríes, de rodillas, con las manos hundidas en la arena. {si:fin_81|El marinero no se ríe. Mira los árboles, luego la arena, y dice que esta no es su costa.} {si:m_orilla|Orsa dijo que no encendieras fuego en la playa. No lo enciendes.} El sueño te tumba ahí mismo, boca arriba, antes de que puedas atar la barcaza.
+Duerme, ve al 214.
+
+§ 213
+@mood pena
+@place El Barco de Luces
+@terrain mar
+@end dead
+El bichero te engancha por la ropa y el remero tira de ti hacia el agua, que no está fría. Bajas entre faroles encendidos. En la cubierta te hacen sitio, alguien te pone un violín en las manos, y descubres que sabes tocarlo. Tu linterna queda colgada en la arboladura, con las otras cien. Arriba, muy lejos, una barcaza deriva hacia ninguna orilla.
+
+§ 214
+@mood misterio
+@place Playa de Sal
+@terrain costa
+@end win
+Despiertas y no puedes mover la cabeza. Tampoco los brazos. Cientos de hilos de telaraña, trenzados de tres en tres, te cruzan el pecho, las muñecas, los dedos de uno en uno, y cada hilo acaba en una estaquilla de espino clavada en la arena. Algo te camina por la pierna. Bajas los ojos todo lo que puedes: sobre tu rodilla hay una mujer del tamaño de tu pulgar, con alas de libélula plegadas a la espalda, una coraza hecha de élitros de escarabajo y una lanza que es un aguijón. No sonríe. Detrás de ella, un enjambre de luces pequeñas rodea tu linterna y la mide con hebras de seda. Hadas. De niñ{o|a} te contaron que concedían deseos. Nadie te contó que iban armadas. {si:r_brasa_libre|Dentro de la linterna, la brasa se ha encogido hasta parecer apagada. Ember finge. Lo hace bien.} {si:fin_81|A tu lado, cosido a la arena igual que tú, el marinero ronca. A él le han atado hasta la barba.} La de la rodilla dice algo que suena a grillo, y otra más vieja, posada en tu esternón, lo repite en tu lengua con mucho cuidado: «¿De quién es ese fuego?»
+
+§ 215
+@mood calma
+@place Mar en Calma
+@terrain mar
+@item food Pescado fresco
+@hp +2
+El tirón casi te arranca la caña. Lo que sube no es plateado: es un pez negro, ciego, con una lucecita propia colgándole de la frente, que se apaga al tocar el aire. Te lo comes crudo, a mordiscos, y guardas el otro que picó detrás. Sabe a hierro y a mar hondo. El temblor de las manos se va.
+Rema hacia donde la bruma clarea, ve al 212.

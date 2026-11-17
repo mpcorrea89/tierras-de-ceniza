@@ -19,8 +19,13 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 PATCH = r"""()=>{
   const st=window.setTimeout;window.setTimeout=(f,ms,...a)=>st(f,0,...a);
   window.showDice=async()=>{};
+  if(typeof d20Spin==='function')window.d20Spin=async()=>{};   // v5.5 (12-11): d20 en 3D, animación de ~1 s
   window.ask=async(t,opts)=>{const ok=opts.filter(o=>!o.off);const pref=['p','c','x','a'];for(const p of pref){const o=ok.find(o=>o.id===p);if(o)return o.id;}return ok.length?ok[0].id:null;};
-  window.dial=async(zs)=>{let ok=0;for(const z of zs){if(Math.random()<Math.min(.95,z/360*4))ok++;else break;}return ok;};
+  // jugador medio: error de toque gaussiano de ~60 ms. v5.5: una pasada con zonas concéntricas (DZ y centro ≤ 60 %).
+  const gauss=()=>{let u=0,v=0;while(!u)u=Math.random();while(!v)v=Math.random();return Math.sqrt(-2*Math.log(u))*Math.cos(2*Math.PI*v);};
+  window.dial=async(zs,per)=>{per=per||1250;if(typeof DZ==='function'){zs=zs.map(z=>Math.max(8,Math.round(z*DZ())));for(let i=1;i<zs.length;i++)zs[i]=Math.min(zs[i],Math.round(zs[i-1]*.6));}
+    const err=Math.abs(gauss()*60/per*360);let ok=0;for(const z of zs){if(err<=z/2)ok++;else if(typeof DZ!=='function')break;}return ok;};
+  window.fishGame=async()=>({ok:Math.random()<.7,perfect:Math.random()<.2,why:'bot'});
   window.alert=m=>{window.__alerts=(window.__alerts||[]).concat(m)};
 }"""
 
@@ -86,12 +91,14 @@ def main():
         endings = pg.evaluate("Object.values(book.nodes).filter(n=>n.end).map(n=>[n.id,n.end])")
         win_ends = [e for e, k in endings if k == "win"]
         lens = pg.evaluate("book.nodes[35]?book.nodes[35].choices.map(c=>c.to):[]")
+        extra = [x for x in lens if x not in (36, 37, 38, 39)]          # quinta salida de la lente (barcaza), sea cual sea su número
+        has_lib = pg.evaluate("!!book.nodes[320]")
         for mode in a.modos.split(","):
             for k in range(a.n):
                 cfg = {"mode": mode, "ending": lens[k % len(lens)] if lens else None, "explore": 120}
-                if k % 7 == 5:   # ruta a la barcaza (5.º final) y, a veces, por la biblioteca
-                    cfg.update(route=[50, 70, 72], ending=330, prefer={330: 331})
-                if k % 7 == 6:
+                if k % 7 == 5 and extra:   # ruta a la barcaza: rumor (§50), brea (§70), calafatear (§72) y quinta salida
+                    cfg.update(route=[50, 70, 72], ending=extra[0])
+                if k % 7 == 6 and has_lib:  # v5.6: biblioteca bajo la isla
                     cfg.update(route=[22, 51, 50, 70, 72, 324, 322, 326], prefer={34: 320, 320: 321, 326: 327, 327: 330, 330: 331}, ending=330)
                 if "prefer" in cfg:
                     cfg["prefer"] = {str(k2): v for k2, v in cfg["prefer"].items()}

@@ -33,7 +33,7 @@ def shape(b):
             "ch": [(c["to"], c["pay"], [(r["item"], r["not"], bool(r.get("clue")), bool(r.get("spell"))) for r in c["req"]]) for c in n["choices"]],
             "cb": None if not n["combat"] else {k2: n["combat"].get(k2) for k2 in ("name", "skill", "hp", "dmg", "win", "lose", "flee")},
             "ts": None if not n["test"] else {k2: n["test"].get(k2) for k2 in ("stat", "target", "win", "lose")},
-            "end": n["end"],
+            "end": n["end"], "mood": n.get("mood"), "adv": (n["combat"] or {}).get("adv"),
             "fx": sorted(e["type"] for e in n["effects"]),
         }
     return json.loads(json.dumps(out))
@@ -43,7 +43,7 @@ JS_SHAPE = """b=>{const o={};for(const k in b.nodes){const n=b.nodes[k];o[k]={
  ch:n.choices.map(c=>[c.to,c.pay,c.req.map(r=>[r.item,r.not,!!r.clue,!!r.spell])]),
  cb:n.combat?{name:n.combat.name,skill:n.combat.skill,hp:n.combat.hp,dmg:n.combat.dmg,win:n.combat.win??null,lose:n.combat.lose??null,flee:n.combat.flee??null}:null,
  ts:n.test?{stat:n.test.stat,target:n.test.target,win:n.test.win??null,lose:n.test.lose??null}:null,
- end:n.end||null,fx:n.effects.map(e=>e.type).sort()};}return o;}"""
+ end:n.end||null,mood:n.mood||null,adv:(n.combat&&n.combat.adv)||null,fx:n.effects.map(e=>e.type).sort()};}return o;}"""
 
 
 def main():
