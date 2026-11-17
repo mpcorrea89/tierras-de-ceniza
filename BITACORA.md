@@ -99,3 +99,6 @@ Formato: fecha · quién · qué se hizo · archivos · pendiente.
   - Revisar la muerte en §42 justo después de ganar al Carroñero (vista 2 veces con el bot).
   - Arreglar los vecinos del mapa de hexágonos (17 pares, ver diseño de niveles §7).
   - Mapa ilustrado (pausado).
+
+## 2026-11-17 · Pendiente pedido por el autor
+- **Cambio futuro (no aplicado):** en las fichas de armas (pantalla de creación, `wpnCard` en template.html), la palabra «Parada» debe decir **«Parry»**. Ojo: «Parada» también aparece en los textos del combate (dial «🛡 Parada», «¡Parada perfecta!», «Parada enemiga», ayuda de la intro). Confirmar con el autor si el cambio es solo en las fichas de armas o en todo el juego antes de aplicarlo.
