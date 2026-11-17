@@ -1,0 +1,430 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Arena de batallas · Tierras de Ceniza</title>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;700&family=IM+Fell+English:ital@0;1&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#17110c;--ink:#2a1d10;--par:#e9dab6;--par2:#d8c395;--red:#8e2b1c;--gold:#c8a24a;--line:#8b6b3d;--card:#221910;--mut:#a89874}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--par);font-family:'IM Fell English',Georgia,serif;font-size:16px;-webkit-text-size-adjust:100%}
+body{padding:10px 10px 40px;max-width:640px;margin:0 auto;touch-action:manipulation}
+h1{font-family:Cinzel,serif;color:var(--gold);font-size:21px;margin:6px 0 2px;text-align:center}
+.sub{text-align:center;color:var(--mut);font-size:13px;margin-bottom:10px}
+h2{font-family:Cinzel,serif;color:var(--gold);font-size:15px;margin:16px 0 6px;letter-spacing:.04em}
+.card{background:var(--card);border:1px solid #4a3922;border-radius:10px;padding:10px;margin-bottom:8px}
+.seg{display:flex;gap:4px;flex-wrap:wrap}
+.seg button,.wbtn,.act,.big,.mini,select{font-family:Cinzel,serif;color:var(--par);background:#3a2a1a;border:1px solid var(--line);border-radius:8px;min-height:44px;font-size:14px;padding:6px 10px}
+.seg button{flex:1}
+.seg button.on,.wbtn.on{background:linear-gradient(#a8341c,#7a2412);border-color:#d6a548}
+select{width:100%;font-size:15px}
+.wgrid{display:grid;grid-template-columns:repeat(4,1fr);gap:5px}
+.wbtn{min-height:58px;padding:4px 2px;font-size:12px;line-height:1.15}
+.wbtn b{display:block;font-size:20px}
+.row{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:6px 0;border-bottom:1px solid #3a2c1a}
+.row:last-child{border-bottom:0}
+.row small{display:block;color:var(--mut);font-size:12px}
+.step{display:flex;align-items:center;gap:6px}
+.step b{min-width:22px;text-align:center;font-size:18px;color:var(--gold)}
+.mini{min-height:38px;min-width:38px;padding:2px 8px;font-size:16px}
+.mini:disabled,.act:disabled,.wbtn:disabled,.seg button:disabled{opacity:.35}
+.chk{display:flex;align-items:center;gap:8px;min-height:40px}
+.chk input{width:22px;height:22px;accent-color:#a8341c}
+.big{width:100%;min-height:58px;font-size:19px;background:linear-gradient(#a8341c,#7a2412);border-color:#d6a548;margin-top:6px}
+.big.alt{background:#3a2a1a;border-color:var(--line);font-size:16px;min-height:50px}
+.tags{display:flex;flex-wrap:wrap;gap:4px;margin-top:6px}
+.tag{font-size:12px;border:1px solid #5a4528;border-radius:12px;padding:2px 8px;color:#d8c395;background:#2b2015}
+.tag.w{border-color:#b0563f;color:#ffb4a0}
+.tag.g{border-color:#5f9a4e;color:#bfe3a8}
+.note{font-size:13px;color:var(--mut);line-height:1.35}
+.prop{color:#e0a53a;font-size:11px;font-family:Cinzel,serif;letter-spacing:.05em}
+/* combate */
+#fight{display:none}
+.fc{background:var(--card);border:1px solid #4a3922;border-radius:10px;padding:10px;margin-bottom:8px;position:relative}
+.fc .nm{font-family:Cinzel,serif;color:var(--gold);font-size:17px}
+.fc .meta{font-size:12px;color:var(--mut)}
+.bar{height:14px;background:#120c08;border:1px solid #5a4528;border-radius:7px;overflow:hidden;margin:6px 0 2px}
+.bar i{display:block;height:100%;background:linear-gradient(#c0452a,#7a2412);transition:width .35s}
+.bar.p i{background:linear-gradient(#6aa04f,#3d6a2c)}
+.hpn{font-size:13px;color:#e8d9b0}
+.acts{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:8px 0}
+.act{min-height:60px;font-size:15px;line-height:1.15}
+.act small{display:block;font-family:'IM Fell English',serif;font-size:12px;color:#c9b07a;margin-top:2px}
+.act.atk{background:linear-gradient(#a8341c,#7a2412);border-color:#d6a548}
+.log{background:#120c08;border:1px solid #3a2c1a;border-radius:8px;padding:8px;max-height:260px;overflow:auto;font-size:14px;line-height:1.35}
+.log div{padding:3px 0;border-bottom:1px dotted #3a2c1a}
+.log div:first-child{color:#fff0c8}
+.res{font-family:Cinzel,serif;text-align:center;font-size:22px;padding:10px;color:var(--gold)}
+.res.lose{color:#ff9b85}
+.shake{animation:shk .3s}
+@keyframes shk{0%,100%{transform:translate(0)}25%{transform:translate(-5px,2px)}75%{transform:translate(5px,-2px)}}
+table.sim{width:100%;border-collapse:collapse;font-size:13px}
+table.sim th,table.sim td{border-bottom:1px solid #3a2c1a;padding:5px 3px;text-align:right}
+table.sim th:first-child,table.sim td:first-child{text-align:left}
+table.sim th{font-family:Cinzel,serif;color:var(--gold);font-weight:500;font-size:12px}
+.pc{display:inline-block;min-width:44px;border-radius:5px;padding:1px 4px;text-align:center}
+.lo{background:#4a1d14}.mid{background:#4a3a14}.hi{background:#24401c}.vh{background:#3a2a50}
+/* motor v5.5 (copiado) */
+/*__CSS__*/
+#ov .oc{font-family:Cinzel,serif}
+</style>
+</head>
+<body>
+<h1>⚔ Arena de batallas</h1>
+<div class="sub">Tierras de Ceniza · banco de pruebas de armas, escudo y estados · no afecta al juego</div>
+
+<div id="setup">
+  <h2>Modo y terreno</h2>
+  <div class="card">
+    <div class="seg" id="sMode"></div>
+    <div class="seg" id="sDiff" style="margin-top:6px"></div>
+    <div class="seg" id="sTerr" style="margin-top:6px"></div>
+    <div class="note" id="terrNote" style="margin-top:6px"></div>
+  </div>
+
+  <h2>Enemigo</h2>
+  <div class="card">
+    <select id="sEnemy"></select>
+    <div id="eInfo" style="margin-top:8px"></div>
+  </div>
+
+  <h2>Arma y escudo</h2>
+  <div class="card">
+    <div class="wgrid" id="sWeap"></div>
+    <div class="chk" style="margin-top:8px"><input type="checkbox" id="cShield"><label for="cShield">🛡 Escudo <small class="note" id="shNote"></small></label></div>
+    <div id="wInfo"></div>
+  </div>
+
+  <h2>Personaje</h2>
+  <div class="card" id="sChar"></div>
+
+  <h2>Objetos y estados iniciales</h2>
+  <div class="card" id="sItems"></div>
+
+  <button class="big" id="bFight">⚔ Combatir</button>
+
+  <h2>Simulación rápida</h2>
+  <div class="card">
+    <div class="note">Simula combates automáticos con las reglas de esta arena. En Pulso, el dial se resuelve con un error de toque gaussiano (como el bot del juego). Política: parar si puede; si no, esquivar; tisana si hay veneno; recoger el hacha enseguida.</div>
+    <div class="row"><span>Precisión del jugador<small>error medio del toque en el dial</small></span><select id="sSig" style="width:auto"><option value="40">Buena (40 ms)</option><option value="60" selected>Media (60 ms)</option><option value="90">Torpe (90 ms)</option></select></div>
+    <div class="row"><span>Combates por prueba</span><select id="sN" style="width:auto"><option>200</option><option selected>400</option><option>1000</option></select></div>
+    <button class="big alt" id="bSim1">▶ Simular este combate</button>
+    <button class="big alt" id="bSimAll">▶ Comparar todas las armas contra este enemigo</button>
+    <div id="simOut" style="margin-top:8px"></div>
+  </div>
+  <div class="note" style="margin-top:14px">Valores tomados del cuadro comparativo del 17-11. Lo marcado como <span class="prop">PROPUESTA</span> son ideas aún sin aprobar (estados que causa cada enemigo, enemigos de prueba, dificultad del escudo en Táctico).</div>
+</div>
+
+<div id="fight">
+  <div class="fc" id="fE"></div>
+  <div class="fc" id="fP"></div>
+  <div id="fRes"></div>
+  <div class="acts" id="fActs"></div>
+  <div class="log" id="fLog"></div>
+  <button class="big alt" id="bBack" style="margin-top:8px">↩ Volver a preparar</button>
+</div>
+
+<script>
+/* ======== utilidades del motor v5.5 ======== */
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const d_=n=>1+Math.floor(Math.random()*n);
+const zz=ms=>new Promise(r=>setTimeout(r,ms));
+const DIFS={'Fácil':{sk:-1,hp:.85,al:1,p:1.4,l:4,z:56,dz:.9},'Normal':{sk:0,hp:1,al:0,p:1.25,l:3,z:44,dz:.7},'Difícil':{sk:1,hp:1.15,al:0,p:1.1,l:3,z:34,dz:.7,jit:.18,ep:.06}};
+let G={diff:'Normal'};
+const diffOf=()=>DIFS[G.diff]||DIFS.Normal;
+const fastMo=()=>!!(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches);
+const PIPS={1:[5],2:[1,9],3:[1,5,9],4:[1,3,7,9],5:[1,3,5,7,9],6:[1,3,4,6,7,9]};
+/*__ENGINE__*/
+
+/* ======== datos de diseño (cuadro comparativo 17-11) ======== */
+const ARMAS={
+ espada_corta:{n:'Espada corta',ic:'🗡️',af:'espada',dmg:3,pm:.85,wt:1,al:1,manos:1,par:'Buena',rasgo:'Rápida en espacios cerrados (+2 a acertar en terreno cerrado)'},
+ espada_larga:{n:'Espada larga',ic:'⚔️',af:'espada',dmg:4,pm:.95,wt:2,al:3,manos:2,par:'La mejor sin escudo',rasgo:'La mejor parada sin escudo'},
+ hacha:{n:'Hacha',ic:'🪓',af:'hacha',dmg:4,pm:.5,wt:3,al:2,manos:1,ign:1,throw:true,par:'Difícil ×0,5',rasgo:'Ignora 1 de armadura · arrojadiza (recogerla cuesta 1 turno)'},
+ maza:{n:'Maza',ic:'🔨',af:'maza',dmg:4,pm:.5,wt:3,al:2,manos:1,stun:true,par:'Difícil ×0,5',rasgo:'Su crítico aturde: el enemigo pierde su ataque'},
+ lanza:{n:'Lanza',ic:'🔱',af:'lanza',dmg:3,pm:.7,wt:2,al:4,manos:2,open:1,par:'Media ×0,7',rasgo:'Golpea primero: 1 golpe gratis mientras el enemigo se acerca'},
+ daga:{n:'Daga',ic:'🔪',af:'daga',dmg:2,pm:.55,wt:1,al:1,manos:1,hit:2,critE:true,par:'Muy difícil ×0,55',rasgo:'+2 a acertar, crítico más fácil (19–20 / zona mayor)'},
+ arco:{n:'Arco',ic:'🏹',af:'arco',dmg:3,pm:0,wt:1,al:5,manos:2,ranged:true,open:2,critX:2,dodge:1,par:'No para',rasgo:'Dispara antes de que lleguen: 2 tiros gratis · crítico ×2 en Pulso, 19–20 en Táctico · esquiva +1'}
+};
+const PUNOS={n:'Puños',ic:'✊',af:'',dmg:1,pm:.4,wt:0,al:0,manos:0,par:'Mala ×0,4'};
+const ESCUDO={wt:5,pz:1.8,tdef:2};
+const AFS=[['espada','Espada'],['hacha','Hacha'],['lanza','Lanza'],['arco','Arco'],['maza','Maza'],['daga','Daga']];
+const ST={veneno:{ic:'☠️',n:'Veneno',t:3,dot:1,d:'−1 de vida por ronda, 3 rondas. La tisana lo cura.'},
+ sangrado:{ic:'🩸',n:'Sangrado',t:3,dot:1,d:'−1 de vida por ronda, 3 rondas. Vendarse lo detiene.'},
+ cegado:{ic:'🌫️',n:'Cegado',t:2,d:'2 rondas: zona de ataque ×0,7 en Pulso, −3 a acertar en Táctico.'},
+ aturdido:{ic:'💫',n:'Aturdido',t:1,d:'Pierde su próxima acción.'}};
+const ENEM=[
+ {g:'El último faro',n:'Espantajo de turba',sk:3,hp:6,dmg:1,st:'cegado',src:'§ cenizas'},
+ {n:'Sombra de Ceniza',sk:5,hp:9,dmg:4,st:'cegado'},
+ {n:'Carroñero de casco',sk:5,hp:10,dmg:4,st:'sangrado'},
+ {n:'Mastín de ceniza',sk:6,hp:14,dmg:5,hv:4,st:'sangrado'},
+ {n:'Hollin',sk:7,hp:15,dmg:6,arm:1,hv:3,st:'aturdido',stHv:true},
+ {n:'Hollin (herido, §396)',sk:6,hp:14,dmg:6,arm:1,hv:3,st:'aturdido',stHv:true},
+ {n:'Ahogado de la cala',sk:6,hp:12,dmg:5,st:'veneno'},
+ {g:'La bruma (secuela)',n:'Remero del barco de luces',sk:5,hp:9,dmg:3,st:'aturdido'},
+ {g:'Otros libros',n:'Espectro del pozo (Alvareth)',sk:5,hp:10,dmg:3,st:'cegado'},
+ {n:'Alquimista corrupto (Alvareth)',sk:7,hp:14,dmg:4,st:'veneno'},
+ {n:'Rata gigante (Castelmar)',sk:3,hp:6,dmg:2,st:'veneno'},
+ {n:'Caballero Gris (Castelmar)',sk:6,hp:16,dmg:4,shield:true,st:'aturdido',stHv:true},
+ {n:'Centinelas (Castelmar)',sk:5,hp:12,dmg:3,shield:true},
+ {n:'Muñeco de paja (Laboratorio)',sk:4,hp:8,dmg:2},
+ {n:'Guardián de piedra (Laboratorio)',sk:5,hp:12,dmg:3,st:'aturdido'},
+ {g:'Pruebas de la arena',n:'Arquero de la guarnición',sk:5,hp:9,dmg:3,ranged:'flecha',st:'sangrado',test:true},
+ {n:'Lanzador de hachas',sk:5,hp:10,dmg:4,ranged:'hacha',test:true},
+ {n:'Guardia con escudo',sk:5,hp:11,dmg:3,shield:true,test:true}
+];
+(()=>{let g='';ENEM.forEach(e=>{if(e.g)g=e.g;else e.g=g;});})();
+const ST_P=.35;
+
+/* ======== estado ======== */
+const CFG={mode:'pulso',diff:'Normal',terr:'abierto',enemy:4,w:'espada_corta',shield:false,arm:1,aff:'espada',
+  stats:{fuerza:4,destreza:5,aguante:5,suerte:4},tis:1,band:true,hoja:0,startSt:{veneno:false,sangrado:false,cegado:false}};
+let P=null,C=null,busy=false;
+const U={auto:false,sig:60};
+const S=k=>P.stats[k];
+const W=()=>P.axeOut?PUNOS:ARMAS[P.w];
+const aff=w=>!w.af?-2:(w.af===P.aff?2:-2);
+const armorDef=()=>P.arm;
+const wBase=w=>Math.max(0,(w.dmg||1)-1)+(w===ARMAS.daga?Math.min(2,Math.floor(S('destreza')/3)):0);
+const loadOf=p=>Math.max(0,p.arm*2+(p.axeOut?0:ARMAS[p.w].wt)+(p.shield?ESCUDO.wt:0)-p.stats.fuerza);
+const loadX=()=>loadOf(P);
+const alMax=()=>3+Math.floor(S('aguante')/3)+diffOf().al;
+const terrB=w=>P.terr!=='cerrado'?0:(w.al===1?2:w.al>=3?-2:0);
+function zA(c,ph,w){let z=Math.max(14,diffOf().z+3*(S('destreza')-6)-3*(c.skill-5)+3*aff(w)+3*((w.hit||0)+terrB(w)));if(P.st.cegado)z=Math.round(z*.7);
+  return ph===1?z:Math.max(6,Math.round((z*.55+1.5*(S('suerte')-5))*(w.critE?1.4:1)));}
+const parMult=()=>P.shield?ESCUDO.pz:W().pm;
+function zP(c,ph,tired){let z=Math.max(14,diffOf().z+10+2*(S('fuerza')-6)-3*(c.skill-5));z=Math.min(200,Math.max(8,Math.round(z*parMult()*(tired?.7:1))));return ph===1?z:Math.max(6,Math.round(z*.55));}
+const perOf=c=>diffOf().p*1000/(c.skill<=5?.92:c.skill>=7?1.08:1)*(fastMo()?1.4:1);
+const dodgeBonus=()=>Math.floor((S('destreza')-5)/2)-armorDef()-Math.floor(loadX()/2)+(W().dodge||0);
+const dodgeT=c=>8+(c.skill-5);
+const dodgeOk=(c,a,b)=>a+b>=5&&a+b+dodgeBonus()>=dodgeT(c);
+function dodgePct(c){let n=0;for(let a=1;a<=6;a++)for(let b=1;b<=6;b++)if(dodgeOk(c,a,b))n++;return Math.round(n/.36);}
+const tB=w=>Math.ceil(S('destreza')/2)+aff(w)+(w.hit||0)+terrB(w)-(P.st.cegado?3:0);
+const tDef=c=>2*c.skill-1+(c.shield?2:0);
+const tPDef=()=>10+Math.floor((S('destreza')-5)/2)+armorDef()+(P.shield?ESCUDO.tdef:0);
+const critMin=w=>(w.critE||w.ranged)?19:20;
+function tChance(c,adv,w){w=w||W();const need=tDef(c)-tB(w),pc=Math.min(20-critMin(w)+1,20);let p=Math.min(.95,Math.max(pc/20,(21-need)/20));return adv?1-(1-p)*(1-p):p;}
+const ePar=c=>Math.min(c.shield?.8:.6,.2+.08*(c.skill-4)+(diffOf().ep||0)+(c.shield?.2:0));
+
+/* ======== capa de interfaz: real o automática ======== */
+const gauss=()=>{let u=0,v=0;while(!u)u=Math.random();while(!v)v=Math.random();return Math.sqrt(-2*Math.log(u))*Math.cos(2*Math.PI*v);};
+async function DIAL(zs,per,title,labs){if(!U.auto)return dial(zs,per,title,labs);
+  zs=zs.map(z=>Math.max(8,Math.round(z*DZ())));for(let i=1;i<zs.length;i++)zs[i]=Math.min(zs[i],Math.round(zs[i-1]*.6));
+  const err=Math.abs(gauss()*U.sig/per*360);let ok=0;for(const z of zs)if(err<=z/2)ok++;return ok;}
+async function R(label,faces){if(U.auto)return faces.map(f=>d_(f));return rollOv(label,faces);}
+async function ASK(title,opts,tmo,autoId){if(U.auto)return autoId;return ask(title,opts,tmo);}
+async function EDIAL(c,p){if(U.auto)return Math.random()<p;c._pp=p;return eDialP(c);}
+function OV(h){if(!U.auto)ov(h);}
+function OVC(){if(!U.auto)ovClose();}
+function L(c,m){if(!U.auto)c.log.unshift(m);}
+function hit(){if(U.auto)return;const e=document.getElementById('fP');if(e){e.classList.remove('shake');void e.offsetWidth;e.classList.add('shake');}}
+
+/* ======== estados ======== */
+function addSt(who,k,c,isP){if(!ST[k])return;who.st[k]=ST[k].t;L(c,ST[k].ic+' '+(isP?'Quedas':c.name+' queda')+' '+ST[k].n.toLowerCase()+(k==='aturdido'?'':' ('+ST[k].t+' rondas)')+'.');}
+function maybeSt(c,heavy){const e=c.e;if(!e.st)return;if(e.stHv?heavy:(heavy||Math.random()<ST_P))addSt(P,e.st,c,true);}
+function tick(who,c,isP){['veneno','sangrado'].forEach(k=>{if(who.st[k]>0){who.hp=Math.max(0,who.hp-ST[k].dot);who.st[k]--;L(c,ST[k].ic+' '+(isP?'El '+ST[k].n.toLowerCase()+' te quita':ST[k].n+': '+c.name+' pierde')+' 1 de vida.');if(!who.st[k])delete who.st[k];}});
+  if(who.st.cegado>0){who.st.cegado--;if(!who.st.cegado){delete who.st.cegado;L(c,'🌫️ '+(isP?'Recuperas la vista.':c.name+' recupera la vista.'));}}}
+
+/* ======== montar combate ======== */
+function mkPlayer(){const p={stats:Object.assign({},CFG.stats),w:CFG.w,shield:CFG.shield&&ARMAS[CFG.w].manos===1,arm:CFG.arm,aff:CFG.aff,terr:CFG.terr,st:{},tis:CFG.tis,band:CFG.band,hoja:CFG.hoja,axeOut:false,picking:false};
+  p.max=10+2*p.stats.aguante;p.hp=p.max;Object.keys(CFG.startSt).forEach(k=>{if(CFG.startSt[k])p.st[k]=ST[k].t;});return p;}
+function mkEnemy(e){const D=diffOf();const sk=e.sk+D.sk,hp=Math.max(1,Math.round(e.hp*D.hp));
+  const w=ARMAS[P.w],open=P.terr==='abierto'?(w.open||(w.throw?1:0)):0;
+  return {e,name:e.n,skill:sk,hp,maxHp:hp,dmg:Math.max(1,e.dmg),arm:e.arm||0,hv:e.hv||0,shield:!!e.shield,ranged:e.ranged||null,par:Math.max(1,sk-4)+(e.shield?2:0),
+    log:[],done:null,r:1,al:alMax(),adv:false,dying:false,st:{},open};}
+
+/* ======== PULSO ======== */
+async function atkPulso(c,o){const w=o.throw?ARMAS.hacha:W(),proj=!!(o.throw||w.ranged);
+  OV('<div class="ot">'+(o.throw?'🪓 Lanzas el hacha':'⚔ '+esc(w.n))+'</div><div class="od"></div>');
+  const [die]=await R('Fuerza',[3]);const b=wBase(w)+die+Math.floor(S('fuerza')/3),cx=w.critX||1.5;
+  let ok=await DIAL([zA(c,1,w),zA(c,2,w)],perOf(c),(o.throw?'🪓 Lanzamiento':'Precisión')+' · fuerza base '+b,['Flojo ×0,75','Certero','¡Crítico ×'+String(cx).replace('.',',')+'!']);
+  if(o.throw)P.axeOut=true;
+  if(ok===2&&proj&&c.shield){ok=1;L(c,'🛡 El escudo de '+c.name+' anula tu crítico.');}
+  const q=['Flojo','Certero','Crítico'][ok],m=[.75,1,cx][ok],arm=Math.max(0,c.arm-(w.ign||0));
+  if(ok<2&&c.par>0&&(!proj||c.shield)&&await EDIAL(c,ePar(c))){c.par--;const d2=ok===1?Math.max(1,Math.round(b*.5)-arm):0;c.hp=Math.max(0,c.hp-d2);
+    L(c,'R'+c.r+' · '+c.name+' hace parry'+(c.shield?' con el escudo':'')+' ('+q+'): '+(d2?'solo pasan '+d2+' de daño.':'no le haces nada.'));OVC();return;}
+  const dmg=Math.max(1,Math.round(b*m)-(ok===2?0:arm));c.hp=Math.max(0,c.hp-dmg);
+  L(c,'R'+c.r+' · '+(o.throw?'El hacha lanzada':(w.ranged?'Disparas':'Golpeas con '+w.n))+': '+q+' ('+b+' ×'+String(m).replace('.',',')+(ok===2?', ignora armadura':arm?' − arm. '+arm:'')+') = '+dmg+' de daño.');
+  if(ok===2&&w.stun)addSt(c.st?c:c,'aturdido',c,false);
+  if(P.hoja>0&&!w.ranged&&w!==PUNOS){P.hoja--;addSt(c,'veneno',c,false);}
+  OVC();}
+async function enePulso(c){const heavy=c.hv&&c.r%c.hv===0,w=W(),proj=!!c.ranged;
+  OV('<div class="ot">'+esc(c.name)+(proj?(c.ranged==='flecha'?' dispara':' lanza un hacha'):' ataca')+'</div><div class="od"></div>');
+  const [die]=await R(esc(c.name)+(proj?' dispara':' golpea'),[3]);let raw=Math.max(1,c.dmg+die-2+(heavy?2:0)),m=1,tag='';
+  let crit=c.ranged==='flecha'&&Math.random()<1/6;
+  if(crit&&P.shield){crit=false;L(c,'🛡 Tu escudo anula el crítico de la flecha.');}
+  if(crit){raw*=2;tag='crítico de flecha';}
+  if(heavy){tag='ineludible';if(P.shield){raw=Math.ceil(raw/2);tag+=', el escudo absorbe la mitad';}
+    await ASK('⚠ ¡Golpe ineludible! ('+raw+')',[{id:'x',t:'Aguantar',s:P.shield?'el escudo absorbe la mitad':'no se puede parar ni esquivar'}],1400,'x');}
+  else{const canP=P.shield||(w.pm>0&&!proj&&!P.picking),canD=!P.shield,t0=c.al<=0;
+    const why=!canP?(proj?'contra proyectiles solo para el escudo':P.picking?'vas a por el hacha':'no con esta arma'):((P.shield?'escudo ×1,8':esc(w.n)+' ×'+String(w.pm).replace('.',','))+' · Aliento '+c.al+(t0?' · sin aliento: zona −30%':''));
+    const auto=canP?'p':(canD&&dodgePct(c)>=30?'d':'r');
+    const ch=await ASK(esc(c.name)+(proj?' te lanza':' ataca')+' ('+raw+(crit?', crítico':'')+')',[{id:'p',t:'🛡 Parry',s:why,off:!canP},{id:'d',t:'💨 Esquivar',s:canD?dodgePct(c)+'% · dados':'imposible con escudo: te ralentiza',off:!canD},{id:'r',t:'Recibir',s:'sin defensa'}],null,auto);
+    if(ch==='p'){const tired=c.al<=0;if(!tired)c.al--;const ok=await DIAL([zP(c,1,tired),zP(c,2,tired)],perOf(c),'🛡 Parry · golpe de '+raw,['Fallas el parry','Parry: 0 de daño','¡Perfecto! Contraataque']);
+      if(ok===1){L(c,'🛡 Haces parry'+(P.shield?' con el escudo':'')+': 0 de daño.');OVC();return;}
+      if(ok===2){if(proj){L(c,'🛡 Parry perfecto: 0 de daño.');OVC();return;}
+        const go=await ASK('¡Parry perfecto!',[{id:'c',t:'⚡ Contraatacar',s:'ventana de 0,8 s'}],800,'c');let r;const ww=W();
+        if(go==='c'){const [cd]=await R('Contraataque',[3]);const h=await DIAL([Math.max(12,Math.round(zA(c,1,ww)*.8))],perOf(c),'⚡ Contraataque',['Fallas','¡Aciertas!']);
+          r=Math.max(1,Math.round((wBase(ww)+cd+Math.floor(S('fuerza')/3))*(h?1.25:.4))-c.arm);L(c,'🛡 Parry perfecto + ⚡ contraataque '+(h?'acertado':'fallado')+': '+r+' de daño.');}
+        else{const [rd]=await R('Réplica',[3]);r=Math.max(1,Math.round((wBase(ww)+rd)*.75)-c.arm);L(c,'🛡 Parry perfecto: 0 de daño y réplica de '+r+'.');}
+        c.hp=Math.max(0,c.hp-r);OVC();return;}
+      tag='parry fallido';}
+    else if(ch==='d'){const [a,b]=await R('Esquiva 2d6',[6,6]);if(dodgeOk(c,a,b)){L(c,'💨 Esquivas ('+a+'+'+b+(dodgeBonus()>=0?'+':'')+dodgeBonus()+' ≥ '+dodgeT(c)+').');OVC();return;}
+      tag='esquiva fallida';m=1.25;}
+    else tag='sin defensa';}
+  const dmg=Math.max(1,Math.round(raw*m)-armorDef());P.hp=Math.max(0,P.hp-dmg);hit();
+  L(c,'🗡 '+c.name+' te hiere ('+tag+'): '+dmg+' de daño.');maybeSt(c,heavy);OVC();}
+
+/* ======== TÁCTICO ======== */
+async function atkTac(c,o){const w=o.throw?ARMAS.hacha:W(),proj=!!(o.throw||w.ranged),adv=c.adv;c.adv=false;
+  OV('<div class="ot">'+(o.throw?'🪓 Lanzas el hacha':'⚔ '+esc(w.n))+' · '+Math.round(tChance(c,adv,w)*100)+'% de acierto'+(adv?' (ventaja)':'')+'</div><div class="od"></div>');
+  const rs=await R(adv?'2d20, te quedas el mejor':'d20',adv?[20,20]:[20]);const n=Math.max(...rs),tot=n+tB(w),fumble=n===1;let crit=n>=critMin(w);
+  if(o.throw)P.axeOut=true;
+  if(crit&&proj&&c.shield){crit=false;L(c,'🛡 El escudo de '+c.name+' anula tu crítico.');}
+  const h=crit||(!fumble&&tot>=tDef(c));
+  if(!h){L(c,'R'+c.r+' · '+(fumble?'Pifia (1)':'Fallas ('+n+' + '+tB(w)+' = '+tot+' contra Defensa '+tDef(c)+')')+'.');OVC();return;}
+  const [die]=await R('Daño 1d3',[3]);const b=wBase(w)+die+Math.floor(S('fuerza')/3),arm=Math.max(0,c.arm-(w.ign||0)),dmg=crit?Math.round(b*1.5):Math.max(1,b-arm);
+  c.hp=Math.max(0,c.hp-dmg);L(c,'R'+c.r+' · '+(crit?'¡CRÍTICO ('+n+')! ':'Aciertas ('+n+' + '+tB(w)+' = '+tot+' vs '+tDef(c)+'). ')+dmg+' de daño.');
+  if(crit&&w.stun)addSt(c,'aturdido',c,false);
+  if(P.hoja>0&&!w.ranged&&w!==PUNOS){P.hoja--;addSt(c,'veneno',c,false);}
+  OVC();}
+async function eneTac(c){const heavy=c.hv&&c.r%c.hv===0,proj=!!c.ranged,w=W();OV('<div class="ot">'+esc(c.name)+(proj?' dispara':' ataca')+'</div><div class="od"></div>');
+  const [n]=await R('d20 de '+esc(c.name),[20]);const bonus=c.skill-2,tot=n+bonus,def=tPDef(),h=heavy||n===20||(n!==1&&tot>=def);
+  if(!h){L(c,'🗡 '+c.name+' falla ('+n+' + '+bonus+' = '+tot+' contra tu Defensa '+def+').');OVC();return;}
+  const [die]=await R('Daño 1d3',[3]);let raw=Math.max(1,c.dmg+die-2+(heavy?2:0)),tag='';
+  if(c.ranged==='flecha'&&n>=19){if(P.shield)L(c,'🛡 Tu escudo anula el crítico de la flecha.');else{raw=Math.round(raw*1.5);tag='crítico de flecha';}}
+  if(heavy){tag='ineludible';if(P.shield){raw=Math.ceil(raw/2);tag+=', el escudo absorbe la mitad';}
+    await ASK('⚠ ¡Golpe ineludible! ('+raw+')',[{id:'x',t:'Aguantar',s:'sin reacción'}],1400,'x');}
+  else if(c.al>0){const canP=P.shield||(w.pm>0&&!proj&&!P.picking),canE=!P.shield,dt=10+c.skill;
+    const ch=await ASK(esc(c.name)+' te alcanza ('+n+' + '+bonus+' = '+tot+' vs '+def+') · '+raw+' de daño',[
+      {id:'p',t:'🛡 Parry',s:canP?(P.shield?'escudo: d20+2 contra '+dt+' para 0 de daño; si fallas, −2':'−2 de daño')+' · Aliento '+c.al:(proj?'solo el escudo para proyectiles':P.picking?'vas a por el hacha':'no con esta arma'),off:!canP},
+      {id:'e',t:'💨 Esquivar',s:canE?'Defensa +'+(4+(w.dodge||0))+' · Aliento '+c.al:'imposible con escudo',off:!canE},{id:'r',t:'Recibir',s:'sin reacción'}],null,canP?'p':canE?'e':'r');
+    if(ch==='p'){c.al--;if(P.shield){const [x]=await R('Escudo · d20 + 2 contra '+dt,[20]);if(x+2>=dt){L(c,'🛡 El escudo detiene el golpe ('+x+' + 2 ≥ '+dt+'): 0 de daño.');OVC();return;}raw=Math.max(1,raw-2);tag='escudo, −2';}
+      else{raw=Math.max(1,raw-2);tag='parry';}}
+    else if(ch==='e'){c.al--;const dd=def+4+(w.dodge||0);if(n!==20&&tot<dd){L(c,'💨 Esquivas: tu Defensa sube a '+dd+' y el golpe falla.');OVC();return;}tag='esquiva fallida';}}
+  const dmg=Math.max(1,raw-armorDef());P.hp=Math.max(0,P.hp-dmg);hit();L(c,'🗡 '+c.name+' te hiere'+(tag?' ('+tag+')':'')+': '+dmg+' de daño.');maybeSt(c,heavy);OVC();}
+
+async function deathSaves(){let ok=0,bad=0;OV('<div class="ot">☠ A 0 de vida: tiradas de muerte</div><div class="od"></div><div class="oi" id="ds">&nbsp;</div>');
+  while(ok<3&&bad<3){const [n]=await R('d20',[20]);if(n===20)ok=3;else if(n===1)bad+=2;else if(n>=10)ok++;else bad++;
+    if(!U.auto){const e=document.getElementById('ds');if(e)e.textContent='✔ '+'●'.repeat(Math.min(ok,3))+'○'.repeat(Math.max(0,3-ok))+'   ✖ '+'●'.repeat(Math.min(bad,3))+'○'.repeat(Math.max(0,3-bad));await zz(450);}}
+  return ok>=3;}
+async function zeroCheck(c){if(P.hp>0)return;if(CFG.mode==='tactico'&&!c.dying){c.dying=true;if(await deathSaves()){P.hp=1;L(c,'Tiradas de muerte: te estabilizas con 1 de vida.');return;}}c.done='lose';}
+
+/* ======== turno ======== */
+async function enemyTurn(c){if(c.st.aturdido){delete c.st.aturdido;L(c,'💫 '+c.name+' está aturdido y no ataca.');return;}
+  if(CFG.mode==='tactico')await eneTac(c);else await enePulso(c);}
+async function act(kind){const c=C;if(!c||c.done||busy)return;busy=true;
+  try{const opening=c.open>0;
+    if(kind==='aim'){c.al--;c.adv=true;L(c,'🎯 Apuntas: ventaja en tu próximo ataque (Aliento '+c.al+').');return;}
+    if(kind==='wait'){c.open=0;L(c,'Esperas a que '+c.name+' llegue.');return;}
+    if(kind==='stun'){delete P.st.aturdido;L(c,'💫 Sacudes la cabeza: pierdes tu turno.');}
+    else if(kind==='pick'){P.axeOut=false;P.picking=true;L(c,'🪓 Vas a por tu hacha: este turno no atacas.');}
+    else if(kind==='tis'){P.tis--;delete P.st.veneno;L(c,'🧪 Bebes la tisana: el veneno se va.');}
+    else if(kind==='band'){delete P.st.sangrado;P.band=false;L(c,'🩹 Te vendas la herida: deja de sangrar.');}
+    else{if(CFG.mode==='tactico')await atkTac(c,{throw:kind==='throw'});else await atkPulso(c,{throw:kind==='throw'});}
+    if(opening){c.open=kind==='throw'?0:c.open-1;if(c.hp<=0)c.done='win';else if(!c.open)L(c,c.name+' llega hasta ti.');return;}
+    if(c.hp<=0){c.done='win';return;}
+    await enemyTurn(c);P.picking=false;await zeroCheck(c);if(c.done)return;
+    tick(P,c,true);tick(c,c,false);await zeroCheck(c);if(c.done)return;
+    if(c.hp<=0){c.done='win';return;}
+    c.r++;
+  }finally{busy=false;OVC();if(!U.auto)renderFight();}}
+
+/* ======== política automática (simulación) ======== */
+function policy(c,throwOpen){const w=ARMAS[P.w];
+  if(c.open>0){if(w.open)return 'atk';if(w.throw&&throwOpen&&!P.axeOut)return 'throw';return 'wait';}
+  if(P.st.aturdido)return 'stun';if(P.axeOut)return 'pick';
+  if(P.st.veneno&&P.tis>0)return 'tis';if(P.st.sangrado>=2&&P.band&&P.hp<=P.max*.6)return 'band';return 'atk';}
+async function simFight(throwOpen){P=mkPlayer();C=mkEnemy(ENEM[CFG.enemy]);let g=0;while(!C.done&&g++<80)await act(policy(C,throwOpen));
+  return {win:C.done==='win',r:C.r,hp:P.hp,draw:!C.done};}
+async function simMany(n,throwOpen){U.auto=true;U.sig=+document.getElementById('sSig').value;let w=0,r=0,hp=0,dr=0;
+  try{for(let i=0;i<n;i++){const s=await simFight(throwOpen);if(s.win){w++;hp+=s.hp;}if(s.draw)dr++;r+=s.r;}}finally{U.auto=false;}
+  return {pct:w/n*100,r:r/n,hp:w?hp/w:0,dr};}
+const pcls=p=>p<45?'lo':p<60?'mid':p<=90?'hi':'vh';
+const pcell=p=>'<span class="pc '+pcls(p)+'">'+Math.round(p)+'%</span>';
+
+/* ======== interfaz de preparación ======== */
+const $=id=>document.getElementById(id);
+function segs(el,items,cur,fn){$(el).innerHTML=items.map(([v,t])=>'<button class="'+(v===cur?'on':'')+'" data-v="'+v+'">'+t+'</button>').join('');$(el).querySelectorAll('button').forEach(b=>b.onclick=()=>{fn(b.dataset.v);renderSetup();});}
+function enemyCard(){const e=ENEM[CFG.enemy],D=DIFS[CFG.diff],sk=e.sk+D.sk,hp=Math.max(1,Math.round(e.hp*D.hp));
+  const t=['Habilidad '+sk,'Vida '+hp,'Daño '+e.dmg,'Defensa Táctico '+(2*sk-1+(e.shield?2:0))];if(e.arm)t.push('Armadura '+e.arm);if(e.hv)t.push('Golpe ineludible cada '+e.hv+' rondas');
+  let h='<div class="tags">'+t.map(x=>'<span class="tag">'+x+'</span>').join('')+(e.shield?'<span class="tag g">🛡 Escudo: para proyectiles, +2 Defensa</span>':'')+(e.ranged?'<span class="tag w">'+(e.ranged==='flecha'?'🏹 Flechas (crítico ×2, 1 de cada 6)':'🪓 Hachas lanzadas')+': sin escudo solo se esquivan</span>':'')+'</div>';
+  if(e.st)h+='<div class="note" style="margin-top:6px">'+ST[e.st].ic+' Causa <b>'+ST[e.st].n.toLowerCase()+'</b> '+(e.stHv?'con su golpe ineludible':'al herirte (35%)')+' <span class="prop">PROPUESTA</span></div>';
+  if(e.test)h+='<div class="note"><span class="prop">PROPUESTA</span> Enemigo de prueba, no está en el libro.</div>';return h;}
+function weapCard(){const w=ARMAS[CFG.w],sh=CFG.shield&&w.manos===1,pp={stats:CFG.stats,arm:CFG.arm,w:CFG.w,shield:sh,axeOut:false};
+  const t=['Daño '+w.dmg,'Parry: '+(sh?'escudo ×1,8':w.par),'Peso '+w.wt+(sh?' + 5 = '+(w.wt+5):''),'Alcance '+w.al,(w.manos===2?'Dos manos':'Una mano')];
+  return '<div class="tags">'+t.map(x=>'<span class="tag">'+x+'</span>').join('')+(w.af===CFG.aff?'<span class="tag g">Afín: +2</span>':'<span class="tag w">No afín: −2</span>')+'</div><div class="note" style="margin-top:6px">'+esc(w.rasgo)+'</div>'+
+    (sh?'<div class="note" style="margin-top:4px">🛡 Con escudo: solo cuenta el parry del escudo, para flechas y hachas (y anula el crítico de flecha), +2 Defensa en Táctico, absorbe la mitad del golpe ineludible. <b>No puedes esquivar.</b></div>':'')+
+    '<div class="note" style="margin-top:4px">Carga: <b>'+loadOf(pp)+'</b> (armadura×2 + peso − Fuerza). Resta a la esquiva.</div>';}
+function stepper(label,sub,val,min,max,fn){return '<div class="row"><span>'+label+(sub?'<small>'+sub+'</small>':'')+'</span><span class="step"><button class="mini" data-f="'+fn+'" data-d="-1" '+(val<=min?'disabled':'')+'>−</button><b>'+val+'</b><button class="mini" data-f="'+fn+'" data-d="1" '+(val>=max?'disabled':'')+'>+</button></span></div>';}
+const STEP={};
+function renderSetup(){G.diff=CFG.diff;
+  segs('sMode',[['pulso','⏱ Pulso'],['tactico','🎲 Táctico']],CFG.mode,v=>CFG.mode=v);
+  segs('sDiff',[['Fácil','Fácil'],['Normal','Normal'],['Difícil','Difícil']],CFG.diff,v=>CFG.diff=v);
+  segs('sTerr',[['abierto','🌄 Abierto'],['cerrado','🏚 Cerrado']],CFG.terr,v=>CFG.terr=v);
+  $('terrNote').innerHTML=CFG.terr==='abierto'?'Hay distancia: la lanza golpea primero, el arco dispara 2 veces y el hacha se puede lanzar antes de que llegue el enemigo.':'Sin distancia: no hay ataques de apertura. Espada corta y daga +2 a acertar; armas de alcance 3 o más, −2.';
+  const e=$('sEnemy');if(!e.options.length){let h='',g='';ENEM.forEach((x,i)=>{if(x.g!==g){if(g)h+='</optgroup>';g=x.g;h+='<optgroup label="'+esc(g)+'">';}h+='<option value="'+i+'">'+esc(x.n)+'</option>';});e.innerHTML=h+'</optgroup>';e.onchange=()=>{CFG.enemy=+e.value;renderSetup();};}
+  e.value=CFG.enemy;$('eInfo').innerHTML=enemyCard();
+  $('sWeap').innerHTML=Object.keys(ARMAS).map(k=>'<button class="wbtn '+(k===CFG.w?'on':'')+'" data-k="'+k+'"><b>'+ARMAS[k].ic+'</b>'+ARMAS[k].n+'</button>').join('');
+  $('sWeap').querySelectorAll('button').forEach(b=>b.onclick=()=>{CFG.w=b.dataset.k;renderSetup();});
+  const two=ARMAS[CFG.w].manos===2;$('cShield').disabled=two;$('cShield').checked=CFG.shield&&!two;$('cShield').onchange=()=>{CFG.shield=$('cShield').checked;renderSetup();};
+  $('shNote').textContent=two?'(no con armas de dos manos)':'peso 5 · sin esquiva';$('wInfo').innerHTML=weapCard();
+  const s=CFG.stats;
+  $('sChar').innerHTML='<div class="row"><span>Afinidad<small>el arma que elegiste al crear el personaje</small></span><select id="sAff" style="width:auto">'+AFS.map(([v,t])=>'<option value="'+v+'" '+(v===CFG.aff?'selected':'')+'>'+t+'</option>').join('')+'</select></div>'+
+    stepper('Fuerza','daño y parry',s.fuerza,1,8,'fuerza')+stepper('Destreza','acierto y esquiva',s.destreza,1,8,'destreza')+stepper('Aguante','vida = 10 + 2×Aguante = '+(10+2*s.aguante),s.aguante,1,8,'aguante')+stepper('Suerte','zona de crítico',s.suerte,1,8,'suerte')+
+    stepper('Armadura','resta daño; pesa ×2',CFG.arm,0,3,'arm')+'<div class="note">Puntos: '+(s.fuerza+s.destreza+s.aguante+s.suerte)+' (en el juego: 18 al crear, máx. 8 por atributo)</div>';
+  $('sAff').onchange=()=>{CFG.aff=$('sAff').value;renderSetup();};
+  $('sItems').innerHTML=stepper('🧪 Tisanas','curan el veneno · gastan tu turno',CFG.tis,0,3,'tis')+stepper('🩸 Veneno de hoja','tu próximo golpe cuerpo a cuerpo envenena <span class="prop">PROPUESTA</span>',CFG.hoja,0,3,'hoja')+
+    '<div class="chk"><input type="checkbox" id="cBand" '+(CFG.band?'checked':'')+'><label for="cBand">🩹 Vendas (1 uso: detiene el sangrado, gasta el turno)</label></div>'+
+    '<div class="note" style="margin-top:6px">Empiezas el combate con:</div>'+['veneno','sangrado','cegado'].map(k=>'<div class="chk"><input type="checkbox" id="st_'+k+'" '+(CFG.startSt[k]?'checked':'')+'><label for="st_'+k+'">'+ST[k].ic+' '+ST[k].n+' <small class="note">'+ST[k].d+'</small></label></div>').join('');
+  $('cBand').onchange=()=>{CFG.band=$('cBand').checked;};
+  ['veneno','sangrado','cegado'].forEach(k=>$('st_'+k).onchange=()=>{CFG.startSt[k]=$('st_'+k).checked;});
+  document.querySelectorAll('#setup .mini').forEach(b=>b.onclick=()=>{const f=b.dataset.f,d=+b.dataset.d;
+    if(f in CFG.stats)CFG.stats[f]=Math.min(8,Math.max(1,CFG.stats[f]+d));else if(f==='arm')CFG.arm=Math.min(3,Math.max(0,CFG.arm+d));else CFG[f]=Math.min(3,Math.max(0,CFG[f]+d));renderSetup();});
+}
+
+/* ======== interfaz de combate ======== */
+const stTags=st=>Object.keys(st).filter(k=>st[k]>0).map(k=>'<span class="tag w" title="'+esc(ST[k].d)+'">'+ST[k].ic+' '+ST[k].n+(k==='aturdido'?'':' '+st[k])+'</span>').join('');
+function btn(id,t,s,cls,off){return '<button class="act '+(cls||'')+'" data-a="'+id+'" '+(off?'disabled':'')+'>'+t+'<small>'+s+'</small></button>';}
+function renderFight(){const c=C;if(!c)return;const tac=CFG.mode==='tactico',w=W(),aw=ARMAS[P.w];
+  $('fE').innerHTML='<div class="nm">'+esc(c.name)+(c.shield?' 🛡':'')+(c.ranged?' 🏹':'')+'</div><div class="meta">'+(tac?'Defensa '+tDef(c):'Habilidad '+c.skill)+' · Daño '+c.dmg+(c.arm?' · Armadura '+c.arm:'')+(c.hv?' · ineludible c/'+c.hv+' (próx. R'+(Math.ceil(c.r/c.hv)*c.hv)+')':'')+(!tac?' · parry '+c.par:'')+'</div>'+
+    '<div class="bar"><i style="width:'+(100*c.hp/c.maxHp)+'%"></i></div><div class="hpn">'+c.hp+' / '+c.maxHp+'</div><div class="tags">'+stTags(c.st)+'</div>';
+  $('fP').innerHTML='<div class="nm">Tú · '+w.ic+' '+esc(w.n)+(P.shield?' + 🛡':'')+(P.axeOut?' <small class="note">(el hacha está en el suelo)</small>':'')+'</div><div class="meta">'+(tac?'Defensa '+tPDef()+' · ':'')+'Aliento '+c.al+' · Carga '+loadX()+(P.shield?' · sin esquiva':' · esquiva '+dodgePct(c)+'%')+' · Ronda '+c.r+'</div>'+
+    '<div class="bar p"><i style="width:'+(100*P.hp/P.max)+'%"></i></div><div class="hpn">'+P.hp+' / '+P.max+'</div><div class="tags">'+stTags(P.st)+(P.tis?'<span class="tag">🧪 '+P.tis+'</span>':'')+(P.hoja?'<span class="tag">Veneno de hoja '+P.hoja+'</span>':'')+'</div>';
+  let a='';
+  if(c.done){$('fRes').innerHTML='<div class="res '+(c.done==='win'?'':'lose')+'">'+(c.done==='win'?'🏆 Victoria en '+c.r+' rondas':'☠ Caes ante '+esc(c.name))+'</div>';
+    a=btn('again','↻ Revancha','mismo enemigo y equipo','atk')+btn('back','↩ Cambiar','enemigo, arma o modo');}
+  else{$('fRes').innerHTML=c.open>0?'<div class="note" style="text-align:center;padding:4px">🌄 '+esc(c.name)+' aún se acerca: ataques gratis ('+c.open+')</div>':'';
+    if(c.open>0){if(aw.open)a+=btn('atk',aw.ranged?'🏹 Disparar':'🔱 Golpear primero','gratis: no responde','atk');
+      if(aw.throw&&!P.axeOut)a+=btn('throw','🪓 Lanzar hacha','gratis; luego tendrás que recogerla','atk');a+=btn('wait','✋ Esperar','que llegue');}
+    else{if(P.st.aturdido)a+=btn('stun','💫 Aturdido','pierdes este turno','atk');
+      else if(P.axeOut){a+=btn('pick','🪓 Recoger hacha','no atacas; solo esquivas'+(P.shield?' o usas el escudo':''),'atk');a+=btn('atk','✊ Puños',tac?Math.round(tChance(c,c.adv,PUNOS)*100)+'% · daño 1':'daño 1 · parry ×0,4');}
+      else{a+=btn('atk',(aw.ranged?'🏹 Disparar':'⚔ Atacar'),tac?Math.round(tChance(c,c.adv)*100)+'% de acierto'+(c.adv?' ▲':''):'dados + dial','atk');
+        if(aw.throw)a+=btn('throw','🪓 Lanzar hacha','daño 4; recogerla cuesta 1 turno');}
+      if(tac)a+=btn('aim','🎯 Apuntar','ventaja · Aliento '+c.al,'',c.adv||c.al<1||P.st.aturdido);
+      a+=btn('tis','🧪 Tisana','cura el veneno · '+P.tis+' · gasta turno','',!(P.tis>0&&P.st.veneno));
+      a+=btn('band','🩹 Vendarse','detiene el sangrado · gasta turno','',!(P.band&&P.st.sangrado));}}
+  $('fActs').innerHTML=a;$('fActs').querySelectorAll('button').forEach(b=>b.onclick=()=>{const k=b.dataset.a;if(k==='again')startFight();else if(k==='back')back();else act(k);});
+  $('fLog').innerHTML=c.log.map(x=>'<div>'+esc(x)+'</div>').join('')||'<div>'+(c.open>0?'El enemigo aparece a lo lejos.':'Empieza el combate.')+'</div>';}
+function startFight(){G.diff=CFG.diff;P=mkPlayer();C=mkEnemy(ENEM[CFG.enemy]);$('setup').style.display='none';$('fight').style.display='block';window.scrollTo(0,0);renderFight();}
+function back(){$('fight').style.display='none';$('setup').style.display='block';C=null;renderSetup();}
+
+/* ======== simulación ======== */
+async function sim1(){const n=+$('sN').value;$('simOut').innerHTML='<div class="note">Simulando…</div>';await zz(30);G.diff=CFG.diff;
+  const r=await simMany(n,true);$('simOut').innerHTML='<table class="sim"><tr><th>'+esc(ARMAS[CFG.w].n)+(CFG.shield&&ARMAS[CFG.w].manos===1?' + escudo':'')+' vs '+esc(ENEM[CFG.enemy].n)+'</th><th>Victoria</th><th>Rondas</th><th>Vida final</th></tr><tr><td>'+(CFG.mode==='tactico'?'Táctico':'Pulso')+' · '+CFG.diff+'</td><td>'+pcell(r.pct)+'</td><td>'+r.r.toFixed(1)+'</td><td>'+r.hp.toFixed(1)+'</td></tr></table>';}
+async function simAll(){const n=+$('sN').value,keep={w:CFG.w,shield:CFG.shield,mode:CFG.mode},rows=[];G.diff=CFG.diff;
+  Object.keys(ARMAS).forEach(k=>{rows.push([k,false,false]);if(ARMAS[k].throw)rows.push([k,false,true]);if(ARMAS[k].manos===1)rows.push([k,true,false]);});
+  let h='<table class="sim"><tr><th>Arma vs '+esc(ENEM[CFG.enemy].n)+'</th><th>Pulso</th><th>Táctico</th><th>Rondas P/T</th></tr>';
+  $('simOut').innerHTML='<div class="note">Simulando '+rows.length*2+' configuraciones…</div>';
+  try{for(const [k,sh,th] of rows){CFG.w=k;CFG.shield=sh;const res=[];for(const m of ['pulso','tactico']){CFG.mode=m;res.push(await simMany(n,th));await zz(0);}
+    h+='<tr><td>'+ARMAS[k].ic+' '+ARMAS[k].n+(sh?' + 🛡':'')+(ARMAS[k].throw?(th?' (la lanza al inicio)':' (sin lanzar)'):'')+'</td><td>'+pcell(res[0].pct)+'</td><td>'+pcell(res[1].pct)+'</td><td>'+res[0].r.toFixed(1)+' / '+res[1].r.toFixed(1)+'</td></tr>';
+    $('simOut').innerHTML=h+'</table><div class="note">Simulando…</div>';}}
+  finally{Object.assign(CFG,keep);}
+  $('simOut').innerHTML=h+'</table><div class="note" style="margin-top:6px">'+n+' combates por casilla · '+CFG.diff+' · terreno '+CFG.terr+' · precisión '+$('sSig').selectedOptions[0].text.toLowerCase()+'. Colores: rojo &lt;45%, ámbar 45–60%, verde 60–90% (objetivo), violeta &gt;90% (demasiado fácil).</div>';}
+$('bFight').onclick=startFight;$('bBack').onclick=back;
+$('bSim1').onclick=()=>{if(!busy)sim1();};$('bSimAll').onclick=()=>{if(!busy)simAll();};
+renderSetup();
+</script>
+</body>
+</html>
