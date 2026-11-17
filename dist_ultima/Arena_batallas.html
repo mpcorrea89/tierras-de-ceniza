@@ -165,6 +165,7 @@ table.sim th{font-family:Cinzel,serif;color:var(--gold);font-weight:500;font-siz
     <div class="row"><span>Combates por prueba</span><select id="sN" style="width:auto"><option>200</option><option selected>400</option><option>1000</option></select></div>
     <button class="big alt" id="bSim1">▶ Simular este combate</button>
     <button class="big alt" id="bSimAll">▶ Comparar todas las armas contra este enemigo</button>
+    <button class="big alt" id="bSimGrp">▶ Comparar todas las armas contra el grupo (Sombra, Carroñero, Mastín, Ahogado, Hollin)</button>
     <div id="simOut" style="margin-top:8px"></div>
   </div>
   <div class="note" style="margin-top:14px">Valores tomados del cuadro comparativo del 17-11. Lo marcado como <span class="prop">PROPUESTA</span> son ideas aún sin aprobar (estados que causa cada enemigo, Alerta y jefes, enemigos de prueba, dificultad del escudo en Táctico). Decisiones provisionales: solo el primer disparo de apertura puede ser crítico (el segundo va más rápido) y los jefes no se emboscan.</div>
@@ -280,6 +281,8 @@ let NOCRIT_SH=true;
 /* Maza: cada golpe que acierta puede aturdir (STUN_P), no depende del crítico. Los jefes quedan inmunes 2 rondas después
    y, si les toca el golpe ineludible, el aturdimiento no lo anula: se tambalean y el golpe llega con −2. */
 let STUN_P=.3;
+/* Ajustes en prueba (apagados): lanza +Defensa en Táctico, +acierto general en Táctico. */
+let VAR_LANZA_DEF=0,VAR_TAC_HIT=0;
 function stunTry(c){if(c.e.boss&&c.stunImm>0){L(c,'💫 '+c.name+' resiste el golpe de la maza.');return;}addSt(c,'aturdido',c,false);if(c.e.boss)c.stunImm=3;}
 const AFS=[['espada','Espada'],['hacha','Hacha'],['lanza','Lanza'],['arco','Arco'],['maza','Maza'],['daga','Daga']];
 const ST={veneno:{ic:'☠️',n:'Veneno',t:3,dot:1,d:'−1 de vida por ronda, 3 rondas. La tisana lo cura.'},
@@ -349,9 +352,9 @@ const dodgeBonus=()=>Math.floor((S('destreza')-5)/2)-armorDef()-Math.floor(loadX
 const dodgeT=c=>8+(c.skill-5);
 const dodgeOk=(c,a,b)=>a+b>=5&&a+b+dodgeBonus()>=dodgeT(c);
 function dodgePct(c){let n=0;for(let a=1;a<=6;a++)for(let b=1;b<=6;b++)if(dodgeOk(c,a,b))n++;return Math.round(n/.36);}
-const tB=w=>Math.ceil(S('destreza')/2)+aff(w)+(w.hit||0)+terrB(w)-(P.st.cegado?3:0);
+const tB=w=>Math.ceil(S('destreza')/2)+aff(w)+(w.hit||0)+terrB(w)-(P.st.cegado?3:0)+VAR_TAC_HIT;
 const tDef=c=>2*c.skill-1+(c.shield?2:0);
-const tPDef=()=>10+Math.floor((S('destreza')-5)/2)+armorDef()+(P.shield?ESCUDO.tdef:0);
+const tPDef=()=>10+Math.floor((S('destreza')-5)/2)+armorDef()+(P.shield?ESCUDO.tdef:0)+(W()===ARMAS.lanza?VAR_LANZA_DEF:0);
 const critMin=w=>(w.critE||w.ranged)?19:20;
 function tChance(c,adv,w){w=w||W();const need=tDef(c)-tB(w),pc=Math.min(20-critMin(w)+1,20);let p=Math.min(.95,Math.max(pc/20,(21-need)/20));return adv?1-(1-p)*(1-p):p;}
 const ePar=c=>Math.min(c.shield?.8:.6,.2+.08*(c.skill-4)+(diffOf().ep||0)+(c.shield?.2:0));
@@ -637,6 +640,20 @@ async function simAll(){const n=+$('sN').value,keep={w:CFG.w,shield:CFG.shield,m
     $('simOut').innerHTML=h+'</table><div class="note">Simulando…</div>';}}
   finally{Object.assign(CFG,keep);}
   $('simOut').innerHTML=h+'</table><div class="note" style="margin-top:6px">'+n+' combates por casilla · '+CFG.diff+' · terreno '+CFG.terr+' · precisión '+$('sSig').selectedOptions[0].text.toLowerCase()+'. Colores: rojo &lt;45%, ámbar 45–60%, verde 60–90% (objetivo), violeta &gt;90% (demasiado fácil).</div>';}
+const GRUPO=[1,2,3,6,4];
+async function simGroup(n,dn,onRow){const keep={w:CFG.w,shield:CFG.shield,mode:CFG.mode,enemy:CFG.enemy,diff:CFG.diff,aff:CFG.aff},out=[];CFG.diff=dn;G.diff=dn;
+  const rows=[];Object.keys(ARMAS).forEach(k=>{rows.push([k,false]);if(ARMAS[k].manos===1)rows.push([k,true]);});
+  try{for(const [k,sh] of rows){CFG.w=k;CFG.shield=sh;CFG.aff=ARMAS[k].af;const r={name:ARMAS[k].n+(sh?' + escudo':''),pulso:0,tactico:0,hP:0,hT:0};
+      for(const m of ['pulso','tactico']){CFG.mode=m;let t=0;for(const e of GRUPO){CFG.enemy=e;const x=await simMany(n,false);t+=x.pct;if(e===4)r[m==='pulso'?'hP':'hT']=x.pct;}r[m]=t/GRUPO.length;await zz(0);}
+      out.push(r);if(onRow)onRow(out);}}
+  finally{Object.assign(CFG,keep);G.diff=CFG.diff;}return out;}
+function grpTable(out,dn){const avg=k=>out.reduce((a,r)=>a+r[k],0)/out.length;
+  return '<table class="sim"><tr><th>'+dn+' · arma</th><th>Grupo P</th><th>Grupo T</th><th>Hollin P</th><th>Hollin T</th></tr>'+out.map(r=>'<tr><td>'+esc(r.name)+'</td><td>'+pcell(r.pulso)+'</td><td>'+pcell(r.tactico)+'</td><td>'+pcell(r.hP)+'</td><td>'+pcell(r.hT)+'</td></tr>').join('')+
+    '<tr><td><b>Promedio</b></td><td>'+pcell(avg('pulso'))+'</td><td>'+pcell(avg('tactico'))+'</td><td>'+pcell(avg('hP'))+'</td><td>'+pcell(avg('hT'))+'</td></tr></table>';}
+let simBusy=false;
+$('bSimGrp').onclick=async()=>{if(busy||simBusy)return;simBusy=true;const n=Math.max(100,Math.round(+$('sN').value/2));try{$('simOut').innerHTML='<div class="note">Simulando…</div>';
+  const o=await simGroup(n,CFG.diff,out=>{$('simOut').innerHTML=grpTable(out,CFG.diff)+'<div class="note">Simulando…</div>';});
+  $('simOut').innerHTML=grpTable(o,CFG.diff)+'<div class="note" style="margin-top:6px">'+n+' combates por enemigo · cada arma con su afinidad · terreno '+CFG.terr+'. Objetivo: Normal 65–85% en el grupo; Difícil 10–20% contra Hollin.</div>';}finally{simBusy=false;}};
 $('bFight').onclick=startFight;$('bBack').onclick=back;
 $('bSim1').onclick=()=>{if(!busy)sim1();};$('bSimAll').onclick=()=>{if(!busy)simAll();};
 renderSetup();
