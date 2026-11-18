@@ -3,14 +3,14 @@
 /* ---- campo de batalla con ilustración (interfaz-juego-movil: nada tapa a los personajes) ---- */
 .bfield.art{height:330px;background:#efe3c4 center 40%/cover}
 .bfield.art .sky,.bfield.art .plat{display:none}
-.bfield.art .infob{width:52%;padding:5px 8px;border-width:1.5px}
-.bfield.art .infob .nm{font-size:13px}.bfield.art .infob .bar{height:8px;margin:3px 0 1px}.bfield.art .infob .row2{font-size:11px}
+.bfield.art .infob{width:50%;padding:5px 8px;border-width:1.5px}
+.bfield.art .infob .nm{font-size:15px}.bfield.art .infob .nm small{font-size:13px}.bfield.art .infob .bar{height:12px;margin:4px 0 2px}.bfield.art .infob .row2{font-size:15px}.bfield.art .pips i{width:12px;height:12px}
 .bfield.art .infob.e{left:8px;top:8px}.bfield.art .infob.p{right:8px;bottom:8px}
 .bfield.art .sprite.e{right:10px;top:26px;font-size:0}
-.bfield.art .sprite.p{left:12px;bottom:14px;font-size:0}
+.bfield.art .sprite.p{left:2px;bottom:4px;font-size:0}
 .bfield.art .sprite img{display:block;filter:drop-shadow(0 6px 4px rgba(40,25,10,.35))}
-.bfield.art .sprite.e img{height:170px;max-width:190px;object-fit:contain}
-.bfield.art .sprite.p img{height:150px}
+.bfield.art .sprite.e img{height:180px;max-width:200px;object-fit:contain}
+.bfield.art .sprite.p img{height:215px;max-width:175px;object-fit:contain;object-position:bottom}
 .bfield.art .sprite.e.emoji{font-size:66px}.bfield.art .sprite.p.emoji{font-size:74px}
 .sprite.pop img,.sprite.pop{animation:pop .2s cubic-bezier(.34,1.56,.64,1)}
 @keyframes pop{0%{transform:scale(1.18,.84)}60%{transform:scale(.96,1.04)}100%{transform:scale(1)}}
@@ -52,10 +52,10 @@ const AU={ctx:null,bus:{},on:true,vm:.7,vs:.8,music:null,last:{}};
 try{const s=JSON.parse(localStorage.getItem('tdc_audio')||'{}');if(s.on===false)AU.on=false;if(s.vm!=null)AU.vm=s.vm;if(s.vs!=null)AU.vs=s.vs;}catch(e){}
 function persist(){try{localStorage.setItem('tdc_audio',JSON.stringify({on:AU.on,vm:AU.vm,vs:AU.vs}));}catch(e){}}
 function audioInit(){if(AU.ctx)return;const Cx=window.AudioContext||window.webkitAudioContext;if(!Cx)return;
-  const c=AU.ctx=new Cx(),m=c.createGain(),lim=c.createDynamicsCompressor();lim.threshold.value=-10;lim.ratio.value=8;m.connect(lim);lim.connect(c.destination);
+  const c=AU.ctx=new Cx(),m=c.createGain(),lim=c.createDynamicsCompressor();lim.threshold.value=-12;lim.knee.value=6;lim.ratio.value=6;m.connect(lim);lim.connect(c.destination);
   ['musica','musicaDuck','efectos','interfaz'].forEach(k=>AU.bus[k]=c.createGain());
   AU.bus.musica.connect(AU.bus.musicaDuck);AU.bus.musicaDuck.connect(m);AU.bus.efectos.connect(m);AU.bus.interfaz.connect(m);AU.bus.master=m;applyVol();}
-function applyVol(){if(!AU.ctx)return;const sq=v=>Math.max(0,Math.min(1,v))**2;AU.bus.master.gain.value=AU.on?0.8:0;AU.bus.musica.gain.value=sq(AU.vm)*0.55;AU.bus.efectos.gain.value=sq(AU.vs);AU.bus.interfaz.gain.value=sq(AU.vs)*0.7;}
+function applyVol(){if(!AU.ctx)return;const sq=v=>Math.max(0,Math.min(1,v))**2;AU.bus.master.gain.value=AU.on?2.0:0;AU.bus.musica.gain.value=sq(AU.vm)*0.9;AU.bus.efectos.gain.value=sq(AU.vs);AU.bus.interfaz.gain.value=sq(AU.vs)*0.7;}
 document.addEventListener('pointerdown',()=>{audioInit();if(AU.ctx&&AU.ctx.state==='suspended')AU.ctx.resume();},{capture:true});
 function duck(){if(!AU.ctx)return;const g=AU.bus.musicaDuck.gain,t=AU.ctx.currentTime;g.cancelScheduledValues(t);g.setTargetAtTime(0.28,t,0.01);g.setTargetAtTime(1,t+0.25,0.14);}
 const vary=()=>Math.pow(2,(Math.random()*2-1)/12),vgain=()=>Math.pow(10,(Math.random()*4-2)/20);

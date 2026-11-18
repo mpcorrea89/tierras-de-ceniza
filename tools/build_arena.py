@@ -17,10 +17,23 @@ js = '\n'.join([
     cut('async function rollOv(', '/* dial */'),
     cut('let dcur=null', 'const ePar='),
 ])
+def fix(s, a, b):
+    assert s.count(a) == 1, a[:60]
+    return s.replace(a, b)
+# Ritmo (experto en atención): dados más rápidos, sin compensación de latencia oculta en el dial
+js = fix(js, "dur=fastMo()?260:1000", "dur=fastMo()?260:600")
+js = fix(js, "setTimeout(res,fastMo()?120:420)", "setTimeout(res,fastMo()?120:200)")
+js = fix(js, "await zz(fastMo()?120:300);return v;}", "await zz(fastMo()?120:150);return v;}")
+js = fix(js, "const nf=fastMo()?1:7;", "const nf=fastMo()?1:4;")
+js = fix(js, "await zz(fastMo()?250:560);return v;}", "await zz(fastMo()?250:380);return v;}")
+js = fix(js, "isNaN(v)?45:v;}catch(e){return 45;}", "isNaN(v)?0:v;}catch(e){return 0;}")
+js = fix(js, "setTimeout(()=>res(n),620)", "setTimeout(()=>res(n),480)")
 edial = cut('function eDial(c)', '/* helpers de daño */')
 edial = edial.replace('function eDial(c)', 'function eDialP(c)').replace('const p=ePar(c)', 'const p=c._pp')
 edial = edial.replace('intenta parar', 'intenta hacer parry').replace('<b>Parada enemiga</b>', '<b>Parry enemigo</b>')
 edial = edial.replace("'¡La para!'", "'¡Hace parry!'")
+edial = fix(edial, 'dur=fastMo()?260:820', 'dur=fastMo()?260:520')
+edial = fix(edial, 'setTimeout(()=>res(hit),560)', 'setTimeout(()=>res(hit),360)')
 js += '\n' + edial
 
 # CSS: reglas de primer nivel del overlay, dados y dial + keyframes que usan

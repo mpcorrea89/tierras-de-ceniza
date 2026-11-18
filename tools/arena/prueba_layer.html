@@ -6,6 +6,7 @@
 .ph b{font-family:Cinzel,serif;color:var(--gold);font-size:17px}
 .ph button{font-family:inherit;font-size:12px;color:var(--par);background:#2b2015;border:1px solid #5a4528;border-radius:14px;padding:5px 10px;min-height:32px}
 .steps{display:flex;gap:4px;margin-bottom:10px}.steps i{flex:1;height:5px;border-radius:3px;background:#3a2c1a}.steps i.on{background:var(--gold)}
+#pr .scale[data-bag]{display:grid!important;grid-template-columns:repeat(4,1fr);gap:6px}#pr .scale[data-bag] button{font-size:13px;min-height:52px;padding:4px 2px;width:auto}
 .pc2{background:var(--card);border:1px solid #4a3922;border-radius:12px;padding:14px;margin-bottom:10px;line-height:1.45}
 .pc2 h2{margin:0 0 8px;font-size:19px}
 .pc2 p{margin:6px 0}
@@ -57,7 +58,8 @@ window.__tap=(ms,zs)=>{tapsFight.push(ms==null?{miss:1}:{ms:Math.round(ms),z:zs&
 /* ---------- consejos (globos de ayuda) ---------- */
 const TIPS={
  pre:['Antes de pelear','Si el enemigo no te ha visto puedes <b>🗡 emboscarlo</b> o <b>🤫 pasar de largo</b>. Abajo ves tu Sigilo contra su Alerta. Para pelear normal, toca <b>⚔ PELEAR</b>.'],
- menu:['Tu turno','Toca <b>⚔ LUCHAR</b> y luego <b>Atacar</b>. En <b>🎒 MOCHILA</b> tienes remedios; usarlos gasta tu turno.'],
+ menu:['Tu turno','Toca el botón grande <b>⚔ ATACAR</b>. Arriba: <b>✨ Magia</b>, <b>🎒 Mochila</b> (remedios), <b>🛡 Equipo</b> y <b>🏃 Huir</b>.'],
+ equip:['Tu equipo','<b>Antes de pelear</b> cambias todo gratis. <b>En combate</b> solo cambias el arma o el escudo (sacas otra arma de la mochila) y <b>gastas tu turno</b>.'],
  dialA:['El dial de ataque','La aguja gira. Toca <b>¡AHORA!</b> cuando pase por la <b>zona dorada</b>. Si cae en el <b>centro claro</b>, es un <b>crítico</b>. Fuera de la zona, el golpe sale flojo.'],
  d20:['El dado de 20','Tiras un d20 y le sumas tu bono. Si igualas o superas la <b>Defensa</b> del enemigo, aciertas. Arriba ves tu % de acierto. Un 20 es <b>crítico</b>.'],
  eneAtk:['¡Te atacan!','<b>🛡 Parry</b>: si aciertas el dial, no recibes daño (en Táctico, resta daño). <b>💨 Esquivar</b>: tiras dados; si fallas, duele más. <b>Recibir</b>: aguantas el golpe. Parry y esquiva gastan <b>Aliento</b> (los puntos dorados).'],
@@ -66,7 +68,7 @@ const TIPS={
  heavy:['Golpe ineludible','Algunos enemigos cargan un golpe que <b>no se puede parar ni esquivar</b>. Con escudo absorbes la mitad. Arriba ves cada cuántas rondas llega.'],
  abil:['Una habilidad','El enemigo usó una habilidad especial. Algunas se resisten con tu <b>Destreza</b>; los proyectiles los bloquea el <b>escudo</b>.'],
  bag:['La mochila','Usar un objeto gasta tu turno: el enemigo ataca igual. Úsalos cuando valga la pena.'],
- magic:['Magia','Lanzar un hechizo <b>no gasta tu turno</b>, pero <b>cuesta vida</b>. Brasa hace daño seguro (máximo 2 por combate); Velo de humo anula el próximo golpe; Pulso y Piel te refuerzan 3 rondas.'],
+ magic:['Magia','Lanzar un hechizo <b>no gasta tu turno</b>, pero <b>cuesta vida</b>. Toca uno para ver qué hace: algunos dañan, otros protegen o te refuerzan 3 rondas.'],
  boss:['El jefe','Hollin te estaba esperando: no se le puede emboscar ni huir de él. Usa lo que te quede en la mochila.']};
 const tipQ=[];let tipBusy=false;
 function showTip(k){if(!ST8.tips||ST8.seen[k])return Promise.resolve();ST8.seen[k]=1;
@@ -88,11 +90,16 @@ window.renderFight=function(){_render();if(!C||U.auto)return;const st=ROUTE[ST8.
   if(UIM==='magic')tipQ.push('magic');
   if(C.pre&&ST8.stage>0&&C.e.boss)tipQ.push('boss');else if(C.pre)tipQ.push('pre');else if(!C.open&&UIM==='main')tipQ.push('menu');
   if(UIM==='bag')tipQ.push('bag');
-  // en la práctica no se huye ni se cambia de lugar
+  if(st.tag==='practica'){const b=document.querySelector('#fActs [data-a="pass"]');if(b){b.disabled=true;b.querySelector('small').textContent='aquí no: es práctica';}}
   flushTips();};
+/* cerrar el panel de equipo cuando se edita el equipo del héroe */
+let KITMODE=false;const _closeEq=closeEquip;window.closeEquip=function(){if(KITMODE){KITMODE=false;$p('eqp').style.display='none';const k=kitOf();
+  ST8.kit={w:CFG.w,shield:CFG.shield&&ARMAS[CFG.w].manos===1,armor:CFG.armor,equip:Object.assign({},CFG.equip),bag:k.bag.filter(x=>x!==CFG.w)};render();return;}_closeEq();};
+const _openEq=openEquip;window.openEquip=function(inF){if(inF&&!U.auto)tipQ.push('equip');_openEq(inF);flushTips();};
 /* ---------- recorrido ---------- */
-function applyHero(){const h=HEROES[ST8.hero];window.HERO_ART=h.art;Object.assign(CFG,{mode:ST8.mode,diff:ST8.diff,terr:'abierto',w:h.w,shield:h.shield,armor:h.armor,aff:h.aff,stats:Object.assign({},ST8.stats||h.stats),bag:h.bag.slice(),spells:h.spells.slice(),
-  equip:Object.assign({amuleto:null,cabeza:null,anillo1:null,manos:null,cinto:null,anillo2:null,pies:null},h.equip),tis:h.tis,food:h.food,band:true,hoja:h.hoja,startSt:{veneno:false,sangrado:false,cegado:false}});G.diff=ST8.diff;}
+function kitOf(){const h=HEROES[ST8.hero];return ST8.kit||{w:h.w,shield:h.shield,armor:h.armor,equip:Object.assign({},h.equip),bag:h.bag.slice()};}
+function applyHero(){const h=HEROES[ST8.hero],k=kitOf();window.HERO_ART=h.art;Object.assign(CFG,{mode:ST8.mode,diff:ST8.diff,terr:'abierto',w:k.w,shield:k.shield&&ARMAS[k.w].manos===1,armor:k.armor,aff:h.aff,stats:Object.assign({},ST8.stats||h.stats),bag:k.bag.slice(),spells:h.spells.slice(),
+  equip:Object.assign({amuleto:null,cabeza:null,anillo1:null,manos:null,cinto:null,anillo2:null,pies:null},k.equip),tis:h.tis,food:h.food,band:true,hoja:h.hoja,startSt:{veneno:false,sangrado:false,cegado:false}});G.diff=ST8.diff;}
 let carry=null,retries=0;
 function beginStage(retry){const st=ROUTE[ST8.stage];applyHero();CFG.enemy=st.e;
   if(retry)retries++;else retries=0;
@@ -128,15 +135,15 @@ function stepsBar(){const i=Math.max(0,STEPS.indexOf(ST8.step==='survey'?'route'
 function header(){return '<div class="ph"><b>⚔ Prueba de batallas</b><span>'+(IS_OWNER?'<button id="prOwner">📊 Resultados</button> ':'')+'<button id="prTips">Ayudas: '+(ST8.tips?'sí':'no')+'</button></span></div>'+stepsBar();}
 function scale(id,opts,val){return '<div class="scale'+(opts[0].length>2?' txt':'')+'" data-q="'+id+'">'+opts.map((o,i)=>'<button class="'+(val===i+1?'on':'')+'" data-v="'+(i+1)+'">'+o+'</button>').join('')+'</div>';}
 function render(){let h=header();const s=ST8.step;
-  if(s==='welcome')h+='<div class="pc2"><h2>¡Hola! Gracias por probar</h2><p><b>Tierras de Ceniza</b> es un librojuego para el teléfono: lees una historia oscura y, cuando aparece un enemigo, peleas.</p><p>Hoy solo probamos <b>las batallas</b>: eliges un héroe, haces un combate de práctica con ayudas y luego <b>3 combates seguidos</b>, el último contra el jefe. Son unos <b>10 minutos</b>.</p><p>Después de cada combate te hago 3 preguntas rápidas. No hay respuestas malas: si algo te confunde o te aburre, eso es justo lo que necesitamos saber.</p></div>'+
+  if(s==='welcome')h+='<div class="pc2"><h2>¡Hola! Gracias por probar</h2><p><b>Tierras de Ceniza</b> es un librojuego para el teléfono: lees una historia oscura y, cuando aparece un enemigo, peleas.</p><p>Hoy probamos solo <b>las batallas</b>: una práctica y <b>'+NFIGHTS+' combates</b>, el último contra el jefe. Unos <b>15 minutos</b>.</p><p>Tras cada combate, 3 preguntas rápidas. Si algo te aburre o confunde, cuéntalo: eso buscamos.</p></div>'+
     '<div class="pc2"><label>¿Cómo te llamo? <span class="note">(opcional)</span></label><input class="nm" id="prName" maxlength="30" placeholder="Tu nombre o apodo" value="'+esc(ST8.name)+'"></div><button class="big" id="prGo">Empezar ▶</button>';
-  else if(s==='hero'){h+='<div class="pc2"><h2>Elige tu héroe</h2><p class="note">Cada uno pelea distinto y ya viene equipado. En el paso siguiente puedes ajustar sus atributos.</p>'+Object.keys(HEROES).map(k=>{const x=HEROES[k];return '<button class="hero'+(ST8.hero===k?' on':'')+'" data-h="'+k+'"><b>'+x.ic+'</b><span><strong>'+x.n+'</strong><small>'+x.d+'</small><em>'+x.s+'</em></span></button>';}).join('')+'</div><button class="big" id="prGo" '+(ST8.hero?'':'disabled')+'>Siguiente ▶</button>';}
+  else if(s==='hero'){h+='<div class="pc2"><h2>Elige tu héroe</h2><p class="note">Cada uno pelea distinto. En el paso siguiente ajustas atributos y equipo.</p>'+Object.keys(HEROES).map(k=>{const x=HEROES[k];return '<button class="hero'+(ST8.hero===k?' on':'')+'" data-h="'+k+'"><b>'+x.ic+'</b><span><strong>'+x.n+'</strong><small>'+x.d+'</small><em>'+x.s+'</em></span></button>';}).join('')+'</div><button class="big" id="prGo" '+(ST8.hero?'':'disabled')+'>Siguiente ▶</button>';}
   else if(s==='stats'){const H=HEROES[ST8.hero],st=ST8.stats,tot=Object.values(st).reduce((a,b)=>a+b,0);
     const lab={fuerza:['Fuerza','daño y parry'],destreza:['Destreza','agilidad: acertar y esquivar'],aguante:['Aguante','vida = 10 + 2 × Aguante = '+(10+2*st.aguante)],suerte:['Suerte','crítico']};
     h+='<div class="pc2"><h2>'+H.ic+' Atributos del '+H.n+'</h2><p class="note">Vienen recomendados para tu clase. Puedes cambiarlos: el total debe sumar 18 y cada uno va de 1 a 8.</p>'+
     Object.keys(lab).map(k=>'<div class="row"><span>'+lab[k][0]+'<small>'+lab[k][1]+'</small></span><span class="step"><button class="mini" data-st="'+k+'" data-d="-1" '+(st[k]<=1?'disabled':'')+'>−</button><b>'+st[k]+'</b><button class="mini" data-st="'+k+'" data-d="1" '+(st[k]>=8||tot>=18?'disabled':'')+'>+</button></span></div>').join('')+
     '<p class="'+(tot===18?'ok':'warn')+'">Puntos: '+tot+' / 18</p><button class="big alt" id="prReset">↺ Volver a lo recomendado</button>'+
-    '<p class="note" style="margin-top:8px">Hechizos: '+H.spells.map(k=>SPELLS[k].ic+' '+SPELLS[k].n).join(' · ')+'</p></div><button class="big" id="prGo" '+(tot===18?'':'disabled')+'>Siguiente ▶</button>';}
+    '<p class="note" style="margin-top:8px">Hechizos: '+H.spells.map(k=>SPELLS[k].ic+' '+SPELLS[k].n).join(' · ')+'</p></div>'+kitCard()+'<button class="big" id="prGo" '+(tot===18?'':'disabled')+'>Siguiente ▶</button>';}
   else if(s==='mode'){h+='<div class="pc2"><h2>¿Cómo quieres pelear?</h2>'+
     '<button class="hero'+(ST8.mode==='pulso'?' on':'')+'" data-m="pulso"><b>⏱</b><span><strong>Pulso · reflejos</strong><small>Una aguja gira y tocas en el momento justo para golpear y bloquear.</small><em>El modo más exigente.</em></span></button>'+
     '<button class="hero'+(ST8.mode==='tactico'?' on':'')+'" data-m="tactico"><b>🎲</b><span><strong>Táctico · estrategia</strong><small>Tiras un dado de 20 y ves tu probabilidad de acertar antes de decidir.</small><em>Más pausado: piensas cada jugada.</em></span></button></div>'+
@@ -162,6 +169,10 @@ function render(){let h=header();const s=ST8.step;
       '<p id="prSaved" class="note">'+(ST8.saved===true?'<span class="ok">✔ Tus resultados quedaron guardados.</span>':DB?'Guardando…':'No se pudieron guardar solos: usa el botón de abajo y mándaselos a quien te invitó.')+'</p></div>'+
       '<button class="big" id="prCopy">📋 Copiar resultados</button><textarea id="prTxt" style="display:none;margin-top:8px"></textarea><button class="big alt" id="prAgain" style="margin-top:8px">↻ Probar otro héroe o modo</button>';}
   $p('pr').innerHTML=h;wire();}
+function kitCard(){const k=kitOf(),A=ARMOR[k.armor],eq=Object.values(k.equip).filter(Boolean).map(x=>EQUIP[x].ic+' '+EQUIP[x].n);
+  return '<div class="pc2"><h2>🛡 Equipo</h2><p>'+ARMAS[k.w].ic+' '+ARMAS[k.w].n+(k.shield&&ARMAS[k.w].manos===1?' + 🛡️ escudo':'')+' · '+A.ic+' '+A.n.split(' (')[0]+(eq.length?' · '+eq.join(' · '):'')+'</p>'+
+  '<p class="note">🎒 Mochila (arma de repuesto): </p><div class="scale txt" data-bag="1">'+['',...Object.keys(ARMAS)].filter(x=>x!==k.w).map(x=>'<button class="'+((k.bag[0]||'')===x?'on':'')+'" data-bg="'+x+'">'+(x?ARMAS[x].ic+' '+ARMAS[x].n:'Nada')+'</button>').join('')+'</div>'+
+  '<button class="big alt" id="prKit" style="margin-top:8px">🛡 Cambiar equipo</button><p class="note">Antes de pelear lo cambias gratis. En combate, sacar otra arma de la mochila gasta tu turno.</p></div>';}
 function routeBar(){return '<div class="route">'+ROUTE.map((r,i)=>{const f=ST8.fights.filter(x=>x.stage===r.t&&!x.repetido).slice(-1)[0];const cls=f?(f.result==='lose'?'lost':'done'):(r.rest&&i<ST8.stage)?'done':i===ST8.stage&&ST8.step!=='done'?'now':'';
   return '<div class="'+cls+'"><b>'+r.ic+'</b>'+(i===0?'Práctica':r.t.split(' ')[0])+(f?'<br>'+(f.result==='lose'?'✖':'✔'):'')+'</div>';}).join('')+'</div>';}
 function wire(){const go=$p('prGo'),s=ST8.step;
@@ -171,9 +182,11 @@ function wire(){const go=$p('prGo'),s=ST8.step;
     else if(q==='fun')ST8.cur.fun=v;else if(q==='clear'){ST8.cur.clearN=v;ST8.cur.clear=['no','más o menos','sí'][v-1];}else if(q==='diffq'){ST8.cur.diffN=v;ST8.cur.diff=['muy fácil','fácil','justo','difícil','muy difícil'][v-1];}
     else if(q==='again'){ST8.final.againN=v;ST8.final.again=['no','tal vez','sí'][v-1];}else if(q==='pref'){ST8.final.prefN=v;ST8.final.pref=['Pulso','Táctico','me da igual'][v-1];}
     const c=$p('prCom');if(c&&ST8.cur)ST8.cur.comment=c.value;const l=$p('prLike');if(l){ST8.final.like=l.value;ST8.final.change=$p('prChange').value;}render();});
-  document.querySelectorAll('#pr [data-h]').forEach(b=>b.onclick=()=>{ST8.hero=b.dataset.h;ST8.stats=Object.assign({},HEROES[ST8.hero].stats);render();});
+  document.querySelectorAll('#pr [data-h]').forEach(b=>b.onclick=()=>{ST8.hero=b.dataset.h;ST8.kit=null;ST8.stats=Object.assign({},HEROES[ST8.hero].stats);render();});
   document.querySelectorAll('#pr [data-st]').forEach(b=>b.onclick=()=>{const k=b.dataset.st;ST8.stats[k]=Math.max(1,Math.min(8,ST8.stats[k]+(+b.dataset.d)));render();});
-  if($p('prReset'))$p('prReset').onclick=()=>{ST8.stats=Object.assign({},HEROES[ST8.hero].stats);render();};
+  if($p('prReset'))$p('prReset').onclick=()=>{ST8.stats=Object.assign({},HEROES[ST8.hero].stats);ST8.kit=null;render();};
+  document.querySelectorAll('#pr [data-bg]').forEach(b=>b.onclick=()=>{const k=kitOf();k.bag=b.dataset.bg?[b.dataset.bg]:[];ST8.kit=k;render();});
+  if($p('prKit'))$p('prKit').onclick=()=>{applyHero();KITMODE=true;openEquip(false);};
   document.querySelectorAll('#pr [data-m]').forEach(b=>b.onclick=()=>{ST8.mode=b.dataset.m;render();});
   if(s==='welcome')go.onclick=()=>{ST8.name=$p('prName').value.trim().slice(0,30);ST8.step='hero';render();};
   else if(s==='hero')go.onclick=()=>{if(!ST8.stats)ST8.stats=Object.assign({},HEROES[ST8.hero].stats);ST8.step='stats';render();};
