@@ -1,7 +1,7 @@
 <!--CSS-->
 <style>
 /* ---- campo de batalla con ilustración (interfaz-juego-movil: nada tapa a los personajes) ---- */
-.bfield.art{height:365px;background:#efe3c4 center 40%/cover}
+.bfield.art{height:395px;background:#efe3c4 center 40%/cover}
 .bfield.art .sky,.bfield.art .plat{display:none}
 .bfield.art .infob{background:rgba(34,25,16,.5);-webkit-backdrop-filter:blur(2px);backdrop-filter:blur(2px);text-shadow:0 1px 2px #000;width:50%;padding:5px 8px;border-width:1.5px}
 .bfield.art .infob .nm{font-size:15px;color:#ffe7a3;text-shadow:0 1px 2px #000,0 0 5px rgba(0,0,0,.85)}.bfield.art .infob .nm small{color:#f1e4c2}.bfield.art .infob .nm small{font-size:13px}.bfield.art .infob .bar{height:12px;margin:4px 0 2px}.bfield.art .infob .row2{font-size:15px;color:#fff6dc;text-shadow:0 1px 2px #000,0 0 5px rgba(0,0,0,.85)}.bfield.art .pips i{width:12px;height:12px}
@@ -31,6 +31,9 @@
 .proj{position:absolute;z-index:7;pointer-events:none;left:0;top:0;will-change:transform}
 .proj svg{display:block}.proj img{width:46px;height:46px;object-fit:contain;display:block}
 @media (prefers-reduced-motion: reduce){.sprite.pop img,.sprite.pop,.sprite.hurt img{animation:none}.fnum{animation-duration:.01s}}
+#ov:has(#dcv) .ot,#ov:has(#dcv) .od{background:rgba(20,14,8,.82);padding:4px 12px;border-radius:10px;display:inline-block}
+.cmd .act:disabled{opacity:.62}
+#pr .route b{font-size:22px}
 </style>
 <!--JS-->
 <script>
