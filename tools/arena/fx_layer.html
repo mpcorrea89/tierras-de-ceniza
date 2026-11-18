@@ -6,8 +6,8 @@
 .bfield.art .infob{background:rgba(34,25,16,.5);-webkit-backdrop-filter:blur(2px);backdrop-filter:blur(2px);text-shadow:0 1px 2px #000;width:50%;padding:5px 8px;border-width:1.5px}
 .bfield.art .infob .nm{font-size:15px;color:#ffe7a3;text-shadow:0 1px 2px #000,0 0 5px rgba(0,0,0,.85)}.bfield.art .infob .nm small{color:#f1e4c2}.bfield.art .infob .nm small{font-size:13px}.bfield.art .infob .bar{height:12px;margin:4px 0 2px}.bfield.art .infob .row2{font-size:15px;color:#fff6dc;text-shadow:0 1px 2px #000,0 0 5px rgba(0,0,0,.85)}.bfield.art .pips i{width:12px;height:12px}
 .bfield.art .infob.e{left:8px;top:8px}.bfield.art .infob.p{right:8px;bottom:8px}
-.bfield.art .sprite.e{right:10px;top:26px;font-size:0}.bfield.art .sprite.e.mastin{top:44px}
-.bfield.art .sprite.p{left:-34px;bottom:4px;font-size:0}
+.bfield.art .sprite.e{right:10px;top:26px;font-size:0}.bfield.art .sprite.e.mastin{top:44px}.bfield.art .sprite.e[data-k=sombra],.bfield.art .sprite.e[data-k=muneco],.bfield.art .sprite.e[data-k=hollin]{right:55px}
+.bfield.art .sprite.p{left:-34px;bottom:4px;font-size:0}.bfield.art .sprite.p[data-k=barbaro]{left:-6px}
 .bfield.art .sprite img{display:block;filter:drop-shadow(0 6px 4px rgba(40,25,10,.35))}
 .bfield.art .sprite.e img{height:180px;max-width:200px;object-fit:contain}
 .bfield.art .sprite.p img{height:295px;max-width:270px;object-fit:contain;object-position:bottom}
@@ -37,7 +37,7 @@
 /* ===================== ARTE, SONIDO Y SENSACIÓN DE GOLPE =====================
    Skills: audio-juego-web, sensacion-de-golpe, interfaz-juego-movil. Nada de esto cambia la simulación. */
 (function(){
-const ART=/*__ART__*/{};
+const ART=/*__ART__*/{};window.ART=ART;
 const ENE_ART={'Ballestero de la costa':'ballestero','Brujo de ceniza':'brujo','Muñeco de paja (Laboratorio)':'muneco','Sombra de Ceniza':'sombra','Carroñero de casco':'carronero','Mastín de ceniza':'mastin','Hollin':'hollin','Hollin (herido, §396)':'hollin'};
 const W_ART={arco:'arco',espada_larga:'espada_larga',espada_corta:'espada_corta',hacha:'hacha',hacha_guerra:'hacha_guerra',maza:'maza',daga:'daga',lanza:'lanza'};
 const ARM_ART={ligera:'cuero',media:'cota',pesada:'placa',capa:'capa_humo'};
@@ -186,17 +186,17 @@ const _DIAL=DIAL;window.DIAL=async function(zs,per,title,labs){if(U.auto)return 
 const _R=R;window.R=async function(label,faces){if(!U.auto)play('dice');return _R(label,faces);};
 /* ---------------- ARTE EN LA PANTALLA DE BATALLA ---------------- */
 /* tamaño de cada enemigo respecto al estándar (180 px) */
-const HERO_SCALE={asesino:.85,arquero:1.1,guerrero:1.1,barbaro:1.1};
-const ENE_SCALE={muneco:.9,hollin:1.15,sombra:1.15,carronero:.85};
+const HERO_SCALE={asesino:.72,arquero:.85,guerrero:.8,barbaro:.8};
+const ENE_SCALE={muneco:.9,hollin:1.15,sombra:1.15,carronero:.85,ballestero:.75};
 window.shortName=n=>String(n).replace(/\s*\(.*\)\s*$/,'');
 let wasDone=null;
 const _rf=renderFight;window.renderFight=function(){_rf();if(!C)return;const f=document.querySelector('#fight .bfield');if(!f)return;
   if(ART.fondo){f.classList.add('art');f.style.backgroundImage='url('+ART.fondo+')';}
   const ek=ENE_ART[C.e.n],se=document.getElementById('spE'),spp=document.getElementById('spP');
   if(ek&&ART[ek]){se.innerHTML=img(ek);se.classList.remove('emoji');}else se.classList.add('emoji');
-  se.classList.toggle('mastin',ek==='mastin');{const im=se.querySelector('img'),k=ENE_SCALE[ek]||1;if(im){im.style.height=Math.round(180*k)+'px';im.style.maxWidth=Math.round(200*k)+'px';}}
+  se.classList.toggle('mastin',ek==='mastin');se.dataset.k=ek||'';{const im=se.querySelector('img'),k=ENE_SCALE[ek]||1;if(im){im.style.height=Math.round(180*k)+'px';im.style.maxWidth=Math.round(200*k)+'px';}}
   const hk=ART[heroKey()]?heroKey():'heroe';if(ART[hk]){spp.innerHTML=img(hk);spp.classList.remove('emoji');}
-  {const im=spp.querySelector('img'),k=HERO_SCALE[hk]||1;if(im&&k!==1){im.style.height=Math.round(295*k)+'px';im.style.maxWidth=Math.round(270*k)+'px';}}
+  spp.dataset.k=hk;{const im=spp.querySelector('img'),k=HERO_SCALE[hk]||1;if(im){im.style.height=Math.round(295*k)+'px';im.style.maxWidth='none';}}
   const nm=document.querySelector('#fE .nm');if(nm&&nm.firstChild&&nm.firstChild.nodeType===3)nm.firstChild.textContent=shortName(C.name);
   document.querySelectorAll('#fActs [data-a]').forEach(b=>{const k=b.dataset.a,a=BAG_ART[k]||(k.startsWith('sp:')?'sp_'+k.slice(3):null);if(a&&ART[a]&&!b.querySelector('img'))b.insertAdjacentHTML('afterbegin',img(a,'item-img'));});
   const tb=document.getElementById('fText');if(tb&&!tb.contains(b))tb.appendChild(b);

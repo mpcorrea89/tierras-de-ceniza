@@ -20,3 +20,17 @@
 1,3,4,8,9,11,12 + expertos (dados rápidos, dial ≥120 ms, ATACAR 1 toque abajo, barras legibles, equipo ✕/Listo, mochila con motivo, bienvenida corta).
 Balance: MODE_ADJ por modo. Promedios en objetivo; diferencias entre clases grandes (ver informe).
 Falta: imágenes nuevas (muñeco, sombra, hollin, carroñero, mastín sin piso); medir críticos.
+
+## Pendientes (18-nov)
+14. Elección de equipo y armas la hace el JUGADOR: la clase solo sugiere atributos base. Nada de equipo automático (arma, escudo, armadura, accesorios, mochila los elige el jugador).
+15. Muñeco de práctica: vida infinita, daño visible por golpe con explicación, botón "Seguir con los monstruos ▶", jugador no muere, muñeco ataca suave cada 2 turnos, contador. Arreglar "1 rondas".
+16. Bárbaro pálido y cortado a la izquierda; mancha del Asesino junto a la rodilla.
+17. Sombra duplicada en captura del usuario (revisar).
+18. Balance de clases (Bárbaro débil vs Hollin, Guerrero fuerte, Arquero en Pulso).
+19. Al elegir equipo: mostrar cualidades de cada arma y equipo (daño, peso, parry, crítico, sigilo, efectos).
+20. Pulso: enseñar en el dial que SOLO el escudo puede parar proyectiles (flechas, hachas, brasa).
+21. Parry de proyectiles con escudo: MUY difícil (zona mucho más chica). Parry de escudo contra cuerpo a cuerpo: fácil. Revisar balance tras el cambio.
+22. Alcance (opción A): atacar con arma larga es más difícil de parar. Zona de parry del defensor: alcance 1 = 0 %, 2 = −10 %, 3 = −20 %, 4 = −30 %. Aplica en ambos sentidos (jugador y enemigos). Mostrar alcance y su ventaja en las cualidades de cada arma. Considerar un combate en lugar cerrado en la ruta. Revisar balance.
+23. Pantalla elegir héroe: 1–2 líneas de historia + "Aprendes:" mecánica principal (Bárbaro: lanzar hacha/mochila/fuerza; Guerrero: parry escudo/Estamina/peso; Arquero: distancia/alcance/cambiar arma; Asesino: sigilo/emboscada/críticos/esquiva).
+24. Tiradores (Ballestero) te ven primero: Alerta alta (~9). Si tu sigilo no la supera, él dispara primero mientras te acercas (apertura del enemigo, parable solo con escudo). Solo sigilo alto (Asesino con capucha/botas) evita esto y permite emboscarlo.
+25. Disparo por sorpresa (el tirador te vio primero): sigue la opción de parar con escudo, pero el dial es casi imposible (zona mínima, aguja más rápida). Escala: cuerpo a cuerpo con escudo = fácil; proyectil normal con escudo = difícil; proyectil por sorpresa = casi imposible.
