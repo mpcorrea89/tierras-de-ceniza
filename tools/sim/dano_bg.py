@@ -8,21 +8,21 @@ def mod(v): return -1 if v<=2 else 0 if v<=4 else 1 if v<=6 else 2 if v==7 else 
 def P_in(width_ms): # prob. de caer dentro de una zona de ancho width centrada
     return math.erf((width_ms/2)/(SIGMA*math.sqrt(2)))
 W={ # dado, usa Des, golpe extra, crit desde (Táctico), alcance, manos, parry (pm), rasgos
- 'daga':dict(d=(1,4),des=1,hit=2,cr=19,al=1,m=1,pm=.55),
- 'espada_corta':dict(d=(1,6),des=0,hit=1,cr=20,al=1,m=1,pm=.9),
- 'hacha':dict(d=(1,6),des=0,hit=0,cr=20,al=2,m=1,pm=.5,ign=1),
+ 'daga':dict(d=(1,6),des=1,hit=2,cr=19,al=1,m=1,pm=.55),
+ 'espada_corta':dict(d=(1,6),des=2,hit=1,cr=20,al=1,m=1,pm=.9),
+ 'hacha':dict(d=(1,8),des=0,hit=0,cr=20,al=2,m=1,pm=.5,ign=1),
  'maza':dict(d=(1,6),des=0,hit=0,cr=20,al=2,m=1,pm=.5,stun=.3),
  'espada_larga':dict(d=(1,8),des=0,hit=0,cr=20,al=3,m=2,pm=1.0),
  'lanza':dict(d=(1,8),des=0,hit=0,cr=20,al=4,m=2,pm=.7,first=1),
  'hacha_guerra':dict(d=(1,10),des=0,hit=0,cr=20,al=3,m=2,pm=.4,ign=1),
- 'arco':dict(d=(1,6),des=1,hit=0,cr=19,al=5,m=2,pm=0,ranged=1),
+ 'arco':dict(d=(1,8),des=1,hit=0,cr=19,al=5,m=2,pm=0,ranged=1),
 }
-AFF={'barbaro':('hacha','hacha_guerra'),'guerrero':('espada_corta','espada_larga'),'arquero':('arco',),'asesino':('daga',)}
-ARM={'ninguna':dict(df=10,dg=2,hit=1),'ligera':dict(df=11,dg=1,hit=0),'media':dict(df=13,dg=-1,hit=0),'placa':dict(df=15,dg=-3,hit=-1,red=1)}
+AFF={'barbaro':('hacha','hacha_guerra'),'guerrero':('espada_corta','espada_larga'),'arquero':('arco','espada_corta'),'asesino':('daga',)}
+ARM={'ninguna':dict(df=12,dg=2,hit=1),'ligera':dict(df=11,dg=2,hit=0),'media':dict(df=12,dg=-1,hit=0),'placa':dict(df=15,dg=-3,hit=-1,red=1)}
 H={ # equipo sugerido
- 'barbaro':dict(st=(6,5,4,3),w='hacha',sh=0,arm='ligera',eqdg=0),
- 'guerrero':dict(st=(5,5,6,2),w='espada_corta',sh=1,arm='media',eqdg=0),
- 'arquero':dict(st=(4,6,3,5),w='arco',sh=0,arm='ligera',eqdg=0,swap='espada_corta'),
+ 'barbaro':dict(st=(7,5,4,2),w='hacha',sh=0,arm='ligera',eqdg=0),
+ 'guerrero':dict(st=(6,5,5,2),w='espada_corta',sh=1,arm='media',eqdg=0),
+ 'arquero':dict(st=(3,7,4,4),w='arco',sh=0,arm='ligera',eqdg=0,swap='espada_corta'),
  'asesino':dict(st=(3,6,4,5),w='daga',sh=0,arm='ninguna',eqdg=2),
 }
 E={ # vida, Defensa, dado+plus, habilidad, alcance, tipo, especial
@@ -30,11 +30,11 @@ E={ # vida, Defensa, dado+plus, habilidad, alcance, tipo, especial
  'Ballestero':dict(hp=10,df=12,d=(1,6),p=1,sk=5,al=1,proj=1,surp=1),
  'Brujo':dict(hp=11,df=11,d=(2,4),p=0,sk=5,al=2,proj=1),
  'Carroñero':dict(hp=14,df=13,d=(1,6),p=1,sk=5,al=2,st='sang'),
- 'Mastín':dict(hp=16,df=12,d=(1,6),p=1,sk=6,al=1,st='sang',hv=5),
- 'Hollin':dict(hp=30,df=14,d=(1,8),p=2,sk=7,al=3,hv=3,boss=1,rage=1),
+ 'Mastín':dict(hp=12,df=12,d=(1,6),p=1,sk=6,al=1,st='sang',hv=5),
+ 'Hollin':dict(hp=45,df=14,d=(1,8),p=1,sk=7,al=3,hv=3,boss=1,rage=1),
 }
-DIF={'Fácil':dict(hp=.8,df=-1,atk=-1,za=135,zc=70,zp=1.3),'Normal':dict(hp=1,df=0,atk=0,za=120,zc=50,zp=1.0),'Difícil':dict(hp=1.25,df=1,atk=1,za=100,zc=40,zp=.85)}
-TUNE={'Fácil':{'c':[2.0,2],'b':[0.7,4]},'Normal':{'c':[2.4,4],'b':[0.85,2]},'Difícil':{'c':[2.4,7],'b':[1.0,0]}}
+DIF={'Fácil':dict(hp=.8,df=-1,atk=-1,za=120,zc=70,zp=1.3),'Normal':dict(hp=1,df=0,atk=0,za=105,zc=50,zp=1.0),'Difícil':dict(hp=1.25,df=1,atk=1,za=100,zc=40,zp=.85)}
+TUNE={'Fácil':{'c':[2.6,4],'b':[0.7,2]},'Normal':{'c':[2.9,6],'b':[0.8,-2]},'Difícil':{'c':[3.2,6],'b':[0.9,-2]}}
 CFG=dict(tac_hit=2,epar=.45,eparB=.55,parry_base=55,stam_base=3,brasa=4,cap=.5,surp_cap=.4)
 def roll(d): n,f=d; return sum(R.randint(1,f) for _ in range(n))
 def dmax(d): return d[0]*d[1]
@@ -43,11 +43,11 @@ def dmin(d): return d[0]
 def fight(hk,ek,dn,mode):
     h=H[hk];e=E[ek];D=DIF[dn];F,De,A,S=h.st if False else h['st']
     w=W[h['w']];arm=ARM[h['arm']];sh=h['sh'] and w['m']==1
-    hpmax=14+2*A;hp=hpmax;stam=CFG['stam_base']+A//3;food=1;band=1;velo=1;brasas=2
+    hpmax=16+int(1.5*A);hp=hpmax;stam=CFG['stam_base']+A//3;food=1;band=1;velo=1;brasas=2
     boss=e.get('boss',0);T=TUNE[dn]['b' if boss else 'c'];ehp=round(e['hp']*T[0]);edf=e['df']+D['df'];atk=e['sk']-2+T[1];hp0e=ehp
-    pdef=arm['df']+(2 if sh else 0);dgb=arm['dg']+min(2,h['eqdg'])+(De-5)//2
+    pdef=arm['df']+(1 if sh else 0);dgb=arm['dg']+min(2,h['eqdg'])+(De-5)//2
     st={};est={};r=0;raged=False;swapped=False;cw=w;stun=0
-    def wmod(ww): return mod(De if ww['des'] else F)
+    def wmod(ww): return mod(max(F,De)) if ww['des']==2 else mod(De if ww['des'] else F)
     def affb(ww): return 2 if (hk in AFF and [k for k,v in W.items() if v is ww][0] in AFF[hk]) else 0
     def p_attack(free=False):
         nonlocal ehp,stun
@@ -74,7 +74,7 @@ def fight(hk,ek,dn,mode):
         nonlocal hp,stam,velo,raged
         heavy=e.get('hv') and r%e['hv']==0 and not surprise
         proj=e.get('proj',0)
-        if boss and heavy: raw=roll(e['d'])+e['p']+roll(e['d'])+(1 if raged else 0)
+        if boss and heavy: raw=roll(e['d'])+e['p']+R.randint(1,6)+(1 if raged else 0)
         elif heavy: raw=dmax(e['d'])+e['p']
         else:
             raw=None
@@ -88,7 +88,7 @@ def fight(hk,ek,dn,mode):
                     dt=10+e['sk']+(6 if surprise else 4 if proj else min(3,e['al']-1))
                     if sh:
                         stam-=1
-                        if R.randint(1,20)+2>=dt: return
+                        if R.randint(1,20)>=dt: return
                         raw=max(1,raw-2)
                     elif not proj and dgb>=0 and n!=20 and n+atk<pdef+4+dgb:
                         stam-=1; return
@@ -101,7 +101,7 @@ def fight(hk,ek,dn,mode):
                 tired=stam<=0
                 base=CFG['parry_base']*D['zp']*(1+.1*(F-5))
                 if proj: z=(45 if surprise else 70)*D['zp'] if sh else 0
-                else: z=base*(1.8 if sh else cw['pm'])*(1-.1*min(3,e['al']-1))
+                else: z=base*(1.5 if sh else cw['pm'])*(1-.1*min(3,e['al']-1))
                 if tired: z*=(.35 if sh else .7)
                 pp=P_in(z) if z>0 else 0
                 pd=0

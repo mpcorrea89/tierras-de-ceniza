@@ -15,7 +15,7 @@ best={}
 for dn in M.DIF:
     for kind,ti in (('c',0),('b',1)):
         t=TG[dn][ti];cands=[]
-        for hpm in ([1.0,1.3,1.6,2.0,2.4] if kind=='c' else [1.2,1.4,1.6,1.8,2.0]):
+        for hpm in ([2.0,2.3,2.6,2.9,3.2] if kind=='c' else [0.6,0.7,0.8,0.9,1.0]):
             for atk in ([2,4,6,8] if kind=='c' else [-2,0,2,4]):
                 r=score(dn,kind,hpm,atk,250);m=(r['pulso']+r['tactico'])/2
                 pen=abs(m-t)+max(0,r['pulso']-r['tactico'])*.5
