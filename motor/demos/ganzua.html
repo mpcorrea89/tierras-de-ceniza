@@ -89,7 +89,8 @@ function drawPick(x,s,ang,rot,hp,jam,zoneShown){const W=s,H=s*.62,cx=W/2,cy=H*.9
   x.beginPath();x.arc(R*.935,0,R*.018,0,7);x.fillStyle='#e9dab6';x.fill();x.restore();
   const bw=W*.5;x.fillStyle='#5a4128';x.fillRect((W-bw)/2,H-6,bw,4);x.fillStyle=hp>.35?'#c8a24a':'#8e2b1c';x.fillRect((W-bw)/2,H-6,bw*Math.max(0,hp),4);}
 function pickGame(L){return new Promise(res=>{
-  const dex=stv('destreza'),zone=pickZone(L,dex),tier=LOCK_TIERS[lockTier(L)].n,sweet=12+Math.random()*156,brk=LOCK_TIERS[lockTier(L)].b+.05*Math.max(0,dex);
+  const dex=stv('destreza'),zone=pickZone(L,dex),tier=LOCK_TIERS[lockTier(L)].n,off=Math.min(70,zone.full*.8)+Math.random()*(78-Math.min(70,zone.full*.8)),sweet=90+(Math.random()<.5?-off:off),  // punto al azar en cada cerradura, nunca justo donde parte la ganzúa (90°)
+  brk=LOCK_TIERS[lockTier(L)].b+.05*Math.max(0,dex);
   let ang=90,holding=false,done=false,broken=0,last=null,jamV=0;const st={rot:0,hp:1};
   ov('<div class="ot">🗝 '+esc(L.name)+' · cerradura '+tier+'</div><div class="od" id="pkinfo" style="font-size:15px"></div><canvas id="pkcv" style="width:100%;touch-action:none;display:block;margin:6px 0"></canvas><div class="oi" id="pkres" style="font-size:16px;min-height:24px">Desliza para mover la ganzúa</div><button class="obtn big" id="pkgo" style="touch-action:none">GIRAR</button><button class="obtn" id="pkno" style="margin-top:8px;min-height:44px">Dejarlo</button>');
   const cv=document.getElementById('pkcv'),w=Math.round(cv.getBoundingClientRect().width)||300,dpr=window.devicePixelRatio||1;cv.width=w*dpr;cv.height=Math.round(w*.62)*dpr;cv.style.height=Math.round(w*.62)+'px';const x=cv.getContext('2d');x.setTransform(dpr,0,0,dpr,0,0);
