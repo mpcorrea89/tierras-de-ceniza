@@ -118,4 +118,5 @@ Formato: fecha · quién · qué se hizo · archivos · pendiente.
 
 ## 2026-12-13 · Claude — motor libro → librojuego
 - Creado `ESTADO.md`: estado del repo y plan del motor libro → librojuego (6 pasos), para leer al empezar cada sesión. Actualizado tras subir la v5.5/v5.7, la Arena y la Prueba de batallas.
-- Pendiente: paso 1 del motor, plantilla de biblia a partir de `nuevas/biblia.md`.
+- Meta fijada por el autor: motor con todas las mecánicas como módulos opcionales. Creado `motor/catalogo_mecanicas.md`.
+- Pendiente: que el autor elija la primera mecánica a construir.

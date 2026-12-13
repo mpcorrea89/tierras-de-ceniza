@@ -1,7 +1,11 @@
 # ESTADO — Motor libro → librojuego
 
 Lee solo este archivo al empezar una sesión. Abre otros archivos solo si el paso del día los necesita.
-Última actualización: 2026-12-13 · Claude (tras subir v5.5/v5.7, Arena y Prueba de batallas)
+Última actualización: 2026-12-13 · Claude (meta del motor y catálogo de mecánicas)
+
+## Meta (palabras del autor, 13-12)
+Pulir el motor para convertir libros en librojuegos con todas las mecánicas imaginables. Al convertir un libro, se deciden las mecánicas que se aplican según su historia.
+Catálogo: `motor/catalogo_mecanicas.md`. Cada mecánica es un módulo opcional, apagado por defecto. Tierras de Ceniza es el banco de pruebas, no la meta.
 
 ## Qué hay en el repositorio
 - **Juego:** "El último faro", **v5.7** (base v5.5 + Rada, misterio y biblioteca): `books/cenizas.txt`, 124 secciones. Jugable en `dist_ultima/MetaLibro_cenizas_v5_7.html`.
@@ -48,9 +52,9 @@ Tú revisas y apruebas entre cada paso.
 - Pendientes de la v5.7 en `BITACORA.md` (equipo, `r_parada_sereno`, §301–§303 más cortas, mapa de hexágonos).
 
 ## Próximos 3 pasos pequeños (uno por día)
-1. **Plantilla de biblia:** sacar de `nuevas/biblia.md` una plantilla genérica `motor/biblia_plantilla.md` (qué campos y por qué), más corta y válida para cualquier libro, y anotar qué le falta para la adaptación (conflictos, momentos de decisión, peligros).
-2. **Texto de prueba:** elegir una leyenda o cuento corto libre de derechos y sacar su biblia con esa plantilla.
-3. **Guía de adaptación:** escribir cómo pasar de la biblia a un esqueleto de 10 a 15 secciones en formato MetaLibro, y validarlo con `tools/validate_book.py`.
+1. **Primera mecánica:** el autor elige una del catálogo. Se construye como módulo apagado por defecto, se prueba en `books/laboratorio.txt` y se confirma que cenizas no cambia (`validate_book.py`, `test_engine.py`).
+2. **Plantilla de biblia:** sacarla de `nuevas/biblia.md`, con una sección de "señales" que diga qué módulos del catálogo pide el libro.
+3. **Interruptores de módulos:** definir cómo un ruleset enciende y apaga módulos (lista en el JSON) y qué hace el motor con los apagados.
 
 ## Cómo ahorrar uso
 - Cada sesión: leer este archivo, hacer un solo paso, actualizar "Próximos pasos" y una línea en `BITACORA.md`.
