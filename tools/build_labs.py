@@ -11,11 +11,19 @@ menu = """<style>#labbtn{position:fixed;left:8px;bottom:8px;z-index:70;min-heigh
 #labmenu{position:fixed;inset:0;z-index:80;background:rgba(10,6,3,.94);display:none;overflow-y:auto}
 #labmenu .in{max-width:520px;margin:0 auto;padding:18px 14px 40px}#labmenu h2{font-family:Cinzel,serif;color:var(--gold);text-align:center;margin:6px 0 4px}
 #labmenu p{color:var(--par2);text-align:center;margin:0 0 12px;font-size:15px}
+#labmenu .tg{display:flex;gap:6px;margin-bottom:8px}#labmenu .tg button{flex:1;min-height:44px;border:1px solid var(--gold);background:#3a2a1a;color:var(--par);border-radius:6px;font-family:inherit;font-size:15px}#labmenu .tg button[aria-pressed=true]{background:var(--gold);color:var(--ink)}
 #labmenu button.l{display:block;width:100%;min-height:52px;margin-top:8px;text-align:left;padding:10px 14px;background:var(--par);color:var(--ink);border:1px solid var(--line);border-radius:6px;font-size:17px;font-family:inherit}</style>
-<button id="labbtn">☰ Laboratorios</button><div id="labmenu"><div class="in"><h2>Laboratorios de MetaLibro</h2><p>Cada uno prueba una sola mecánica. Dentro, las líneas QUÉ REVISAR dicen qué mirar.</p><div id="lablist"></div></div></div>
-<script>{const m=document.getElementById('labmenu'),l=document.getElementById('lablist');
+<button id="labbtn">☰ Laboratorios</button><div id="labmenu"><div class="in"><h2>Laboratorios de MetaLibro</h2><p>Cada uno prueba una sola mecánica, sin crear personaje. Las líneas QUÉ REVISAR dicen qué mirar.</p>
+<div class="tg" id="labmode"><button data-v="pulso">Pulso</button><button data-v="tactico">Táctico</button><button data-v="relato">Relato</button></div>
+<div class="tg" id="labsex"><button data-v="m">Protagonista hombre</button><button data-v="f">Protagonista mujer</button></div>
+<div id="lablist"></div></div></div>
+<script>{const m=document.getElementById('labmenu'),l=document.getElementById('lablist'),S={mode:'pulso',sex:'m'};
+const tg=(id,key)=>{const e=document.getElementById(id),sy=()=>{for(const b of e.children)b.setAttribute('aria-pressed',b.dataset.v===S[key]);};e.onclick=ev=>{const b=ev.target.closest('button');if(!b)return;S[key]=b.dataset.v;sy();};sy();};
+tg('labmode','mode');tg('labsex','sex');
 l.innerHTML=Object.keys(BOOKS).map(k=>{const t=(BOOKS[k].match(/^#\\s+(.+)$/m)||[,k])[1];return '<button class="l" data-k="'+k+'">'+esc(t)+'</button>';}).join('');
-l.onclick=e=>{const b=e.target.closest('button');if(!b)return;m.style.display='none';loadBundled(b.dataset.k);};
+l.onclick=e=>{const b=e.target.closest('button');if(!b)return;m.style.display='none';loadBundled(b.dataset.k);draft=newDraft();
+  const sp=RULES.magic?RULES.magic.spells.filter(s=>!s.hidden).map(s=>s.id):[];
+  newGame({name:S.sex==='f'?'Lía':'Leo',gender:S.sex,stats:{fuerza:5,destreza:5,aguante:4,suerte:4},skill:RULES.skills[0].id,spells:sp,bond:null,mode:S.mode,diff:'Normal'});render();};
 document.getElementById('labbtn').onclick=()=>{m.style.display='block';};m.style.display='block';}</script>
 """
 i = t.rindex("</body>")

@@ -4,8 +4,8 @@
 § 1
 @place Biblioteca de brasas
 @terrain ruinas
-MECÁNICA: magia. Los hechizos que elegiste al empezar cuestan vida. Chispa golpea sin tirada, el Escudo anula un golpe, Sanar cura una vez por lugar y los de utilidad abren opciones.
-QUÉ REVISAR: elige hechizos al crear el personaje. Úsalos contra el guardián y prueba los de utilidad en el corredor.
+MECÁNICA: magia. En el laboratorio tienes todos los hechizos; cada uno cuesta vida. Chispa golpea sin tirada, el Escudo anula un golpe, Sanar cura una vez por lugar y los de utilidad abren opciones.
+QUÉ REVISAR: úsalos contra el guardián y prueba los de utilidad en el corredor.
 Enfréntate al guardián de piedra, ve al 2.
 Ve al corredor de los sellos, ve al 3.
 Termina la prueba, ve al 5.
