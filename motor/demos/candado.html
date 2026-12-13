@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Candado de combinación de MetaLibro</title>
+<meta name="claude:search" content="Minijuego de candado de combinación del motor MetaLibro, solo la mecánica, para el teléfono. Se giran ruedas de números o runas deslizando el dedo y se toca Probar; hay intentos contados y una pista opcional. Estilo de tinta sobre papel crema, como un acertijo de escape room.">
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;700&family=IM+Fell+English&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#17110c;--ink:#2a1d10;--par:#e9dab6;--par2:#d8c395;--red:#8e2b1c;--gold:#c8a24a;--line:#8b6b3d;color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;background:var(--bg);color:var(--par);font-family:'IM Fell English',Georgia,serif}
+button{font-family:inherit;cursor:pointer}
+main{max-width:520px;margin:0 auto;padding:14px 14px 40px}
+h1{font-family:Cinzel,serif;color:var(--gold);font-size:24px;line-height:1.1;margin:6px 0 4px;text-align:center}
+.sub{text-align:center;color:var(--par2);font-size:15px;margin:0 0 12px}
+.lock{background:var(--par);color:var(--ink);border-radius:10px;padding:14px 10px 16px;text-align:center;box-shadow:inset 0 0 40px rgba(120,80,30,.3)}
+.lock h2{font-family:Cinzel,serif;color:var(--red);font-size:17px;margin:0 0 4px}
+#mem{min-height:22px;font-style:italic;color:#5a4128;font-size:16px;margin-bottom:8px}
+#wheels{display:flex;justify-content:center;gap:10px;margin:6px 0 10px}
+.wh{width:64px;display:flex;flex-direction:column;align-items:center}
+.wh button{width:64px;height:44px;border:1px solid var(--line);background:#f4eacd;color:var(--ink);border-radius:6px;font-size:18px}
+.win{width:64px;height:112px;margin:4px 0;border:3px solid var(--ink);border-radius:8px;background:linear-gradient(#b9a274,#efe2bf 30%,#efe2bf 70%,#b9a274);overflow:hidden;touch-action:none;display:flex;flex-direction:column;align-items:center;justify-content:center;user-select:none;-webkit-user-select:none}
+.win span{display:block;height:34px;line-height:34px;font-family:Cinzel,serif;font-size:20px;color:#8b6b3d}
+.win span.c{font-size:34px;height:40px;line-height:40px;color:var(--ink);font-weight:700}
+.win.ok{border-color:#3f6b2a;box-shadow:0 0 12px #c8a24a}
+.shake{animation:sh .35s}@keyframes sh{20%,60%{transform:translateX(-7px)}40%,80%{transform:translateX(7px)}}
+@media(prefers-reduced-motion:reduce){.shake{animation:none}}
+#try{width:100%;min-height:56px;border:1px solid #5a1a10;background:linear-gradient(#a8381f,#7a2314);color:#f6e8c8;border-radius:8px;font-family:Cinzel,serif;font-size:19px;letter-spacing:.08em}
+#try:disabled{opacity:.4}
+#res{min-height:48px;font-size:17px;margin-top:10px}
+#tries{font-family:Cinzel,serif;font-size:14px;color:#5a4128}
+.panel{background:#2a1f15;border:1px solid var(--line);border-radius:6px;padding:14px;margin-top:16px}
+.panel h2{font-family:Cinzel,serif;color:var(--gold);font-size:16px;margin:0 0 8px}
+.row{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px}
+.row button{flex:1 1 90px;min-height:44px;border:1px solid var(--gold);background:#3a2a1a;color:var(--par);border-radius:6px;font-size:15px}
+.row button[aria-pressed=true]{background:var(--gold);color:var(--ink)}
+.again{width:100%;min-height:48px;border:1px solid var(--gold);background:#3a2a1a;color:var(--par);border-radius:6px;font-family:Cinzel,serif;font-size:15px}
+#log{margin:10px 0 0;padding-left:18px;font-size:15px;color:var(--par2)}
+:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+</style></head><body>
+<main>
+<h1>Candado de combinación</h1>
+<p class="sub">Desliza cada rueda arriba o abajo, o usa las flechas. Luego toca Probar.</p>
+<section class="lock" id="lock">
+<h2>Bóveda del alquimista</h2>
+<div id="mem"></div>
+<div id="wheels"></div>
+<div id="tries"></div>
+<button id="try">PROBAR</button>
+<div id="res"></div>
+</section>
+<section class="panel">
+<h2>Ajustes de prueba</h2>
+<div class="row" id="o-n"><button data-v="3">3 ruedas</button><button data-v="4">4 ruedas</button></div>
+<div class="row" id="o-s"><button data-v="num">Números</button><button data-v="run">Runas</button></div>
+<div class="row" id="o-p"><button data-v="1">Tengo la pista</button><button data-v="0">Sin pista</button></div>
+<div class="row" id="o-m"><button data-v="0">Sin ayuda</button><button data-v="1">Decir cuántas van bien</button></div>
+<button class="again" id="again">Nuevo candado</button>
+<ol id="log"></ol>
+</section>
+</main>
+<script>
+{
+const SYM={num:'0123456789'.split(''),run:['ᚠ','ᚢ','ᚦ','ᚨ','ᚱ','ᚲ','ᚷ','ᚹ','ᚺ','ᚾ']};
+const O={n:'3',s:'num',p:'1',m:'0'},TRIES=3;
+let code=[],cur=[],left=TRIES,done=false;
+const $=id=>document.getElementById(id);
+// Comprueba un intento: ok y cuántas ruedas están en su sitio (puro, para el motor).
+function codeCheck(g,c){let r=0;for(let i=0;i<c.length;i++)if(g[i]===c[i])r++;return {ok:r===c.length,right:r};}
+const S=()=>SYM[O.s],show=a=>a.map(i=>S()[i]).join('-');
+function drawWheels(){$('wheels').innerHTML=cur.map((v,i)=>{const L=S(),n=L.length,p=L[(v+n-1)%n],q=L[(v+1)%n];
+  return '<div class="wh"><button data-i="'+i+'" data-d="-1" aria-label="Rueda '+(i+1)+' arriba">▲</button><div class="win" data-i="'+i+'"><span>'+p+'</span><span class="c">'+L[v]+'</span><span>'+q+'</span></div><button data-i="'+i+'" data-d="1" aria-label="Rueda '+(i+1)+' abajo">▼</button></div>';}).join('');}
+function turn(i,d){if(done)return;const n=S().length;cur[i]=(cur[i]+d+n)%n;drawWheels();try{navigator.vibrate&&navigator.vibrate(6);}catch(e){}}
+$('wheels').onclick=e=>{const b=e.target.closest('button');if(b)turn(+b.dataset.i,+b.dataset.d);};
+let drag=null;
+$('wheels').addEventListener('pointerdown',e=>{const w=e.target.closest('.win');if(!w||done)return;e.preventDefault();drag={i:+w.dataset.i,y:e.clientY};try{w.setPointerCapture(e.pointerId);}catch(x){}});
+$('wheels').addEventListener('pointermove',e=>{if(!drag)return;const dy=e.clientY-drag.y;if(Math.abs(dy)>=26){turn(drag.i,dy>0?-1:1);drag.y=e.clientY;}});
+const up=()=>{drag=null;};$('wheels').addEventListener('pointerup',up);$('wheels').addEventListener('pointercancel',up);
+function status(){$('tries').textContent=done?'':'Intentos: '+left+' de '+TRIES;}
+function start(){const n=+O.n;code=Array.from({length:n},()=>Math.floor(Math.random()*10));cur=Array(n).fill(0);left=TRIES;done=false;
+  $('mem').textContent=O.p==='1'?'Recuerdas lo grabado en la campana: '+show(code)+'.':'No recuerdas haber visto ningún código.';
+  $('res').textContent='';$('try').disabled=false;drawWheels();status();}
+$('try').onclick=()=>{if(done)return;const r=codeCheck(cur,code),L=$('lock'),li=document.createElement('li');
+  if(r.ok){done=true;$('res').textContent='¡Clic! Las ruedas encajan y la bóveda se abre.';for(const w of document.querySelectorAll('.win'))w.classList.add('ok');
+    try{navigator.vibrate&&navigator.vibrate([30,40,60]);}catch(e){}li.textContent=show(cur)+': abierta';}
+  else{left--;L.classList.remove('shake');void L.offsetWidth;L.classList.add('shake');try{navigator.vibrate&&navigator.vibrate(120);}catch(e){}
+    const hint=O.m==='1'?' '+r.right+' de '+code.length+' ruedas están en su sitio.':'';
+    if(left<=0){done=true;$('res').textContent='Clac. Suena una campana de alarma: alguien viene.'+hint;li.textContent=show(cur)+': falló, alarma';}
+    else{$('res').textContent='Clac. No cede.'+hint;li.textContent=show(cur)+': no cede'+(O.m==='1'?' ('+r.right+' bien)':'');}}
+  $('log').prepend(li);$('try').disabled=done;status();};
+const tg=(id,k,re)=>{const e=$(id),sy=()=>{for(const b of e.children)b.setAttribute('aria-pressed',b.dataset.v===O[k]);};e.onclick=ev=>{const b=ev.target.closest('button');if(!b)return;O[k]=b.dataset.v;sy();if(re)start();};sy();};
+tg('o-n','n',1);tg('o-s','s',0);tg('o-p','p',1);tg('o-m','m',0);
+$('o-s').addEventListener('click',()=>{drawWheels();$('mem').textContent=O.p==='1'?'Recuerdas lo grabado en la campana: '+show(code)+'.':'No recuerdas haber visto ningún código.';});
+$('again').onclick=start;
+start();
+}
+</script></body></html>
