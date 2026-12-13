@@ -167,3 +167,6 @@ Formato: fecha · quién · qué se hizo · archivos · pendiente.
 ## 13-12 · Palancas: se explica mejor la palanca dura
 - Al abrir el muro en Pulso, cada palanca dura dice cuánto pide, cuánto tienes y a qué ritmo moverla («pide Fuerza 9 y tú tienes 5. Muévela muy despacio»), y que con más Fuerza se mueve más rápido. La etiqueta dice «⛓ dura».
 - Mientras arrastras una dura, el mango se pone rojo cuando te acercas al límite de velocidad; si resbala, el mensaje dice por qué. Igual en la demo. Chequeo nuevo en `tools/nodetest/palancas.js`.
+
+## 13-12 · Guía de fondos de cada mecánica
+- `motor/guia_fondos_mecanicas.md`: ficha de arte por libro (estilo, color, época, materiales, símbolos, prohibido), reglas comunes (zona libre para los controles, sin texto, 3:4) y una plantilla de prompt por mecánica, con Tierras de Ceniza y un ejemplo romano. Falta que el motor cargue `assets/fondos/<libro>/<mecanica>.webp`.
