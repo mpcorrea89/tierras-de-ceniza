@@ -59,7 +59,7 @@ Esfuerzo: **S** = una sesión · **M** = 2 a 4 sesiones · **L** = 5 o más.
 | Acertijos | Idea | esfinges, puertas mágicas, misterios | S |
 | Candado de combinación | **Juego (módulo `cerraduras`, `code=`, 13-12)** | códigos escondidos en el texto, cofres, bóvedas | — |
 | Combinar objetos | **Juego (módulo `combinar`, `@combine`, 13-12)** | aventuras de ingenio, supervivencia, alquimia | — |
-| Examinar la escena | Idea (13-12) | salas con secretos, investigación | S |
+| Examinar la escena | **Juego (módulo `examinar`, `@spot`, 13-12)** | salas con secretos, investigación | — |
 | Palancas e interruptores | Idea (13-12) | templos, máquinas, mazmorras | M |
 | Ordenar una secuencia | Idea (13-12) | rituales, campanas, estatuas | S |
 | Descifrar un mensaje | Idea (13-12) | espías, runas, cartas secretas | M |
@@ -102,6 +102,17 @@ En el ruleset: `"modules": ["cerraduras"]`. Sin esa línea el motor ignora la di
 - Igual en Relato, Pulso y Táctico. Las recetas de `@station` del ruleset (Cenizas) siguen iguales.
 - El validador avisa: módulo apagado, ingredientes o etiquetas que ningún @item da, estación o pista inexistentes, `conserva=` fuera de los ingredientes, `separar=si` con tipos, recetas repetidas, menos de 2 o más de 4 ingredientes.
 - Demo: `motor/demos/combinar.html`; laboratorio: `motor/labs/lab51_combinar.txt`; prueba en Node: `tools/nodetest/combinar.js`.
+
+### Examinar la escena (`@spot`)
+`@spot Nombre | texto=lo que lees | pista=c_id:Texto | objeto=tipo Nombre | oro=N | ir=N | requiere=Objeto | oculto=c_id | prueba=atributo N | falla=texto | trampa=N | aviso=c_id`
+- Se enciende con `"modules": ["examinar"]`. Varias líneas `@spot` en una sección forman la escena (6 o menos en el teléfono).
+- Bajo el texto aparece «🔍 Examinar» con un botón por punto. Cada punto se mira una vez por partida y lo encontrado queda escrito en la página, en el tono del libro.
+- `pista=` anota una pista; `objeto=` da un objeto (`llave`, `pocion`, `arma`, `herramienta`, `material`…); `oro=` monedas; `ir=N` deja un botón para pasar a otra sección.
+- `oculto=c_id`: el punto solo aparece si sabes esa pista (saber premia). `requiere=Linterna`: sin el objeto el punto queda a la vista pero «muy oscuro».
+- `prueba=destreza 8`: Relato lo encuentra sin prueba; Táctico tira 2d6 + atributo ≥ N; Pulso detiene la aguja en una zona más ancha cuanto mayor el atributo. Si falla, se lee `falla=` y el punto queda mirado.
+- `trampa=N` quita N de vida al examinar (nunca mata); con la pista `aviso=` se esquiva.
+- El validador avisa: módulo apagado, falta `texto=`, `ir=` a una sección que no existe, pistas u objetos que no existen, `prueba=` mal escrita, más de 6 puntos. Lo encontrado cuenta como obtenido en esa sección.
+- Demo: `motor/demos/examinar.html`; laboratorio: `motor/labs/lab52_examinar.txt`; prueba en Node: `tools/nodetest/examinar.js`.
 
 ## Cómo se eligen al convertir un libro
 1. La biblia del libro marca las señales (¿hay dinero?, ¿hay magia?, ¿hay viaje largo?).

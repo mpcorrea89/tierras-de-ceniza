@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Examinar la escena de MetaLibro</title>
+<meta name="claude:search" content="Demo de examinar la escena del motor MetaLibro, solo la mecánica, para el teléfono. Una sala con puntos que se tocan para mirar de cerca: pistas, objetos, trampas, puntos ocultos y pruebas en Pulso, Táctico y Relato.">
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;700&family=IM+Fell+English&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#17110c;--ink:#2a1d10;--par:#e9dab6;--par2:#d8c395;--red:#8e2b1c;--gold:#c8a24a;--line:#8b6b3d;color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;background:var(--bg);color:var(--par);font-family:'IM Fell English',Georgia,serif}
+button{font-family:inherit;cursor:pointer}
+main{max-width:520px;margin:0 auto;padding:14px 14px 40px}
+h1{font-family:Cinzel,serif;color:var(--gold);font-size:24px;margin:6px 0 4px;text-align:center}
+.sub{text-align:center;color:var(--par2);font-size:15px;margin:0 0 12px}
+.page{background:var(--par);color:var(--ink);border-radius:10px;padding:16px 14px;box-shadow:inset 0 0 40px rgba(120,80,30,.3);font-size:17px;line-height:1.45}
+.page h2{font-family:Cinzel,serif;color:var(--red);font-size:17px;margin:0 0 6px}
+.page p{margin:0 0 10px}
+.ex{margin-top:6px;border-top:1px solid #b99c66;padding-top:8px}
+.ex h3{font-family:Cinzel,serif;font-size:14px;color:#6b4a22;margin:0 0 6px;letter-spacing:.06em}
+.spot{display:block;width:100%;min-height:52px;text-align:left;margin:6px 0;padding:9px 12px;border:1px solid var(--line);border-radius:6px;background:#f4eacd;color:var(--ink);font-size:16px}
+.spot small{display:block;font-size:13px;color:#6b4a22}
+.spot:disabled{opacity:.5}
+.spot.done{background:#e3d4ad}
+.read{background:#efe2bf;border-left:3px solid var(--red);padding:8px 10px;margin:6px 0;font-style:italic}
+.read b{font-style:normal;color:var(--red)}
+.go{display:block;width:100%;min-height:52px;margin-top:8px;border:1px solid #5a1a10;background:linear-gradient(#a8381f,#7a2314);color:#f6e8c8;border-radius:8px;font-family:Cinzel,serif;font-size:16px}
+.panel{background:#2a1f15;border:1px solid var(--line);border-radius:6px;padding:14px;margin-top:16px}
+.panel h2{font-family:Cinzel,serif;color:var(--gold);font-size:16px;margin:0 0 8px}
+.row{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px}
+.row button{flex:1 1 90px;min-height:44px;border:1px solid var(--gold);background:#3a2a1a;color:var(--par);border-radius:6px;font-size:15px}
+.row button[aria-pressed=true]{background:var(--gold);color:var(--ink)}
+.again{width:100%;min-height:48px;border:1px solid var(--gold);background:#3a2a1a;color:var(--par);border-radius:6px;font-family:Cinzel,serif;font-size:15px}
+.note{font-size:14px;color:var(--par2);margin:0 0 8px}
+#state{font-size:15px;color:var(--par2)}
+#ov{position:fixed;inset:0;background:rgba(10,6,3,.88);display:none;align-items:center;justify-content:center;z-index:9;padding:16px}
+#ov .box{background:var(--par);color:var(--ink);border-radius:10px;padding:16px;max-width:360px;width:100%;text-align:center}
+#bar{position:relative;height:46px;border:2px solid var(--line);border-radius:8px;background:#f4eacd;margin:12px 0;overflow:hidden}
+#zone{position:absolute;top:0;bottom:0;background:rgba(200,162,74,.6)}
+#needle{position:absolute;top:0;bottom:0;width:4px;background:var(--red)}
+#now{width:100%;min-height:64px;border:1px solid #5a1a10;background:linear-gradient(#a8381f,#7a2314);color:#f6e8c8;border-radius:8px;font-family:Cinzel,serif;font-size:20px}
+:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+</style></head><body>
+<main>
+<h1>Examinar la escena</h1>
+<p class="sub">Toca un punto de la sala para mirarlo de cerca. Lo que encuentres queda escrito en la página.</p>
+<section class="page"><h2>§ 12 · La celda del guardián</h2>
+<p>La puerta cede y entras en una celda estrecha. Huele a sebo frío. Un catre de tablas, un arcón con herrajes, una mesa con restos de cera y, en el muro, una grieta por la que entra un hilo de aire.</p>
+<div class="ex"><h3>🔍 EXAMINAR</h3><div id="spots"></div></div>
+<div id="out"></div>
+</section>
+<section class="panel"><h2>Ajustes de prueba</h2>
+<div class="row" id="o-m"><button data-v="pulso">Pulso</button><button data-v="tactico">Táctico</button><button data-v="relato">Relato</button></div>
+<div class="row" id="o-l"><button data-v="1">Llevas Linterna</button><button data-v="0">Sin Linterna</button></div>
+<div class="row" id="o-c"><button data-v="1">Sabes lo del arcón</button><button data-v="0">No lo sabes</button></div>
+<p id="state"></p>
+<button class="again" id="again">Volver a entrar</button>
+</section>
+</main>
+<div id="ov"><div class="box"><b id="ovt"></b><p id="ovs" style="font-size:14px;margin:6px 0 0"></p><div id="bar"><div id="zone"></div><div id="needle"></div></div><button id="now">¡AHORA!</button></div></div>
+<script>
+{
+/* Cómo iría en el libro:
+   @spot Catre | texto=Bajo las tablas hay una muesca con tres rayas. | pista=c_rayas:Tres rayas en el catre del guardián
+   @spot Arcón | texto=Dentro, envuelta en un paño, una llave de hierro. | objeto=llave Llave de hierro | trampa=3 | aviso=c_aguja
+   @spot Mesa | texto=Entre la cera, unas monedas. | oro=4 | prueba=destreza 8 | falla=Solo encuentras cera.
+   @spot Grieta del muro | texto=Por la grieta se ve un pasadizo. | requiere=Linterna | ir=13
+   @spot Nombre en la pared | texto=Alguien grabó: «Orsa». | oculto=c_orsa */
+const SPOTS=[
+ {name:'Catre',texto:'Bajo las tablas hay una muesca con tres rayas, hechas con prisa.',pista:'Tres rayas en el catre del guardián'},
+ {name:'Arcón',texto:'Dentro, envuelta en un paño, hay una llave de hierro.',objeto:'Llave de hierro',trampa:3,aviso:1},
+ {name:'Mesa',texto:'Entre los restos de cera brillan unas monedas.',oro:4,prueba:['Destreza',8],falla:'Solo encuentras cera fría.'},
+ {name:'Grieta del muro',texto:'Acercas la luz: tras la grieta hay un pasadizo estrecho.',requiere:'Linterna',ir:'Entrar por la grieta'},
+ {name:'Nombre en la pared',texto:'Alguien grabó con una uña: «Orsa estuvo aquí».',oculto:1}];
+const O={m:'pulso',l:'1',c:'0'};let done={},hp=20,gold=0,inv=[],clues=[],busy=false;const STAT=5;
+const $=id=>document.getElementById(id);
+function visible(s){return !s.oculto||O.c==='1';}
+function draw(){$('spots').innerHTML=SPOTS.filter(visible).map(s=>{const i=SPOTS.indexOf(s),d=done[i],lock=s.requiere&&O.l!=='1';
+  const sub=d?(d.r==='ok'?'✔ examinado':'✖ ya lo miraste'):lock?'Está muy oscuro: necesitas '+s.requiere:s.prueba?(O.m==='relato'?'Lo miras con calma':O.m==='tactico'?'Prueba de '+s.prueba[0]+': 2d6 + '+STAT+' ≥ '+s.prueba[1]:'Prueba de '+s.prueba[0]+': atina con la aguja'):'Mirar de cerca';
+  return '<button class="spot'+(d?' done':'')+'" data-i="'+i+'" '+(d||lock?'disabled':'')+'>'+(s.oculto?'✦ ':'🔍 ')+s.name+'<small>'+sub+'</small></button>';}).join('');
+  $('out').innerHTML=Object.keys(done).map(i=>{const s=SPOTS[i],r=done[i];return '<div class="read"><b>'+s.name+'.</b> '+(r.r==='ok'?s.texto:(s.falla||'No encuentras nada más.'))+(r.note?' '+r.note:'')+'</div>';}).join('')+
+   (done[3]&&done[3].r==='ok'?'<button class="go">→ '+SPOTS[3].ir+'</button>':'');
+  $('state').textContent='Vida '+hp+' · oro '+gold+(inv.length?' · '+inv.join(', '):'')+(clues.length?' · pistas: '+clues.join('; '):'');}
+function pulse(title,sub,zw){return new Promise(res=>{$('ovt').textContent=title;$('ovs').textContent=sub;const z=$('zone'),nd=$('needle'),w=$('bar').clientWidth;const zl=Math.random()*(w-zw-20)+10;z.style.left=zl+'px';z.style.width=zw+'px';$('ov').style.display='flex';
+  const t0=performance.now(),per=1500;let raf;const loop=t=>{const p=((t-t0)%per)/per,x=(p<.5?p*2:2-p*2)*(w-4);nd.style.left=x+'px';raf=requestAnimationFrame(loop);};raf=requestAnimationFrame(loop);
+  $('now').onpointerdown=e=>{e.preventDefault();cancelAnimationFrame(raf);const x=parseFloat(nd.style.left)+2,ok=x>=zl&&x<=zl+zw;try{navigator.vibrate&&navigator.vibrate(ok?30:[60,40,60]);}catch(_){}setTimeout(()=>{$('ov').style.display='none';res(ok);},350);};});}
+$('spots').onclick=async e=>{const b=e.target.closest('.spot');if(!b||busy)return;busy=true;const i=+b.dataset.i,s=SPOTS[i];let ok=true,note='';
+  try{
+    if(s.prueba){if(O.m==='tactico'){const a=1+Math.floor(Math.random()*6),c=1+Math.floor(Math.random()*6);ok=a+c+STAT>=s.prueba[1];note='('+a+'+'+c+'+'+STAT+' = '+(a+c+STAT)+' contra '+s.prueba[1]+')';}
+      else if(O.m==='pulso')ok=await pulse('🔍 '+s.name,'Detén la aguja dentro de la zona dorada',Math.max(30,60+8*(STAT+7-s.prueba[1])));}
+    if(ok&&s.trampa){if(O.c==='1')note+=' Sabías lo de la aguja envenenada y la esquivas.';else{const d=Math.min(s.trampa,hp-1);hp-=d;note+=' ¡Una aguja salta del cierre! Pierdes '+d+' de vida.';}}
+    if(ok){if(s.pista)clues.push(s.pista);if(s.objeto)inv.push(s.objeto);if(s.oro)gold+=s.oro;}
+    done[i]={r:ok?'ok':'fail',note};
+  }finally{busy=false;}draw();};
+const tg=(id,k)=>{const e=$(id),sy=()=>{for(const b of e.children)b.setAttribute('aria-pressed',b.dataset.v===O[k]);};e.onclick=ev=>{const b=ev.target.closest('button');if(!b)return;O[k]=b.dataset.v;sy();draw();};sy();};
+tg('o-m','m');tg('o-l','l');tg('o-c','c');
+$('again').onclick=()=>{done={};hp=20;gold=0;inv=[];clues=[];draw();};
+draw();
+}
+</script></body></html>

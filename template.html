@@ -39,6 +39,7 @@ button{font-family:inherit;cursor:pointer}
 .slot img{display:block;flex:1;min-height:0;width:auto;max-width:90%;object-fit:contain;margin-bottom:1px}
 .slot .ini{display:block;flex:1;font-size:16px;line-height:1.2}
 .bagdet{margin-top:10px;padding:10px;border:1px solid #3a2a1a;border-radius:8px}
+.exbox{margin:10px 0 6px;padding-top:8px;border-top:1px solid #8b6b3d}.exh{font-family:Cinzel,serif;font-size:13px;letter-spacing:.08em;color:var(--gold);margin-bottom:4px}.exread{background:rgba(233,218,182,.1);border-left:3px solid var(--gold);padding:7px 10px;margin:6px 0;font-style:italic;line-height:1.4}.exread b{font-style:normal;color:var(--gold)}.exread small{font-style:normal;opacity:.8}
 .cmbmesa{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin:6px 0 8px}.cmbslot{min-height:56px;border:2px dashed #8b6b3d;border-radius:6px;display:flex;align-items:center;justify-content:center;font-size:12.5px;line-height:1.15;padding:3px;color:#a89874}.cmbslot.on{border-style:solid;color:var(--par);background:#3a2a1a}
 .bagdet b{color:var(--gold)}.bagdet small{display:block;color:#a89874;margin:2px 0 8px}
 
@@ -386,6 +387,7 @@ function parseDirective(n,d,book){
   else if(cmd==='learn')n.effects.push({type:'learn',name:rest});
   else if(cmd==='corpse'){const m=rest.match(/(\d+)d(\d+)/i);n.corpse={n:m?+m[1]:1,s:m?+m[2]:6};}
   else if(cmd==='lock'){const p=rest.split('|').map(x=>x.trim());const L={name:p[0]||'Cerradura'};p.slice(1).forEach(x=>{const i=x.indexOf('=');if(i>0){const k=x.slice(0,i).trim(),v=x.slice(i+1).trim();L[k]=(k!=='code'&&/^\d+$/.test(v))?+v:v;}});n.lock=L;}
+  else if(cmd==='spot'){const p=rest.split('|').map(x=>x.trim()),S={name:p[0]};p.slice(1).forEach(x=>{const i=x.indexOf('=');if(i>0){const k=norm(x.slice(0,i)),v=x.slice(i+1).trim();S[k]=/^\d+$/.test(v)?+v:v;}});(n.spots=n.spots||[]).push(S);}
   else if(cmd==='combine'){const p=rest.split('|').map(x=>x.trim()),eq=p[0].indexOf('=');if(eq<0){book.warnings.push('@combine sin «=» en §'+n.id);return;}
     const ing=p[0].slice(0,eq).replace(/[()]/g,' ').split(/[+,]/).map(x=>x.trim()).filter(Boolean).map(x=>x[0]==='#'?{tag:norm(x.slice(1))}:{name:x});
     const rh=p[0].slice(eq+1).trim(),j=rh.indexOf(' '),Rc={sec:n.id,ing,out:{type:j<0?rh:rh.slice(0,j),name:j<0?'':rh.slice(j+1).trim()}};
@@ -1056,6 +1058,36 @@ function cmbSheet(){let h='<h3>COMBINAR</h3><p style="font-size:14px;color:#cdbf
   const ks=cmbList().map((r,k)=>k).filter(cmbKnown);
   h+='<h4>Recetario</h4>'+(ks.length?ks.map(k=>{const r=cmbList()[k],p=cmbFind(k);return '<div class="q"><b>'+esc(r.out.name)+'</b><small style="display:block">'+esc(cmbRecipeTxt(r))+'</small><button class="mini" '+(p?'':'disabled')+' onclick="cmbPrep('+k+')">'+(p?'Preparar':'Te faltan ingredientes')+'</button></div>';}).join(''):'<p>Aún no conoces recetas. Prueba a combinar cosas.</p>');
   return h;}
+/* ===== Módulo opcional: examinar la escena (RULES.modules incluye 'examinar') =====
+   @spot Nombre | texto=lo que lees | pista=c_id:Texto | objeto=tipo Nombre | oro=N | ir=N | requiere=Objeto | oculto=c_id
+                | prueba=atributo N | falla=texto | trampa=N | aviso=c_id
+   Cada punto se mira una vez por partida; lo encontrado queda escrito en la página. Relato: sin prueba. Táctico: 2d6 + atributo ≥ N.
+   Pulso: detener la aguja en la zona (más ancha con el atributo). La trampa nunca mata; con la pista de aviso= se evita. */
+const exOn=n=>!!(n&&n.spots&&n.spots.length&&modOn('examinar'));
+const EX_T={pocion:'potion',potion:'potion',arma:'weapon',weapon:'weapon',armadura:'armor',armor:'armor',herramienta:'special',objeto:'special',special:'special',material:'material',comida:'food',food:'food',llave:'key',key:'key'};
+const exSt=()=>(G.spots=G.spots||{})[G.node]||(G.spots[G.node]={});
+const exVis=s=>!s.oculto||(norm(String(s.oculto)) in G.clues);
+const exLock=s=>!!s.requiere&&!G.inv.some(i=>norm(i.name)===norm(String(s.requiere)));
+function exTest(s){const m=String(s.prueba||'').trim().match(/^(\S+)\s+(\d+)$/);if(!m)return null;const st=RULES.stats.find(x=>norm(x.id)===norm(m[1])||norm(x.name)===norm(m[1]));return {stat:st?st.id:norm(m[1]),name:st?st.name:m[1],n:+m[2]};}
+async function exLook(i){const n=book.nodes[G.node],s=n&&n.spots&&n.spots[i];if(!exOn(n)||!s||busy||G.combat)return;const S=exSt();if(S[i]||!exVis(s)||exLock(s))return;
+  busy=true;let ok=true,note='';
+  try{const t=exTest(s);
+    if(t&&!relato()){const val=stv(t.stat);
+      if(G.mode==='pulso'&&!physical){const z=Math.max(26,Math.min(150,60+8*(val+7-t.n)));const r=await dial([z],1500,'🔍 '+esc(s.name)+' · '+esc(t.name),['','Lo ves']);ovClose();ok=r>=1;}
+      else{const r=await rollGroups('Examinar: '+s.name,[{name:'Tú',n:2}]);const tot=r[0][0]+r[0][1]+val;ok=tot>=t.n;note='('+r[0][0]+'+'+r[0][1]+' '+fmt(val)+' = '+tot+' contra '+t.n+')';ovClose&&ovClose();}}
+    if(ok&&s.trampa){if(s.aviso&&(norm(String(s.aviso)) in G.clues))note+=' Lo veías venir y lo esquivas.';else{const d=Math.min(+s.trampa,G.hp-1);G.hp-=Math.max(0,d);note+=' ¡Una trampa! Pierdes '+Math.max(0,d)+' de vida.';if(d>0&&typeof fxHurt==='function')fxHurt(d);}}
+    if(ok){if(s.pista){const p=String(s.pista),j=p.indexOf(':');applyEffect({type:'clue',id:norm(j<0?p:p.slice(0,j)),text:j<0?s.name:p.slice(j+1).trim()});}
+      if(s.objeto){const o=String(s.objeto).trim(),k=o.indexOf(' ');applyEffect({type:'item',item:{type:EX_T[norm(k<0?o:o.slice(0,k))]||'special',name:k<0?o:o.slice(k+1).trim()}});}
+      if(s.oro)applyEffect({type:'gold',n:+s.oro});}
+    S[i]={ok,note};saveAuto();
+  }finally{busy=false;}render();}
+function exHTML(n){const S=exSt();let h='<div class="exbox"><div class="exh">🔍 Examinar</div>';
+  n.spots.forEach((s,i)=>{if(!exVis(s))return;const d=S[i],lk=exLock(s),t=exTest(s);
+    const sub=d?(d.ok?'✔ examinado':'✖ ya lo miraste'):lk?'Está muy oscuro: necesitas '+s.requiere:t&&!relato()?(G.mode==='pulso'&&!physical?'Prueba de '+t.name+': detén la aguja en la zona':'Prueba de '+t.name+': 2d6 '+fmt(stv(t.stat))+' ≥ '+t.n):'Mirar de cerca';
+    h+='<button class="act alt exspot" '+(d||lk?'disabled':'')+' onclick="exLook('+i+')">'+(s.oculto?'✦ ':'🔍 ')+esc(s.name)+'<small style="display:block;font-size:12.5px">'+esc(sub)+'</small></button>';});
+  n.spots.forEach((s,i)=>{const d=S[i];if(!d)return;h+='<div class="exread"><b>'+esc(s.name)+'.</b> '+esc(d.ok?(s.texto||''):(s.falla||'No encuentras nada más.'))+(d.note?' <small>'+esc(d.note)+'</small>':'')+'</div>';
+    if(d.ok&&s.ir!=null&&book.nodes[s.ir])h+='<button class="choice" onclick="if(!busy)enterNode('+(+s.ir)+')">→ '+esc(s.name)+'</button>';});
+  return h+'</div>';}
 function lockHTML(n){
   const L=n.lock;let h='';
   if(G.lockRes)return '<div class="note">'+esc(G.lockRes.txt)+'</div><button class="act" onclick="afterLock()">Continuar</button>';
@@ -1279,6 +1311,7 @@ function renderPlay(){
       else if(G.testRes.fish)h+='<div class="note">'+(G.testRes.ok?(G.testRes.perfect?'Pieza limpia: el pez sale entero y aún te queda cebo para otro.':'Clavas el anzuelo y recoges.'):G.testRes.why==='early'?'Tiraste antes de que picara.':G.testRes.why==='late'?'Picó, y tardaste.':'Se soltó al recoger.')+'</div><button class="act" onclick="afterTest()">Continuar</button>';
       else h+='<div class="note">Sacas '+G.testRes.dice+' '+fmt(G.testRes.val)+' = '+G.testRes.total+' (objetivo '+(G.testRes.tg!=null?G.testRes.tg:n.test.target)+'): '+(G.testRes.ok?'¡éxito!':'fallas.')+'</div><button class="act" onclick="afterTest()">Continuar</button>';
     }
+    if(exOn(n)&&!G.combat)h+=exHTML(n);
     if(lockOn(n)&&!G.combat)h+=lockHTML(n);
     if(n.corpse&&!G.combat)h+=G.looted.has('n'+G.node)?'<div class="note">Ya registraste el cuerpo.</div>':'<button class="act alt" onclick="lootCorpse()">🔍 Registrar el cuerpo ('+n.corpse.n+'d6)</button>';
     if(!G.combat&&!(lockOn(n)&&G.lockRes))n.choices.forEach((c,i)=>{

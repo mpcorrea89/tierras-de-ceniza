@@ -14,3 +14,4 @@ for f in motor/labs/*.txt; do python3 tools/validate_book.py "$f" | tail -1; don
 cd tools/nodetest && ML_ENGINE=../../dist/engine_labs.js ML_MENU=../../dist/labmenu.js node labsmoke.js
 cd tools/nodetest 2>/dev/null || true
 ML_ENGINE=../../dist/engine_labs.js node combinar.js
+ML_ENGINE=../../dist/engine_labs.js node examinar.js

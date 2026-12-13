@@ -69,6 +69,16 @@ def providers(book, rules):
                 if r.get("station") == n["station"]:
                     p.setdefault("craft", []).append(r)
         prov[n["id"]] = p
+    if "examinar" in (rules.get("modules") or []):   # lo que se encuentra examinando cuenta como obtenido en esa sección
+        for n in book["nodes"].values():
+            for sp in n.get("spots") or []:
+                if sp.get("pista"):
+                    prov[n["id"]]["clue"].add(norm(str(sp["pista"]).split(":")[0]))
+                if sp.get("objeto"):
+                    o = str(sp["objeto"]).strip()
+                    prov[n["id"]]["item"].add(norm(o.split(" ", 1)[1] if " " in o else o))
+                if isinstance(sp.get("oro"), int):
+                    prov[n["id"]]["gold"] += sp["oro"]
     if "combinar" in (rules.get("modules") or []):   # aproximación: lo que se combina cuenta como obtenido donde está la receta
         for r in book.get("recipes") or []:
             if r["sec"] in prov and r["out"].get("name"):
@@ -247,6 +257,43 @@ def validate(book, rules, stem=None):
             if key in seen_mix:
                 warn.append(f"{w0}: los mismos ingredientes que la receta de §{seen_mix[key]}; solo se usa la primera")
             seen_mix.setdefault(key, r["sec"])
+
+    # 1a'. examinar la escena (módulo opcional «examinar»)
+    allclues = {e["id"] for m in nodes.values() for e in m["effects"] if e.get("type") == "clue"} | {norm(str(sp["pista"]).split(":")[0]) for m in nodes.values() for sp in m.get("spots") or [] if sp.get("pista")}
+    allitems = {norm(e["item"]["name"]) for m in nodes.values() for e in m["effects"] if e.get("type") == "item"} | {norm(x.get("name", x) if isinstance(x, dict) else x) for x in rules.get("startItems", [])} | {norm(str(sp["objeto"]).strip().split(" ", 1)[-1]) for m in nodes.values() for sp in m.get("spots") or [] if sp.get("objeto")}
+    stats_ok = {norm(s0["id"]) for s0 in rules.get("stats", [])} | {norm(s0.get("name", "")) for s0 in rules.get("stats", [])}
+    nspots = 0
+    for n in nodes.values():
+        sps = n.get("spots") or []
+        nspots += len(sps)
+        if len(sps) > 6:
+            warn.append(f"§{n['id']}: {len(sps)} puntos @spot; en el teléfono conviene 6 o menos")
+        names = [norm(sp["name"]) for sp in sps]
+        for sp in sps:
+            w0 = f"§{n['id']} @spot {sp['name']}"
+            if not sp.get("texto"):
+                err.append(f"{w0}: sin texto= (lo que lee el jugador al examinar)")
+            if names.count(norm(sp["name"])) > 1:
+                warn.append(f"{w0}: nombre repetido en la sección")
+            if sp.get("ir") is not None and sp["ir"] not in ids:
+                err.append(f"{w0}: ir={sp['ir']} no existe")
+            for k in ("oculto", "aviso"):
+                if sp.get(k) and norm(str(sp[k])) not in allclues:
+                    warn.append(f"{w0}: {k}={sp[k]} no aparece en ningún @clue ni pista de @spot")
+            if sp.get("pista") and ":" not in str(sp["pista"]):
+                warn.append(f"{w0}: pista={sp['pista']} sin texto; usa pista=c_id:Texto de la pista")
+            if sp.get("requiere") and norm(str(sp["requiere"])) not in allitems:
+                warn.append(f"{w0}: requiere={sp['requiere']} pero ningún @item lo da")
+            if sp.get("prueba"):
+                m = re.match(r"^(\S+)\s+(\d+)$", str(sp["prueba"]).strip())
+                if not m:
+                    err.append(f"{w0}: prueba={sp['prueba']} debe ser «atributo N» (por ejemplo destreza 8)")
+                elif norm(m.group(1)) not in stats_ok:
+                    warn.append(f"{w0}: el atributo «{m.group(1)}» no existe en el ruleset")
+            if sp.get("trampa") is not None and not isinstance(sp.get("trampa"), int):
+                err.append(f"{w0}: trampa= debe ser un número")
+    if nspots and "examinar" not in (rules.get("modules") or []):
+        warn.append(f"el libro tiene {nspots} @spot pero el ruleset no enciende el módulo «examinar»: el motor los ignora")
 
     # 1b. restos de formato de los borradores (markdown, separadores, notas)
     for n in nodes.values():

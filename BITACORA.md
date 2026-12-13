@@ -136,3 +136,10 @@ Formato: fecha · quién · qué se hizo · archivos · pendiente.
 - `tools/validate_book.py`: avisos de @combine (módulo apagado, ingredientes, etiquetas, estación, pista, conserva, separar, repetidas, 2–4 ingredientes). Lo combinado cuenta como objeto obtenible.
 - `motor/labs/lab51_combinar.txt` (medieval_magic ahora enciende `combinar`) y `tools/nodetest/combinar.js` (19 comprobaciones, en `run.sh`).
 - Pruebas: `sh tools/nodetest/run.sh` sin errores (10 laboratorios × 12 partidas + combinar 19/19); `validate_book.py --all` sin errores nuevos; `test_engine.py` (Playwright): paridad de secciones y recetas en los 5 libros y en los 10 laboratorios.
+
+## 2026-12-13 · Examinar la escena (módulo `examinar`)
+- Ficha en `ESTADO.md`; demo `motor/demos/examinar.html` (sola, con Pulso/Táctico/Relato, Linterna y pista de ajuste).
+- `template.html`: directiva `@spot` (n.spots), bloque «🔍 Examinar» bajo el texto, lo encontrado queda escrito en la página, pistas/objetos/oro, `ir=`, `requiere=`, `oculto=`, `prueba=` (Relato sin prueba, Táctico 2d6, Pulso aguja), `trampa=` que nunca mata y `aviso=`. Apagado salvo `"modules": ["examinar"]`; medieval_magic lo enciende para el laboratorio.
+- `tools/metalibro_parse.py`: mismo parser. `tools/test_engine.py` compara también los @spot. `tools/validate_book.py`: avisos de @spot y lo encontrado cuenta como obtenido.
+- `motor/labs/lab52_examinar.txt` y `tools/nodetest/examinar.js` (17 comprobaciones, en `run.sh`).
+- Pruebas: `run.sh` sin errores (11 laboratorios × 12 partidas, combinar 19/19, examinar 17/17); `validate_book.py --all` sin errores; paridad JS/Python en 5 libros y 11 laboratorios. Tierras de Ceniza sin cambios.

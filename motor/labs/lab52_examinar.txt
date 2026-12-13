@@ -1,0 +1,47 @@
+# Nuevo · Examinar la escena
+@ruleset medieval_magic
+
+§ 1
+@place Antesala
+@terrain mazmorra
+@item special Linterna | Ilumina los rincones oscuros
+@clue c_aguja | Te advirtieron: los arcones de los guardias tienen una aguja en el cierre.
+MECÁNICA: examinar la escena (módulo examinar). En la celda de al lado hay puntos que se tocan para mirarlos de cerca.
+QUÉ REVISAR: la primera puerta lleva a la celda con la Linterna y la advertencia de la aguja. La segunda te deja la Linterna afuera (no la recuperas) para ver un punto bloqueado por la oscuridad.
+Entra en la celda, ve al 2.
+Entra en la celda sin la linterna, ve al 4.
+Termina la prueba, ve al 5.
+
+§ 2
+@place Celda del guardián
+@terrain mazmorra
+La puerta cede y entras en una celda estrecha. Huele a sebo frío. Un catre de tablas, un arcón con herrajes, una mesa con restos de cera y, en el muro, una grieta por la que entra un hilo de aire.
+@spot Catre | texto=Bajo las tablas hay una muesca con tres rayas, hechas con prisa. | pista=c_rayas:Tres rayas en el catre del guardián
+@spot Arcón | texto=Dentro, envuelta en un paño, hay una llave de hierro. | objeto=llave Llave de hierro | trampa=3 | aviso=c_aguja
+@spot Mesa | texto=Entre los restos de cera brillan unas monedas. | oro=4 | prueba=destreza 8 | falla=Solo encuentras cera fría.
+@spot Grieta del muro | texto=Acercas la luz: tras la grieta hay un pasadizo estrecho. | requiere=Linterna | ir=3
+@spot Nombre en la pared | texto=Alguien grabó con una uña: «Orsa estuvo aquí». | oculto=c_rayas
+QUÉ REVISAR: cada punto se mira una vez y lo encontrado queda escrito en la página. El Catre da una pista y, con ella, aparece «Nombre en la pared» (oculto=c_rayas). El Arcón tiene una aguja: con la advertencia la esquivas. La Mesa pide una prueba (Pulso: la aguja; Táctico: 2d6 + Destreza ≥ 8; Relato: sin prueba). La Grieta necesita la Linterna y abre un paso al 3.
+Vuelve a la antesala, ve al 1.
+Si tienes Llave de hierro, abre la reja del fondo, ve al 3.
+
+§ 3
+@place Pasadizo
+@terrain mazmorra
+El pasadizo baja hacia la oscuridad. Aquí termina la prueba de este camino.
+Vuelve a la celda, ve al 2.
+
+§ 4
+@place Celda a oscuras
+@terrain mazmorra
+@take Linterna
+Dejas la linterna en la antesala y entras a tientas.
+@spot Grieta del muro | texto=Palpas una grieta, pero no ves nada a través. | requiere=Linterna
+@spot Catre | texto=Tanteas las tablas: hay rayas grabadas. | pista=c_rayas:Tres rayas en el catre del guardián
+QUÉ REVISAR: sin la Linterna, la Grieta aparece bloqueada («Está muy oscuro»).
+Vuelve a la antesala, ve al 1.
+
+§ 5
+@place Fin de la prueba
+@end win
+Miraste lo que había que mirar.
