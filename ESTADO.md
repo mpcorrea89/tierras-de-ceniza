@@ -62,5 +62,6 @@ Tú revisas y apruebas entre cada paso.
 3. **Laboratorios por mecánica:** `motor/labs/labNN_*.txt` (uno por mecánica, con líneas QUÉ REVISAR) y `tools/build_labs.py` → `dist/labs.html` con menú. Hechos 1–8 el 13-12; faltan 9–19 (mapa, movimiento en el tablero, punto sin retorno, pistas, peligros, descanso, recetas, cadáveres, retratos, música, diario). El combate se prueba en la Arena.
 
 ## Cómo ahorrar uso
+- Prueba rápida sin navegador: `sh tools/nodetest/run.sh` (arma `dist/labs.html`, valida los laboratorios y juega 12 partidas por laboratorio en Node).
 - Cada sesión: leer este archivo, hacer un solo paso, actualizar "Próximos pasos" y una línea en `BITACORA.md`.
 - Muestrear archivos grandes (`dist_ultima/`, dossiers JSON, `docs/HISTORIAL.md`) en vez de leerlos enteros.
