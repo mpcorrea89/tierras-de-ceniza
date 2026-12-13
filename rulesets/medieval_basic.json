@@ -1,122 +1,122 @@
 {
-  "id": "medieval_basic",
-  "name": "Reglas Medievales Básicas",
-  "dice": {
-    "faces": 6,
-    "min": 1
+ "id": "medieval_basic",
+ "name": "Reglas Medievales Básicas",
+ "dice": {
+  "faces": 6,
+  "min": 1
+ },
+ "stats": [
+  {
+   "id": "fuerza",
+   "name": "Fuerza",
+   "desc": "+1 de daño cada 3 puntos"
   },
-  "stats": [
-    {
-      "id": "fuerza",
-      "name": "Fuerza",
-      "desc": "+1 de daño cada 3 puntos"
-    },
-    {
-      "id": "destreza",
-      "name": "Destreza",
-      "desc": "Se suma al ataque y a las pruebas de agilidad"
-    },
-    {
-      "id": "aguante",
-      "name": "Aguante",
-      "desc": "Vida máxima = 10 + 2 × Aguante"
-    },
-    {
-      "id": "suerte",
-      "name": "Suerte",
-      "desc": "Se suma a las pruebas de fortuna"
-    }
-  ],
-  "hp": {
-    "base": 10,
-    "stat": "aguante",
-    "perStat": 2
+  {
+   "id": "destreza",
+   "name": "Destreza",
+   "desc": "Se suma al ataque y a las pruebas de agilidad"
   },
-  "startGold": 10,
-  "inventoryLimit": 8,
-  "food": {
-    "heal": 4
+  {
+   "id": "aguante",
+   "name": "Aguante",
+   "desc": "Vida máxima = 10 + 2 × Aguante"
   },
-  "affinity": {
-    "match": 2,
-    "mismatch": -2
+  {
+   "id": "suerte",
+   "name": "Suerte",
+   "desc": "Se suma a las pruebas de fortuna"
+  }
+ ],
+ "hp": {
+  "base": 10,
+  "stat": "aguante",
+  "perStat": 2
+ },
+ "startGold": 10,
+ "inventoryLimit": 8,
+ "food": {
+  "heal": 4
+ },
+ "affinity": {
+  "match": 2,
+  "mismatch": -2
+ },
+ "skills": [
+  {
+   "id": "espada",
+   "name": "Espada",
+   "icon": "⚔️",
+   "weapon": "Espada larga",
+   "atk": 0,
+   "dmg": 3
   },
-  "skills": [
-    {
-      "id": "espada",
-      "name": "Espada",
-      "icon": "⚔️",
-      "weapon": "Espada larga",
-      "atk": 0,
-      "dmg": 3
-    },
-    {
-      "id": "hacha",
-      "name": "Hacha",
-      "icon": "🪓",
-      "weapon": "Hacha de mano",
-      "atk": -1,
-      "dmg": 4
-    },
-    {
-      "id": "lanza",
-      "name": "Lanza",
-      "icon": "🔱",
-      "weapon": "Lanza corta",
-      "atk": 1,
-      "dmg": 3
-    },
-    {
-      "id": "arco",
-      "name": "Arco",
-      "icon": "🏹",
-      "weapon": "Arco de caza",
-      "atk": 0,
-      "dmg": 3
-    },
-    {
-      "id": "maza",
-      "name": "Maza",
-      "icon": "🔨",
-      "weapon": "Maza de hierro",
-      "atk": -1,
-      "dmg": 4
-    },
-    {
-      "id": "daga",
-      "name": "Daga",
-      "icon": "🗡️",
-      "weapon": "Daga curva",
-      "atk": 1,
-      "dmg": 2
-    }
-  ],
-  "creation": {
-    "base": 1,
-    "pool": 14,
-    "max": 8,
-    "mode": "pointbuy"
+  {
+   "id": "hacha",
+   "name": "Hacha",
+   "icon": "🪓",
+   "weapon": "Hacha de mano",
+   "atk": -1,
+   "dmg": 4
   },
-  "combat": {
-    "type": "opposed",
-    "playerStat": "destreza",
-    "dmgStat": "fuerza",
-    "dmgDiv": 3
+  {
+   "id": "lanza",
+   "name": "Lanza",
+   "icon": "🔱",
+   "weapon": "Lanza corta",
+   "atk": 1,
+   "dmg": 3
   },
-  "startItems": [
-    {
-      "type": "food",
-      "name": "Provisión"
-    }
-  ],
-  "genders": [
-    {
-      "id": "m",
-      "label": "Hombre"
-    },
-    {
-      "id": "f",
-      "label": "Mujer"
-    }
-  ]
+  {
+   "id": "arco",
+   "name": "Arco",
+   "icon": "🏹",
+   "weapon": "Arco de caza",
+   "atk": 0,
+   "dmg": 3
+  },
+  {
+   "id": "maza",
+   "name": "Maza",
+   "icon": "🔨",
+   "weapon": "Maza de hierro",
+   "atk": -1,
+   "dmg": 4
+  },
+  {
+   "id": "daga",
+   "name": "Daga",
+   "icon": "🗡️",
+   "weapon": "Daga curva",
+   "atk": 1,
+   "dmg": 2
+  }
+ ],
+ "creation": {
+  "base": 1,
+  "pool": 14,
+  "max": 8,
+  "mode": "pointbuy"
+ },
+ "combat": {
+  "type": "opposed",
+  "playerStat": "destreza",
+  "dmgStat": "fuerza",
+  "dmgDiv": 3
+ },
+ "startItems": [
+  {
+   "type": "food",
+   "name": "Provisión"
+  }
+ ],
+ "genders": [
+  {
+   "id": "m",
+   "label": "Hombre"
+  },
+  {
+   "id": "f",
+   "label": "Mujer"
+  }
+ ]
 }

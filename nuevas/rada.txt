@@ -1,0 +1,80 @@
+# LA RADA DEL ESQUELETO — 4 PERSONAJES (§300 a §303)
+# P7 completado — Regla SOLO AGREGAR.
+#
+# ====================================================================
+# DECLARACIÓN DE PISTAS USADAS (DE nuevas/biblia.md Y NUEVAS)
+# ====================================================================
+# 1. Pistas existentes en nuevas/biblia.md:
+#    - q_barcaza (§50): hace visible la opción hacia la Cala de la Barcaza (§71) desde el Muelle Roto (§56). Ilmo el calafate (§301) también la otorga gratis.
+#    - m_guarnicion (§58): mensaje de la botella pescada en el muelle; descubre el secreto de Brena la fogonera en §300.
+#    - m_tripulacion (§42): historia del compañero del marinero herido; descubre el secreto de Ilmo el calafate en §301.
+#    - diario_orsa (§22): cuaderno oculto en la Cámara del Mecanismo; descubre el secreto de Tesa la niña en §302.
+#    - medallon (§7): el Medallón de latón del marinero ahogado; descubre el secreto de El Sereno en §303.
+#    - rumor_contrabandista (§50): aviso sobre el peldaño roto de la Escalera de Caracol (§13) y las raíces (§12).
+#    - v_nativo (§1), v_discipulo, v_hijo, v_deudor (ashlands.json).
+#
+# 2. Pistas NUEVAS declaradas para estas 4 secciones:
+#    - r_rumor_brena [NUEVA] | Brena advierte que el frío del pasillo interior se pega a las botas mojadas y que el fuego de turba limpia el veneno.
+#    - m_secreto_brena [NUEVA] | Secreto de Brena: fue la fogonera de la antigua guarnición y se quedó en la Rada para custodiar el último carbón de Orsa.
+#    - m_secreto_ilmo [NUEVA] | Secreto de Ilmo: hace tres noches vendió una barcaza mal sellada a la tripulación del marinero herido y la escondió en la cala tras el naufragio.
+#    - r_guia_tesa [NUEVA] | Tesa te enseñó por dónde pisar en las piedras sueltas del acantilado y de los cimientos sin hacer ruido.
+#    - m_secreto_tesa [NUEVA] | Secreto de Tesa: baja a escondidas por el desagüe de las raíces para llevarle agua de lluvia a Orsa Venn.
+#    - r_parada_sereno [NUEVA] | El Sereno te enseñó a parar en seco el primer golpe de un enemigo cruzando el mango del arma.
+#    - m_secreto_sereno [NUEVA] | Secreto de El Sereno: el marinero ahogado entre las tablas del barco (§7) era su hermano menor, que traía el medallón de relevo.
+#
+# ====================================================================
+# CONEXIONES SUGERIDAS DESDE EL LIBRO EXISTENTE (SOLO AGREGAR)
+# ====================================================================
+# - En § 6 (`Base del Faro`), añadir: `Acércate al humo de los cascos varados en la Rada, ve al 300.`
+# - En § 7 (`Restos del Barco`), añadir: `Sigue el golpe de martillo entre los botes volcados, ve al 301.`
+# - En § 56 (`Muelle Roto`), añadir: `Habla con la figura de capote gris apostada junto al farol del muelle, ve al 303.`
+
+§ 300
+@place Fogón de Brena
+@terrain pueblo
+@npc Brena la fogonera
+@safe
+@station fuego
+@clue r_rumor_brena [NUEVA] | Brena cuenta que Hollin barre la ceniza del pasillo cada medianoche y que nadie debe tocar el lodo de los cimientos con cortes en las manos.
+Detrás de la quilla volcada de un ballenero arde un tambor de hierro lleno de turba seca. Brena la fogonera remueve las brasas con una pala corta; tiene los antebrazos blancos de salitre y una cicatriz de quemadura vieja que le cruza el mentón. Aquí el viento del mar no entra y puedes secarte la ropa sin mirar por encima del hombro. «Si traes raíces pálidas, usa mi olla», dice sin cobrarte un cobre. «De la puerta del faro para adentro nadie regala calor. Ese que camina por el pasillo de azulejos barre sus propias huellas todas las noches para creer que la torre sigue en orden.»
+{si:m_guarnicion|Le muestras el papel húmedo que sacaste de la botella en el muelle. Brena deja la pala quieta sobre el borde del tambor y cierra los ojos un segundo. «Ese despacho lo escribió mi capitán la noche en que desertamos», confiesa en voz baja, y te pone en la palma dos monedas de latón viejo y un puñado de sal caliente. «Yo era la fogonera del cuartel. No subí al bote porque prometí a Orsa que alguien mantendría encendido un fuego aquí abajo hasta que ella saliera.»}{no:m_guarnicion|En el fondo de su cajón de leña brilla una hebilla militar oxidada que ella tapa rápido con un trapo de lona cuando ve que la miras.}
+Camina entre los cascos hacia el astillero de Ilmo, ve al 301.
+Sube por los peldaños de piedra donde juega Tesa, ve al 302.
+Ve hasta la garita de El Sereno junto al muelle, ve al 303.
+Regresa a la base del faro, ve al 6.
+
+§ 301
+@place Astillero de Ilmo
+@terrain costa
+@npc Ilmo el calafate
+@clue q_barcaza | Misión: una barcaza vieja yace varada en una cala junto al muelle. Reparada, podría cruzar el agua.
+Bajo un toldo de velas remendadas, Ilmo el calafate raspa una tabla de alerce con un cuchillo curvo. Tiene los dedos negros de resina vieja y mastica un clavo de madera entre los dientes. Señala con la barbilla hacia más allá del Muelle Roto. «Si buscas cómo salir de esta piedra, dejé una barcaza varada en la cala, detrás del paredón de roca», dice escupiendo viruta en la arena. «El casco es bueno y el remo está dentro, pero tiene la juntura de proa abierta de un golpe. Si le compras un cubo de brea a Sorba allá arriba en el bosque, la sellas en diez minutos y te largas antes de que el faro nos trague a todos.»
+{si:m_tripulacion|Cuando le mencionas al marinero herido de la bodega y a su compañero de guardia convertido en Carroñero, a Ilmo se le escapa el cuchillo y se hace un corte limpio en el pulgar. «Ellos me compraron esa barcaza hace tres noches para bajar a tierra», admite mirando al suelo con la cara desencajada. «La calafateé con sebo barato porque no me quedaba brea. Se les abrió en las rocas y tuvieron que meterse por la grieta del faro. Toma esto de mi caja: no quiero deberle la vida a otro náufrago.» Te entrega el mango de hierro de su espátula y una tira de cuero seco para tus botas.}{no:m_tripulacion|Sobre el banco de trabajo hay una gorra de marinero todavía mojada, con el mismo nudo en el cordón que viste en los cabos de la costa, pero Ilmo le echa encima una red rota en cuanto te acercas.}
+Vuelve al fogón de Brena para calentarte, ve al 300.
+Busca a Tesa en las escaleras de la Rada, ve al 302.
+Acércate a los restos del barco encallado, ve al 7.
+Camina directo hacia el Muelle Roto, ve al 56.
+
+§ 302
+@place Escaleras de la Rada
+@terrain costa
+@npc Tesa la niña
+@clue r_guia_tesa [NUEVA] | Tesa te mostró los escalones firmes entre el acantilado y los cimientos del faro.
+Sentada en un peldaño tallado en la roca viva, una niña de nueve o diez años envuelta en tres chalecos de lana superpuestos ordena caracolas grises en fila. Es Tesa; conoce cada hueco de la isla porque cabe donde los adultos se atascan. Al verte pasar, levanta un dedo manchado de tiza y señala las piedras del camino. «No vayas por la puerta grande del faro, que el hombre de hollín la trancó con una viga por dentro», te dice con voz clara. «Por el costado de los cimientos hay una grieta con barro negro, y si subes por la escalera redonda de adentro, pisa pegadit{o|a} a la pared, nunca al medio.»
+{si:diario_orsa|Al oírte nombrar el cuaderno de Orsa y su última entrada bajo las raíces, Tesa deja caer las caracolas en su bolsillo y saca una botellita vacía de vidrio limpio. «Todavía respira», te susurra al oído, poniéndose de puntillas. «Cada dos noches meto este frasco con agua de lluvia por el tubo de desagüe que da detrás de las raíces. Ella me toca los dedos desde abajo para darme las gracias, pero hoy tenía la mano helada. Baja pronto por el pasillo de azulejos antes de que se duerma del todo.»}{no:diario_orsa|Tesa lleva las rodillas del pantalón manchadas de la misma pasta gris que sudan las paredes del sótano del faro, aunque asegura que nunca pasa de la puerta.}
+Baja al fogón de Brena, ve al 300.
+Pasa por el astillero de Ilmo, ve al 301.
+Guíate por sus indicaciones hasta los cimientos del faro, ve al 10.
+Sube por el sendero hacia el acantilado, ve al 4.
+
+§ 303
+@place Garita del Sereno
+@terrain costa
+@npc El Sereno
+@clue r_parada_sereno [NUEVA] | El Sereno te enseñó la guardia corta de muelle: clavar el codo en la costilla y desviar el hierro hacia abajo antes de responder.
+En el arranque del Muelle Roto, bajo un techo de chapa clavado a cuatro postes, monta guardia un viejo derecho como un remo, con un chuzo de hierro apoyado en el pie y un farol sin mecha colgado del cinto. Lo llaman El Sereno porque sigue cantando las horas aunque ya no entren barcos en la bahía. Mira cómo empuñas tu arma y chasquea la lengua. «Levantas demasiado el hombro al cubrirte», dice, y con dos toques secos de su vara te coloca el codo pegado al costado y la muñeca firme. «Aquí los bichos del faro pegan de arriba abajo. No pares con fuerza: desvía con el tercio fuerte del hierro y deja que su propio impulso los clave en el suelo.»
+{si:medallon|Cuando sacas el medallón de latón con la llama extinguida que encontraste en los restos del barco, El Sereno apoya las dos manos en el chuzo y la barbilla le tiembla una sola vez. «Era de Tomás, mi hermano chico», dice con la voz rota, pasando el pulgar por el grabado lleno de sal. «Se embarcó hace veinte años jurando que volvería con un barco de verdad para sacarme de esta isla. Así que llegó anoche hasta las rocas y no alcancé a verlo.» Se quita del cuello un cordón con un silbato de hueso de ballena y te lo entrega: «Si el perro de ceniza te sale al paso en el balcón de arriba, no recules: ya sabes parar su salto».}{no:medallon|De vez en cuando mira hacia el casco partido entre las rocas de la costa, esperando a alguien que debía desembarcar con la marea alta.}
+Vuelve al fogón de Brena, ve al 300.
+Acércate al astillero de Ilmo, ve al 301.
+Avanza por las tablas del Muelle Roto, ve al 56.
+Regresa a los restos del barco en la costa, ve al 7.

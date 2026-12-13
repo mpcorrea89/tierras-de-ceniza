@@ -8,6 +8,114 @@ Formato: fecha · quién · qué se hizo · archivos · pendiente.
 - Dossiers para análisis externo en `dist_ultima/`.
 - Pendiente: subir v5.5 y plan maestro v6; decisiones 1–10 del plan; fase F0 (partir el HTML en fuentes).
 
-## 2026-12-13 · Claude
-- Creado `ESTADO.md`: estado del repo y plan del motor libro → librojuego (6 pasos), para leer al empezar cada sesión.
-- Pendiente: paso 1 del motor, formato de la biblia (`motor/biblia_formato.md`).
+## 2026-11-15 · Gemini
+- Redactados epitafios y variantes de cierre de los 4 finales (§36–§39) y las 4 muertes (§60–§63) en `nuevas/epitafios.txt`.
+- Redactadas 3 propuestas (menor, media, mayor) para el cierre de la barcaza (§76–§79) en `nuevas/cierre_barcaza.txt`.
+- Redactado el misterio de las tres versiones de la misma noche con pistas (`m_noche_guarnicion`, `m_noche_hollin`, `m_noche_orsa`, `m_noche_verdad`, §80–§83) en `nuevas/misterio_tres_versiones.txt`.
+- Diseñado el esquema de la Biblioteca bajo la isla (§84–§89) en `nuevas/esquema_biblioteca.txt`.
+- Creado informe estático de enlaces, salidas y pistas de `books/cenizas.txt` en `nuevas/informe_enlaces.md`.
+- Creada la biblia del libro (tablas de personajes, lugares, objetos, pistas, cronología y contradicciones) a partir de `books/cenizas.txt` y `rulesets/ashlands.json` en `nuevas/biblia.md`.
+- Creado informe de continuidad (10 contradicciones, 12 repeticiones de frases/imágenes y 10 hilos abiertos con secciones citadas) en `nuevas/continuidad.md`.
+- Actualizado `nuevas/epitafios.txt` con un párrafo de cierre de 80 a 120 palabras para añadir al final de cada uno de los 4 finales (§36–§39) y las 4 muertes (§60–§63), clasificados por tono (victoria completa en §37, final amargo en §36 y §38, pacto oscuro en §39, muerte en §60–§63), sin alterar las elecciones de §35.
+- Creado `nuevas/barcaza_propuestas.md` con 3 propuestas escalonadas para cerrar el arco de la barcaza (§56, §71, §72): A) final extra corto (~150 palabras, §76 [NUEVO]), B) escena de cruce de 3 secciones (§76–§78 [NUEVO]), y C) puente jugable hacia el Libro 2 (§76–§80 [NUEVO]), detallando requisitos de pistas/objetos e impacto en los finales sin quitar nada del libro.
+- Creado `nuevas/misterio.txt` con 3 secciones nuevas en formato del libro (`§ NUEVO-A` parte de guardia de Hollin desde §14, `§ NUEVO-B` rumor del contrabandista desde §50, `§ NUEVO-C` fragmento arrancado del diario de Orsa desde §22) que narran la misma noche con contradicción clave y otorgan las pistas `m_parte_hollin [NUEVO]`, `m_testigo_cala [NUEVO]` y `m_hoja_arrancada [NUEVO]` para resolver el misterio y obtener ventaja ante Hollin (§33/§41).
+- P10 completado: creado `nuevas/hechizos_reglas.json` con propuestas para 12 hechizos nuevos (6 de escuela `sangre` con coste en vida que escalan cuanto más herido estás, y 6 de escuela `arcano` con coste en reserva de `Chispa`), listos para calibración por simulación de Claude.
+- P7 completado: creado `nuevas/rada.txt` con las 4 secciones de los personajes de La Rada (`§ 300` Brena la fogonera, `§ 301` Ilmo el calafate, `§ 302` Tesa la niña, `§ 303` El Sereno), cada uno con secreto desbloqueable mediante pistas de `nuevas/biblia.md` (`m_guarnicion`, `m_tripulacion`, `diario_orsa`, `medallon`), pistas nuevas declaradas al inicio y caminos de vuelta.
+- P11 completado: creado `nuevas/prompts_arte.md` con los prompts de imagen en estilo grabado blanco y negro (con acento puntual de brasa solo donde se indica) y nombres de archivo sugeridos para cada lugar nuevo de `nuevas/*.txt` (`Fogón de Brena`, `Astillero de Ilmo`, `Escaleras de la Rada`, `Garita del Sereno`, `Mar de Ceniza`, `Bajos de Ceniza`, `Mar Abierto`, `Otra Orilla`, `Umbral del Archivo`, `Biblioteca Bajo la Isla` y viñetas de `misterio.txt`).
+- P13 completado: creado `nuevas/entrega_para_claude.md` con el inventario completo de archivos en `nuevas/`, conteo de secciones nuevas, tabla de pistas y objetos NUEVOS, enlaces pendientes de enganchar en `books/cenizas.txt` y decisiones requeridas del usuario.
+- P9 completado: creado `nuevas/biblioteca.txt` (8 secciones, `§ 320` a `§ 327`, 120–180 palabras cada una) para la Biblioteca bajo la isla, accesible tras vencer a Hollin detrás de las cadenas de Orsa en `§ 51` (sin entrar desde `§ 11` ni `§ 24`), con la misión `"El descanso de Ember"`, dos puntos de decisión reales (`§ 326` y `§ 327`), `@hazard` opcional de cal viva evitable con `medallon` en `§ 323`, reconocimiento de `{si:m_hoja_arrancada|...}`, objetos del esquema (`Sello de plomo`, `Carta de pizarra`), y salida final en `§ 327` (`noReturn`) hacia el inicio del cruce de la barcaza (`§ 76`, Propuesta B).
+- Generada imagen de prueba de `Fogón de Brena` (`§ 300`) siguiendo el prompt de `nuevas/prompts_arte.md` (grabado en blanco y negro con acento de brasa en el tambor de turba) y guardada en `nuevas/arte/fogon_de_brena.png` (y `.webp`).
+- ARTE tanda 1 completada: generadas y guardadas en `nuevas/arte/` las láminas de todos los lugares nuevos de `nuevas/*.txt` (`fogon_de_brena.png`, `astillero_de_ilmo.png`, `escaleras_de_la_rada.png`, `garita_del_sereno.png`, `mar_de_ceniza.png`, `bajos_de_ceniza.png`, `mar_abierto.png`, `otra_orilla.png`, `umbral_del_archivo.png`, `biblioteca_bajo_la_isla.png`) y 2 viñetas de `misterio.txt` (`parte_guardia_hollin.png`, `testigo_dos_linternas.png`) en `.png` y `.webp`.
+- ARTE tanda 2 completada: guardados en `nuevas/arte/` (`.png` y `.webp`) los 11 avatares de personajes (`avatar_protagonista` / `_m` / `_f`, `avatar_orsa`, `avatar_ember`, `avatar_hollin`, `avatar_marinero`, `avatar_contrabandista`, `avatar_sorba`, `avatar_brena`, `avatar_ilmo`, `avatar_tesa`, `avatar_sereno`) más el primer enemigo de la Tanda 3 (`enemigo_sombra_de_ceniza`).
+- Pendiente: recibir y guardar `enemigo_carronero_de_casco` y `enemigo_mastin_de_ceniza` para cerrar la Tanda 3, y continuar con Tandas 4, 5 y 6.
+
+## 2026-11-16 · Claude
+- Formato de los skills dialogue-systems, save-systems y rpg aplicado al proyecto.
+- `tools/validate_book.py` (`--all`): destinos, callejones sin salida, inalcanzables, trampas sin final, requisitos imposibles (pista/objeto/hechizo que solo se consigue después), pistas `{si:}` sin dueño, costes imposibles, lugares sin vuelta y ruta más corta a cada final. Resultado: los 4 libros sin errores; cenizas 0 avisos.
+- Guardado v2 en `template.html`: `SAVE_VERSION`, migraciones v1→v2 (las partidas de v5.3 siguen cargando), rechazo de versiones más nuevas y de secciones inexistentes, copia `:save.bak` y vuelta automática a ella. Si se renumeran secciones: subir `SAVE_VERSION` y agregar la migración.
+- `tools/balance_check.py`: tabla por enemigo × arquetipo × modo contra los objetivos (vida perdida 20/40/70 %). Hallazgo: Táctico sale bastante más fácil que Pulso (Carroñero 4–7 % de vida perdida, Mastín 18 % en Destreza/Fuerza).
+- `tools/test_engine.py`: paridad parser JS/Python (4 libros iguales) y 8 pruebas de guardado. Todo pasa.
+- Subidos al repo los textos de `nuevas/` (Gemini, 15-11; sin el arte) y creado `docs/HISTORIAL.md`, que junta todos los chats del proyecto.
+- Pendiente: adaptar el bot de partida completa (`analysis/prueba_rpg/run.py` + `bot.js`, hoy con rutas fijas a /tmp y /home/claude/metalibro) para medir el 80–87 % al primer intento; decidir si se endurece Táctico.
+
+## 2026-11-16 (noche) · Claude — v5.6
+- Base: v5.3 del repo (la v5.5 de Fable no está en el repo ni en la carpeta local). Numeración elegida para no chocar con la v5.5 al unirlas: Rada §300–303, puerta del marinero §305, misterio §310–312, biblioteca §320–327, barcaza §330–332.
+- Integrado `nuevas/` con `tools/integrar_v5_6.py` (reproducible desde la v5.3):
+  - La Rada (§300–303), con entradas desde §6, §7 y §56.
+  - Misterio de la misma noche (§310–312), con entradas desde §14, §50 y §22. En §33 y §41 hay frases que reaccionan a las pistas y `adv=m_hoja_arrancada` contra Hollin.
+  - Biblioteca (§320–327), tras vencer a Hollin desde §34 con la pista `orsa_viva`. Sale a la barcaza si está calafateada o vuelve a la lente.
+  - Barcaza, propuesta B (§330–332): quinto final desde §35 con `q_barcaza_ok`. Se agregó §331 a `noReturn`.
+  - Epitafios en los 8 finales. Se ajustaron a Ember y a la Rada (los borradores decían «pájaro», Puente Roto y Capilla).
+  - Correcciones: §22 (encerrado en la linterna), §42→§305 (sin doble recompensa), §72 (cabo), §73 (cuatro monedas).
+- Los 12 hechizos nuevos de `nuevas/hechizos_reglas.json` NO se integraron: quedan para el Libro 2, después de calibrarlos.
+- Problemas de los borradores corregidos al integrar: atributo «vigor» inexistente (pasa a aguante), salida de la biblioteca a una barcaza sin calafatear, pistas con «[NUEVO]» pegado y restos de formato. Ahora el validador detecta estos restos.
+- Arte: las imágenes de la v5.3 se recuperaron de `dist_ultima` a `assets/` (46 webp, 1,1 MB). Las nuevas de `nuevas/arte/` quedan para después.
+- Pantalla de inicio: cada arma muestra su daño, su parada y su peso reales. Se quitó el «Ataque +1», que no hacía nada.
+- Pruebas: validador 0 errores; motor 12/12; `tools/bot_partidas.py` con 150 partidas: los 5 finales de victoria salen en Relato, Pulso y Táctico, sin errores de JS ni atascos. El bot gana 37 % en Pulso tanto en la v5.3 como en la v5.6 (200 partidas cada una): sin regresión.
+- Entrega: `dist_ultima/MetaLibro_cenizas_v5_6.html`.
+- Pendiente: unir con la v5.5 (tutorial §110, Libro 2 §201, música); arte nuevo; motor v6.
+
+## 2026-11-17 · Claude — base v5.5 y v5.7
+- **Base oficial: v5.5.** El motor y las reglas son de `MetaLibro_cenizas_v5_5.html` del 12-11 (dados 3D, d20 3D, pantalla fija, fichas de armas con pros y contras). El texto de los libros es de la copia «(1)», con ~20 frases mejor redactadas y la misma estructura. Recompila idéntica al HTML original. La v5.6 (hecha sobre la v5.3) queda DESCARTADA.
+- Antigravity (Gemini): todo lo suyo son los textos de `nuevas/` y las imágenes de `nuevas/arte/` (transcripción revisada). No hizo nada de motor, Pulso, dados ni equipo.
+- Panel: UX, cartógrafo y diseñador de niveles. Informes en `analysis/cartografia_v5_5.md` y `analysis/diseno_niveles_v5_5.md`. Rol, literatura y arquitectura se detuvieron sin informe.
+- **v5.7** = v5.5 + `tools/integrar_v5_7.py`:
+  - **Correcciones:**
+    - §1: «lunas» en vez de «años».
+    - §22: «encerrado en la linterna».
+    - §42→§305: el marinero ya no paga dos veces.
+    - §73: cuatro monedas.
+    - §56→§105: pescar exige la caña.
+  - **La Rada** (§300, §301, §303):
+    - Entrada desde §7.
+    - Brena sin fogón; textos ajustados al libro (bote, chinchorro, «anoche»).
+    - El aviso de Brena evita el lodo de §10.
+    - Tesa (§302) pasa a ser un camino Acantilado (§4) → Cimientos (§10).
+  - **El misterio:**
+    - Se descarta NUEVO-A, porque §40 ya es el parte.
+    - §103 (las dos linternas) desde §50.
+    - §104 (hoja arrancada) desde §22, con `m_testigo_cala`.
+    - `adv=m_hoja_arrancada` contra Hollin en §33 y §41.
+  - **La biblioteca** (§320–328):
+    - Entradas desde §77 y §79 (si sabes `orsa_viva`) y desde §51 en el epílogo (`v_fin_faro`).
+    - La nave central queda con un máximo de 4 opciones.
+    - §327 reescrita (84 palabras).
+    - La salida por §328 lleva a §78, o a §88 si sabes `r_codicia`. En el epílogo vuelve al pasillo.
+  - Descartados: la barcaza de Gemini (la v5.5 tiene la suya) y sus epitafios (contradicen el libro; la v5.5 tiene los suyos).
+- Herramientas:
+  - El validador ahora sigue el epílogo y la secuela.
+  - El bot tiene rutas para la Rada, el misterio y la biblioteca.
+  - Las pruebas del guardado se omiten si el motor no tiene `SAVE_VERSION`.
+- Pruebas:
+  - Validador: 0 errores. Paridad de parsers en 5 libros.
+  - Bot (147 partidas): los 7 finales de victoria aparecen en los 3 modos; victorias Relato 90 %, Pulso 57 %, Táctico 49 %, parecido a la v5.5. Cobertura 116/124.
+  - Sin errores de JS.
+- Entrega: `dist_ultima/MetaLibro_cenizas_v5_7.html`.
+- **Pendiente:**
+  - Pantalla de equipo y guardado nuevo (con versión y respaldo) sobre el motor v5.5.
+  - Efecto real de `r_parada_sereno` (el Mastín ya usa su único `adv=r_fuego`).
+  - Acortar §301, §302, §303 a unas 170 palabras.
+  - §7 tiene 5 opciones.
+  - Revisar la muerte en §42 justo después de ganar al Carroñero (vista 2 veces con el bot).
+  - Arreglar los vecinos del mapa de hexágonos (17 pares, ver diseño de niveles §7).
+  - Mapa ilustrado (pausado).
+
+## 2026-11-17 · Pendiente pedido por el autor
+- **Cambio futuro (no aplicado):** en las fichas de armas (pantalla de creación, `wpnCard` en template.html), la palabra «Parada» debe decir **«Parry»**. Ojo: «Parada» también aparece en los textos del combate (dial «🛡 Parada», «¡Parada perfecta!», «Parada enemiga», ayuda de la intro). Confirmar con el autor si el cambio es solo en las fichas de armas o en todo el juego antes de aplicarlo.
+
+## 2026-11-17 a 18 · Arena y Prueba de batallas para amigos
+- **Prueba de batallas** (página pública para amigos, sin inicio de sesión): 4 clases (Bárbaro, Guerrero, Arquero, Asesino) con historia corta y «Aprendes:»; la clase solo sugiere atributos y **el jugador elige su equipo** (cualidades de cada arma/armadura, «Sugerir equipo»); práctica con muñeco de vida infinita; ruta Sombra → Ballestero → Brujo → Fogata → Mastín → Hollin; historia de cada enemigo; **encuesta solo al final** y «Copiar resultados» para WhatsApp.
+- **Arte**: 7 enemigos y 4 héroes sin piso, mismo tono que el fondo, alta resolución, tamaño y posición por personaje; volumen más alto; «Aliento» pasa a llamarse **Estamina**; dial al 40 %.
+- **Sistema de daño nuevo (estilo Baldur's Gate / D&D 5e)**:
+  - Daño = dado del arma + bonus (Fuerza; Destreza en daga y arco; la mayor en espada corta). Daga 1d6, espada corta 1d6, hacha 1d8, maza 1d6, espada larga 1d8, lanza 1d8, hacha de guerra 1d10, arco 1d6.
+  - Táctico: d20 + bonus contra Defensa. Pulso: el dial decide (fuera de zona fallas; Certero = promedio; Crítico = doble del promedio).
+  - Defensa: sin armadura 11, ligera 12, media 13 (−1 daño), placa 15 (−1 daño), escudo +2. Vida = 16 + 1,5 × Aguante.
+  - El enemigo tira d20 + puntería contra tu Defensa; luego parry (dial / d20+2 con escudo) o esquiva (gasta Estamina). Solo el escudo para proyectiles; por sorpresa casi imposible. Tope: un común no quita más del 50 % de tu vida máxima (sorpresa 40 %). Arco con el enemigo encima: −3.
+  - Alcance: arma larga más difícil de parar (−10 % por punto sobre 1). Tiradores ven primero (Ballestero Alerta 10). Velo contra ineludible: solo la mitad.
+  - La dificultad cambia vida, Defensa y puntería del enemigo, nunca su daño (`BG.T` en `arena_src.html`).
+- **Simulación en el juego** (Pulso / Táctico, vida llena): comunes 83/77 · 53/52 · 32/30 y Hollin 52/48 · 34/44 · 10/16 (Fácil · Normal · Difícil); héroes a menos de 20 puntos entre sí. Tras esa medición se subió algo la vida de Hollin en Normal (sin volver a simular).
+- **Pendiente**: ¿curar toda la vida entre combates de la ruta?; medir críticos; volver a pasar el game tester; llevar las reglas finales al juego completo (v5.8) y al documento de armas.
+
+## 2026-12-13 · Claude — motor libro → librojuego
+- Creado `ESTADO.md`: estado del repo y plan del motor libro → librojuego (6 pasos), para leer al empezar cada sesión. Actualizado tras subir la v5.5/v5.7, la Arena y la Prueba de batallas.
+- Pendiente: paso 1 del motor, plantilla de biblia a partir de `nuevas/biblia.md`.

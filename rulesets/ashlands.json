@@ -48,7 +48,16 @@
    "icon": "⚔️",
    "weapon": "Espada larga",
    "atk": 0,
-   "dmg": 3
+   "dmg": 3,
+   "guard": "Buena",
+   "pros": [
+    "La mejor parada en modo Pulso: es el arma más segura contra enemigos fuertes.",
+    "Equilibrada: sirve con cualquier reparto de atributos."
+   ],
+   "cons": [
+    "Daño medio.",
+    "En modo Táctico rinde menos que el hacha o la maza."
+   ]
   },
   {
    "id": "hacha",
@@ -56,7 +65,16 @@
    "icon": "🪓",
    "weapon": "Hacha de mano",
    "atk": 0,
-   "dmg": 4
+   "dmg": 4,
+   "guard": "Difícil",
+   "pros": [
+    "El mayor daño por golpe.",
+    "La mejor opción en modo Táctico."
+   ],
+   "cons": [
+    "Parar con ella es difícil.",
+    "Pesa: resta a esquivar y a huir si tienes poca Fuerza."
+   ]
   },
   {
    "id": "lanza",
@@ -64,7 +82,15 @@
    "icon": "🔱",
    "weapon": "Lanza corta",
    "atk": 1,
-   "dmg": 3
+   "dmg": 3,
+   "guard": "Media",
+   "pros": [
+    "Parada aceptable y peso moderado.",
+    "Un término medio entre la espada y el hacha."
+   ],
+   "cons": [
+    "No destaca en nada: ni la mejor defensa ni el mayor daño."
+   ]
   },
   {
    "id": "arco",
@@ -72,7 +98,15 @@
    "icon": "🏹",
    "weapon": "Arco de caza",
    "atk": 0,
-   "dmg": 3
+   "dmg": 3,
+   "guard": "No para",
+   "pros": [
+    "Ligero: no estorba al esquivar ni al huir."
+   ],
+   "cons": [
+    "No puede parar: en modo Pulso solo te queda esquivar o recibir.",
+    "Es el arma más difícil del juego; va mejor en Táctico o en Relato."
+   ]
   },
   {
    "id": "maza",
@@ -80,7 +114,16 @@
    "icon": "🔨",
    "weapon": "Maza de hierro",
    "atk": 0,
-   "dmg": 4
+   "dmg": 4,
+   "guard": "Difícil",
+   "pros": [
+    "El mayor daño por golpe, igual que el hacha.",
+    "La mejor opción en modo Táctico."
+   ],
+   "cons": [
+    "Parar con ella es difícil.",
+    "Pesa: resta a esquivar y a huir si tienes poca Fuerza."
+   ]
   },
   {
    "id": "daga",
@@ -88,7 +131,16 @@
    "icon": "🗡️",
    "weapon": "Daga curva",
    "atk": 1,
-   "dmg": 2
+   "dmg": 2,
+   "guard": "Muy difícil",
+   "pros": [
+    "Ligera: no estorba al esquivar ni al huir.",
+    "Su daño sube con tu Destreza (hasta +2)."
+   ],
+   "cons": [
+    "Parar con ella es muy difícil.",
+    "Con poca Destreza es el arma más floja."
+   ]
   }
  ],
  "creation": {
@@ -195,6 +247,32 @@
      "Sombra de Ceniza",
      "Hollin"
     ]
+   },
+   {
+    "id": "cerco",
+    "name": "Cerco de sal",
+    "kind": "ward",
+    "cost": 0,
+    "hidden": true,
+    "needs": {
+     "item": "Sal negra",
+     "n": 1
+    },
+    "perCombat": 1,
+    "desc": "Gasta 1 Sal negra: trazas un arco que anula el próximo golpe recibido. No cuesta vida. Una vez por combate."
+   },
+   {
+    "id": "ascua",
+    "name": "Ascua viva",
+    "kind": "strike",
+    "cost": 3,
+    "power": 6,
+    "hidden": true,
+    "needs": {
+     "item": "Resina de ámbar",
+     "n": 1
+    },
+    "desc": "Gasta 1 Resina de ámbar: aprietas la resina sobre la llama y la doblas. 6 de daño, sin tirada."
    }
   ],
   "strikesPerCombat": 2
@@ -281,9 +359,139 @@
    "bsk": 8,
    "bhp": 12,
    "bdmg": 3
+  },
+  "Ahogado de la cala": {
+   "sk": 6,
+   "hp": 12,
+   "dmg": 5,
+   "arm": 0,
+   "heavy": 0,
+   "bsk": 6,
+   "bhp": 12,
+   "bdmg": 5
   }
  },
  "noReturn": [
   31
- ]
+ ],
+ "checkpoints": [
+  12,
+  31,
+  201
+ ],
+ "inventoryExempt": [
+  "key",
+  "special"
+ ],
+ "plea": {
+  "id": "ruego",
+  "name": "Ruego a la brasa",
+  "uses": 1,
+  "outOfCombat": true,
+  "healToPct": 50,
+  "cure": "veneno",
+  "desc": "Una vez por partida, fuera de combate: la brasa te responde. Vida hasta la mitad de tu máximo y el veneno cede.",
+  "text": "Cierras la mano sobre la linterna y pides. Algo, arriba, te oye. No lo hará dos veces."
+ },
+ "legacy": {
+  "book": "cenizas1",
+  "clues": [
+   "v_",
+   "r_",
+   "m_orilla",
+   "m_bruma",
+   "m_ember",
+   "m_trenza",
+   "m_hollin_soldado"
+  ],
+  "items": [
+   "Brasa de Ember",
+   "Trenza rubia",
+   "Chapa de la guarnición",
+   "Cuaderno de mareas"
+  ],
+  "withEnding": true
+ },
+ "endings": {
+  "36": {
+   "title": "El pacto renovado",
+   "epitaph": "Encendiste la luz con la sangre de otro. La costa duerme tranquila; tú, no."
+  },
+  "37": {
+   "title": "La llama suelta",
+   "epitaph": "Abriste la cadena que Orsa no pudo abrir. La isla quedó a oscuras y nadie te dio las gracias."
+  },
+  "38": {
+   "title": "Nuevo farero",
+   "epitaph": "Ocupaste el pedestal. La luz que guía a los barcos sale ahora de tu carne."
+  },
+  "39": {
+   "title": "El pacto de hollín",
+   "epitaph": "Le diste la mano al carcelero. Ya no estás a solas, y eso era lo que más miedo te daba."
+  },
+  "80": {
+   "title": "El que se va",
+   "epitaph": "No elegiste por el faro. Cruzaste la bruma con las manos vacías y la respuesta sin dar."
+  },
+  "81": {
+   "title": "Dos remos",
+   "epitaph": "Salvaste a un hombre y él te enseñó la corriente. Cruzaste la bruma debiendo y siendo debido."
+  },
+  "82": {
+   "title": "La brasa en la linterna",
+   "epitaph": "Devolviste al agua lo que vino por el agua. Ember vuelve a casa, y tú remas."
+  },
+  "60": {
+   "title": "Frío en el pasillo",
+   "epitaph": "La Sombra se llevó tu calor. Quedó tu ceniza en el suelo, y era suave."
+  },
+  "61": {
+   "title": "Aplausos en la bodega",
+   "epitaph": "Caíste bajo el casco de un hombre que también se perdió aquí."
+  },
+  "62": {
+   "title": "El borde del balcón",
+   "epitaph": "Subiste sin el fuego bien alimentado. El mastín no perdona eso."
+  },
+  "63": {
+   "title": "Esa brasa no era tuya",
+   "epitaph": "Hollin encendió la luz sobre tu cuerpo. Nadie quedó para discutírselo."
+  },
+  "97": {
+   "title": "La mano abierta",
+   "epitaph": "Te cobraron en la cala lo que te llevaste en la bodega."
+  },
+  "213": {
+   "title": "Un farol más",
+   "epitaph": "Te sumaron a la arboladura del barco de luces. Tocas bien el violín."
+  },
+  "214": {
+   "title": "Fin del prólogo",
+   "epitaph": "Llegaste a una orilla y ya te han atado. Las islas de la bruma continúan en el Libro 2."
+  }
+ },
+ "dialTests": {
+  "53": "pesca",
+  "57": "pesca"
+ },
+ "epilogue": {
+  "from": [
+   36,
+   37,
+   38,
+   39
+  ],
+  "to": 12,
+  "label": "Seguir explorando la isla",
+  "text": "La historia ya eligió su final, y ese final es el verdadero. Lo que sigue es memoria: recorres el faro tal como estaba esa noche, antes de elegir. Lo que quedó sin abrir, sigue ahí. Si subes de nuevo a la lente, verás cómo habría sido otra decisión. La barcaza, en cambio, solo zarpa una vez."
+ },
+ "sequel": {
+  "from": [
+   80,
+   81,
+   82
+  ],
+  "book": "bruma",
+  "label": "Seguir en la barcaza · Libro 2 (prólogo)"
+ }
 }

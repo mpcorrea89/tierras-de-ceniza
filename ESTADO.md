@@ -1,34 +1,35 @@
 # ESTADO — Motor libro → librojuego
 
 Lee solo este archivo al empezar una sesión. Abre otros archivos solo si el paso del día los necesita.
-Última actualización: 2026-12-13 · Claude
+Última actualización: 2026-12-13 · Claude (tras subir v5.5/v5.7, Arena y Prueba de batallas)
 
 ## Qué hay en el repositorio
-- **Juego:** "El último faro" (Tierras de Ceniza), versión 5.3: `books/cenizas.txt`, 74 secciones. Jugable en `dist_ultima/MetaLibro_beta_cenizas_v5_3.html`.
-- **Motor MetaLibro:** `template.html` (un solo HTML) + `tools/build.py`. Tres modos: Relato, Pulso, Táctico.
-- **Parser:** `tools/metalibro_parse.py` convierte el libro en grafo (secciones, enlaces, avisos). Hoy: 74 secciones, 137 enlaces, 0 avisos.
-- **Reglas:** `rulesets/` (ashlands, medieval_basic, medieval_magic).
-- **Otros libros de prueba:** castelmar, alvareth, laboratorio (en `books/`).
-- **Calibración:** `analysis/calib*.py`, `balance_montecarlo.py`, `analysis/prueba_rpg/`, bots que juegan el HTML (`bot_cobertura.py`, `bot_guionado.py`).
-- **Arte:** `prompts_gemma.*`, `gemma_tandas/`, `analysis/guia_prosa_gemma.md`, `tools/make_*.py`. La carpeta `assets/` no está subida.
-- **Importador:** `tools/epub_to_book.py` pasa librojuegos EPUB de Project Aon al formato MetaLibro (solo uso personal).
-- **Trabajo con varias IAs:** `CONTEXTO.md` (reglas), `BITACORA.md` (relevo), `PROMPTS_GEMINI.md` (tareas P1 a P13).
+- **Juego:** "El último faro", **v5.7** (base v5.5 + Rada, misterio y biblioteca): `books/cenizas.txt`, 124 secciones. Jugable en `dist_ultima/MetaLibro_cenizas_v5_7.html`.
+- **Libro 2 (prólogo):** `books/bruma.txt`, "Las islas de la bruma" (§201+).
+- **Motor MetaLibro:** `template.html` + `tools/build.py`. Modos Relato, Pulso y Táctico; guardado con versión y respaldo.
+- **Validación:** `tools/validate_book.py --all` (enlaces, callejones, requisitos imposibles, rutas a finales; hoy 0 errores), `tools/test_engine.py` (paridad parser JS/Python), `tools/balance_check.py`, `tools/bot_partidas.py` (bot que juega partidas completas).
+- **Integración reproducible:** `tools/integrar_v5_7.py` (cómo se pasa un borrador de `nuevas/` al libro).
+- **Arena y Prueba de batallas:** `tools/arena/`, `dist_ultima/Arena_batallas.html`, `Prueba_batallas.html`. Sistema de daño nuevo (dado del arma + bonus), simulado en `tools/sim/`.
+- **Borradores de Gemini:** `nuevas/` (biblia, continuidad, enlaces, Rada, misterio, biblioteca, hechizos, prompts de arte).
+- **Arte:** `assets/` (subido), `prompts_gemma.*`, `analysis/guia_prosa_gemma.md`, `tools/make_*.py`.
+- **Importador:** `tools/epub_to_book.py` (librojuegos EPUB de Project Aon, solo uso personal).
+- **Historia del proyecto:** `docs/HISTORIAL.md` (todos los chats, versiones, plan v6 resumido en su sección 7).
+- **Trabajo con varias IAs:** `CONTEXTO.md`, `BITACORA.md`, `PROMPTS_GEMINI.md`.
 
-## Qué hace ya MetaLibro (pasos 4 a 6 del motor)
-- Juega cualquier libro escrito en su formato: `§ N`, `@place`, `@combat`, `@test`, `@item`, `@clue`, `@npc`, `@end`, opciones `ve al N`.
-- Mapa por lugares (`@place`, `@terrain`), mochila, oro, hechizos, pistas, finales.
-- Valida enlaces y pistas con el parser.
-- Calibra combates por simulación y prueba el HTML con bots.
+## Qué hace ya MetaLibro (pasos 3 a 6 del motor)
+- Juega cualquier libro en su formato (`§ N`, `@place`, `@combat`, `@test`, `@item`, `@clue`, `@npc`, `@mood`, `@end`, opciones `ve al N`).
+- Dibuja el mapa por lugares, lleva mochila, oro, hechizos, pistas y finales.
+- Valida el libro, calibra combates por simulación y lo juega con bots.
 
 ## Qué falta: el motor libro → juego
 | Paso | Qué hace | Qué existe hoy |
 |---|---|---|
-| 1. Biblia | Leer el libro y sacar personajes, lugares, objetos, conflictos y cronología | Formato pedido en P2 de `PROMPTS_GEMINI.md` (para cenizas) |
-| 2. Adaptación | Elegir 3 a 5 decisiones con peso y convertir peligros en combates o pruebas | Nada. Es el paso más difícil |
-| 3. Mapa | Lugares de la biblia unidos por rutas | El motor ya dibuja el mapa desde `@place` |
-| 4. Números | Enemigos y héroes calibrados a 80/50/30 | Scripts de calibración |
-| 5. Ilustraciones | Prompts con el estilo de tinta fijo | Guía de estilo y prompts de Gemma |
-| 6. HTML y prueba | Compilar y jugar con bots | `build.py` y bots |
+| 1. Biblia | Personajes, lugares, objetos, pistas, cronología | `nuevas/biblia.md` ya existe para cenizas (hecha por Gemini sobre la v5.3). Falta volverla plantilla para cualquier libro |
+| 2. Adaptación | Elegir 3 a 5 decisiones con peso y convertir peligros en combates o pruebas | Nada genérico. Es el paso más difícil |
+| 3. Mapa | Lugares unidos por rutas | El motor dibuja el mapa desde `@place`; `tools/guia_mapa.py` |
+| 4. Números | Enemigos y héroes a 80/50/30 | `balance_check.py`, `tools/sim/`, calibraciones |
+| 5. Ilustraciones | Prompts con el estilo de tinta fijo | Guía de estilo, `nuevas/prompts_arte.md` |
+| 6. HTML y prueba | Compilar y jugar con bots | `build.py`, `validate_book.py`, `bot_partidas.py` |
 
 Tú revisas y apruebas entre cada paso.
 
@@ -38,17 +39,19 @@ Tú revisas y apruebas entre cada paso.
 - Tres modos sincronizados: toda mecánica existe en Relato, Pulso y Táctico.
 - Fallar abre otro camino, nunca cierra el libro.
 - Claude hace motor, código y calibración. Gemini hace borradores de prosa e imágenes y entrega en `nuevas/`.
+- Base oficial del juego: v5.5 (desde 17-11); versión actual v5.7.
 - Primera prueba del motor con un texto corto y libre de derechos (leyenda o cuento), no con un libro largo.
 
 ## Pendientes fuera del motor (del juego Tierras de Ceniza)
-- Subir la v5.5 y el plan maestro v6 (hoy solo en la sesión anterior).
-- De la página de prueba de combate con amigos: volver a correr el game tester, medir críticos, decidir si se cura todo entre peleas, simular el último aumento de vida de Hollin.
+- Subir `plan_maestro_v6.md` y los demás archivos de la v5.5 a `docs/` y `v5_5/` (lista en `docs/HISTORIAL.md`).
+- Prueba de batallas: ¿curar toda la vida entre combates?; medir críticos; volver a pasar el game tester; simular el último aumento de vida de Hollin; llevar las reglas finales al juego (v5.8).
+- Pendientes de la v5.7 en `BITACORA.md` (equipo, `r_parada_sereno`, §301–§303 más cortas, mapa de hexágonos).
 
 ## Próximos 3 pasos pequeños (uno por día)
-1. **Formato de la biblia:** escribir `motor/biblia_formato.md` (campos de personajes, lugares, objetos, conflictos, cronología) y probarlo sacando la biblia de `books/cenizas.txt`, que ya conocemos.
-2. **Texto de prueba:** elegir una leyenda o cuento corto libre de derechos y sacar su biblia con ese formato.
-3. **Guía de adaptación:** escribir cómo pasar de la biblia a un esqueleto de 10 a 15 secciones en formato MetaLibro, y validarlo con `tools/metalibro_parse.py`.
+1. **Plantilla de biblia:** sacar de `nuevas/biblia.md` una plantilla genérica `motor/biblia_plantilla.md` (qué campos y por qué), más corta y válida para cualquier libro, y anotar qué le falta para la adaptación (conflictos, momentos de decisión, peligros).
+2. **Texto de prueba:** elegir una leyenda o cuento corto libre de derechos y sacar su biblia con esa plantilla.
+3. **Guía de adaptación:** escribir cómo pasar de la biblia a un esqueleto de 10 a 15 secciones en formato MetaLibro, y validarlo con `tools/validate_book.py`.
 
 ## Cómo ahorrar uso
 - Cada sesión: leer este archivo, hacer un solo paso, actualizar "Próximos pasos" y una línea en `BITACORA.md`.
-- Muestrear archivos grandes (`dist_ultima/`, dossiers JSON) en vez de leerlos enteros.
+- Muestrear archivos grandes (`dist_ultima/`, dossiers JSON, `docs/HISTORIAL.md`) en vez de leerlos enteros.

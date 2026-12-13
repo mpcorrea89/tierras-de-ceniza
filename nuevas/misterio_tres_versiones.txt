@@ -1,0 +1,55 @@
+# Propuesta 6 — Misterio: tres versiones de la misma noche, con pistas
+# Concepto: La noche en que la guarnición huyó y Orsa bajó bajo las raíces.
+# Tres testigos/rastros dan tres versiones distintas de la misma medianoche:
+#   1. La versión del miedo (El cabo de la guarnición -> registro en §14 / botella §58): `m_noche_guarnicion`
+#   2. La versión del cuidado (Hollin -> rastro en §14 / confesión en §81): `m_noche_hollin`
+#   3. La versión del hierro (Orsa y Sorba -> marca del remache en §82): `m_noche_orsa`
+# Premio mecánico y narrativo (Regla de Oro 4):
+#   Saber las pistas desbloquea una confrontación en la Linterna (§83) que debilita a Hollin antes del combate o cambia su diálogo en §34.
+
+# --- ENLACES SUGERIDOS DESDE EL LIBRO ACTUAL ---
+# En §14 (Habitaciones del Guardián):
+#   `Despega las páginas del diario engrasado sobre la mesa, ve al 80.`
+# En §14 (Habitaciones del Guardián):
+#   `Examina de cerca el cuenco y la mano de hollín del marco, ve al 81.`
+# En §67 (Choza de Sorba) o §51 (Bajo las Raíces):
+#   `Pregunta a Sorba por la noche en que se fue la guarnición, ve al 82.` (o examina los remaches del muro en §51)
+# En §32 / §33 (antes de luchar con Hollin):
+#   `Si sabes la pista m_noche_orsa, muéstrale a Hollin que sabes quién remachó la cadena, ve al 83.`
+
+§ 80
+@place Habitaciones del Guardián
+@terrain interior
+@clue m_noche_guarnicion | Primera versión de aquella noche: el cabo escribió que Orsa se encerró sola con dos grilletes y ordenó a la guarnición abandonar la isla.
+Acercas el calor de tu linterna al cuaderno de guardia hasta que el sebo viejo cede y las dos últimas hojas se despegan con un chasquido. La letra es cuadrada, de soldado que escribe de pie.
+«Noche del 14. La marea subió negra hasta el zócalo. La farera Venn bajó al sótano cargando dos grilletes de hierro de la armería y nos prohibió bajar tras ella. Dijo que el pacto se rompía y que quien quedara arriba cuando la lente se apagara ardería con la roca. El capitán dio orden de arriar el bote grande. Hollin se negó a embarcar; dijo que alguien debía subir el aceite. Que cargue él con la llave.»
+Dejas el cuaderno sobre la mesa. Alguien arrancó la página siguiente de un tirón.
+Regresa a la habitación del guardián, ve al 14.
+
+§ 81
+@place Habitaciones del Guardián
+@terrain interior
+@clue m_noche_hollin | Segunda versión de aquella noche: según la nota de Hollin, Orsa deliraba de fiebre y le suplicó a él que echara el cerrojo para no soltar a Ember.
+Bajo el cuenco de pasta gris hay un pliego doblado en cuatro, limpio de polvo, escrito con carbón afilado. Reconoces el trazo recto de alguien paciente.
+«Noche del 14. Los soldados huyeron al primer temblor de la lente; solo buscaban una excusa para robar el bote. Orsa tenía las manos quemadas y la fiebre no la dejaba subir la escalera. Me pidió que la acompañara bajo las raíces, donde la piedra es fresca. Me entregó la cuchara limpia, se tendió junto al muro y me hizo jurar que cerraría la trampilla por fuera. "Si mañana grito que me abras", me dijo, "no me escuches: será la fiebre hablando por mí". Cumplí mi palabra.»
+En el marco de la puerta, la mancha de hollín de cinco dedos encaja con tu propia mano si apoyas el hombro para mirar hacia la escalera.
+Regresa a la habitación del guardián, ve al 14.
+
+§ 82
+@place Choza de Sorba
+@terrain pueblo
+@npc Sorba
+@clue m_noche_orsa | Tercera versión de aquella noche: Orsa bajó con un cincel para romper el anclaje de Ember; Hollin la siguió y remachó los grilletes en frío.
+Sorba deja la mano quieta sobre el mortero y mira hacia el trapo de la ventana.
+«Aquella noche no hacía viento», dice. «Los soldados ya iban borrachos en el bote antes del anochecer; Hollin les pagó con barricas de la despensa para que dejaran el faro vacío. Orsa pasó por mi puerta una hora antes con un cincel de cantero bajo el capote. No tenía fiebre. Tenía prisa. Me dijo: "Esta noche corto la raíz de abajo y apago la torre".»
+Sorba señala la última muesca de su tablilla, más honda que las demás.
+«A medianoche oí tres golpes de maza contra hierro que subieron por la piedra desde el cimiento. Tres golpes de remachar en frío. Luego la ventana alta se apagó, y al rato volvió a encenderse sola, roja, sin aceite.»
+Vuelve a mirar las mercancías de Sorba, ve al 67.
+
+§ 83
+@place Linterna Apagada
+@terrain faro
+@clue m_noche_verdad | Sabes lo que ocurrió aquella noche: tres relatos y un solo martillo en las manos de Hollin.
+@combat Hollin | 7 | 10 | 3 | win=34 | lose=63 | loot=2d6 | adv=m_noche_verdad
+Antes de que Hollin alce el puño, nombras la noche del catorce.{si:m_noche_guarnicion| Le hablas de las barricas con que compró el bote de la guarnición.}{si:m_noche_hollin| Le hablas de la fiebre que inventó en un papel doblado bajo un cuenco para poder dormir tranquilo.} Y le hablas de los tres golpes de maza con que remachó las muñecas de Orsa cuando ella bajó con un cincel a romper la cadena.
+Hollin abre la boca y no le sale voz. Por primera vez en cuarenta años, sus hombros bajan dos dedos. «Se habría ido», susurra, mirando el suelo lleno de ceniza. «Si apagaba la torre, se habría ido ella también.» Cuando avanza hacia ti, su guardia ya no está entera.

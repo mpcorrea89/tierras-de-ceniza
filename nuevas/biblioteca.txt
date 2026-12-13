@@ -1,0 +1,110 @@
+# BIBLIOTECA BAJO LA ISLA (§320 a §327) — P9 completado
+# Regla SOLO AGREGAR: No se toca books/cenizas.txt ni rulesets/ashlands.json.
+#
+# PISTAS NUEVAS
+# - q_descanso_ember [NUEVA] | Misión: El descanso de Ember — decidir en el Archivo de Piedra cómo cerrar o abrigar la raíz profunda del fuego antes de zarpar.
+# - q_descanso_ember_ok [NUEVA] | Cumplida: El descanso de Ember — resolviste el destino del rescoldo matriz bajo la isla.
+# - m_censo_brasas [NUEVA] | Antes de Ember hubo otras dos brasas atadas a la torre; ninguna duró más de medio siglo antes de apagarse.
+# - m_primer_pacto [NUEVA] | El pacto original prohibía encadenar al farero: la sangre debía darse de pie y con la puerta abierta.
+# - m_mapa_rada [NUEVA] | El mapa de piedra muestra el canal limpio más allá del banco de bruma y el túnel de bajamar hacia la Cala de la Barcaza.
+# - v_escriba_voz [NUEVA] | El último archivero cerró la compuerta del norte contra el lodo negro y dejó libre el desagüe hacia la cala.
+# - m_hoja_arrancada [NUEVA, definida en nuevas/misterio.txt § NUEVO-C] | Hoja arrancada de Orsa: Hollin siguió a Orsa a las raíces y la encadenó viva.
+#
+# PISTAS DE LA BIBLIA USADAS (nuevas/biblia.md)
+# - orsa_pacto (§34, prueba de haber vencido a Hollin)
+# - medallon (§7, evita el @hazard de cal viva en §323)
+# - q_barcaza_ok (§72, barcaza calafateada lista en la cala)
+#
+# OBJETOS DEL ESQUEMA USADOS (sin objetos inventados fuera del esquema)
+# - @item material Sello de plomo (§322)
+# - @item special Carta de pizarra | Traza el canal seguro más allá del banco de bruma (§324)
+#
+# SECCIÓN SIN RETORNO (noReturn en rulesets/ashlands.json)
+# - § 327 (noReturn: lleva únicamente al inicio del cruce de la barcaza en § 76 de la Propuesta B)
+
+§ 320
+@place Umbral del Archivo
+@terrain ruinas
+@clue q_descanso_ember | Misión: El descanso de Ember — decidir en el Archivo de Piedra cómo cerrar o abrigar la raíz profunda del fuego antes de zarpar.
+Cuando regresas a la cámara bajo las raíces tras vencer a Hollin arriba en la torre, el rincón donde Orsa Venn agonizó está cambiado. Al deshacerse sus grilletes en ceniza, el tirón del hierro soltó una grapa empotrada en el zócalo y dejó a la vista una losa marcada con una plomada de albañil. {si:m_hoja_arrancada|Reconoces el hueco en la piedra: ahí mismo apoyó Hollin el talón para remachar los eslabones la noche que leíste en la página arrancada del diario.} Apartas la losa con las dos manos y descubres veinte peldaños de basalto seco que bajan en línea recta hacia el corazón de la roca. Aquí no llega el goteo del sótano ni el olor a lodo podrido; sube un aire tibio que huele a cera de abeja vieja y a sal guardada en tarro. Al fondo brilla una puerta de bronce verde con tres ranuras estrechas. Sabes que el destino de Ember aún tiene una raíz pendiente aquí abajo.
+Empuja la puerta de bronce y entra en la bóveda, ve al 321.
+Sube de nuevo a la cámara bajo las raíces, ve al 51.
+
+§ 321
+@place Biblioteca Bajo la Isla
+@terrain ruinas
+@safe
+Empujas la hoja de bronce con el hombro y entras en una bóveda baja excavada en la piedra viva mucho antes de que alguien levantara el faro. No hay vigas de madera que puedan pudrirse: los anaqueles están tallados a cincel en las paredes de pizarra y guardan docenas de tubos de plomo sellados con brea negra. Una vena de calor subterráneo corre bajo las losas del suelo y mantiene seco el polvo de las baldosas. En el centro de la sala hay un pupitre de hierro con un libro grueso de cuero crudo sujeto por una cadena corta. A la derecha se extiende una mesa plana de cartografía cubierta de ceniza gris, y en el rincón del fondo, sentado junto a una rueda de compuerta oxidada, descansa el cuerpo seco de un hombre viejo con un delantal de cuero y un punzón entre los dedos. Al fondo de todo, tras el pupitre, humea una grieta roja en la roca.
+Examina los tubos de plomo en los anaqueles de pizarra, ve al 322.
+Abre el libro encadenado del pupitre central, ve al 323.
+Limpia la ceniza de la mesa de las cartas, ve al 324.
+Si conoces Voz de las cenizas, interroga al escriba seco junto a la compuerta, ve al 325.
+Acércate a la grieta roja del fondo para decidir el descanso de Ember, ve al 326.
+Regresa a los peldaños del umbral, ve al 320.
+
+§ 322
+@place Biblioteca Bajo la Isla
+@terrain ruinas
+@clue m_censo_brasas | Antes de Ember hubo otras dos brasas atadas a la torre; ninguna duró más de medio siglo antes de apagarse.
+@item material Sello de plomo
+Sacas uno de los tubos del anaquel más bajo y rompes el tapón de cera con la uña. Dentro hay tiras de pergamino numeradas con tinta ferrosa: es el censo de quienes cuidaron la torre desde su fundación. Lees que antes de Ember hubo otras dos brasas atadas a la lente, y que ninguna aguantó encendida más de medio siglo antes de consumirse hasta quedar reducida a escoria fría. Cuando una brasa moría, los archiveros estampaban en la puerta el emblema de una llama extinguida y dejaban la isla en barbecho durante veinte inviernos. Al final de la lista encuentras el nombre de Orsa Venn y, debajo, un renglón tachado con carbón grueso. {si:m_hoja_arrancada|Reconoces al instante el trazo cuadrado de Hollin sobre la tachadura: es la misma mano que arrancó la hoja del diario de Orsa antes de encadenarla viva.} En el fondo del tubo encuentras un disco macizo de plomo con el cuño oficial del archivo y lo guardas en tu bolsa.
+Deja el tubo en el anaquel y vuelve al centro de la nave, ve al 321.
+
+§ 323
+@place Biblioteca Bajo la Isla
+@terrain ruinas
+@hazard suerte 8 | dmg=1 | avoid=medallon | know=Encajas el Medallón de latón en el hueco del broche y el resorte salta hacia dentro sin soltar la trampa de polvo. | fail=Al forzar el cierre salta un soplo de cal viva que te quema los párpados y te obliga a limpiarte la cara con la manga. | ok=Apartas la cara un instante antes de que el muelle del broche escupa una nube blanca de cal sobre el hierro del atril.
+@clue m_primer_pacto | El pacto original prohibía encadenar al farero: la sangre debía darse de pie y con la puerta abierta.
+Te acercas al pupitre central. Las tapas del libro son dos tablas de roble negro cerradas con un broche de latón que tiene el hueco exacto de una moneda grande y un depósito de cal viva en el muelle para cegar a los ladrones. Cuando levantas la cubierta, las hojas de cuero crudo crujen bajo tus pulgares. En la primera página está copiada la ley del primer pacto con letras rojas de cinabrio: «Ningún farero será atado con hierro ni retenido contra su paso; la gota de sangre se dará de pie y con la puerta abierta». Más abajo hay un grabado del altar subterráneo que humea detrás del pupitre: explica que, aunque alguien abra o cierre la jaula de la lente allá arriba, la raíz del fuego sigue inquieta bajo la isla hasta que alguien selle su descanso en la grieta matriz o rompa el molde de los relevos para siempre. Pasas el dedo por el dibujo y notas el calor subiendo desde el suelo.
+Avanza hacia la grieta matriz detrás del pupitre, ve al 326.
+Vuelve al centro de la nave de los anaqueles, ve al 321.
+
+§ 324
+@place Biblioteca Bajo la Isla
+@terrain ruinas
+@clue m_mapa_rada | El mapa de piedra muestra el canal limpio más allá del banco de bruma y el túnel de bajamar hacia la Cala de la Barcaza.
+@item special Carta de pizarra | Traza el canal seguro más allá del banco de bruma
+Pasas el antebrazo sobre la mesa de piedra y barres una capa de polvo volcánico que lleva décadas sin tocarse. Debajo aparece un mapa tallado a buril en la losa horizontal, con los bajos de roca rellenos de alambre de cobre y las corrientes marcadas con flechas profundas. En el diario de arriba Orsa escribió que no había otra orilla porque desde la ventana alta la niebla perpetua tapa el canal a media legua de los arrecifes, pero los antiguos constructores conocían el mar antes de la ceniza. Esta isla no está sola: es apenas el diente exterior de una bahía cerrada, y a dos horas de remo hacia el sur se abre la costa firme donde ardían otros tres faros hermanos. En una esquina de la mesa encuentras una laja suelta del tamaño de tu palma que reproduce las enfilaciones del canal entre los escollos y el túnel de bajamar que sale directo a la cala. La guardas bajo el abrigo.
+Regresa al centro de la nave de los anaqueles, ve al 321.
+
+§ 325
+@place Biblioteca Bajo la Isla
+@terrain ruinas
+@clue v_escriba_voz | El último archivero cerró la compuerta del norte contra el lodo negro y dejó libre el desagüe hacia la cala.
+@gold +4
+Te arrodillas frente al viejo sentado junto a la rueda de hierro. Tiene la piel curtida por el aire salino de la bóveda y las botas claveteadas atadas con bramante. Cuando acercas la mano a su hombro y murmuras las palabras de la ceniza, su mandíbula seca se desencaja medio dedo y deja escapar un silbido de fuelle roto. «Cerré la compuerta del norte a tiempo», dice con una voz que raspa tu propia garganta. «El lodo negro bajaba por las grietas del cimiento para tragarse los libros, y tragué el pasador para que nadie abriera hacia arriba. Pero detrás de la grieta del rescoldo dejé libre el desagüe viejo de las barcazas: da directo a la cala oculta bajo el paredón de roca.» Su mano izquierda se abre sola sobre el delantal y deja rodar cuatro monedas antiguas de plata sucia. Luego su barbilla vuelve a clavarse en el pecho y no dice una palabra más.
+Dirígete hacia la grieta del rescoldo y el desagüe de la cala, ve al 326.
+Vuelve al centro de la nave de los anaqueles, ve al 321.
+
+§ 326
+@place Biblioteca Bajo la Isla
+@terrain ruinas
+Rodeas el pupitre y te detienes ante la grieta roja que divide el muro del fondo. En una pila de basalto tallada a ras del suelo late una veta de rescoldo vivo, conectada por un tubo de bronce vertical con la lente de arriba: es el anclaje profundo que impedía a Ember descansar del todo aunque su jaula cambiara de manos. Sobre el borde de la piedra hay un molde de hierro con los nombres de los fareros y una tenaza corta. Tienes delante la primera elección verdadera de este archivo. Puedes encajar el sello de plomo en el molde candente para cegar el conducto y romper para siempre el rito de los relevos, dejando que la vena se apague en paz bajo la roca, o puedes inclinar tu propia linterna sobre la grieta para alimentar el rescoldo sin cadenas, de modo que la tierra de la isla conserve su calor oculto aunque el faro de arriba no vuelva a mandar sobre nadie.
+Si tienes Sello de plomo, funde el plomo en el molde para romper para siempre el conducto del pacto, ve al 327.
+Inclina tu linterna sobre la grieta para abrigar el rescoldo en libertad bajo la roca, ve al 327.
+Retrocede a la nave de los anaqueles antes de tomar una decisión, ve al 321.
+
+§ 327
+@place Biblioteca Bajo la Isla
+@terrain ruinas
+# noReturn: esta sección no tiene vuelta atrás; desemboca en el inicio del cruce de la barcaza (§76 de la Propuesta B)
+@clue q_descanso_ember_ok | Cumplida: El descanso de Ember — sellaste la suerte del rescoldo matriz bajo la isla antes de partir.
+La piedra del altar da un chasquido grave al asentarse y un suspiro de aire caliente sube por el tubo de bronce, libre al fin de la tensión de cuarenta inviernos. Detrás de la pila se abre un postigo de roble calafateado que da a un túnel de marea baja; al fondo oyes el chapoteo del agua contra la quilla de la barcaza en la cala y ves entrar la claridad gris de la costa. Sabes que en cuanto cruces este postigo la barra de contrapeso caerá por dentro y ya no podrás volver al archivo ni al faro. Antes de salir tienes la mano sobre la palanca del desagüe antiguo: puedes tirar de ella para que el agua limpia del mar inunde la bóveda a tu espalda y nadie vuelva a leer jamás los libros del pacto, o puedes dejar el cerrojo seco para que la biblioteca siga intacta bajo la isla mientras tú sales hacia la barcaza para iniciar el cruce.
+Si tienes Carta de pizarra, deja el archivo intacto y cruza el túnel guiándote por la carta hacia la barcaza, ve al 76.
+Tira de la palanca para inundar el archivo con agua limpia y sal por el túnel hacia la barcaza, ve al 76.
+Deja el cerrojo seco y avanza por el túnel de bajamar hasta la barcaza en la cala, ve al 76.
+
+# ====================================================================
+# ENLACES DE ENTRADA Y SALIDA A AÑADIR EN EL LIBRO (PARA CLAUDE)
+# ====================================================================
+# 1. Cómo llegar a § 51 después de vencer a Hollin (§ 34 / § 35):
+#    - En `books/cenizas.txt`, actualmente `§ 31` está en `noReturn: [31]` y `§ 34`/`§ 35` solo llevan a los finales `§ 36`–`§ 39`.
+#    - Para permitir bajar a `§ 51` después de vencer a Hollin (`win=34` en `§ 33` y `§ 41`), añadir en `§ 34` o `§ 35`:
+#      `Si sabes la pista orsa_viva, baja de nuevo a la cámara de las raíces antes de tocar la lente, ve al 51.`
+#      (o bien `Baja por la escalera hasta la cámara de las raíces donde quedaron las cadenas de Orsa, ve al 51.`).
+# 2. Entrada a la Biblioteca desde `§ 51` (`Bajo las Raíces`), solo tras vencer a Hollin (`orsa_pacto`, otorgada en `§ 34`):
+#    - Añadir en `§ 51`:
+#      `Si sabes la pista orsa_pacto, examina la losa suelta detrás de las cadenas donde estuvo atada Orsa, ve al 320.`
+# 3. Conexión de salida (`§ 327` -> `§ 76` de la Propuesta B en `nuevas/barcaza_propuestas.md`):
+#    - Añadir `327` al array `"noReturn": [31, 327]` en `rulesets/ashlands.json`.
+#    - Integrar las 3 secciones de la Propuesta B (`§ 76`, `§ 77`, `§ 78` de `nuevas/barcaza_propuestas.md`), donde `§ 76` es el inicio del cruce en la `Cala de la Barcaza` (y en `§ 77` se puede usar además `Carta de pizarra` o `m_mapa_rada` como ventaja/evasión del `@hazard`).

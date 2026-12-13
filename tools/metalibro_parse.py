@@ -41,6 +41,9 @@ def kv(s):
     lm = re.search(r"\bloot=(\d+)d(\d+)", s, re.I)
     if lm:
         o["loot"] = {"n": int(lm.group(1)), "s": int(lm.group(2))}
+    am = re.search(r"\badv=([^|]+)", s, re.I)   # v5.5: pista u objeto que da ventaja
+    if am:
+        o["adv"] = norm(am.group(1))
     return o
 
 
@@ -99,6 +102,8 @@ def parse_directive(n, d, book):
         n["effects"].append(h)
     elif cmd == "safe":
         n["safe"] = True
+    elif cmd == "mood":                          # v5.5: emoción para la música
+        n["mood"] = rest.strip().lower()
     elif cmd == "station":
         n["station"] = rest.lower()
     elif cmd == "clue":

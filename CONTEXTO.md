@@ -22,7 +22,9 @@ Responde SIEMPRE en español, corto y claro.
 - `rulesets/ashlands.json` — reglas del mundo (enemigos, hechizos, armas, recetas)
 - `template.html` — motor; `tools/build.py` — compila (`python3 tools/build.py cenizas`)
 - `analysis/` — informes y debates; `calib*.py` calibración
-- `dist_ultima/` — última versión jugable y dossiers
+- `dist_ultima/` — última versión jugable, Arena y Prueba de batallas, dossiers
+- `tools/arena/` — Arena y Prueba de batallas (fuentes, arte, `PENDIENTES.md`); `tools/build_arena.py`, `tools/build_prueba.py`
+- `tools/sim/` — simulación del sistema de daño (estilo Baldur's Gate)
 - Plan vigente: ver plan maestro v6 (fases F0–F9) en `docs/` cuando se suba
 
 ## Formato del libro (resumen)
