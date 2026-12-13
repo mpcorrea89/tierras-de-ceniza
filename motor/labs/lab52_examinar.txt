@@ -15,13 +15,14 @@ Termina la prueba, ve al 5.
 § 2
 @place Celda del guardián
 @terrain mazmorra
+@scene lab_celda
 La puerta cede y entras en una celda estrecha. Huele a sebo frío. Un catre de tablas, un arcón con herrajes, una mesa con restos de cera y, en el muro, una grieta por la que entra un hilo de aire.
-@spot Catre | texto=Bajo las tablas hay una muesca con tres rayas, hechas con prisa. | pista=c_rayas:Tres rayas en el catre del guardián
-@spot Arcón | texto=Dentro, envuelta en un paño, hay una llave de hierro. | objeto=llave Llave de hierro | trampa=3 | aviso=c_aguja
-@spot Mesa | texto=Entre los restos de cera brillan unas monedas. | oro=4 | prueba=destreza 8 | falla=Solo encuentras cera fría.
-@spot Grieta del muro | texto=Acercas la luz: tras la grieta hay un pasadizo estrecho. | requiere=Linterna | ir=3
-@spot Nombre en la pared | texto=Alguien grabó con una uña: «Orsa estuvo aquí». | oculto=c_rayas
-QUÉ REVISAR: cada punto se mira una vez y lo encontrado queda escrito en la página. El Catre da una pista y, con ella, aparece «Nombre en la pared» (oculto=c_rayas). El Arcón tiene una aguja: con la advertencia la esquivas. La Mesa pide una prueba (Pulso: la aguja; Táctico: 2d6 + Destreza ≥ 8; Relato: sin prueba). La Grieta necesita la Linterna y abre un paso al 3.
+@spot Catre | texto=Bajo las tablas hay una muesca con tres rayas, hechas con prisa. | en=21,58 | pista=c_rayas:Tres rayas en el catre del guardián
+@spot Arcón | texto=Dentro, envuelta en un paño, hay una llave de hierro. | en=51,70 | objeto=llave Llave de hierro | trampa=3 | aviso=c_aguja
+@spot Mesa | texto=Entre los restos de cera brillan unas monedas. | en=83,49 | oro=4 | prueba=destreza 8 | falla=Solo encuentras cera fría.
+@spot Grieta del muro | texto=Acercas la luz: tras la grieta hay un pasadizo estrecho. | en=63,25 | requiere=Linterna | ir=3
+@spot Nombre en la pared | texto=Alguien grabó con una uña: «Orsa estuvo aquí». | en=21,26 | oculto=c_rayas
+QUÉ REVISAR: cada punto se mira una vez y lo encontrado queda escrito en la página. El Catre da una pista y, con ella, aparece «Nombre en la pared» (oculto=c_rayas). El Arcón tiene una aguja: con la advertencia la esquivas. La Mesa pide una prueba (Pulso: la aguja; Táctico: 2d6 + Destreza ≥ 8; Relato: sin prueba). En Pulso la lupa recorre la ilustración de la celda (@scene lab_celda) y el brillo cae sobre la mesa (en=83,49); en la celda a oscuras (§4) no hay ilustración y la lupa usa figuras. La Grieta necesita la Linterna y abre un paso al 3.
 Vuelve a la antesala, ve al 1.
 Si tienes Llave de hierro, abre la reja del fondo, ve al 3.
 

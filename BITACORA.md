@@ -149,3 +149,10 @@ Formato: fecha · quién · qué se hizo · archivos · pendiente.
 - Destreza agranda la lupa (24 + 3 × Destreza px); la dificultad de la prueba acorta la vela (entre 4 y 12 s). Al fallar se ve dónde estaba el brillo.
 - Nuevo ajuste de prueba: Destreza 3, 5 u 8. Falta llevar la lupa al módulo `examinar` del motor.
 - Ya en el motor: el módulo `examinar` usa la lupa en Pulso (`exLupa`) en vez del dial. Relato y Táctico no cambian. Prueba en Node con dos chequeos nuevos; catálogo y ESTADO al día.
+
+## 13-12 · Examinar: la lupa recorre la ilustración de la escena
+- Nueva directiva `@scene archivo` por sección (parser JS y Python) y opción `en=X,Y` de `@spot` (posición del punto en % del dibujo). `build.py` incrusta `assets/scenes/*` como `SCENES`.
+- La lupa de Pulso usa la ilustración si existe y pone el brillo en `en=` (con un pequeño desvío al azar); si no hay ilustración, siguen las figuras simples.
+- Validador: avisa `@scene` sin archivo, puntos con prueba sin `en=`, secciones con prueba sin `@scene`; error si `en=` no es X,Y entre 0 y 100.
+- `assets/scenes/lab_celda.webp`: dibujo de prueba hecho con código (no es arte final) para `lab52_examinar` y la demo, que ahora tiene el ajuste «Con ilustración / Sin ilustración».
+- Regla en el catálogo para convertir libros: el prompt de arte de cada escena con puntos nombra cada punto, y luego se anota su `en=`.

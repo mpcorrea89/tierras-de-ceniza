@@ -104,14 +104,16 @@ En el ruleset: `"modules": ["cerraduras"]`. Sin esa línea el motor ignora la di
 - Demo: `motor/demos/combinar.html`; laboratorio: `motor/labs/lab51_combinar.txt`; prueba en Node: `tools/nodetest/combinar.js`.
 
 ### Examinar la escena (`@spot`)
-`@spot Nombre | texto=lo que lees | pista=c_id:Texto | objeto=tipo Nombre | oro=N | ir=N | requiere=Objeto | oculto=c_id | prueba=atributo N | falla=texto | trampa=N | aviso=c_id`
+`@scene archivo` (una por sección) y `@spot Nombre | texto=lo que lees | en=X,Y | pista=c_id:Texto | objeto=tipo Nombre | oro=N | ir=N | requiere=Objeto | oculto=c_id | prueba=atributo N | falla=texto | trampa=N | aviso=c_id`
 - Se enciende con `"modules": ["examinar"]`. Varias líneas `@spot` en una sección forman la escena (6 o menos en el teléfono).
 - Bajo el texto aparece «🔍 Examinar» con un botón por punto. Cada punto se mira una vez por partida y lo encontrado queda escrito en la página, en el tono del libro.
 - `pista=` anota una pista; `objeto=` da un objeto (`llave`, `pocion`, `arma`, `herramienta`, `material`…); `oro=` monedas; `ir=N` deja un botón para pasar a otra sección.
 - `oculto=c_id`: el punto solo aparece si sabes esa pista (saber premia). `requiere=Linterna`: sin el objeto el punto queda a la vista pero «muy oscuro».
-- `prueba=destreza 8`: Relato lo encuentra sin prueba; Táctico tira 2d6 + atributo ≥ N; Pulso abre la lupa: el rincón en penumbra con cada punto como figura, y se arrastra la lupa hasta el brillo antes de que se apague la vela (el atributo agranda la lupa; la dificultad acorta la vela). Si falla, se lee `falla=` y el punto queda mirado.
+- `prueba=destreza 8`: Relato lo encuentra sin prueba; Táctico tira 2d6 + atributo ≥ N; Pulso abre la lupa: la ilustración de la sección en penumbra (o cada punto como figura si no hay), y se arrastra la lupa hasta el brillo antes de que se apague la vela (el atributo agranda la lupa; la dificultad acorta la vela). Si falla, se lee `falla=` y el punto queda mirado.
 - `trampa=N` quita N de vida al examinar (nunca mata); con la pista `aviso=` se esquiva.
-- El validador avisa: módulo apagado, falta `texto=`, `ir=` a una sección que no existe, pistas u objetos que no existen, `prueba=` mal escrita, más de 6 puntos. Lo encontrado cuenta como obtenido en esa sección.
+- **Ilustración de la escena.** `@scene archivo` usa `assets/scenes/archivo.webp` (también .png o .jpg), que `build.py` incrusta en el HTML. En Pulso la lupa recorre ese dibujo en penumbra y el brillo cae donde dice `en=X,Y` del punto (porcentaje del ancho y del alto, con un pequeño desvío al azar). Sin `@scene`, o si falta el archivo, la lupa dibuja figuras simples con el nombre de cada punto: ningún libro se queda sin jugar.
+- **Regla al convertir un libro:** toda sección con `@spot` que lleve `prueba=` pide su ilustración. El prompt de arte sigue la guía de estilo del libro (en Cenizas, grabado en blanco y negro) y **nombra cada punto para que se vea en el dibujo**, separado de los demás y sin texto escrito. Plantilla: «[estilo del libro]. [La escena en una frase]. Se ven con claridad y separados: [punto 1, dónde está], [punto 2, dónde está]… Encuadre horizontal 4:3, sin texto». Cuando llega la imagen, se mira dónde quedó cada punto y se anota `en=X,Y` en el libro.
+- El validador avisa: módulo apagado, falta `texto=`, `ir=` a una sección que no existe, pistas u objetos que no existen, `prueba=` mal escrita, más de 6 puntos, `@scene` sin archivo, `en=` fuera de 0 a 100, puntos con prueba sin `en=` y secciones con prueba sin `@scene`. Lo encontrado cuenta como obtenido en esa sección.
 - Demo: `motor/demos/examinar.html`; laboratorio: `motor/labs/lab52_examinar.txt`; prueba en Node: `tools/nodetest/examinar.js`.
 
 ## Cómo se eligen al convertir un libro

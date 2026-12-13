@@ -15,6 +15,7 @@ Formato de entrada (texto plano):
   @take Objeto               -> quita un objeto de la mochila al entrar a la sección
   @lock Nombre | key=Llave | pick=8 | force=10 | trap=3 | win=N | lose=M
   @lock Nombre | code=714 | intentos=3 | pista=c_id | simbolos=runas | ayuda=1 | win=N | lose=M  (candado de combinación)
+  @scene archivo  (ilustración de la sección, assets/scenes/archivo.webp)
   @spot Nombre | texto= | pista=c_id:Texto | objeto=tipo Nombre | oro=N | ir=N | requiere=Obj | oculto=c_id | prueba=atributo N | falla= | trampa=N | aviso=c_id  (módulo «examinar»)
   @combine A + B (+ C, D) = tipo Objeto | usos= | deja= | conserva= | donde= | fallo= | pista= | separar=si  (módulo «combinar»)
   @item material Salvia #hierba  (etiquetas de tipo para @combine)
@@ -159,6 +160,8 @@ def parse_directive(n, d, book):
         n["effects"].append({"type": "take", "name": rest})
     elif cmd == "npc":
         n["npc"] = rest
+    elif cmd == "scene":                         # ilustración de la sección (la usa la lupa de «examinar»)
+        n["scene"] = rest.strip()
     elif cmd == "learn":
         n["effects"].append({"type": "learn", "name": rest})
     elif cmd == "corpse":

@@ -292,6 +292,18 @@ def validate(book, rules, stem=None):
                     warn.append(f"{w0}: el atributo «{m.group(1)}» no existe en el ruleset")
             if sp.get("trampa") is not None and not isinstance(sp.get("trampa"), int):
                 err.append(f"{w0}: trampa= debe ser un número")
+        if sps and n.get("scene"):
+            sc = ROOT / "assets" / "scenes"
+            if not any((sc / (n["scene"] + e)).exists() for e in (".webp", ".png", ".jpg", ".jpeg")):
+                warn.append(f"§{n['id']}: @scene {n['scene']} no está en assets/scenes/ (la lupa usará figuras)")
+            for sp in sps:
+                if sp.get("en") is None:
+                    if sp.get("prueba"):
+                        warn.append(f"§{n['id']} @spot {sp['name']}: sin en=X,Y; el brillo caerá en un lugar al azar del dibujo")
+                elif not re.fullmatch(r"\s*\d+(\.\d+)?\s*,\s*\d+(\.\d+)?\s*", str(sp["en"])) or any(float(v) > 100 for v in str(sp["en"]).split(",")):
+                    err.append(f"§{n['id']} @spot {sp['name']}: en={sp['en']} debe ser X,Y en % del dibujo (0 a 100)")
+        elif any(sp.get("prueba") for sp in sps):
+            warn.append(f"§{n['id']}: tiene @spot con prueba pero no @scene; en Pulso la lupa usará figuras simples")
     if nspots and "examinar" not in (rules.get("modules") or []):
         warn.append(f"el libro tiene {nspots} @spot pero el ruleset no enciende el módulo «examinar»: el motor los ignora")
 
