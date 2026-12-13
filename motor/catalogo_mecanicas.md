@@ -57,6 +57,26 @@ Esfuerzo: **S** = una sesión · **M** = 2 a 4 sesiones · **L** = 5 o más.
 | Diálogo con actitud | Idea | negociaciones, interrogatorios | M |
 | Palabras clave entre libros | Idea | sagas de varios libros | S |
 | Acertijos | Idea | esfinges, puertas mágicas, misterios | S |
+| Candado de combinación | Idea (13-12) | códigos escondidos en el texto, cofres, bóvedas | S |
+| Combinar objetos | Idea (13-12) | aventuras de ingenio, supervivencia | M |
+| Examinar la escena | Idea (13-12) | salas con secretos, investigación | S |
+| Palancas e interruptores | Idea (13-12) | templos, máquinas, mazmorras | M |
+| Ordenar una secuencia | Idea (13-12) | rituales, campanas, estatuas | S |
+| Descifrar un mensaje | Idea (13-12) | espías, runas, cartas secretas | M |
+| Instrucciones de un mapa | Idea (13-12) | tesoros, búsquedas | S |
+| Contrarreloj por turnos | Idea (13-12) | salas que se inundan o se cierran | M |
+| Pistas graduales | Idea (13-12) | cualquier libro con rompecabezas | S |
+| Presentar una prueba | Idea (13-12) | juicios, interrogatorios, discusiones | M |
+| Deducción y acusación | Idea (13-12) | misterios, crímenes | L |
+| Desactivar una trampa (minijuego) | Idea (13-12) | trampas, artefactos | M |
+| Forja o pesca (minijuego de ritmo) | Idea (13-12) | oficios, aldeas, viajes | M |
+| Dados de taberna | Idea (13-12) | tabernas, apuestas | M |
+
+## Cómo se desarrolla cada mecánica (una a la vez)
+1. Ficha: media página con qué hace, cómo se escribe en el libro y cómo se ve en Pulso, Táctico y Relato. El autor la aprueba.
+2. Demo suelta: una página solo con la mecánica (como `motor/demos/ganzua.html`). El autor la prueba y pide ajustes en una sola lista.
+3. Motor: se integra como módulo apagado por defecto, con su laboratorio en `motor/labs/`.
+4. Pruebas: validador, paridad de parsers y partidas en Node. Se anota en este catálogo y en `BITACORA.md`.
 
 ## Cómo se enciende un módulo
 En el ruleset: `"modules": ["cerraduras"]`. Sin esa línea el motor ignora la directiva y el validador avisa.
