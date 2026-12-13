@@ -37,3 +37,6 @@ Falta: imágenes nuevas (muñeco, sombra, hollin, carroñero, mastín sin piso);
 26. Encuesta SOLO al final (no entre combates). Al final: diversión, claridad, dificultad, ¿qué combate fue el más difícil / más divertido / más aburrido? (elegir de la lista), comentarios. Los datos de cada combate (resultado, rondas, segundos, precisión) se siguen guardando automáticos.
 27. Bugs del tester: zonas mínimas por tipo (120/70/45 ms, sin acelerar aguja), sorpresa sin crítico y tope 40 % vida, EQUIPO antes de pelear también provoca la sorpresa, Táctico sorpresa dt+6, esquivar en Pulso gasta Estamina, Ballestero Alerta 10, textos (1 rondas, intento repetido), reiniciar equipo al cambiar héroe, Táctico +3 hab comunes vs Hollin (revisar).
 28. Enemigos: Mastín −25 % vida e ineludible cada 5; Brujo +40 % vida y brasa más fuerte.
+
+## Estado al 18-nov (v5 publicada)
+Hechos: 14–28 (salvo medir críticos). Pendiente: curar vida entre combates (decidir), medir críticos, game tester de nuevo, pasar al juego completo v5.8.

@@ -102,3 +102,16 @@ Formato: fecha · quién · qué se hizo · archivos · pendiente.
 
 ## 2026-11-17 · Pendiente pedido por el autor
 - **Cambio futuro (no aplicado):** en las fichas de armas (pantalla de creación, `wpnCard` en template.html), la palabra «Parada» debe decir **«Parry»**. Ojo: «Parada» también aparece en los textos del combate (dial «🛡 Parada», «¡Parada perfecta!», «Parada enemiga», ayuda de la intro). Confirmar con el autor si el cambio es solo en las fichas de armas o en todo el juego antes de aplicarlo.
+
+## 2026-11-17 a 18 · Arena y Prueba de batallas para amigos
+- **Prueba de batallas** (página pública para amigos, sin inicio de sesión): 4 clases (Bárbaro, Guerrero, Arquero, Asesino) con historia corta y «Aprendes:»; la clase solo sugiere atributos y **el jugador elige su equipo** (cualidades de cada arma/armadura, «Sugerir equipo»); práctica con muñeco de vida infinita; ruta Sombra → Ballestero → Brujo → Fogata → Mastín → Hollin; historia de cada enemigo; **encuesta solo al final** y «Copiar resultados» para WhatsApp.
+- **Arte**: 7 enemigos y 4 héroes sin piso, mismo tono que el fondo, alta resolución, tamaño y posición por personaje; volumen más alto; «Aliento» pasa a llamarse **Estamina**; dial al 40 %.
+- **Sistema de daño nuevo (estilo Baldur's Gate / D&D 5e)**:
+  - Daño = dado del arma + bonus (Fuerza; Destreza en daga y arco; la mayor en espada corta). Daga 1d6, espada corta 1d6, hacha 1d8, maza 1d6, espada larga 1d8, lanza 1d8, hacha de guerra 1d10, arco 1d6.
+  - Táctico: d20 + bonus contra Defensa. Pulso: el dial decide (fuera de zona fallas; Certero = promedio; Crítico = doble del promedio).
+  - Defensa: sin armadura 11, ligera 12, media 13 (−1 daño), placa 15 (−1 daño), escudo +2. Vida = 16 + 1,5 × Aguante.
+  - El enemigo tira d20 + puntería contra tu Defensa; luego parry (dial / d20+2 con escudo) o esquiva (gasta Estamina). Solo el escudo para proyectiles; por sorpresa casi imposible. Tope: un común no quita más del 50 % de tu vida máxima (sorpresa 40 %). Arco con el enemigo encima: −3.
+  - Alcance: arma larga más difícil de parar (−10 % por punto sobre 1). Tiradores ven primero (Ballestero Alerta 10). Velo contra ineludible: solo la mitad.
+  - La dificultad cambia vida, Defensa y puntería del enemigo, nunca su daño (`BG.T` en `arena_src.html`).
+- **Simulación en el juego** (Pulso / Táctico, vida llena): comunes 83/77 · 53/52 · 32/30 y Hollin 52/48 · 34/44 · 10/16 (Fácil · Normal · Difícil); héroes a menos de 20 puntos entre sí. Tras esa medición se subió algo la vida de Hollin en Normal (sin volver a simular).
+- **Pendiente**: ¿curar toda la vida entre combates de la ruta?; medir críticos; volver a pasar el game tester; llevar las reglas finales al juego completo (v5.8) y al documento de armas.
