@@ -12,3 +12,5 @@ open('dist/labmenu.js','w',encoding='utf-8').write(sc[-1])
 PY
 for f in motor/labs/*.txt; do python3 tools/validate_book.py "$f" | tail -1; done
 cd tools/nodetest && ML_ENGINE=../../dist/engine_labs.js ML_MENU=../../dist/labmenu.js node labsmoke.js
+cd tools/nodetest 2>/dev/null || true
+ML_ENGINE=../../dist/engine_labs.js node combinar.js

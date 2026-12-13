@@ -52,16 +52,17 @@ Tú revisas y apruebas entre cada paso.
 - Pendientes de la v5.7 en `BITACORA.md` (equipo, `r_parada_sereno`, §301–§303 más cortas, mapa de hexágonos).
 
 ## Módulos hechos
+- **Combinar objetos** (13-12): `@combine`, encendido con `"modules": ["combinar"]` (ya en medieval_magic). Etiquetas de tipo en `@item ... #hierba`. Probado en `motor/labs/lab51_combinar.txt`. Cenizas no lo usa y sus recetas de `@station` no cambian.
 - **Cerraduras y ganzúa** (13-12): `@lock`, encendido con `"modules": ["cerraduras"]` en el ruleset. Probado en `books/laboratorio.txt` §17–§20 (ruleset medieval_magic). Cenizas no lo usa y no cambia. Desde el 13-12 la ganzúa en Pulso es un minijuego táctil al estilo Skyrim (ver catálogo); falta probarlo en un teléfono real.
 - Pruebas pendientes en navegador: `tools/test_engine.py` y `tools/bot_partidas.py` necesitan Playwright con Chromium, que no estaba en la sesión de Claude. Se probó con Node: paridad de parsers en los 5 libros, validador sin cambios, y 30 partidas de humo sin errores.
 
 ## Próximos 3 pasos pequeños (uno por día)
-0. **Combinar objetos (en curso, 13-12):** ficha aprobada como pieza general del motor. Diseño: `@combine A + B (+ C, D) = tipo Objeto | usos= | deja= | conserva= | donde=estación | fallo= | pista=c_id`, ingredientes por tipo (`#hierba`), resultado con números, recetario en el diario, separar objetos. Une las recetas de `@station` con combinar; las de Cenizas deben seguir igual. Demo suelta hecha: `motor/demos/combinar.html` (13-12). Falta: que el autor la pruebe y pida ajustes → motor → laboratorio lab51.
+0. **Combinar objetos (en curso, 13-12):** ficha aprobada como pieza general del motor. Diseño: `@combine A + B (+ C, D) = tipo Objeto | usos= | deja= | conserva= | donde=estación | fallo= | pista=c_id`, ingredientes por tipo (`#hierba`), resultado con números, recetario en el diario, separar objetos. Une las recetas de `@station` con combinar; las de Cenizas deben seguir igual. Hecho (13-12): demo `motor/demos/combinar.html` y módulo `combinar` en el motor (parser JS y Python, validador, laboratorio `lab51_combinar`, prueba `tools/nodetest/combinar.js`). Falta: que el autor lo pruebe en el teléfono y pida ajustes.
 1. **Siguiente módulo:** el autor elige otro del catálogo (`motor/catalogo_mecanicas.md`). Mismo patrón: directiva + `modules` + ejemplo en el laboratorio + validador.
 2. **Plantilla de biblia:** sacarla de `nuevas/biblia.md`, con una sección de "señales" que diga qué módulos del catálogo pide el libro.
 3. **Laboratorios por mecánica:** `motor/labs/labNN_*.txt` (uno por mecánica, con líneas QUÉ REVISAR) y `tools/build_labs.py` → `dist/labs.html` con menú. Hechos 1–8 el 13-12; faltan 9–19 (mapa, movimiento en el tablero, punto sin retorno, pistas, peligros, descanso, recetas, cadáveres, retratos, música, diario). El combate se prueba en la Arena.
 
 ## Cómo ahorrar uso
-- Prueba rápida sin navegador: `sh tools/nodetest/run.sh` (arma `dist/labs.html`, valida los laboratorios y juega 12 partidas por laboratorio en Node).
+- Prueba rápida sin navegador: `sh tools/nodetest/run.sh` (arma `dist/labs.html`, valida los laboratorios, juega 12 partidas por laboratorio en Node y prueba el módulo combinar).
 - Cada sesión: leer este archivo, hacer un solo paso, actualizar "Próximos pasos" y una línea en `BITACORA.md`.
 - Muestrear archivos grandes (`dist_ultima/`, dossiers JSON, `docs/HISTORIAL.md`) en vez de leerlos enteros.

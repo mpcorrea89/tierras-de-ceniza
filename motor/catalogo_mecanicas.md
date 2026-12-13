@@ -58,7 +58,7 @@ Esfuerzo: **S** = una sesión · **M** = 2 a 4 sesiones · **L** = 5 o más.
 | Palabras clave entre libros | Idea | sagas de varios libros | S |
 | Acertijos | Idea | esfinges, puertas mágicas, misterios | S |
 | Candado de combinación | **Juego (módulo `cerraduras`, `code=`, 13-12)** | códigos escondidos en el texto, cofres, bóvedas | — |
-| Combinar objetos | Idea (13-12) | aventuras de ingenio, supervivencia | M |
+| Combinar objetos | **Juego (módulo `combinar`, `@combine`, 13-12)** | aventuras de ingenio, supervivencia, alquimia | — |
 | Examinar la escena | Idea (13-12) | salas con secretos, investigación | S |
 | Palancas e interruptores | Idea (13-12) | templos, máquinas, mazmorras | M |
 | Ordenar una secuencia | Idea (13-12) | rituales, campanas, estatuas | S |
@@ -90,6 +90,18 @@ En el ruleset: `"modules": ["cerraduras"]`. Sin esa línea el motor ignora la di
 - Táctico (o dados físicos): 2d6 + Destreza ≥ pick; si falla, se rompe una ganzúa y lleva a `lose`. Relato abre solo.
 - La sección debe tener otra opción para irse. Ejemplo en `books/laboratorio.txt` §17–§20.
 - Candado de combinación: `@lock Nombre | code=714 | intentos=3 | pista=c_id | simbolos=runas | ayuda=1 | win=N | lose=M`. Ruedas que se giran deslizando el dedo; igual en Pulso y Táctico. Relato abre solo si tienes la pista; si no, muestra las ruedas. Con la pista, el texto del @clue aparece como recuerdo. `ayuda=1` dice cuántas ruedas van bien. Acabar los intentos lleva a `lose`. El validador avisa si el código no aparece en otra sección ni en una pista. Demo: `motor/demos/candado.html`; laboratorio: `motor/labs/lab50_candado.txt`.
+
+### Combinar objetos (`@combine`)
+`@combine A + B (+ C, D) = tipo Objeto | usos=N | deja=Obj | conserva=Obj | donde=estación | fallo=quema N | pista=c_id | separar=si`
+- Se enciende con `"modules": ["combinar"]`. La línea puede ir en cualquier sección (la receta es de todo el libro).
+- Ingredientes (2 a 4) por nombre o por tipo: `#hierba` acepta cualquier objeto con esa etiqueta (`@item material Salvia #hierba`). Orden libre.
+- Resultado: `pocion` (`cura=`, `vida=`), `arma` (`daño=`, `habilidad=`), `armadura` (`def=`), `herramienta` (`efecto=`), `material` o `comida`. En pociones, `usos=` es la cantidad; en lo demás se muestra.
+- `conserva=` la herramienta no se gasta. `deja=` lo que queda al gastarse. `donde=` exige estar en una sección con `@station`; si no, `fallo=quema N` quita N de vida (nunca mata) o muestra el texto. `separar=si` deja deshacer el objeto en la mochila.
+- Recetario en el diario: la receta se conoce con la `pista=` o al descubrirla probando. En la mochila, «🧪 Combinar» abre la mesa con «Preparar» para las conocidas. En una estación aparecen como «🔥 Preparar».
+- Una mezcla que no existe: «No encajan» (con `"combineFail": "pierde"` en el ruleset se pierde un ingrediente).
+- Igual en Relato, Pulso y Táctico. Las recetas de `@station` del ruleset (Cenizas) siguen iguales.
+- El validador avisa: módulo apagado, ingredientes o etiquetas que ningún @item da, estación o pista inexistentes, `conserva=` fuera de los ingredientes, `separar=si` con tipos, recetas repetidas, menos de 2 o más de 4 ingredientes.
+- Demo: `motor/demos/combinar.html`; laboratorio: `motor/labs/lab51_combinar.txt`; prueba en Node: `tools/nodetest/combinar.js`.
 
 ## Cómo se eligen al convertir un libro
 1. La biblia del libro marca las señales (¿hay dinero?, ¿hay magia?, ¿hay viaje largo?).

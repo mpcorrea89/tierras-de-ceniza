@@ -39,6 +39,7 @@ button{font-family:inherit;cursor:pointer}
 .slot img{display:block;flex:1;min-height:0;width:auto;max-width:90%;object-fit:contain;margin-bottom:1px}
 .slot .ini{display:block;flex:1;font-size:16px;line-height:1.2}
 .bagdet{margin-top:10px;padding:10px;border:1px solid #3a2a1a;border-radius:8px}
+.cmbmesa{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin:6px 0 8px}.cmbslot{min-height:56px;border:2px dashed #8b6b3d;border-radius:6px;display:flex;align-items:center;justify-content:center;font-size:12.5px;line-height:1.15;padding:3px;color:#a89874}.cmbslot.on{border-style:solid;color:var(--par);background:#3a2a1a}
 .bagdet b{color:var(--gold)}.bagdet small{display:block;color:#a89874;margin:2px 0 8px}
 
 .battle{position:relative;height:300px;margin:10px 0;border:1px solid var(--line);border-radius:8px;background:#c9b07a var(--bbg) center/cover no-repeat;overflow:hidden}
@@ -363,8 +364,9 @@ function parseDirective(n,d,book){
   else if(cmd==='hp'||cmd==='gold')n.effects.push({type:cmd,n:parseInt(rest,10)});
   else if(cmd==='item'){
     const parts=rest.split('|').map(x=>x.trim());const head=parts[0],ps=parts.slice(1);
-    const i=head.indexOf(' ');const type=head.slice(0,i),name=head.slice(i+1).trim();
-    const it={type,name};
+    const i=head.indexOf(' ');const type=head.slice(0,i);let name=head.slice(i+1).trim();
+    const tg=name.match(/#[\p{L}\p{N}_]+/gu);if(tg)name=name.replace(/\s*#[\p{L}\p{N}_]+/gu,'').trim();
+    const it={type,name};if(tg)it.tags=tg.map(t=>norm(t.slice(1)));
     if(type==='weapon'){it.skill=norm(ps[0]||'');it.dmg=(ps[1]!==undefined&&ps[1]!=='')?parseInt(ps[1],10):2;it.atk=0;}
     if(type==='armor'){it.def=(ps[0]!==undefined&&ps[0]!=='')?parseInt(ps[0],10):1;}
     if(type==='special'){it.desc=ps[0]||'';}
@@ -384,12 +386,16 @@ function parseDirective(n,d,book){
   else if(cmd==='learn')n.effects.push({type:'learn',name:rest});
   else if(cmd==='corpse'){const m=rest.match(/(\d+)d(\d+)/i);n.corpse={n:m?+m[1]:1,s:m?+m[2]:6};}
   else if(cmd==='lock'){const p=rest.split('|').map(x=>x.trim());const L={name:p[0]||'Cerradura'};p.slice(1).forEach(x=>{const i=x.indexOf('=');if(i>0){const k=x.slice(0,i).trim(),v=x.slice(i+1).trim();L[k]=(k!=='code'&&/^\d+$/.test(v))?+v:v;}});n.lock=L;}
+  else if(cmd==='combine'){const p=rest.split('|').map(x=>x.trim()),eq=p[0].indexOf('=');if(eq<0){book.warnings.push('@combine sin «=» en §'+n.id);return;}
+    const ing=p[0].slice(0,eq).replace(/[()]/g,' ').split(/[+,]/).map(x=>x.trim()).filter(Boolean).map(x=>x[0]==='#'?{tag:norm(x.slice(1))}:{name:x});
+    const rh=p[0].slice(eq+1).trim(),j=rh.indexOf(' '),Rc={sec:n.id,ing,out:{type:j<0?rh:rh.slice(0,j),name:j<0?'':rh.slice(j+1).trim()}};
+    p.slice(1).forEach(x=>{const i=x.indexOf('=');if(i>0){const k=norm(x.slice(0,i)),v=x.slice(i+1).trim();Rc[k]=/^\d+$/.test(v)?+v:v;}});book.recipes.push(Rc);}
   else if(cmd==='mood')n.mood=rest.trim().toLowerCase();
   else if(cmd==='end')n.end=rest.toLowerCase().startsWith('win')?'win':'dead';
   else book.warnings.push('Directiva desconocida en §'+n.id+': @'+cmd);
 }
 function parseBook(text){
-  const book={title:'Sin título',start:null,ruleset:null,nodes:{},warnings:[]};let cur=null;
+  const book={title:'Sin título',start:null,ruleset:null,nodes:{},warnings:[],recipes:[]};let cur=null;
   for(const raw of text.replace(/\r/g,'').split('\n')){
     const line=raw.trim();let m;
     if(!cur&&(m=line.match(/^#\s+(.+)$/))){book.title=m[1];continue;}
@@ -782,7 +788,7 @@ function useItem(i){const it=G.inv[i];if(!it)return;
     const cures=it.cure==='veneno'&&G.poison>0,heals=it.heal&&G.hp<G.maxHp;
     if(!cures&&!heals){toast('No lo necesitas ahora.');return;}
     if(cures)G.poison=0;if(heals)G.hp=Math.min(G.maxHp,G.hp+it.heal);
-    if((it.qty||1)>1)it.qty--;else G.inv.splice(i,1);toast(cures?'Veneno curado.':'+'+it.heal+' de vida.');if(cures)G.msgs.push('Bebes la tisana: el veneno cede.');render();
+    if((it.qty||1)>1)it.qty--;else{G.inv.splice(i,1);if(it.deja&&typeof cmbAdd==='function'){cmbAdd(itemDef(it.deja));G.msgs.push('Te queda: '+it.deja+'.');}}toast(cures?'Veneno curado.':'+'+it.heal+' de vida.');if(cures)G.msgs.push('Bebes la tisana: el veneno cede.');render();
   }
 }
 const matQty=r=>G.inv.filter(i=>i.type==='material'&&norm(i.name).includes(r.need)).reduce((a,i)=>a+(i.qty||1),0);
@@ -1001,6 +1007,55 @@ function afterLock(){
   if(to==null){G.lockTried=(G.lockTried||[]).concat(r.how);G.lockRes=null;render();return;}
   enterNode(to);
 }
+/* ===== Módulo opcional: combinar objetos (RULES.modules incluye 'combinar') =====
+   @combine A + B (+ C, D) = tipo Objeto | usos=N | deja=Obj | conserva=Obj | donde=estación | fallo=quema N | pista=c_id | separar=si
+   Ingredientes por nombre o por tipo (#hierba, de @item material Salvia #hierba). Resultado: pocion (cura=, vida=), arma (daño=, habilidad=),
+   armadura (def=), herramienta (efecto=), material o comida. Recetario en el diario: se conoce por pista o al descubrirla probando.
+   Las recetas de @station del ruleset (RULES.recipes) siguen igual. Igual en Relato, Pulso y Táctico (no hay tiradas). */
+const CMB_T={pocion:'potion',potion:'potion',arma:'weapon',weapon:'weapon',armadura:'armor',armor:'armor',herramienta:'special',objeto:'special',special:'special',material:'material',ingrediente:'material',comida:'food',food:'food',llave:'key',key:'key'};
+const cmbOn=()=>modOn('combinar');
+const cmbList=()=>book.recipes||[];
+const cmbKeep=r=>String(r.conserva||'').split(',').map(x=>norm(x)).filter(Boolean);
+const cmbFits=(g,it)=>g.tag?(it.tags||[]).includes(g.tag):norm(it.name)===norm(g.name);
+const cmbOrd=r=>r.ing.filter(g=>!g.tag).concat(r.ing.filter(g=>g.tag));
+function cmbUnits(){const u=[];G.inv.forEach((it,i)=>{for(let q=0;q<(it.qty||1);q++)u.push(i);});return u;}
+/* ¿Qué receta forman estos objetos? sel = índices de G.inv, uno por unidad. Orden libre. */
+function cmbMatch(sel){const its=sel.map(i=>G.inv[i]);if(its.some(x=>!x))return -1;const L=cmbList();for(let k=0;k<L.length;k++){const r=L[k];if(r.ing.length!==its.length)continue;const left=its.slice();let ok=true;
+  for(const g of cmbOrd(r)){const j=left.findIndex(it=>cmbFits(g,it));if(j<0){ok=false;break;}left.splice(j,1);}if(ok)return k;}return -1;}
+function cmbFind(k){const r=cmbList()[k],u=cmbUnits(),pick=[];for(const g of cmbOrd(r)){const j=u.findIndex(i=>cmbFits(g,G.inv[i]));if(j<0)return null;pick.push(u[j]);u.splice(j,1);}return pick;}
+const cmbKnown=k=>{const r=cmbList()[k];return (G.cmbKnown||[]).includes(k)||(!!r.pista&&(norm(r.pista) in G.clues));};
+function itemDef(name){const nm=norm(name);for(const n of Object.values(book.nodes))for(const e of n.effects)if(e.type==='item'&&norm(e.item.name)===nm)return {...e.item};
+  for(const r of cmbList())if(norm(r.out.name)===nm)return cmbItem(r);return {type:'material',name};}
+function cmbItem(r){const t=CMB_T[norm(r.out.type)]||'special',it={type:t,name:r.out.name};
+  if(t==='potion'){it.cure=norm(r.cura||'');it.heal=+r.vida||0;if(+r.usos>1)it.qty=+r.usos;}
+  else if(t==='weapon'){it.skill=norm(r.habilidad||'');it.dmg=+(r['daño']||r.dano||2);it.atk=0;}
+  else if(t==='armor')it.def=+(r.def||1);else if(t==='special')it.desc=r.efecto||'';
+  if(t!=='potion'&&r.usos)it.uses=+r.usos;if(r.deja)it.deja=r.deja;if(/^s/i.test(String(r.separar||'')))it.sep=1;return it;}
+function cmbTake(idxs,keep){const cnt={};idxs.forEach(i=>{if(!keep.includes(norm(G.inv[i].name)))cnt[i]=(cnt[i]||0)+1;});
+  Object.keys(cnt).map(Number).sort((a,b)=>b-a).forEach(i=>{const it=G.inv[i],q=(it.qty||1)-cnt[i];if(q>0)it.qty=q;else G.inv.splice(i,1);});}
+function cmbAdd(it){const st=['material','potion'].includes(it.type)&&G.inv.find(i=>i.name===it.name&&i.type===it.type);if(st)st.qty=(st.qty||1)+(it.qty||1);else G.inv.push(it);}
+let cmbSel=[],cmbMsg='';
+function cmbToggle(i){const c=cmbSel.filter(x=>x===i).length,it=G.inv[i];if(!it)return;if(c<(it.qty||1)&&cmbSel.length<4)cmbSel.push(i);else cmbSel=cmbSel.filter(x=>x!==i);cmbMsg='';renderSheet();}
+function cmbDo(sel){if(!cmbOn()||!G||G.ended)return;sel=sel||cmbSel;if(sel.length<2)return;const k=cmbMatch(sel);
+  if(k<0){let t='No encajan. Nada pasa.';if(RULES.combineFail==='pierde'){const i=sel.find(x=>G.inv[x]&&G.inv[x].type==='material');if(i!=null){const nm=G.inv[i].name;cmbTake([i],[]);t='No encajan. Al probar, estropeas: '+nm+'.';}}
+    cmbMsg=t;cmbSel=[];renderSheet();return;}
+  const r=cmbList()[k],st=(book.nodes[G.node]||{}).station||'';
+  if(r.donde&&norm(r.donde)!==norm(st)){const f=String(r.fallo||''),m=f.match(/quema\s*(\d+)/i);
+    if(m){G.hp=Math.max(1,G.hp-(+m[1]));}cmbMsg='Para esto necesitas '+r.donde+'.'+(m?' Lo intentas igual y te quemas (−'+m[1]+' de vida).':f?' '+f:'');cmbSel=[];render();return;}
+  cmbTake(sel,cmbKeep(r));const it=cmbItem(r);cmbAdd(it);const nuevo=!cmbKnown(k);G.cmbKnown=[...new Set([...(G.cmbKnown||[]),k])];cmbSel=[];
+  cmbMsg=(nuevo?'¡Descubres una receta! ':'')+'Haces '+it.name+(+r.usos>1?' ('+r.usos+' usos)':'')+'.'+(cmbKeep(r).length?' Conservas '+r.conserva+'.':'');
+  G.msgs.push('Combinas y obtienes: '+it.name+'.');toast('Haces: '+it.name+'.');saveAuto();render();}
+function cmbPrep(k){const p=cmbFind(k);if(!p){toast('Te faltan ingredientes.');return;}cmbDo(p);}
+function cmbSplit(i){const it=G.inv[i];if(!it||!it.sep)return;const r=cmbList().find(x=>norm(x.out.name)===norm(it.name));if(!r||r.ing.some(g=>g.tag)){toast('No se puede separar.');return;}
+  G.inv.splice(i,1);r.ing.forEach(g=>cmbAdd(itemDef(g.name)));toast('Separas '+it.name+'.');bagSel=-1;saveAuto();render();}
+function cmbRecipeTxt(r){return r.ing.map(g=>g.tag?'cualquier #'+g.tag:g.name).join(' + ')+(r.donde?' · necesita '+r.donde:'')+(+r.usos>1?' · '+r.usos+' usos':'')+(r.conserva?' · conserva '+r.conserva:'')+(r.deja?' · al gastarse deja '+r.deja:'');}
+function cmbSheet(){let h='<h3>COMBINAR</h3><p style="font-size:14px;color:#cdbf99">Toca objetos para ponerlos en la mesa (hasta 4) y luego Combinar.</p><div class="cmbmesa">';
+  for(let s=0;s<4;s++){const it=G.inv[cmbSel[s]];h+='<div class="cmbslot'+(it?' on':'')+'">'+(it?esc(it.name):'vacío')+'</div>';}
+  h+='</div><button class="act" '+(cmbSel.length<2?'disabled':'')+' onclick="cmbDo()">COMBINAR</button>'+(cmbMsg?'<p class="note" style="margin-top:8px">'+esc(cmbMsg)+'</p>':'');
+  h+='<div class="bagbox"><div class="bagin">'+G.inv.map((it,i)=>{const c=cmbSel.filter(x=>x===i).length;return '<button class="slot'+(c?' on':'')+'" onclick="cmbToggle('+i+')"><span class="ini">'+({food:'🍖',potion:'🧪',material:'🌿',key:'🗝️',armor:'🛡️',weapon:'⚔️'}[it.type]||'✦')+'</span>'+esc(it.name)+(it.qty>1?' ×'+it.qty:'')+(c?' ('+c+')':'')+(it.tags?'<small style="display:block;font-size:11px">#'+it.tags.join(' #')+'</small>':'')+'</button>';}).join('')+'</div></div>';
+  const ks=cmbList().map((r,k)=>k).filter(cmbKnown);
+  h+='<h4>Recetario</h4>'+(ks.length?ks.map(k=>{const r=cmbList()[k],p=cmbFind(k);return '<div class="q"><b>'+esc(r.out.name)+'</b><small style="display:block">'+esc(cmbRecipeTxt(r))+'</small><button class="mini" '+(p?'':'disabled')+' onclick="cmbPrep('+k+')">'+(p?'Preparar':'Te faltan ingredientes')+'</button></div>';}).join(''):'<p>Aún no conoces recetas. Prueba a combinar cosas.</p>');
+  return h;}
 function lockHTML(n){
   const L=n.lock;let h='';
   if(G.lockRes)return '<div class="note">'+esc(G.lockRes.txt)+'</div><button class="act" onclick="afterLock()">Continuar</button>';
@@ -1233,7 +1288,8 @@ function renderPlay(){
       h+='<button class="choice'+(ok&&G.visited.has(c.to)?' seen':'')+'" '+(ok?'':'disabled')+' onclick="go('+i+')">'+(ok?(G.visited.has(c.to)?'✓ ':(G.guide===G.node?'🔥 ':'')):'🔒 ')+esc(tx(c.label))+(why?'<small>'+esc(why)+'</small>':'')+'</button>';
     });
   }
-  if(!G.combat&&!G.ended&&n.station){(RULES.recipes||[]).forEach((r,k)=>{if(r.station!==n.station)return;const have=matQty(r);h+='<button class="act alt" '+(have>=r.n?'':'disabled')+' onclick="prepare('+k+')">🔥 Preparar '+esc(r.out.name)+'<small style="display:block;font-size:12px">'+(r.label||r.n+' raíces')+' · tienes '+have+'</small></button>';});}
+  if(!G.combat&&!G.ended&&n.station){(RULES.recipes||[]).forEach((r,k)=>{if(r.station!==n.station)return;const have=matQty(r);h+='<button class="act alt" '+(have>=r.n?'':'disabled')+' onclick="prepare('+k+')">🔥 Preparar '+esc(r.out.name)+'<small style="display:block;font-size:12px">'+(r.label||r.n+' raíces')+' · tienes '+have+'</small></button>';});
+    if(cmbOn())cmbList().forEach((r,k)=>{if(!r.donde||norm(r.donde)!==norm(n.station)||!cmbKnown(k))return;const p=cmbFind(k);h+='<button class="act alt" '+(p?'':'disabled')+' onclick="cmbPrep('+k+')">🔥 Preparar '+esc(r.out.name)+'<small style="display:block;font-size:12px">'+esc(cmbRecipeTxt(r))+'</small></button>';});}
   h+='</div>';
   $('#story').innerHTML=h;
   if(shownNode!==G.node){$('#story').scrollTop=0;shownNode=G.node;}
@@ -1267,7 +1323,7 @@ function renderSheet(){
     if(!G)h+='<h3>MOCHILA</h3><p>Vacía.</p>';
     else{
       if(bagSel>=G.inv.length)bagSel=-1;
-      h+='<h3>MOCHILA ('+invUsed()+'/'+RULES.inventoryLimit+')</h3><div class="bagbox"><div class="bagin">'+G.inv.map((it,i)=>{
+      h+='<h3>MOCHILA ('+invUsed()+'/'+RULES.inventoryLimit+')'+(cmbOn()?' <button class="mini" onclick="sheet=\'combinar\';cmbSel=[];cmbMsg=\'\';renderSheet()">🧪 Combinar</button>':'')+'</h3><div class="bagbox"><div class="bagin">'+G.inv.map((it,i)=>{
         const ic=(typeof ITEMICONS!=='undefined')&&ITEMICONS[eslug(it.name)];
         return '<button class="slot'+(bagSel===i?' on':'')+(it.equipped?' eq':'')+'" onclick="bagSel='+i+';renderSheet()">'+(ic?'<img src="'+ic+'">':'<span class="ini">'+({Linterna:'🏮',Provisión:'🍞'}[it.name]||({food:'🍖',potion:'🧪',material:'🌿',key:'🗝️',armor:'🛡️',weapon:'⚔️'}[it.type]||'✦'))+'</span>')+esc(it.name)+(it.qty>1?' ×'+it.qty:'')+'</button>';}).join('')+'</div></div>';
       if(!G.inv.length)h+='<p>Vacía.</p>';
@@ -1275,16 +1331,17 @@ function renderSheet(){
       if(it){
         const sub=it.type==='weapon'?'Arma · '+(it.skill||'—')+' · daño '+it.dmg:it.type==='armor'?'Armadura · '+it.def:it.type==='food'?'Cura '+((RULES.food&&RULES.food.heal)||0):it.type==='potion'?'Pócima'+(it.cure?' · cura el veneno':'')+(it.heal?' · +'+it.heal+' de vida':''):it.type==='material'?'Ingrediente · se prepara en un lugar con fuego':it.type==='special'?(it.desc||'Objeto especial'):'Objeto clave';
         const act=it.type==='weapon'?(it.equipped?'<button class="mini on">En mano</button>':'<button class="mini" onclick="equip('+bagSel+')">Equipar</button>'):(it.type==='food'||it.type==='potion')?'<button class="mini" onclick="useItem('+bagSel+')">Usar</button>':'';
-        h+='<div class="bagdet"><b>'+esc(it.name)+(it.qty>1?' ×'+it.qty:'')+'</b><small>'+esc(sub)+'</small>'+act+'</div>';
+        h+='<div class="bagdet"><b>'+esc(it.name)+(it.qty>1?' ×'+it.qty:'')+(it.uses?' · '+it.uses+' usos':'')+'</b><small>'+esc(sub)+(it.tags?' · #'+it.tags.join(' #'):'')+'</small>'+act+(it.sep&&cmbOn()?'<button class="mini" onclick="cmbSplit('+bagSel+')">Separar</button>':'')+'</div>';
       }else if(G.inv.length)h+='<p style="color:#a89874;font-size:14px">Toca un objeto para ver sus detalles.</p>';
     }
+  }else if(sheet==='combinar'){h+=G?cmbSheet():'<p>Empieza una aventura.</p>';
   }else if(sheet==='diario'){
     h+='<h3>DIARIO</h3>';
     if(!G)h+='<p>Empieza una aventura para anotar pistas.</p>';
     else{
       const ids=Object.keys(G.clues),qs=ids.filter(i=>i.startsWith('q_')&&!i.endsWith('_ok')&&!i.endsWith('_fail')),cs=ids.filter(i=>!/^(q|m|r)_/.test(i)),ms=ids.filter(i=>i.startsWith('m_')),rs=ids.filter(i=>i.startsWith('r_')),mAll=allMysteries();
       h+='<h4>Misiones</h4>'+(qs.length?qs.map(i=>{const ok=!!G.clues[i+'_ok'],fl=!ok&&!!G.clues[i+'_fail'];return '<div class="q '+(ok?'ok':fl?'fail':'')+'">'+(ok?'✔ ':fl?'✖ ':'• ')+esc(G.clues[i])+(ok?'<small> — '+esc(G.clues[i+'_ok'])+'</small>':fl?'<small> — '+esc(G.clues[i+'_fail'])+'</small>':'')+'</div>';}).join(''):'<p>Sin misiones todavía.</p>')+
-      (mAll.length?'<h4>Misterios · '+ms.length+' / '+mAll.length+'</h4>'+mAll.map(i=>G.clues[i]?'<div class="q">◆ '+esc(G.clues[i])+'</div>':'<div class="q" style="opacity:.45">◇ ???</div>').join(''):'')+(rs.length?'<h4>Marcas</h4>'+rs.map(i=>'<div class="q">✦ '+esc(G.clues[i])+'</div>').join(''):'')+'<h4>Pistas</h4>'+(cs.length?cs.map(i=>'<div class="q">• '+esc(G.clues[i])+'</div>').join(''):'<p>Aún no has anotado ninguna pista.</p>');
+      (mAll.length?'<h4>Misterios · '+ms.length+' / '+mAll.length+'</h4>'+mAll.map(i=>G.clues[i]?'<div class="q">◆ '+esc(G.clues[i])+'</div>':'<div class="q" style="opacity:.45">◇ ???</div>').join(''):'')+(rs.length?'<h4>Marcas</h4>'+rs.map(i=>'<div class="q">✦ '+esc(G.clues[i])+'</div>').join(''):'')+(cmbOn()&&cmbList().some((r,k)=>cmbKnown(k))?'<h4>Recetas</h4>'+cmbList().map((r,k)=>cmbKnown(k)?'<div class="q">⚗ '+esc(r.out.name)+'<small> — '+esc(cmbRecipeTxt(r))+'</small></div>':'').join(''):'')+'<h4>Pistas</h4>'+(cs.length?cs.map(i=>'<div class="q">• '+esc(G.clues[i])+'</div>').join(''):'<p>Aún no has anotado ninguna pista.</p>');
     }
   }else if(sheet==='libro'){
     const warns=validateBook(book);if(book.ruleset&&!RULESETS[book.ruleset])warns.push('Ruleset "'+book.ruleset+'" no instalado: se usa "'+RULES.id+'".');const nn=Object.keys(book.nodes).length;

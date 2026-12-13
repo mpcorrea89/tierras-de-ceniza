@@ -129,3 +129,10 @@ Formato: fecha · quién · qué se hizo · archivos · pendiente.
 
 ## 2026-12-13 · Demo suelta de combinar objetos
 - `motor/demos/combinar.html`: página sola, sin el motor, con el estilo del candado. Mesa de 4 huecos, mochila táctil, recetas escritas como `@combine` (ingredientes por nombre o por tipo `#hierba`, `usos=`, `deja=` al gastarse, `conserva=` herramienta, `donde=fuego`, `fallo=quema 1`, `pista=`, `separar=si`), recetario en el diario con «Preparar», descubrir recetas probando, usar y separar objetos hechos. Ajustes de prueba: con o sin fuego, con o sin pistas, fallo «no pasa nada» o «pierdes un ingrediente». Función pura `matchRecipe` lista para el motor. Probada en Playwright a 390×800 sin errores.
+
+## 2026-12-13 · Combinar objetos en el motor (módulo `combinar`)
+- `template.html`: directiva `@combine` (recetas de todo el libro en `book.recipes`), etiquetas `#tipo` en `@item`, mesa «🧪 Combinar» en la mochila (hasta 4 objetos), recetario en el diario y en la mesa con «Preparar», «🔥 Preparar» en las estaciones, `usos`, `deja`, `conserva`, `donde` + `fallo=quema N`, `separar=si`, `combineFail` opcional en el ruleset. Apagado salvo `"modules": ["combinar"]`; las recetas de `@station` de Cenizas no cambian.
+- `tools/metalibro_parse.py`: el mismo parser. `tools/test_engine.py` compara también recetas y etiquetas.
+- `tools/validate_book.py`: avisos de @combine (módulo apagado, ingredientes, etiquetas, estación, pista, conserva, separar, repetidas, 2–4 ingredientes). Lo combinado cuenta como objeto obtenible.
+- `motor/labs/lab51_combinar.txt` (medieval_magic ahora enciende `combinar`) y `tools/nodetest/combinar.js` (19 comprobaciones, en `run.sh`).
+- Pruebas: `sh tools/nodetest/run.sh` sin errores (10 laboratorios × 12 partidas + combinar 19/19); `validate_book.py --all` sin errores nuevos; `test_engine.py` (Playwright): paridad de secciones y recetas en los 5 libros y en los 10 laboratorios.

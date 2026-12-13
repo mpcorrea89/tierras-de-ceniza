@@ -69,6 +69,10 @@ def providers(book, rules):
                 if r.get("station") == n["station"]:
                     p.setdefault("craft", []).append(r)
         prov[n["id"]] = p
+    if "combinar" in (rules.get("modules") or []):   # aproximación: lo que se combina cuenta como obtenido donde está la receta
+        for r in book.get("recipes") or []:
+            if r["sec"] in prov and r["out"].get("name"):
+                prov[r["sec"]]["item"].add(norm(r["out"]["name"]))
     return prov
 
 
@@ -202,6 +206,47 @@ def validate(book, rules, stem=None):
                         warn.append(f"§{n['id']}: el código {dg} no aparece en el texto de otra sección ni en una pista; el lector no podrá encontrarlo")
         if n["end"] and (n["choices"] or n["combat"] or n["test"]):
             warn.append(f"§{n['id']} tiene @end y además salidas: el final corta la partida antes")
+
+    # 1a. combinar objetos (módulo opcional «combinar»)
+    recs = book.get("recipes") or []
+    if recs:
+        if "combinar" not in (rules.get("modules") or []):
+            warn.append(f"el libro tiene {len(recs)} @combine pero el ruleset no enciende el módulo «combinar»: el motor los ignora")
+        its = [e["item"] for m in nodes.values() for e in m["effects"] if e.get("type") == "item"]
+        names = {norm(i["name"]) for i in its} | {norm(x.get("name", x) if isinstance(x, dict) else x) for x in rules.get("startItems", [])}
+        tags = {t for i in its for t in i.get("tags", [])}
+        outs = {norm(r["out"]["name"]) for r in recs}
+        stations = {norm(m["station"]) for m in nodes.values() if m.get("station")}
+        clues = {e["id"] for m in nodes.values() for e in m["effects"] if e.get("type") == "clue"}
+        tipos = {"pocion", "potion", "arma", "weapon", "armadura", "armor", "herramienta", "objeto", "special", "material", "ingrediente", "comida", "food", "llave", "key"}
+        seen_mix = {}
+        for r in recs:
+            w0 = f"§{r['sec']} @combine {r['out'].get('name') or '?'}"
+            if not r["out"].get("name"):
+                err.append(f"§{r['sec']}: @combine sin resultado (falta «= tipo Objeto»)")
+            elif norm(r["out"]["type"]) not in tipos:
+                warn.append(f"{w0}: tipo «{r['out']['type']}» desconocido; se trata como herramienta")
+            if not 2 <= len(r["ing"]) <= 4:
+                err.append(f"{w0}: necesita de 2 a 4 ingredientes (tiene {len(r['ing'])})")
+            for g in r["ing"]:
+                if "tag" in g and g["tag"] not in tags:
+                    warn.append(f"{w0}: ningún @item tiene la etiqueta #{g['tag']}")
+                if "name" in g and norm(g["name"]) not in names | outs:
+                    warn.append(f"{w0}: el ingrediente «{g['name']}» no aparece en ningún @item")
+            if r.get("donde") and norm(str(r["donde"])) not in stations:
+                warn.append(f"{w0}: donde={r['donde']} pero ninguna sección tiene @station {r['donde']}")
+            if r.get("pista") and norm(str(r["pista"])) not in clues:
+                warn.append(f"{w0}: pista={r['pista']} no aparece en ningún @clue; la receta solo se descubre probando")
+            ingn = {norm(g["name"]) for g in r["ing"] if "name" in g}
+            for c in [x for x in str(r.get("conserva", "")).split(",") if x.strip()]:
+                if norm(c) not in ingn:
+                    warn.append(f"{w0}: conserva={c.strip()} no está entre los ingredientes")
+            if str(r.get("separar", "")).lower().startswith("s") and any("tag" in g for g in r["ing"]):
+                warn.append(f"{w0}: separar=si con ingredientes por tipo (#…); no se sabe qué devolver")
+            key = tuple(sorted((("#" + g["tag"]) if "tag" in g else norm(g["name"])) for g in r["ing"]))
+            if key in seen_mix:
+                warn.append(f"{w0}: los mismos ingredientes que la receta de §{seen_mix[key]}; solo se usa la primera")
+            seen_mix.setdefault(key, r["sec"])
 
     # 1b. restos de formato de los borradores (markdown, separadores, notas)
     for n in nodes.values():

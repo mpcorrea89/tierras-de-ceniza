@@ -1,0 +1,55 @@
+# Nuevo · Combinar objetos
+@ruleset medieval_magic
+
+§ 1
+@place Cabaña del herbolario
+@terrain pueblo
+@item material Raíz amarga #hierba
+@item material Raíz amarga #hierba
+@item material Salvia #hierba
+@item material Venda
+@item special Mortero | Machaca hierbas; no se gasta
+@clue c_cataplasma | La herbolaria te enseñó: cualquier hierba con una venda hace una cataplasma.
+@combine #hierba + Venda = pocion Cataplasma | vida=3 | usos=2 | pista=c_cataplasma
+@combine #hierba + #hierba + Mortero = pocion Polvo calmante | vida=1 | conserva=Mortero
+MECÁNICA: combinar objetos (módulo combinar). En la mochila, el botón 🧪 Combinar abre la mesa: tocas hasta 4 objetos y luego Combinar.
+QUÉ REVISAR: la Cataplasma ya está en el recetario (la herbolaria te dio la pista) y vale con cualquier hierba. El Polvo calmante se descubre probando: dos hierbas con el Mortero, que no se gasta. Una mezcla que no existe dice «No encajan». La mochila lleva 8 cosas: combinar también libera espacio.
+Sal al patio, donde arde un fuego, ve al 2.
+Entra al cobertizo, ve al 5.
+Si tienes Garfio con cuerda, sube al risco, ve al 3.
+Termina la prueba, ve al 4.
+
+§ 2
+@place Patio con fogón
+@terrain pueblo
+@station fuego
+@item material Aceite
+@item material Trapo
+@item material Palo
+@item material Frasco vacío
+@clue c_tisana | Dos raíces amargas hervidas al fuego hacen una tisana contra el veneno.
+@combine Raíz amarga + Raíz amarga = pocion Tisana amarga | cura=veneno | vida=2 | donde=fuego | fallo=quema 1 | pista=c_tisana
+@combine Aceite + Trapo + Palo = herramienta Antorcha | efecto=Luz para lugares oscuros | usos=3
+@combine Frasco vacío + Aceite + Trapo = arma Frasco de aceite | daño=4 | deja=Frasco vacío | donde=fuego | fallo=quema 1
+QUÉ REVISAR: aquí hay fuego (@station fuego). Si tienes dos Raíces amargas, la Tisana amarga aparece como botón «🔥 Preparar» en esta sección. Lejos del fuego, la tisana en la mesa dice que necesitas fuego y te quema 1 de vida. La Antorcha (Aceite + Trapo + Palo) se descubre probando.
+Vuelve a la cabaña, ve al 1.
+
+§ 5
+@place Cobertizo
+@terrain pueblo
+@item material Cuerda
+@item material Gancho de hierro
+@combine Cuerda + Gancho de hierro = herramienta Garfio con cuerda | efecto=Sirve para trepar | separar=si
+QUÉ REVISAR: une Cuerda y Gancho en cualquier orden. Con el Garfio se abre la subida al risco en la cabaña. En la mochila, el Garfio tiene el botón «Separar».
+Vuelve a la cabaña, ve al 1.
+
+§ 3
+@place Risco
+@terrain montaña
+Trepas con el garfio hasta la cornisa. Desde arriba se ve todo el valle.
+Baja, ve al 1.
+
+§ 4
+@place Fin de la prueba
+@end win
+Combinaste lo que pudiste.

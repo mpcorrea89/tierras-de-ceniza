@@ -15,6 +15,8 @@ Formato de entrada (texto plano):
   @take Objeto               -> quita un objeto de la mochila al entrar a la sección
   @lock Nombre | key=Llave | pick=8 | force=10 | trap=3 | win=N | lose=M
   @lock Nombre | code=714 | intentos=3 | pista=c_id | simbolos=runas | ayuda=1 | win=N | lose=M  (candado de combinación)
+  @combine A + B (+ C, D) = tipo Objeto | usos= | deja= | conserva= | donde= | fallo= | pista= | separar=si  (módulo «combinar»)
+  @item material Salvia #hierba  (etiquetas de tipo para @combine)
                              -> cerradura (módulo opcional: el ruleset debe tener "modules": ["cerraduras"])
   @learn Hechizo             -> el protagonista aprende un hechizo (puede ser oculto en el ruleset)
   @npc Nombre                -> personaje en la sección (retrato por nombre)
@@ -67,7 +69,12 @@ def parse_directive(n, d, book):
         head, ps = parts[0], parts[1:]
         i = head.find(" ")
         typ, name = head[:i], head[i + 1:].strip()
+        tg = re.findall(r"#[^\W]+", name)                # etiquetas de tipo: @item material Salvia #hierba
+        if tg:
+            name = re.sub(r"\s*#[^\W]+", "", name).strip()
         it = {"type": typ, "name": name}
+        if tg:
+            it["tags"] = [norm(t[1:]) for t in tg]
         if typ == "weapon":
             it.update(skill=norm(ps[0] if ps else ""), dmg=int(ps[1]) if len(ps) > 1 and ps[1] != "" else 2, atk=0)
         if typ == "special":
@@ -114,6 +121,23 @@ def parse_directive(n, d, book):
                 k, v = sgm[:i].strip(), sgm[i + 1:].strip()
                 L[k] = int(v) if k != "code" and re.fullmatch(r"\d+", v) else v  # code= queda como texto (ceros a la izquierda)
         n["lock"] = L
+    elif cmd == "combine":                       # módulo opcional «combinar»
+        p = [x.strip() for x in rest.split("|")]
+        eq = p[0].find("=")
+        if eq < 0:
+            book["warnings"].append(f"@combine sin «=» en §{n['id']}")
+            return
+        ing = [x.strip() for x in re.split(r"[+,]", re.sub(r"[()]", " ", p[0][:eq]))]
+        ing = [{"tag": norm(x[1:])} if x.startswith("#") else {"name": x} for x in ing if x]
+        rh = p[0][eq + 1:].strip()
+        j = rh.find(" ")
+        rc = {"sec": n["id"], "ing": ing, "out": {"type": rh if j < 0 else rh[:j], "name": "" if j < 0 else rh[j + 1:].strip()}}
+        for sgm in p[1:]:
+            i = sgm.find("=")
+            if i > 0:
+                k, v = norm(sgm[:i]), sgm[i + 1:].strip()
+                rc[k] = int(v) if re.fullmatch(r"\d+", v) else v
+        book["recipes"].append(rc)
     elif cmd == "mood":                          # v5.5: emoción para la música
         n["mood"] = rest.strip().lower()
     elif cmd == "station":
@@ -137,7 +161,7 @@ def parse_directive(n, d, book):
 
 
 def parse_book(text):
-    book = {"title": "Sin título", "start": None, "ruleset": None, "nodes": {}, "warnings": []}
+    book = {"title": "Sin título", "start": None, "ruleset": None, "nodes": {}, "warnings": [], "recipes": []}
     cur = None
     for raw in text.replace("\r", "").split("\n"):
         line = raw.strip()
