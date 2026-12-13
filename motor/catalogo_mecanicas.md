@@ -60,7 +60,7 @@ Esfuerzo: **S** = una sesión · **M** = 2 a 4 sesiones · **L** = 5 o más.
 | Candado de combinación | **Juego (módulo `cerraduras`, `code=`, 13-12)** | códigos escondidos en el texto, cofres, bóvedas | — |
 | Combinar objetos | **Juego (módulo `combinar`, `@combine`, 13-12)** | aventuras de ingenio, supervivencia, alquimia | — |
 | Examinar la escena | **Juego (módulo `examinar`, `@spot`, 13-12)** | salas con secretos, investigación | — |
-| Palancas e interruptores | Idea (13-12) | templos, máquinas, mazmorras | M |
+| Palancas e interruptores | **Juego (módulo `palancas`, `@levers`, 13-12)** | templos, máquinas, mazmorras | — |
 | Ordenar una secuencia | Idea (13-12) | rituales, campanas, estatuas | S |
 | Descifrar un mensaje | Idea (13-12) | espías, runas, cartas secretas | M |
 | Instrucciones de un mapa | Idea (13-12) | tesoros, búsquedas | S |
@@ -115,6 +115,17 @@ En el ruleset: `"modules": ["cerraduras"]`. Sin esa línea el motor ignora la di
 - **Regla al convertir un libro:** toda sección con `@spot` que lleve `prueba=` pide su ilustración. El prompt de arte sigue la guía de estilo del libro (en Cenizas, grabado en blanco y negro) y **nombra cada punto para que se vea en el dibujo**, separado de los demás y sin texto escrito. Plantilla: «[estilo del libro]. [La escena en una frase]. Se ven con claridad y separados: [punto 1, dónde está], [punto 2, dónde está]… Encuadre horizontal 4:3, sin texto». Cuando llega la imagen, se mira dónde quedó cada punto y se anota `en=X,Y` en el libro.
 - El validador avisa: módulo apagado, falta `texto=`, `ir=` a una sección que no existe, pistas u objetos que no existen, `prueba=` mal escrita, más de 6 puntos, `@scene` sin archivo, `en=` fuera de 0 a 100, puntos con prueba sin `en=` y secciones con prueba sin `@scene`. Lo encontrado cuenta como obtenido en esa sección.
 - Demo: `motor/demos/examinar.html`; laboratorio: `motor/labs/lab52_examinar.txt`; prueba en Node: `tools/nodetest/examinar.js`.
+
+### Palancas e interruptores (`@levers`)
+`@levers Nombre | code=arriba,abajo,arriba | intentos=3 | pista=c_id | win=N | lose=M | trampa=N | aviso=c_id` y, por palanca y en orden, `@lever Nombre | en=X,Y | inicio=arriba | dura=fuerza 9`. Opcional `@scene archivo` (el muro o la máquina).
+- Se enciende con `"modules": ["palancas"]`. Sin `@lever`, las palancas se llaman I, II, III… según `code=`.
+- Se mueven las palancas y se acciona el mecanismo. Bien: se abre `win`. Mal: «oyes N chasquidos de M» (cuántas están en su sitio: se razona leyendo), se gasta un intento y salta la trampa (nunca mata; con la pista `aviso=` se esquiva). Sin intentos se traba y lleva a `lose`, que debe ser otro camino.
+- Con la pista `pista=` aparece «📜 Colocar según la pista» (saber premia).
+- **Relato:** un toque por palanca, intentos sin límite, sin trampa; las duras ceden solas.
+- **Táctico:** un toque por palanca; una palanca `dura=fuerza 9` pide 2d6 + Fuerza ≥ 9 (si falla, no cede y se puede insistir).
+- **Pulso:** «Ir al muro de las palancas»: el muro (la `@scene` si existe, o piedra dibujada) con cada palanca en `en=X,Y`. Se arrastra cada mango con el dedo hasta el tope, como al tirar de verdad; las duras resbalan y vuelven si vas rápido (el atributo da más margen). Instrucción en una línea: «Arrastra cada palanca hasta el tope; las duras, despacio». Sin dial ni aguja.
+- El validador avisa: módulo apagado, `@lever` sin `@levers`, `code=` vacío o con valores que no son arriba/abajo, número de `@lever` distinto de `code=`, `win`/`lose` que no existen o faltan, intentos/trampa no numéricos, pistas inexistentes, `en=` fuera de 0 a 100, `dura=` mal escrita, `inicio=` inválido, más de 6 palancas, sección sin otra salida.
+- Demo: `motor/demos/palancas.html`; laboratorio: `motor/labs/lab53_palancas.txt`; prueba en Node: `tools/nodetest/palancas.js`.
 
 ## Cómo se eligen al convertir un libro
 1. La biblia del libro marca las señales (¿hay dinero?, ¿hay magia?, ¿hay viaje largo?).

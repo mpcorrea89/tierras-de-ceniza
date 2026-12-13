@@ -39,6 +39,11 @@ button{font-family:inherit;cursor:pointer}
 .slot img{display:block;flex:1;min-height:0;width:auto;max-width:90%;object-fit:contain;margin-bottom:1px}
 .slot .ini{display:block;flex:1;font-size:16px;line-height:1.2}
 .bagdet{margin-top:10px;padding:10px;border:1px solid #3a2a1a;border-radius:8px}
+.lvrow{display:grid;grid-template-columns:repeat(auto-fit,minmax(96px,1fr));gap:6px}.lvb{margin:0}
+.lvslot{position:absolute;width:64px;height:140px;transform:translate(-50%,-50%);display:flex;flex-direction:column;align-items:center;justify-content:center}.lvslot span{position:absolute;bottom:-2px;left:50%;transform:translateX(-50%);font-size:13px;color:#f1e4c2;text-shadow:0 1px 3px #000;white-space:nowrap}
+.lvtrack{position:absolute;left:26px;top:22px;bottom:22px;width:12px;border-radius:6px;background:#1a120b;border:2px solid #8b6b3d}
+.lvknob{position:absolute;left:9px;top:50%;width:46px;height:46px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#e0c37a,#8b6b3d 70%);border:2px solid #2a1d10;box-shadow:0 3px 6px rgba(0,0,0,.6);touch-action:none;cursor:grab}
+.lvslip{animation:lvsh .3s}@keyframes lvsh{25%,75%{margin-left:-6px}50%{margin-left:6px}}@media(prefers-reduced-motion:reduce){.lvslip{animation:none}}
 .exbox{margin:10px 0 6px;padding-top:8px;border-top:1px solid #8b6b3d}.exh{font-family:Cinzel,serif;font-size:13px;letter-spacing:.08em;color:var(--gold);margin-bottom:4px}.exread{background:rgba(233,218,182,.1);border-left:3px solid var(--gold);padding:7px 10px;margin:6px 0;font-style:italic;line-height:1.4}.exread b{font-style:normal;color:var(--gold)}.exread small{font-style:normal;opacity:.8}
 .cmbmesa{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin:6px 0 8px}.cmbslot{min-height:56px;border:2px dashed #8b6b3d;border-radius:6px;display:flex;align-items:center;justify-content:center;font-size:12.5px;line-height:1.15;padding:3px;color:#a89874}.cmbslot.on{border-style:solid;color:var(--par);background:#3a2a1a}
 .bagdet b{color:var(--gold)}.bagdet small{display:block;color:#a89874;margin:2px 0 8px}
@@ -389,6 +394,8 @@ function parseDirective(n,d,book){
   else if(cmd==='learn')n.effects.push({type:'learn',name:rest});
   else if(cmd==='corpse'){const m=rest.match(/(\d+)d(\d+)/i);n.corpse={n:m?+m[1]:1,s:m?+m[2]:6};}
   else if(cmd==='lock'){const p=rest.split('|').map(x=>x.trim());const L={name:p[0]||'Cerradura'};p.slice(1).forEach(x=>{const i=x.indexOf('=');if(i>0){const k=x.slice(0,i).trim(),v=x.slice(i+1).trim();L[k]=(k!=='code'&&/^\d+$/.test(v))?+v:v;}});n.lock=L;}
+  else if(cmd==='levers'||cmd==='lever'){const p=rest.split('|').map(x=>x.trim()),S={name:p[0]};p.slice(1).forEach(x=>{const i=x.indexOf('=');if(i>0){const k=norm(x.slice(0,i)),v=x.slice(i+1).trim();S[k]=/^\d+$/.test(v)?+v:v;}});
+    if(cmd==='levers')n.levers=S;else(n.leverList=n.leverList||[]).push(S);}
   else if(cmd==='spot'){const p=rest.split('|').map(x=>x.trim()),S={name:p[0]};p.slice(1).forEach(x=>{const i=x.indexOf('=');if(i>0){const k=norm(x.slice(0,i)),v=x.slice(i+1).trim();S[k]=/^\d+$/.test(v)?+v:v;}});(n.spots=n.spots||[]).push(S);}
   else if(cmd==='combine'){const p=rest.split('|').map(x=>x.trim()),eq=p[0].indexOf('=');if(eq<0){book.warnings.push('@combine sin «=» en §'+n.id);return;}
     const ing=p[0].slice(0,eq).replace(/[()]/g,' ').split(/[+,]/).map(x=>x.trim()).filter(Boolean).map(x=>x[0]==='#'?{tag:norm(x.slice(1))}:{name:x});
@@ -429,7 +436,7 @@ function nodeEdges(b){
   const E=[];
   Object.values(b.nodes).forEach(n=>{
     n.choices.forEach(c=>E.push({from:n.id,to:c.to,kind:'choice',c}));
-    ['combat','test','lock'].forEach(key=>{const blk=n[key];if(blk)['win','lose','flee'].forEach(k=>{if(blk[k]!=null)E.push({from:n.id,to:blk[k],kind:k});});});
+    ['combat','test','lock','levers'].forEach(key=>{const blk=n[key];if(blk)['win','lose','flee'].forEach(k=>{if(blk[k]!=null)E.push({from:n.id,to:blk[k],kind:k});});});
   });
   return E;
 }
@@ -439,7 +446,7 @@ function validateBook(b){
   const seen=new Set(),st=[b.start];
   while(st.length){const u=st.pop();if(seen.has(u)||!ids.has(u))continue;seen.add(u);E.forEach(e=>{if(e.from===u)st.push(e.to);});}
   [...ids].sort((a,b)=>a-b).forEach(i=>{if(!seen.has(i))w.push('§'+i+' es inalcanzable desde el inicio');});
-  Object.values(b.nodes).forEach(n=>{if(!n.choices.length&&!n.combat&&!n.test&&!n.lock&&!n.end)w.push('§'+n.id+' no tiene salidas ni final');});
+  Object.values(b.nodes).forEach(n=>{if(!n.choices.length&&!n.combat&&!n.test&&!n.lock&&!n.levers&&!n.end)w.push('§'+n.id+' no tiene salidas ni final');});
   return w;
 }
 //#parser-end
@@ -1126,6 +1133,64 @@ function exHTML(n){const S=exSt();let h='<div class="exbox"><div class="exh">�
   n.spots.forEach((s,i)=>{const d=S[i];if(!d)return;h+='<div class="exread"><b>'+esc(s.name)+'.</b> '+esc(d.ok?(s.texto||''):(s.falla||'No encuentras nada más.'))+(d.note?' <small>'+esc(d.note)+'</small>':'')+'</div>';
     if(d.ok&&s.ir!=null&&book.nodes[s.ir])h+='<button class="choice" onclick="if(!busy)enterNode('+(+s.ir)+')">→ '+esc(s.name)+'</button>';});
   return h+'</div>';}
+/* ===== Módulo opcional: palancas e interruptores (RULES.modules incluye 'palancas') =====
+   @scene archivo   (opcional: el muro o la máquina; en Pulso las palancas van encima, en en=X,Y)
+   @levers Nombre | code=arriba,abajo,arriba | intentos=3 | pista=c_id | win=N | lose=M | trampa=N | aviso=c_id
+   @lever Nombre | en=X,Y | inicio=arriba|abajo | dura=fuerza 9      (una línea por palanca, en orden; si faltan: I, II, III…)
+   Se mueven las palancas y se acciona el mecanismo. Bien: se abre win. Mal: «oyes N chasquidos» (cuántas están en su sitio),
+   gasta un intento y salta la trampa (nunca mata; con la pista de aviso= se evita). Sin intentos: lose (otro camino, nunca cierra).
+   Con la pista= se puede «Colocar según la pista». Relato: intentos sin límite y sin trampa; las duras ceden solas.
+   Táctico: una palanca dura pide 2d6 + atributo ≥ N. Pulso: se arrastra cada palanca con el dedo hasta el tope; las duras, despacio. */
+const lvOn=n=>!!(n&&n.levers&&modOn('palancas'));
+const lvUp=v=>/^(arriba|a|1|si|alta|up)$/.test(norm(String(v||'')));
+const lvCode=n=>String(n.levers.code||'').split(',').map(x=>x.trim()).filter(Boolean).map(x=>lvUp(x)?1:0);
+const lvNames=n=>{const k=Math.max(lvCode(n).length,(n.leverList||[]).length),R=['I','II','III','IV','V','VI'];return Array.from({length:k},(_,i)=>(n.leverList&&n.leverList[i]&&n.leverList[i].name)||R[i]||String(i+1));};
+const lvMax=n=>relato()?Infinity:(+n.levers.intentos||3);
+function lvSt(n){const S=(G.lv=G.lv||{});if(!S[G.node])S[G.node]={pos:lvNames(n).map((_,i)=>{const L=n.leverList&&n.leverList[i];return L&&L.inicio!=null?(lvUp(L.inicio)?1:0):0;}),tries:0,res:null,last:''};return S[G.node];}
+function lvHard(n,i){const L=n.leverList&&n.leverList[i];const m=L&&String(L.dura||'').trim().match(/^(\S+)\s+(\d+)$/);if(!m)return null;const st=RULES.stats.find(x=>norm(x.id)===norm(m[1])||norm(x.name)===norm(m[1]));return {stat:st?st.id:norm(m[1]),name:st?st.name:m[1],n:+m[2]};}
+const lvPos=v=>v?'arriba':'abajo';
+async function lvFlip(i){const n=book.nodes[G.node];if(!lvOn(n)||busy||G.combat)return;const S=lvSt(n);if(S.res)return;const h=lvHard(n,i);
+  if(h&&!relato()&&!(G.mode==='pulso'&&!physical)){busy=true;try{const r=await rollGroups('Mover '+lvNames(n)[i],[{name:'Tú',n:2}]);const v=stv(h.stat),tot=r[0][0]+r[0][1]+v;ovClose&&ovClose();
+      if(tot<h.n){S.last=lvNames(n)[i]+' no cede ('+r[0][0]+'+'+r[0][1]+' '+fmt(v)+' = '+tot+' contra '+h.n+'). Puedes insistir.';saveAuto();return;}}finally{busy=false;render();}}
+  S.pos[i]=1-S.pos[i];S.last='';saveAuto();render();}
+function lvHint(){const n=book.nodes[G.node];if(!lvOn(n))return;const S=lvSt(n);if(S.res||!n.levers.pista||!(norm(String(n.levers.pista)) in G.clues))return;S.pos=lvCode(n).slice();S.last='Colocas las palancas como dice la pista.';saveAuto();render();}
+/* Accionar: devuelve cuántas están en su sitio. */
+function lvPull(){const n=book.nodes[G.node];if(!lvOn(n)||G.combat)return null;const S=lvSt(n);if(S.res)return null;const code=lvCode(n),ok=S.pos.filter((p,i)=>p===code[i]).length;
+  if(ok===code.length){S.res='win';S.last='Un chasquido grave recorre el muro y '+n.levers.name+' cede.';G.msgs.push(S.last);saveAuto();render();return ok;}
+  S.tries++;let t='Accionas '+n.levers.name+': oyes '+ok+' chasquido'+(ok===1?'':'s')+' de '+code.length+', pero no se abre.';
+  if(n.levers.trampa&&!relato()){if(n.levers.aviso&&(norm(String(n.levers.aviso)) in G.clues))t+=' Esperabas la trampa y la esquivas.';else{const d=Math.max(0,Math.min(+n.levers.trampa,G.hp-1));G.hp-=d;t+=' ¡Salta la trampa! Pierdes '+d+' de vida.';if(d>0&&typeof fxHurt==='function')fxHurt(d);}}
+  if(S.tries>=lvMax(n)){S.res='lose';t+=' El mecanismo se traba con un golpe seco.';}
+  S.last=t;saveAuto();render();return ok;}
+function lvGo(){const n=book.nodes[G.node],S=lvOn(n)&&lvSt(n);if(!S||!S.res||busy)return;const to=S.res==='win'?n.levers.win:n.levers.lose;if(to!=null&&book.nodes[to])enterNode(+to);}
+/* Pulso: el muro con las palancas. Se arrastra cada mango hasta el tope; las duras resbalan si vas rápido. */
+function lvPanel(){const n=book.nodes[G.node];if(!lvOn(n)||busy)return;const S=lvSt(n);if(S.res)return;
+  const names=lvNames(n),src=n.scene&&typeof SCENES!=='undefined'&&SCENES[norm(n.scene)];
+  const pos=i=>{const L=n.leverList&&n.leverList[i],m=L&&String(L.en||'').match(/^\s*(\d+(?:\.\d+)?)\s*,\s*(\d+(?:\.\d+)?)\s*$/);return m?[Math.min(92,Math.max(8,+m[1])),Math.min(80,Math.max(20,+m[2]))]:[(i+.5)*100/names.length,50];};
+  let h='<b>⚙ '+esc(n.levers.name)+'</b><p style="font-size:14px;margin:6px 0 8px">Arrastra cada palanca hasta el tope; las duras, despacio.</p>'+
+    '<div id="lvwall" style="position:relative;height:250px;border-radius:8px;border:2px solid #8b6b3d;overflow:hidden;touch-action:none;background:'+(src?'#0d0906 url('+src+') center/cover':'repeating-linear-gradient(0deg,#3a2c1e 0 21px,#2a1d10 21px 23px)')+'">';
+  names.forEach((nm,i)=>{const [x,y]=pos(i),hd=lvHard(n,i);h+='<div class="lvslot" style="left:'+x+'%;top:'+y+'%"><div class="lvtrack"></div><div class="lvknob" data-i="'+i+'"></div><span>'+esc(nm)+(hd?' ⛓':'')+'</span></div>';});
+  h+='</div><p id="lvmsg" style="min-height:40px;font-size:14px;margin:8px 0">'+esc(S.last||'')+'</p><button class="obtn big" id="lvpull">⚙ Accionar</button> <button class="obtn" id="lvquit">Salir</button>';
+  ov(h);const wall=document.getElementById('lvwall'),TR=96;
+  const place=(k,i,frac)=>{k.style.transform='translate(-50%,'+(-TR/2+frac*TR-22)+'px)';};
+  wall.querySelectorAll('.lvknob').forEach(k=>{const i=+k.dataset.i;place(k,i,S.pos[i]?0:1);
+    k.onpointerdown=e=>{e.preventDefault();e.stopPropagation();try{k.setPointerCapture(e.pointerId);}catch(_){}const hd=lvHard(n,i),v0=S.pos[i]?0:1,y0=e.clientY;let fr=v0,lt=performance.now(),ly=e.clientY,slip=false;
+      const vmax=hd?Math.max(.12,.32+.05*(stv(hd.stat)+7-hd.n)):9;
+      k.onpointermove=ev=>{if(slip)return;const t=performance.now(),sp=Math.abs(ev.clientY-ly)/Math.max(1,t-lt);lt=t;ly=ev.clientY;
+        if(sp>vmax){slip=true;place(k,i,v0);k.classList.add('lvslip');setTimeout(()=>k.classList.remove('lvslip'),300);try{navigator.vibrate&&navigator.vibrate(60);}catch(_){}document.getElementById('lvmsg').textContent=names[i]+' resbala: muy rápido. Despacio.';return;}
+        fr=Math.min(1,Math.max(0,v0+(ev.clientY-y0)/TR));place(k,i,fr);};
+      k.onpointerup=k.onpointercancel=()=>{k.onpointermove=null;if(slip)return;const flip=Math.abs(fr-v0)>.8;if(flip){S.pos[i]=1-S.pos[i];try{navigator.vibrate&&navigator.vibrate(15);}catch(_){}}place(k,i,S.pos[i]?0:1);saveAuto();};};});
+  document.getElementById('lvpull').onclick=()=>{const ok=lvPull();const m=document.getElementById('lvmsg');if(m)m.textContent=S.last;try{navigator.vibrate&&navigator.vibrate(S.res==='win'?[30,40,60]:[80]);}catch(_){}
+    if(S.res)setTimeout(()=>{ovClose();render();},1100);};
+  document.getElementById('lvquit').onclick=()=>{ovClose();render();};}
+function lvHTML(n){const S=lvSt(n),names=lvNames(n),code=lvCode(n),mx=lvMax(n),pul=G.mode==='pulso'&&!physical;
+  let h='<div class="exbox"><div class="exh">⚙ '+esc(n.levers.name)+'</div>';
+  if(!S.res){h+='<div class="lvrow">'+names.map((nm,i)=>{const hd=lvHard(n,i);return '<button class="act alt lvb" '+(pul?'disabled':'')+' onclick="lvFlip('+i+')">'+(S.pos[i]?'⬆':'⬇')+' '+esc(nm)+'<small style="display:block;font-size:12px">'+lvPos(S.pos[i])+(hd&&!relato()?' · dura: '+(pul?'despacio':'2d6 '+fmt(stv(hd.stat))+' ≥ '+hd.n):'')+'</small></button>';}).join('')+'</div>';
+    if(n.levers.pista&&(norm(String(n.levers.pista)) in G.clues))h+='<button class="act alt" onclick="lvHint()">📜 Colocar según la pista</button>';
+    h+=pul?'<button class="act" onclick="lvPanel()">⚙ Ir al muro de las palancas</button>':'<button class="act" onclick="lvPull()">⚙ Accionar el mecanismo</button>';
+    h+='<div class="note">'+(mx===Infinity?'Intentos sin límite.':'Intentos: '+(mx-S.tries)+' de '+mx+'.')+(n.levers.trampa&&!relato()?' Si fallas, salta una trampa.':'')+'</div>';}
+  if(S.last)h+='<div class="exread">'+esc(S.last)+'</div>';
+  if(S.res){const to=S.res==='win'?n.levers.win:n.levers.lose;if(to!=null&&book.nodes[to])h+='<button class="choice" onclick="lvGo()">'+(S.res==='win'?'→ Pasar':'→ Buscar otro camino')+'</button>';}
+  return h+'</div>';}
 function lockHTML(n){
   const L=n.lock;let h='';
   if(G.lockRes)return '<div class="note">'+esc(G.lockRes.txt)+'</div><button class="act" onclick="afterLock()">Continuar</button>';
@@ -1350,6 +1415,7 @@ function renderPlay(){
       else h+='<div class="note">Sacas '+G.testRes.dice+' '+fmt(G.testRes.val)+' = '+G.testRes.total+' (objetivo '+(G.testRes.tg!=null?G.testRes.tg:n.test.target)+'): '+(G.testRes.ok?'¡éxito!':'fallas.')+'</div><button class="act" onclick="afterTest()">Continuar</button>';
     }
     if(exOn(n)&&!G.combat)h+=exHTML(n);
+    if(lvOn(n)&&!G.combat)h+=lvHTML(n);
     if(lockOn(n)&&!G.combat)h+=lockHTML(n);
     if(n.corpse&&!G.combat)h+=G.looted.has('n'+G.node)?'<div class="note">Ya registraste el cuerpo.</div>':'<button class="act alt" onclick="lootCorpse()">🔍 Registrar el cuerpo ('+n.corpse.n+'d6)</button>';
     if(!G.combat&&!(lockOn(n)&&G.lockRes))n.choices.forEach((c,i)=>{

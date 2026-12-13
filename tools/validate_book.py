@@ -188,7 +188,7 @@ def validate(book, rules, stem=None):
         if e["to"] not in ids:
             err.append(f"§{e['from']} ({e['kind']}) apunta a §{e['to']}, que no existe")
     for n in nodes.values():
-        if not n["choices"] and not n["combat"] and not n["test"] and not n.get("lock") and not n["end"]:
+        if not n["choices"] and not n["combat"] and not n["test"] and not n.get("lock") and not n.get("levers") and not n["end"]:
             err.append(f"§{n['id']} es un callejón sin salida: no tiene opciones ni @end")
         L = n.get("lock")
         if L:                                    # módulo opcional «cerraduras»
@@ -257,6 +257,63 @@ def validate(book, rules, stem=None):
             if key in seen_mix:
                 warn.append(f"{w0}: los mismos ingredientes que la receta de §{seen_mix[key]}; solo se usa la primera")
             seen_mix.setdefault(key, r["sec"])
+
+    # 1a''. palancas e interruptores (módulo opcional «palancas»)
+    allclues_lv = {e["id"] for m in nodes.values() for e in m["effects"] if e.get("type") == "clue"} | {norm(str(sp["pista"]).split(":")[0]) for m in nodes.values() for sp in m.get("spots") or [] if sp.get("pista")}
+    nlev = 0
+    for n in nodes.values():
+        LV, LL = n.get("levers"), n.get("leverList") or []
+        if LL and not LV:
+            err.append(f"§{n['id']}: tiene @lever sin @levers (falta el mecanismo con code= y win=)")
+        if not LV:
+            continue
+        nlev += 1
+        w0 = f"§{n['id']} @levers {LV['name']}"
+        code = [x.strip() for x in str(LV.get("code", "")).split(",") if x.strip()]
+        if not code:
+            err.append(f"{w0}: sin code= (por ejemplo code=arriba,abajo,arriba)")
+        bad = [x for x in code if norm(x) not in ("arriba", "abajo", "a", "1", "0", "up", "down", "alta", "baja", "si", "no")]
+        if bad:
+            err.append(f"{w0}: code= solo admite arriba o abajo (no {', '.join(bad)})")
+        if LL and len(LL) != len(code):
+            err.append(f"{w0}: hay {len(LL)} @lever y code= tiene {len(code)} posiciones")
+        if len(code) > 6:
+            warn.append(f"{w0}: {len(code)} palancas; en el teléfono conviene 6 o menos")
+        if "win" not in LV:
+            err.append(f"{w0}: sin win=N (a dónde lleva abrir)")
+        elif LV["win"] not in ids:
+            err.append(f"{w0}: win={LV['win']} no existe")
+        if "lose" in LV and LV["lose"] not in ids:
+            err.append(f"{w0}: lose={LV['lose']} no existe")
+        if "lose" not in LV:
+            warn.append(f"{w0}: sin lose=N; al acabar los intentos se queda en la sección (que tenga otra salida)")
+        for k in ("intentos", "trampa"):
+            if k in LV and not isinstance(LV[k], int):
+                err.append(f"{w0}: {k}= debe ser un número")
+        for k in ("pista", "aviso"):
+            if LV.get(k) and norm(str(LV[k])) not in allclues_lv:
+                warn.append(f"{w0}: {k}={LV[k]} no aparece en ningún @clue ni pista de @spot")
+        if not n["choices"]:
+            warn.append(f"{w0}: la sección no tiene otra opción; si el jugador no da con la combinación queda atrapado hasta gastar los intentos")
+        for L in LL:
+            if L.get("en") and not re.match(r"^\s*\d+(\.\d+)?\s*,\s*\d+(\.\d+)?\s*$", str(L["en"])):
+                err.append(f"{w0}: @lever {L['name']} en={L['en']} debe ser X,Y en porcentaje")
+            elif L.get("en") and any(not 0 <= float(v) <= 100 for v in str(L["en"]).split(",")):
+                err.append(f"{w0}: @lever {L['name']} en={L['en']} fuera de 0 a 100")
+            if L.get("dura"):
+                m = re.match(r"^(\S+)\s+(\d+)$", str(L["dura"]).strip())
+                if not m:
+                    err.append(f"{w0}: @lever {L['name']} dura={L['dura']} debe ser «atributo N» (por ejemplo fuerza 9)")
+                elif norm(m.group(1)) not in {norm(s0["id"]) for s0 in rules.get("stats", [])} | {norm(s0.get("name", "")) for s0 in rules.get("stats", [])}:
+                    warn.append(f"{w0}: @lever {L['name']}: el atributo «{m.group(1)}» no existe en el ruleset")
+            if L.get("inicio") and norm(str(L["inicio"])) not in ("arriba", "abajo"):
+                err.append(f"{w0}: @lever {L['name']} inicio= debe ser arriba o abajo")
+        if n.get("scene"):
+            sc = ROOT / "assets" / "scenes"
+            if not any((sc / (n["scene"] + e)).exists() for e in (".webp", ".png", ".jpg", ".jpeg")) and not n.get("spots"):
+                warn.append(f"§{n['id']}: @scene {n['scene']} no está en assets/scenes/ (las palancas irán sobre un muro dibujado)")
+    if nlev and "palancas" not in (rules.get("modules") or []):
+        warn.append(f"el libro tiene {nlev} @levers pero el ruleset no enciende el módulo «palancas»: el motor los ignora")
 
     # 1a'. examinar la escena (módulo opcional «examinar»)
     allclues = {e["id"] for m in nodes.values() for e in m["effects"] if e.get("type") == "clue"} | {norm(str(sp["pista"]).split(":")[0]) for m in nodes.values() for sp in m.get("spots") or [] if sp.get("pista")}
@@ -401,7 +458,7 @@ def validate(book, rules, stem=None):
         if u in ends or u in after_nr:
             continue
         for v in adj[u]:
-            if v in ends or v not in ids or nodes[v].get("combat") or nodes[u].get("combat") or nodes[u].get("test") or nodes[u].get("lock"):
+            if v in ends or v not in ids or nodes[v].get("combat") or nodes[u].get("combat") or nodes[u].get("test") or nodes[u].get("lock") or nodes[u].get("levers"):
                 continue
             if nodes[u]["place"] == nodes[v]["place"]:
                 continue

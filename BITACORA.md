@@ -156,3 +156,10 @@ Formato: fecha · quién · qué se hizo · archivos · pendiente.
 - Validador: avisa `@scene` sin archivo, puntos con prueba sin `en=`, secciones con prueba sin `@scene`; error si `en=` no es X,Y entre 0 y 100.
 - `assets/scenes/lab_celda.webp`: dibujo de prueba hecho con código (no es arte final) para `lab52_examinar` y la demo, que ahora tiene el ajuste «Con ilustración / Sin ilustración».
 - Regla en el catálogo para convertir libros: el prompt de arte de cada escena con puntos nombra cada punto, y luego se anota su `en=`.
+
+## 2026-12-13 · Palancas e interruptores (módulo `palancas`)
+- Ficha en `ESTADO.md`; demo `motor/demos/palancas.html` (sola: Pulso con arrastre, Táctico con dados, Relato; pista, aviso de trampa y Fuerza de ajuste).
+- `template.html`: directivas `@levers` (n.levers) y `@lever` (n.leverList), bloque «⚙» bajo el texto con las palancas, «Accionar el mecanismo» con «oyes N chasquidos», intentos, trampa que nunca mata y `aviso=`, «Colocar según la pista», `win`/`lose` como botones. En Pulso, el muro de las palancas sobre la `@scene` o piedra dibujada: arrastrar cada mango hasta el tope; las duras resbalan si se mueven rápido (sin dial ni aguja). Apagado salvo `"modules": ["palancas"]`; medieval_magic lo enciende.
+- `tools/metalibro_parse.py`: mismo parser y aristas win/lose de `@levers`. `tools/test_engine.py` compara también las palancas. `tools/validate_book.py`: avisos de `@levers` y `@lever`.
+- `motor/labs/lab53_palancas.txt` y `tools/nodetest/palancas.js` (20 comprobaciones, en `run.sh`).
+- Pruebas: `run.sh` sin errores (12 laboratorios × 12 partidas; combinar, examinar y palancas todo bien); `validate_book.py --all` sin errores; paridad JS/Python en 5 libros y 12 laboratorios; arrastre probado en navegador (rápido resbala, despacio pasa). Tierras de Ceniza sin cambios.

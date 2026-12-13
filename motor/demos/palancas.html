@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Palancas e interruptores de MetaLibro</title>
+<meta name="claude:search" content="Demo de palancas e interruptores del motor MetaLibro, para el teléfono. Un muro con palancas que se arrastran hasta el tope; al accionar se oye cuántas están en su sitio. Pulso, Táctico y Relato.">
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;700&family=IM+Fell+English&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#17110c;--ink:#2a1d10;--par:#e9dab6;--par2:#d8c395;--red:#8e2b1c;--gold:#c8a24a;--line:#8b6b3d;color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;background:var(--bg);color:var(--par);font-family:'IM Fell English',Georgia,serif}
+button{font-family:inherit;cursor:pointer}
+main{max-width:520px;margin:0 auto;padding:14px 14px 40px}
+h1{font-family:Cinzel,serif;color:var(--gold);font-size:24px;margin:6px 0 4px;text-align:center}
+.sub{text-align:center;color:var(--par2);font-size:15px;margin:0 0 12px}
+.page{background:var(--par);color:var(--ink);border-radius:10px;padding:16px 14px;box-shadow:inset 0 0 40px rgba(120,80,30,.3);font-size:17px;line-height:1.45}
+.page h2{font-family:Cinzel,serif;color:var(--red);font-size:17px;margin:0 0 6px}
+.page p{margin:0 0 10px}
+.ex{margin-top:6px;border-top:1px solid #b99c66;padding-top:8px}
+.ex h3{font-family:Cinzel,serif;font-size:14px;color:#6b4a22;margin:0 0 6px;letter-spacing:.06em}
+.spot{display:block;width:100%;min-height:52px;text-align:left;margin:6px 0;padding:9px 12px;border:1px solid var(--line);border-radius:6px;background:#f4eacd;color:var(--ink);font-size:16px}
+.spot small{display:block;font-size:13px;color:#6b4a22}
+.spot:disabled{opacity:.5}
+.spot.done{background:#e3d4ad}
+.read{background:#efe2bf;border-left:3px solid var(--red);padding:8px 10px;margin:6px 0;font-style:italic}
+.read b{font-style:normal;color:var(--red)}
+.go{display:block;width:100%;min-height:52px;margin-top:8px;border:1px solid #5a1a10;background:linear-gradient(#a8381f,#7a2314);color:#f6e8c8;border-radius:8px;font-family:Cinzel,serif;font-size:16px}
+.panel{background:#2a1f15;border:1px solid var(--line);border-radius:6px;padding:14px;margin-top:16px}
+.panel h2{font-family:Cinzel,serif;color:var(--gold);font-size:16px;margin:0 0 8px}
+.row{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px}
+.row button{flex:1 1 90px;min-height:44px;border:1px solid var(--gold);background:#3a2a1a;color:var(--par);border-radius:6px;font-size:15px}
+.row button[aria-pressed=true]{background:var(--gold);color:var(--ink)}
+.again{width:100%;min-height:48px;border:1px solid var(--gold);background:#3a2a1a;color:var(--par);border-radius:6px;font-family:Cinzel,serif;font-size:15px}
+.note{font-size:14px;color:var(--par2);margin:0 0 8px}
+#state{font-size:15px;color:var(--par2)}
+#ov{position:fixed;inset:0;background:rgba(10,6,3,.88);display:none;align-items:center;justify-content:center;z-index:9;padding:16px}
+#ov .box{background:var(--par);color:var(--ink);border-radius:10px;padding:16px;max-width:360px;width:100%;text-align:center}
+#cv{display:block;width:100%;height:240px;margin:10px 0 8px;border-radius:8px;background:#0d0906;touch-action:none;-webkit-user-select:none;user-select:none}
+#candle{display:flex;align-items:center;gap:8px;font-size:14px;margin-bottom:10px}
+#candle span{flex:1;height:10px;border-radius:5px;background:#b99c66;overflow:hidden}
+#candle i{display:block;height:100%;width:100%;background:linear-gradient(90deg,#c8a24a,#f3d27a)}
+#quit{width:100%;min-height:48px;border:1px solid var(--line);background:#f4eacd;color:var(--ink);border-radius:8px;font-family:Cinzel,serif;font-size:15px}
+:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+
+.wall{position:relative;height:260px;border-radius:8px;border:2px solid var(--line);overflow:hidden;touch-action:none;background:repeating-linear-gradient(0deg,#3a2c1e 0 21px,#2a1d10 21px 23px)}
+.lvslot{position:absolute;width:64px;height:140px;transform:translate(-50%,-50%)}
+.lvslot span{position:absolute;bottom:-4px;left:50%;transform:translateX(-50%);font-size:13px;color:#f1e4c2;text-shadow:0 1px 3px #000;white-space:nowrap}
+.lvtrack{position:absolute;left:26px;top:22px;bottom:22px;width:12px;border-radius:6px;background:#1a120b;border:2px solid var(--line)}
+.lvknob{position:absolute;left:9px;top:50%;width:46px;height:46px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#e0c37a,#8b6b3d 70%);border:2px solid #2a1d10;box-shadow:0 3px 6px rgba(0,0,0,.6);touch-action:none;cursor:grab}
+.lvslip{animation:lvsh .3s}@keyframes lvsh{25%,75%{margin-left:-6px}50%{margin-left:6px}}
+@media(prefers-reduced-motion:reduce){.lvslip{animation:none}}
+.btns{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin:8px 0}
+.btns button{min-height:58px;border:1px solid var(--line);background:#f4eacd;color:var(--ink);border-radius:6px;font-size:15px}
+.btns small{display:block;font-size:12px;color:#6b4a22}
+.pull{display:block;width:100%;min-height:56px;margin-top:8px;border:1px solid #5a1a10;background:linear-gradient(#a8381f,#7a2314);color:#f6e8c8;border-radius:8px;font-family:Cinzel,serif;font-size:17px}
+.pull:disabled{opacity:.4}
+</style></head><body>
+<main>
+<h1>Palancas e interruptores</h1>
+<p class="sub">Mueve las palancas y acciona el mecanismo. Oirás cuántas están en su sitio.</p>
+<section class="page"><h2>§ 2 · Muro de las palancas</h2>
+<p>Cuatro palancas de bronce salen de la piedra bajo un sol, una luna, una estrella y una ola. Arriba, una cadena cuelga de una rueda.</p>
+<div id="hint" class="note" style="color:#5a4128"></div>
+<div id="ctl"></div>
+<div id="out"></div>
+</section>
+<section class="panel"><h2>Ajustes de prueba</h2>
+<div class="row" id="o-m"><button data-v="pulso">Pulso</button><button data-v="tactico">Táctico</button><button data-v="relato">Relato</button></div>
+<div class="row" id="o-p"><button data-v="1">Leíste la losa</button><button data-v="0">Sin pista</button></div>
+<div class="row" id="o-a"><button data-v="1">Sabes de los dardos</button><button data-v="0">No lo sabes</button></div>
+<div class="row" id="o-f"><button data-v="3">Fuerza 3</button><button data-v="5">Fuerza 5</button><button data-v="7">Fuerza 7</button></div>
+<p id="state"></p>
+<button class="again" id="again">Volver a empezar</button>
+</section>
+</main>
+<script>
+{
+/* Cómo iría en el libro:
+   @levers Puerta del templo | code=arriba,abajo,arriba,abajo | intentos=3 | pista=c_palancas | win=3 | lose=4 | trampa=2 | aviso=c_dardos
+   @lever Sol | en=20,50
+   @lever Luna | en=40,50 | inicio=arriba
+   @lever Estrella | en=60,50 | dura=fuerza 9
+   @lever Ola | en=80,50 */
+const L=[{n:'Sol',x:20},{n:'Luna',x:40,up:1},{n:'Estrella',x:60,dura:9},{n:'Ola',x:80}],CODE=[1,0,1,0],MAXT=3,TRAP=2;
+const O={m:'pulso',p:'0',a:'0',f:'5'};let pos,tries,res,hp,msg,log;
+const $=id=>document.getElementById(id);
+function reset(){pos=L.map(l=>l.up?1:0);tries=0;res=null;hp=20;msg='';log=[];draw();}
+const vib=p=>{try{navigator.vibrate&&navigator.vibrate(p);}catch(e){}};
+function pull(){if(res)return;const ok=pos.filter((p,i)=>p===CODE[i]).length;
+  if(ok===CODE.length){res='win';msg='Un chasquido grave recorre el muro y la puerta del templo cede.';vib([30,40,60]);}
+  else{tries++;msg='Oyes '+ok+' chasquido'+(ok===1?'':'s')+' de 4, pero no se abre.';
+    if(O.m!=='relato'){if(O.a==='1')msg+=' Esperabas los dardos y los esquivas.';else{const d=Math.min(TRAP,hp-1);hp-=d;msg+=' ¡Salen dardos! Pierdes '+d+' de vida.';}}
+    if(O.m!=='relato'&&tries>=MAXT){res='lose';msg+=' El mecanismo se traba: tendrás que buscar otro camino.';}vib(80);}
+  log.unshift(msg);draw();}
+function flipTac(i){if(res)return;const l=L[i];if(l.dura&&O.m==='tactico'){const a=1+Math.floor(Math.random()*6),b=1+Math.floor(Math.random()*6),t=a+b+(+O.f);
+    if(t<l.dura){msg=l.n+' no cede ('+a+'+'+b+'+'+O.f+' = '+t+' contra '+l.dura+'). Puedes insistir.';draw();return;}}
+  pos[i]=1-pos[i];msg='';draw();}
+function wall(){const TR=96;let h='<div class="wall" id="wall">'+L.map((l,i)=>'<div class="lvslot" style="left:'+l.x+'%;top:50%"><div class="lvtrack"></div><div class="lvknob" data-i="'+i+'"></div><span>'+l.n+(l.dura?' ⛓':'')+'</span></div>').join('')+'</div>';return h;}
+function wire(){const TR=96,place=(k,f)=>{k.style.transform='translateY('+(-TR/2+f*TR-22)+'px)';};
+  document.querySelectorAll('.lvknob').forEach(k=>{const i=+k.dataset.i;place(k,pos[i]?0:1);
+    k.onpointerdown=e=>{if(res)return;e.preventDefault();try{k.setPointerCapture(e.pointerId);}catch(_){}const l=L[i],v0=pos[i]?0:1,y0=e.clientY;let fr=v0,lt=performance.now(),ly=e.clientY,slip=false;
+      const vmax=l.dura?Math.max(.12,.32+.05*((+O.f)+7-l.dura)):9;
+      k.onpointermove=ev=>{if(slip)return;const t=performance.now(),sp=Math.abs(ev.clientY-ly)/Math.max(1,t-lt);lt=t;ly=ev.clientY;
+        if(sp>vmax){slip=true;place(k,v0);k.classList.add('lvslip');setTimeout(()=>k.classList.remove('lvslip'),300);vib(60);msg=l.n+' resbala: muy rápido. Despacio.';$('out').innerHTML='<div class="read">'+msg+'</div>';return;}
+        fr=Math.min(1,Math.max(0,v0+(ev.clientY-y0)/TR));place(k,fr);};
+      k.onpointerup=k.onpointercancel=()=>{k.onpointermove=null;if(slip)return;if(Math.abs(fr-v0)>.8){pos[i]=1-pos[i];vib(15);}place(k,pos[i]?0:1);};};});}
+function draw(){$('hint').textContent=O.p==='1'?'📜 La losa: «Sol en lo alto, Luna dormida, Estrella en lo alto, Ola en el fondo».':'';
+  let h='';const pul=O.m==='pulso';
+  if(!res){h+=pul?'<p class="note" style="color:#5a4128">Arrastra cada palanca hasta el tope; las duras, despacio.</p>'+wall()
+      :'<div class="btns">'+L.map((l,i)=>'<button data-i="'+i+'">'+(pos[i]?'⬆':'⬇')+' '+l.n+'<small>'+(pos[i]?'arriba':'abajo')+(l.dura&&O.m==='tactico'?' · 2d6+'+O.f+' ≥ '+l.dura:'')+'</small></button>').join('')+'</div>';
+    if(O.p==='1')h+='<button class="pull" id="hintb" style="background:#3a2a1a;border-color:var(--gold)">📜 Colocar según la pista</button>';
+    h+='<button class="pull" id="pull">⚙ Accionar el mecanismo</button><p class="note" style="color:#5a4128">'+(O.m==='relato'?'Intentos sin límite.':'Intentos: '+(MAXT-tries)+' de '+MAXT+'. Si fallas, salen dardos.')+'</p>';}
+  else h+='<button class="go">'+(res==='win'?'→ Pasar a la sala del templo':'→ Buscar otro camino')+'</button>';
+  $('ctl').innerHTML=h;$('out').innerHTML=(msg?'<div class="read">'+msg+'</div>':'');
+  if(pul&&!res)wire();
+  const b=$('ctl').querySelector('.btns');if(b)b.onclick=e=>{const x=e.target.closest('button');if(x)flipTac(+x.dataset.i);};
+  if($('pull'))$('pull').onclick=pull;if($('hintb'))$('hintb').onclick=()=>{pos=CODE.slice();msg='Colocas las palancas como dice la losa.';draw();};
+  $('state').textContent='Vida '+hp+(log.length?' · intentos fallidos: '+tries:'');}
+const tg=(id,k)=>{const e=$(id),sy=()=>{for(const b of e.children)b.setAttribute('aria-pressed',b.dataset.v===O[k]);};e.onclick=ev=>{const b=ev.target.closest('button');if(!b)return;O[k]=b.dataset.v;sy();reset();};sy();};
+tg('o-m','m');tg('o-p','p');tg('o-a','a');tg('o-f','f');
+$('again').onclick=reset;reset();
+}
+</script></body></html>

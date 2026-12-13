@@ -38,6 +38,7 @@ def shape(b):
             "fx": sorted(e["type"] for e in n["effects"]),
             "tg": [e["item"].get("tags") for e in n["effects"] if e["type"] == "item"],
             "spots": n.get("spots"),
+            "lv": [n.get("levers"), n.get("leverList")],
         }
     return json.loads(json.dumps(out))
 
@@ -47,7 +48,7 @@ JS_SHAPE = """b=>{const o={};for(const k in b.nodes){const n=b.nodes[k];o[k]={
  cb:n.combat?{name:n.combat.name,skill:n.combat.skill,hp:n.combat.hp,dmg:n.combat.dmg,win:n.combat.win??null,lose:n.combat.lose??null,flee:n.combat.flee??null}:null,
  ts:n.test?{stat:n.test.stat,target:n.test.target,win:n.test.win??null,lose:n.test.lose??null}:null,
  lk:n.lock||null,
- end:n.end||null,mood:n.mood||null,adv:(n.combat&&n.combat.adv)||null,fx:n.effects.map(e=>e.type).sort(),tg:n.effects.filter(e=>e.type==='item').map(e=>e.item.tags||null),spots:n.spots||null};}return o;}"""
+ end:n.end||null,mood:n.mood||null,adv:(n.combat&&n.combat.adv)||null,fx:n.effects.map(e=>e.type).sort(),tg:n.effects.filter(e=>e.type==='item').map(e=>e.item.tags||null),spots:n.spots||null,lv:[n.levers||null,n.leverList||null]};}return o;}"""
 
 
 def main():

@@ -16,6 +16,8 @@ Formato de entrada (texto plano):
   @lock Nombre | key=Llave | pick=8 | force=10 | trap=3 | win=N | lose=M
   @lock Nombre | code=714 | intentos=3 | pista=c_id | simbolos=runas | ayuda=1 | win=N | lose=M  (candado de combinación)
   @scene archivo  (ilustración de la sección, assets/scenes/archivo.webp)
+  @levers Nombre | code=arriba,abajo | intentos=3 | pista=c_id | win=N | lose=M | trampa=N | aviso=c_id  (módulo «palancas»)
+  @lever Nombre | en=X,Y | inicio=arriba | dura=fuerza 9
   @spot Nombre | texto= | pista=c_id:Texto | objeto=tipo Nombre | oro=N | ir=N | requiere=Obj | oculto=c_id | prueba=atributo N | falla= | trampa=N | aviso=c_id  (módulo «examinar»)
   @combine A + B (+ C, D) = tipo Objeto | usos= | deja= | conserva= | donde= | fallo= | pista= | separar=si  (módulo «combinar»)
   @item material Salvia #hierba  (etiquetas de tipo para @combine)
@@ -123,6 +125,18 @@ def parse_directive(n, d, book):
                 k, v = sgm[:i].strip(), sgm[i + 1:].strip()
                 L[k] = int(v) if k != "code" and re.fullmatch(r"\d+", v) else v  # code= queda como texto (ceros a la izquierda)
         n["lock"] = L
+    elif cmd in ("levers", "lever"):             # módulo opcional «palancas»
+        p = [x.strip() for x in rest.split("|")]
+        lv = {"name": p[0]}
+        for sgm in p[1:]:
+            i = sgm.find("=")
+            if i > 0:
+                k, v = norm(sgm[:i]), sgm[i + 1:].strip()
+                lv[k] = int(v) if re.fullmatch(r"\d+", v) else v
+        if cmd == "levers":
+            n["levers"] = lv
+        else:
+            n.setdefault("leverList", []).append(lv)
     elif cmd == "spot":                          # módulo opcional «examinar»
         p = [x.strip() for x in rest.split("|")]
         sp = {"name": p[0]}
@@ -234,7 +248,7 @@ def node_edges(book):
     for n in book["nodes"].values():
         for c in n["choices"]:
             E.append({"from": n["id"], "to": c["to"], "kind": "choice"})
-        for key in ("combat", "test", "lock"):
+        for key in ("combat", "test", "lock", "levers"):
             blk = n.get(key)
             if blk:
                 for k in ("win", "lose", "flee"):
@@ -260,7 +274,7 @@ def validate(book):
     for i in sorted(ids - seen):
         w.append(f"§{i} es inalcanzable desde el inicio")
     for n in book["nodes"].values():
-        if not n["choices"] and not n["combat"] and not n["test"] and not n.get("lock") and not n["end"]:
+        if not n["choices"] and not n["combat"] and not n["test"] and not n.get("lock") and not n.get("levers") and not n["end"]:
             w.append(f"§{n['id']} no tiene salidas ni final")
     return w
 

@@ -1,0 +1,48 @@
+# Nuevo · Palancas e interruptores
+@ruleset medieval_magic
+
+§ 1
+@place Atrio del templo
+@terrain templo
+@clue c_dardos | En la entrada hay agujeros diminutos a la altura del cuello: dardos, si fallas el mecanismo.
+MECÁNICA: palancas e interruptores (módulo palancas). Al fondo hay un muro con cuatro palancas que abre la puerta del templo.
+QUÉ REVISAR: primero ve al muro sin la pista y prueba combinaciones: al accionar oyes cuántas palancas están en su sitio. Luego lee la losa de la biblioteca y vuelve: aparece «Colocar según la pista».
+Ve al muro de las palancas, ve al 2.
+Lee la losa de la biblioteca, ve al 5.
+Termina la prueba, ve al 6.
+
+§ 2
+@place Muro de las palancas
+@terrain templo
+Cuatro palancas de bronce salen de la piedra bajo cuatro símbolos: un sol, una luna, una estrella y una ola. Arriba, una cadena cuelga de una rueda.
+@levers Puerta del templo | code=arriba,abajo,arriba,abajo | intentos=3 | pista=c_palancas | win=3 | lose=4 | trampa=2 | aviso=c_dardos
+@lever Sol | en=20,50
+@lever Luna | en=40,50 | inicio=arriba
+@lever Estrella | en=60,50 | dura=fuerza 9
+@lever Ola | en=80,50
+QUÉ REVISAR: Relato: mueves con un toque, intentos sin límite, sin trampa. Táctico: la Estrella es dura (2d6 + Fuerza ≥ 9); cada fallo gasta un intento y lanza dardos (con la advertencia del atrio los esquivas). Pulso: «Ir al muro» y arrastra cada palanca hasta el tope; la Estrella resbala si vas rápido. Tres fallos traban el mecanismo y llevan al 4.
+Vuelve al atrio, ve al 1.
+
+§ 3
+@place Sala del templo
+@terrain templo
+La puerta gira sobre sí misma y deja ver una sala con un altar apagado.
+Vuelve al atrio, ve al 1.
+
+§ 4
+@place Pasadizo de servicio
+@terrain templo
+El mecanismo se traba con un golpe seco. Tras una cortina encuentras un pasadizo de servicio que rodea la puerta.
+Sigue por el pasadizo, ve al 3.
+
+§ 5
+@place Biblioteca
+@terrain templo
+@clue c_palancas | La losa dice: «Sol en lo alto, Luna dormida, Estrella en lo alto, Ola en el fondo».
+Una losa grabada con cuatro símbolos y una frase.
+Vuelve al atrio, ve al 1.
+
+§ 6
+@place Fin de la prueba
+@end win
+El templo guarda su silencio.
