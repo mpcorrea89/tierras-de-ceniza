@@ -42,7 +42,7 @@ Esfuerzo: **S** = una sesión · **M** = 2 a 4 sesiones · **L** = 5 o más.
 | Oscuridad | Acordada (`@dark`) | cuevas, noche, minas | S |
 | Arco con flechas contadas | Acordada | cazadores, arqueros, escasez | M |
 | Caza | Acordada (`@caza`) | supervivencia en la naturaleza | S |
-| Cerraduras y ganzúa | Acordada | cofres, prisiones, robos | S |
+| Cerraduras y ganzúa | **Juego (módulo `cerraduras`, 13-12)** · `@lock` | cofres, prisiones, robos | — |
 | Comercio con venta y regateo | Acordada | mercados, mercaderes, viajes | M |
 | Tiradas comunes, Temple y atención pasiva | Acordada | historias con muchas pruebas distintas | M |
 | Magia de sangre y arcana (Chispa) | Acordada | magia con costo, pactos | L |
@@ -57,6 +57,15 @@ Esfuerzo: **S** = una sesión · **M** = 2 a 4 sesiones · **L** = 5 o más.
 | Diálogo con actitud | Idea | negociaciones, interrogatorios | M |
 | Palabras clave entre libros | Idea | sagas de varios libros | S |
 | Acertijos | Idea | esfinges, puertas mágicas, misterios | S |
+
+## Cómo se enciende un módulo
+En el ruleset: `"modules": ["cerraduras"]`. Sin esa línea el motor ignora la directiva y el validador avisa.
+
+### Cerraduras (`@lock`)
+`@lock Nombre | key=Llave | pick=8 | force=10 | trap=3 | win=N | lose=M` (opcional `tool=Ganzúa`)
+- Llave: abre siempre. Ganzúa (objeto `@item key Ganzúa`): 2d6 + Destreza ≥ pick. Forzar: 2d6 + Fuerza ≥ force; si falla, daño de 1 a trap, nunca mata.
+- Relato abre solo. Fallar lleva a `lose`. La sección debe tener otra opción para irse.
+- Pendiente: dial en Pulso (hoy usa dados como Táctico). Ejemplo en `books/laboratorio.txt` §17–§20.
 
 ## Cómo se eligen al convertir un libro
 1. La biblia del libro marca las señales (¿hay dinero?, ¿hay magia?, ¿hay viaje largo?).

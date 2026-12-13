@@ -13,6 +13,7 @@ Puerta 5: pruebas de atributo (suerte y destreza), ve al 6.
 Puerta 6: combate (ataque, huida, arma afín), ve al 8.
 Puerta 7: magia (golpe, escudo, curación, utilidad), ve al 9.
 Puerta 8: opciones con condiciones (llaves y hechizos), ve al 11.
+Puerta 9: cerraduras y ganzúa (módulo opcional), ve al 17.
 Puerta final: cierra la prueba, ve al 14.
 
 § 2
@@ -130,3 +131,32 @@ Caes en el laboratorio. Esta es una salida de derrota; reinicia para volver a pr
 @terrain ruinas
 @combat Guardián de piedra | 5 | 12 | 3 | win=1 | lose=15 | flee=9
 Un guardián de piedra se alza. Prueba tus hechizos en combate: Chispa daña, Escudo de bruma te protege, y Sanar heridas cura fuera de combate.
+
+§ 17
+@place Taller del cerrajero
+@terrain pueblo
+@item key Ganzúa
+Sobre el banco del taller hay una ganzúa de hierro, fina como una aguja. Al fondo espera un cofre cerrado. Esta puerta prueba el módulo de cerraduras: con la llave se abre siempre, con la ganzúa pruebas tu Destreza y forzando pruebas tu Fuerza, a riesgo de herirte. En modo Relato se abre solo.
+Acércate al cofre, ve al 18.
+Vuelve al vestíbulo, ve al 1.
+
+§ 18
+@place Taller del cerrajero
+@terrain pueblo
+@lock Cofre del cerrajero | key=Llave del cofre | pick=8 | force=10 | trap=3 | win=19 | lose=20
+Un cofre de roble con herrajes negros. La cerradura es vieja, pero sigue firme.
+Déjalo y vuelve al vestíbulo, ve al 1.
+
+§ 19
+@place Taller del cerrajero
+@terrain pueblo
+@gold +5
+La tapa se levanta con un quejido. Dentro hay unas monedas envueltas en un paño.
+Vuelve al vestíbulo, ve al 1.
+
+§ 20
+@place Taller del cerrajero
+@terrain pueblo
+La cerradura no cede. No pasa nada grave: el laboratorio siempre deja otro camino.
+Prueba otra vez con el cofre, ve al 18.
+Vuelve al vestíbulo, ve al 1.

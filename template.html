@@ -377,6 +377,7 @@ function parseDirective(n,d,book){
   else if(cmd==='npc')n.npc=rest;
   else if(cmd==='learn')n.effects.push({type:'learn',name:rest});
   else if(cmd==='corpse'){const m=rest.match(/(\d+)d(\d+)/i);n.corpse={n:m?+m[1]:1,s:m?+m[2]:6};}
+  else if(cmd==='lock'){const p=rest.split('|').map(x=>x.trim());const L={name:p[0]||'Cerradura'};p.slice(1).forEach(x=>{const i=x.indexOf('=');if(i>0){const k=x.slice(0,i).trim(),v=x.slice(i+1).trim();L[k]=/^\d+$/.test(v)?+v:v;}});n.lock=L;}
   else if(cmd==='mood')n.mood=rest.trim().toLowerCase();
   else if(cmd==='end')n.end=rest.toLowerCase().startsWith('win')?'win':'dead';
   else book.warnings.push('Directiva desconocida en §'+n.id+': @'+cmd);
@@ -387,7 +388,7 @@ function parseBook(text){
     const line=raw.trim();let m;
     if(!cur&&(m=line.match(/^#\s+(.+)$/))){book.title=m[1];continue;}
     if((m=line.match(/^§\s*(\d+)\s*$/))){
-      cur={id:+m[1],place:'',text:[],choices:[],effects:[],repeat:false,combat:null,test:null,end:null};
+      cur={id:+m[1],place:'',text:[],choices:[],effects:[],repeat:false,combat:null,test:null,lock:null,end:null};
       if(book.nodes[cur.id])book.warnings.push('Sección duplicada '+cur.id);
       book.nodes[cur.id]=cur;if(book.start===null)book.start=cur.id;continue;
     }
@@ -412,7 +413,7 @@ function nodeEdges(b){
   const E=[];
   Object.values(b.nodes).forEach(n=>{
     n.choices.forEach(c=>E.push({from:n.id,to:c.to,kind:'choice',c}));
-    ['combat','test'].forEach(key=>{const blk=n[key];if(blk)['win','lose','flee'].forEach(k=>{if(blk[k]!=null)E.push({from:n.id,to:blk[k],kind:k});});});
+    ['combat','test','lock'].forEach(key=>{const blk=n[key];if(blk)['win','lose','flee'].forEach(k=>{if(blk[k]!=null)E.push({from:n.id,to:blk[k],kind:k});});});
   });
   return E;
 }
@@ -422,7 +423,7 @@ function validateBook(b){
   const seen=new Set(),st=[b.start];
   while(st.length){const u=st.pop();if(seen.has(u)||!ids.has(u))continue;seen.add(u);E.forEach(e=>{if(e.from===u)st.push(e.to);});}
   [...ids].sort((a,b)=>a-b).forEach(i=>{if(!seen.has(i))w.push('§'+i+' es inalcanzable desde el inicio');});
-  Object.values(b.nodes).forEach(n=>{if(!n.choices.length&&!n.combat&&!n.test&&!n.end)w.push('§'+n.id+' no tiene salidas ni final');});
+  Object.values(b.nodes).forEach(n=>{if(!n.choices.length&&!n.combat&&!n.test&&!n.lock&&!n.end)w.push('§'+n.id+' no tiene salidas ni final');});
   return w;
 }
 //#parser-end
@@ -711,7 +712,7 @@ function applyEffect(e){
 const cpList=()=>RULES.checkpoints||(RULES.checkpoint!=null?[RULES.checkpoint]:[]);
 function enterNode(id){
   const n=book.nodes[id];if(!n){G.msgs=['La sección '+id+' no existe en este libro.'];render();return;}
-  G.rev=G.visited.has(id);G.relee=false;G.magicOpen=false;G.node=id;G.visited.add(id);mapSel=null;warnTo=null;if((RULES.noReturn||[]).includes(id))G.hist=[];G.msgs=[];G.combat=null;G.testRes=null;if(G.buff){if(G.buff.unit==='rondas')G.buff=null;else tickBuff('secciones');}
+  G.rev=G.visited.has(id);G.relee=false;G.magicOpen=false;G.node=id;G.visited.add(id);mapSel=null;warnTo=null;if((RULES.noReturn||[]).includes(id))G.hist=[];G.msgs=[];G.combat=null;G.testRes=null;G.lockRes=null;G.lockTried=[];if(G.buff){if(G.buff.unit==='rondas')G.buff=null;else tickBuff('secciones');}
   if(G.poison>0){if(n.safe){G.poison=0;G.msgs.push('Aquí el veneno cede y el cuerpo vuelve a ser tuyo.');}else{const d=G.hp>1?1:0;if(d){G.hp-=1;fxHurt(1);}G.msgs.push('El veneno te quema por dentro'+(d?': −1 de vida.':'.'));if(G.poison<99&&--G.poison===0)G.msgs.push('El veneno por fin se agota.');}}
   if(!G.applied.has(id)||n.repeat){G.applied.add(id);n.effects.forEach(applyEffect);}
   if(n.combat&&(G.killed.has(id)||(G.epi&&(G.slain||{})[n.combat.name]))&&n.combat.win!=null){const w=n.combat.win;G.msgs=[];return enterNode(w);}
@@ -867,6 +868,46 @@ async function doTest(){
     const tg=t.target-(relato()?3:0);G.testRes={total,val,ok:total>=tg,dice:r[0][0]+r[0][1],tg};
   }finally{busy=false;}
   render();
+}
+/* ===== Módulo opcional: cerraduras y ganzúa (RULES.modules incluye 'cerraduras') =====
+   @lock Nombre | key=Llave | pick=8 | force=10 | trap=3 | tool=Ganzúa | win=N | lose=M
+   Llave: abre siempre. Ganzúa: 2d6+Destreza ≥ pick. Forzar: 2d6+Fuerza ≥ force; si fallas, trampa de 1 a trap de daño (nunca mata).
+   Relato abre solo. Fallar lleva a lose (si no hay lose, ese intento queda gastado y sigues en la sección). */
+const modOn=id=>(RULES.modules||[]).includes(id);
+const lockOn=n=>!!(n&&n.lock&&modOn('cerraduras'));
+const lockHas=name=>{const nm=norm(name||'');return !!nm&&G.inv.some(i=>norm(i.name)===nm);};
+async function doLock(how){
+  const n=book.nodes[G.node],L=n&&n.lock;if(!lockOn(n)||G.lockRes||busy)return;busy=true;
+  try{
+    if(how==='key'){if(!lockHas(L.key))return;G.lockRes={ok:true,how,txt:'Usas '+L.key+'. La cerradura cede con un chasquido.'};}
+    else if(how==='relato')G.lockRes={ok:true,how,txt:'Trabajas la cerradura con paciencia hasta que cede.'};
+    else{
+      const pick=how==='pick';if(pick&&!lockHas(L.tool||'Ganzúa'))return;
+      const stat=pick?'destreza':'fuerza',tg=pick?L.pick:L.force,st=RULES.stats.find(s=>s.id===stat);
+      const r=await rollGroups((pick?'Ganzúa':'Forzar')+' · '+(st?st.name:stat),[{name:'Tú',n:2}]);
+      const val=stv(stat),dice=r[0][0]+r[0][1],tot=dice+val,ok=tot>=tg;
+      let txt='Sacas '+dice+' '+fmt(val)+' = '+tot+' (objetivo '+tg+'): '+(ok?(pick?'¡la ganzúa encuentra el punto y se abre!':'¡la cerradura salta!'):(pick?'la ganzúa no encuentra el punto.':'la cerradura aguanta.'));
+      if(!ok&&!pick){let d=1+Math.floor(Math.random()*Math.max(1,+L.trap||3));d=Math.max(0,Math.min(d,G.hp-1));if(d){G.hp-=d;fxHurt(d);txt+=' Algo salta del mecanismo y te hiere (−'+d+' de vida).';}}
+      G.lockRes={ok,how,txt};
+    }
+  }finally{busy=false;}
+  render();
+}
+function afterLock(){
+  const L=book.nodes[G.node].lock,r=G.lockRes;if(!r)return;const to=r.ok?L.win:L.lose;
+  if(to==null){G.lockTried=(G.lockTried||[]).concat(r.how);G.lockRes=null;render();return;}
+  enterNode(to);
+}
+function lockHTML(n){
+  const L=n.lock;let h='';
+  if(G.lockRes)return '<div class="note">'+esc(G.lockRes.txt)+'</div><button class="act" onclick="afterLock()">Continuar</button>';
+  const tried=G.lockTried||[],b=(how,lab,ok,sm)=>'<button class="act'+(how==='force'?' alt':'')+'" '+(ok&&!tried.includes(how)?'':'disabled')+' onclick="doLock(\''+how+'\')">'+lab+(sm?'<small style="display:block;font-size:12px">'+sm+'</small>':'')+'</button>';
+  h+='<div class="note">🔒 '+esc(L.name)+'</div>';
+  if(relato())return h+b('relato','🗝 Abrir '+esc(L.name),true,'');
+  if(L.key)h+=b('key','🔑 Usar '+esc(L.key),lockHas(L.key),lockHas(L.key)?'':'No la tienes');
+  if(L.pick!=null){const has=lockHas(L.tool||'Ganzúa');h+=b('pick','🗝 Ganzúa (2d6 '+fmt(stv('destreza'))+' ≥ '+L.pick+')',has,has?'Si fallas, la cerradura se traba':'Necesitas '+esc(L.tool||'una ganzúa'));}
+  if(L.force!=null)h+=b('force','💪 Forzar (2d6 '+fmt(stv('fuerza'))+' ≥ '+L.force+')',true,'Si fallas, te hieres');
+  return h;
 }
 function afterTest(){const t=book.nodes[G.node].test,r=G.testRes;enterNode(r.ok?t.win:t.lose);if(r.fish&&r.perfect){applyEffect({type:'item',item:{type:'food',name:'Pescado fresco'}});saveAuto();render();}}
 
@@ -1078,8 +1119,9 @@ function renderPlay(){
       else if(G.testRes.fish)h+='<div class="note">'+(G.testRes.ok?(G.testRes.perfect?'Pieza limpia: el pez sale entero y aún te queda cebo para otro.':'Clavas el anzuelo y recoges.'):G.testRes.why==='early'?'Tiraste antes de que picara.':G.testRes.why==='late'?'Picó, y tardaste.':'Se soltó al recoger.')+'</div><button class="act" onclick="afterTest()">Continuar</button>';
       else h+='<div class="note">Sacas '+G.testRes.dice+' '+fmt(G.testRes.val)+' = '+G.testRes.total+' (objetivo '+(G.testRes.tg!=null?G.testRes.tg:n.test.target)+'): '+(G.testRes.ok?'¡éxito!':'fallas.')+'</div><button class="act" onclick="afterTest()">Continuar</button>';
     }
+    if(lockOn(n)&&!G.combat)h+=lockHTML(n);
     if(n.corpse&&!G.combat)h+=G.looted.has('n'+G.node)?'<div class="note">Ya registraste el cuerpo.</div>':'<button class="act alt" onclick="lootCorpse()">🔍 Registrar el cuerpo ('+n.corpse.n+'d6)</button>';
-    if(!G.combat)n.choices.forEach((c,i)=>{
+    if(!G.combat&&!(lockOn(n)&&G.lockRes))n.choices.forEach((c,i)=>{
       const ok=canTake(c);let why='';if(!ok&&n.choices.some((d,j)=>j!==i&&d.label===c.label&&canTake(d)))return;
       if(!ok){if(G.gold<c.pay)why='Necesitas '+c.pay+' monedas';else if(G.hp<=spellCost(c))why='Vida insuficiente para el hechizo';else why='Requiere: '+c.req.map(r=>(r.not?'no ':'')+(r.clue?'saber la pista ':r.spell?'conocer ':'tener ')+(r.raw||r.item)).join(', ');}
       else if(c.pay)why='Cuesta '+c.pay+' monedas';else if(spellCost(c))why='Hechizo: −'+spellCost(c)+' de vida';
@@ -1230,11 +1272,11 @@ function fitAll(){
 /* ===== Navegación: atrás y movimiento por el mapa ===== */
 let mapSel=null,warnTo=null;
 function backIdx(){if(!G||!G.hist)return -1;for(let i=G.hist.length-1;i>=0;i--){const nn=book.nodes[G.hist[i]];if(nn&&safeNode(nn)&&G.hist[i]!==G.node)return i;}return -1;}
-function canBack(){if(!G||G.ended||busy)return false;if(G.combat&&!G.combat.done)return false;const n=book.nodes[G.node];if(n&&n.test&&!G.testRes)return false;return backIdx()>=0;}
+function canBack(){if(!G||G.ended||busy)return false;if(G.combat&&!G.combat.done)return false;const n=book.nodes[G.node];if(n&&n.test&&!G.testRes)return false;if(lockOn(n)&&G.lockRes)return false;return backIdx()>=0;}
 function goBack(){if(!canBack()){toast(G&&G.combat&&!G.combat.done?'No puedes retroceder en pleno combate.':'No hay camino de vuelta desde aquí.');return;}
   const i=backIdx(),id=G.hist[i];G.hist.length=i;closeMap();enterNode(id);G.msgs.unshift('Vuelves a '+(book.nodes[id].place||'§'+id)+'.');render();}
 function navInfo(){const r={fwd:new Map(),lock:new Map(),back:null};if(!G||G.ended||(G.combat&&!G.combat.done)||!LAY)return r;
-  const cur=locOf(G.node),n=book.nodes[G.node];if(!n||(n.test&&!G.testRes))return r;
+  const cur=locOf(G.node),n=book.nodes[G.node];if(!n||(n.test&&!G.testRes)||(lockOn(n)&&G.lockRes))return r;
   n.choices.forEach((c,i)=>{const l=locOf(c.to);if(l===cur||!book.nodes[c.to]||!LAY.locs[l])return;if(canTake(c)){if(!r.fwd.has(l))r.fwd.set(l,i);}else if(!r.lock.has(l))r.lock.set(l,c);});
   const bi=backIdx();if(bi>=0){const l=locOf(G.hist[bi]);if(l!==cur&&LAY.locs[l])r.back=l;}
   return r;}

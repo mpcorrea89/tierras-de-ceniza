@@ -174,8 +174,18 @@ def validate(book, rules, stem=None):
         if e["to"] not in ids:
             err.append(f"§{e['from']} ({e['kind']}) apunta a §{e['to']}, que no existe")
     for n in nodes.values():
-        if not n["choices"] and not n["combat"] and not n["test"] and not n["end"]:
+        if not n["choices"] and not n["combat"] and not n["test"] and not n.get("lock") and not n["end"]:
             err.append(f"§{n['id']} es un callejón sin salida: no tiene opciones ni @end")
+        L = n.get("lock")
+        if L:                                    # módulo opcional «cerraduras»
+            if "cerraduras" not in (rules.get("modules") or []):
+                warn.append(f"§{n['id']} tiene @lock pero el ruleset no enciende el módulo «cerraduras»: el motor lo ignora")
+            if "win" not in L:
+                err.append(f"§{n['id']}: @lock sin win=N (a dónde lleva abrir)")
+            if ("pick" in L or "force" in L) and "lose" not in L:
+                warn.append(f"§{n['id']}: @lock con ganzúa o forzar sin lose=N; al fallar se queda en la sección")
+            if not n["choices"]:
+                warn.append(f"§{n['id']}: @lock sin otra opción; si el jugador no puede abrir, queda atrapado")
         if n["end"] and (n["choices"] or n["combat"] or n["test"]):
             warn.append(f"§{n['id']} tiene @end y además salidas: el final corta la partida antes")
 
@@ -273,7 +283,7 @@ def validate(book, rules, stem=None):
         if u in ends or u in after_nr:
             continue
         for v in adj[u]:
-            if v in ends or v not in ids or nodes[v].get("combat") or nodes[u].get("combat") or nodes[u].get("test"):
+            if v in ends or v not in ids or nodes[v].get("combat") or nodes[u].get("combat") or nodes[u].get("test") or nodes[u].get("lock"):
                 continue
             if nodes[u]["place"] == nodes[v]["place"]:
                 continue

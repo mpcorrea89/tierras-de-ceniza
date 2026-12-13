@@ -1,6 +1,7 @@
 {
  "id": "medieval_magic",
  "name": "Medieval con magia",
+ "modules": ["cerraduras"],
  "dice": {
   "faces": 6,
   "min": 1

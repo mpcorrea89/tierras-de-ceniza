@@ -1,7 +1,7 @@
 # ESTADO — Motor libro → librojuego
 
 Lee solo este archivo al empezar una sesión. Abre otros archivos solo si el paso del día los necesita.
-Última actualización: 2026-12-13 · Claude (meta del motor y catálogo de mecánicas)
+Última actualización: 2026-12-13 · Claude (primer módulo: cerraduras)
 
 ## Meta (palabras del autor, 13-12)
 Pulir el motor para convertir libros en librojuegos con todas las mecánicas imaginables. Al convertir un libro, se deciden las mecánicas que se aplican según su historia.
@@ -51,10 +51,14 @@ Tú revisas y apruebas entre cada paso.
 - Prueba de batallas: ¿curar toda la vida entre combates?; medir críticos; volver a pasar el game tester; simular el último aumento de vida de Hollin; llevar las reglas finales al juego (v5.8).
 - Pendientes de la v5.7 en `BITACORA.md` (equipo, `r_parada_sereno`, §301–§303 más cortas, mapa de hexágonos).
 
+## Módulos hechos
+- **Cerraduras y ganzúa** (13-12): `@lock`, encendido con `"modules": ["cerraduras"]` en el ruleset. Probado en `books/laboratorio.txt` §17–§20 (ruleset medieval_magic). Cenizas no lo usa y no cambia.
+- Pruebas pendientes en navegador: `tools/test_engine.py` y `tools/bot_partidas.py` necesitan Playwright con Chromium, que no estaba en la sesión de Claude. Se probó con Node: paridad de parsers en los 5 libros, validador sin cambios, y 30 partidas de humo sin errores.
+
 ## Próximos 3 pasos pequeños (uno por día)
-1. **Primera mecánica:** el autor elige una del catálogo. Se construye como módulo apagado por defecto, se prueba en `books/laboratorio.txt` y se confirma que cenizas no cambia (`validate_book.py`, `test_engine.py`).
+1. **Siguiente módulo:** el autor elige otro del catálogo (`motor/catalogo_mecanicas.md`). Mismo patrón: directiva + `modules` + ejemplo en el laboratorio + validador.
 2. **Plantilla de biblia:** sacarla de `nuevas/biblia.md`, con una sección de "señales" que diga qué módulos del catálogo pide el libro.
-3. **Interruptores de módulos:** definir cómo un ruleset enciende y apaga módulos (lista en el JSON) y qué hace el motor con los apagados.
+3. **Dial de Pulso para cerraduras:** la ganzúa con la barra de zona dorada, como pide el diseño de `analysis/pendientes_v4.md`.
 
 ## Cómo ahorrar uso
 - Cada sesión: leer este archivo, hacer un solo paso, actualizar "Próximos pasos" y una línea en `BITACORA.md`.

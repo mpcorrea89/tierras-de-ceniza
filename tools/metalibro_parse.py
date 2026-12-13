@@ -13,6 +13,8 @@ Formato de entrada (texto plano):
   @test destreza 11 win=N lose=M
   @clue id | texto           -> pista o misión (misiones: id q_nombre; al cumplirla q_nombre_ok)
   @take Objeto               -> quita un objeto de la mochila al entrar a la sección
+  @lock Nombre | key=Llave | pick=8 | force=10 | trap=3 | win=N | lose=M
+                             -> cerradura (módulo opcional: el ruleset debe tener "modules": ["cerraduras"])
   @learn Hechizo             -> el protagonista aprende un hechizo (puede ser oculto en el ruleset)
   @npc Nombre                -> personaje en la sección (retrato por nombre)
   @corpse 1d6                -> cadáver saqueable (tirada de oro; con 1 en 1d6 es trampa)
@@ -102,6 +104,15 @@ def parse_directive(n, d, book):
         n["effects"].append(h)
     elif cmd == "safe":
         n["safe"] = True
+    elif cmd == "lock":                          # módulo opcional «cerraduras»
+        p = [x.strip() for x in rest.split("|")]
+        L = {"name": p[0] or "Cerradura"}
+        for sgm in p[1:]:
+            i = sgm.find("=")
+            if i > 0:
+                k, v = sgm[:i].strip(), sgm[i + 1:].strip()
+                L[k] = int(v) if re.fullmatch(r"\d+", v) else v
+        n["lock"] = L
     elif cmd == "mood":                          # v5.5: emoción para la música
         n["mood"] = rest.strip().lower()
     elif cmd == "station":
@@ -136,7 +147,7 @@ def parse_book(text):
         m = re.match(r"^§\s*(\d+)\s*$", line)
         if m:
             cur = {"id": int(m.group(1)), "place": "", "text": [], "choices": [], "effects": [],
-                   "repeat": False, "combat": None, "test": None, "end": None}
+                   "repeat": False, "combat": None, "test": None, "lock": None, "end": None}
             if cur["id"] in book["nodes"]:
                 book["warnings"].append(f"Sección duplicada {cur['id']}")
             book["nodes"][cur["id"]] = cur
@@ -185,8 +196,8 @@ def node_edges(book):
     for n in book["nodes"].values():
         for c in n["choices"]:
             E.append({"from": n["id"], "to": c["to"], "kind": "choice"})
-        for key in ("combat", "test"):
-            blk = n[key]
+        for key in ("combat", "test", "lock"):
+            blk = n.get(key)
             if blk:
                 for k in ("win", "lose", "flee"):
                     if k in blk:
@@ -211,7 +222,7 @@ def validate(book):
     for i in sorted(ids - seen):
         w.append(f"§{i} es inalcanzable desde el inicio")
     for n in book["nodes"].values():
-        if not n["choices"] and not n["combat"] and not n["test"] and not n["end"]:
+        if not n["choices"] and not n["combat"] and not n["test"] and not n.get("lock") and not n["end"]:
             w.append(f"§{n['id']} no tiene salidas ni final")
     return w
 

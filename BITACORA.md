@@ -120,3 +120,5 @@ Formato: fecha · quién · qué se hizo · archivos · pendiente.
 - Creado `ESTADO.md`: estado del repo y plan del motor libro → librojuego (6 pasos), para leer al empezar cada sesión. Actualizado tras subir la v5.5/v5.7, la Arena y la Prueba de batallas.
 - Meta fijada por el autor: motor con todas las mecánicas como módulos opcionales. Creado `motor/catalogo_mecanicas.md`.
 - Pendiente: que el autor elija la primera mecánica a construir.
+- Módulo «cerraduras» (`@lock`): parser JS y Python, motor (`modOn`, `doLock`, `lockHTML`), validador (avisa si el ruleset no lo enciende) y paridad en `test_engine.py`. Encendido en `medieval_magic`; ejemplo en laboratorio §17–§20. Cenizas sin cambios.
+- Pendiente: correr `test_engine.py` y `bot_partidas.py` en un equipo con Playwright y Chromium.
