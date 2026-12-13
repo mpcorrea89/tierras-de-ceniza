@@ -1,0 +1,41 @@
+# Lab 8 · Cerraduras y ganzúa
+@ruleset medieval_magic
+
+§ 1
+@place Taller del cerrajero
+@terrain pueblo
+@item material Ganzúa
+@item material Ganzúa
+@item material Ganzúa
+MECÁNICA: cerraduras (módulo opcional). Con la llave se abre siempre, forzando pruebas tu Fuerza a riesgo de herirte, y con la ganzúa en Pulso buscas el punto y mantienes GIRAR.
+QUÉ REVISAR: hay 3 ganzúas en la mochila, en un solo hueco. En Táctico la ganzúa tira Destreza y se rompe si fallas. En Relato se abre solo.
+Acércate al cofre, ve al 2.
+Termina la prueba, ve al 5.
+
+§ 2
+@place Taller del cerrajero
+@terrain pueblo
+@lock Cofre del cerrajero | key=Llave del cofre | pick=8 | force=10 | trap=3 | win=3 | lose=4
+Un cofre de roble con herrajes negros. La cerradura es vieja, pero sigue firme.
+Déjalo, ve al 1.
+
+§ 3
+@place Taller del cerrajero
+@terrain pueblo
+@gold +5
+La tapa se levanta con un quejido. Dentro hay 5 monedas.
+Vuelve al taller, ve al 1.
+
+§ 4
+@place Taller del cerrajero
+@terrain pueblo
+@repeat
+La cerradura no cede. El laboratorio siempre deja otro camino.
+Prueba otra vez con el cofre, ve al 2.
+Vuelve al taller, ve al 1.
+
+§ 5
+@place Salida
+@terrain pueblo
+@end win
+Prueba de cerraduras terminada.

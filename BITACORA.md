@@ -124,3 +124,4 @@ Formato: fecha · quién · qué se hizo · archivos · pendiente.
 - Pendiente: correr `test_engine.py` y `bot_partidas.py` en un equipo con Playwright y Chromium.
 - Ganzúa al estilo Skyrim en Pulso (minijuego táctil: ángulo + GIRAR, se traba, vibra y se rompe). 4 niveles (`nivel=`), Destreza ensancha la zona, ganzúas como material apilable. Táctico rompe una al fallar. Probado en Node (sin navegador): paridad 5 libros, validador sin cambios, 30 partidas de humo de cenizas sin errores. Falta probarlo en un teléfono.
 - Demo suelta de la ganzúa en `motor/demos/ganzua.html`; el autor la probó y le gustó.
+- Laboratorios por mecánica: 8 libros chicos en `motor/labs/` y `tools/build_labs.py` (menú). `build.py` acepta ML_BOOKS y ML_OUT. Probados en Node: 96 partidas, 0 errores.

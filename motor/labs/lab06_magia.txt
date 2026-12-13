@@ -1,0 +1,37 @@
+# Lab 6 · Magia
+@ruleset medieval_magic
+
+§ 1
+@place Biblioteca de brasas
+@terrain ruinas
+MECÁNICA: magia. Los hechizos que elegiste al empezar cuestan vida. Chispa golpea sin tirada, el Escudo anula un golpe, Sanar cura una vez por lugar y los de utilidad abren opciones.
+QUÉ REVISAR: elige hechizos al crear el personaje. Úsalos contra el guardián y prueba los de utilidad en el corredor.
+Enfréntate al guardián de piedra, ve al 2.
+Ve al corredor de los sellos, ve al 3.
+Termina la prueba, ve al 5.
+
+§ 2
+@place Sala del guardián
+@terrain ruinas
+@combat Guardián de piedra | 5 | 12 | 3 | win=1 | lose=4 | flee=1
+Un guardián de piedra se alza. Chispa daña, Escudo de bruma te protege.
+
+§ 3
+@place Corredor de los sellos
+@terrain camino
+QUÉ REVISAR: cada opción aparece solo si conoces ese hechizo.
+Si conoces el hechizo Abrir cerraduras, deshaz el sello rúnico, ve al 1.
+Si conoces el hechizo Luz fría, ilumina el fondo del pasillo, ve al 1.
+Vuelve a la biblioteca, ve al 1.
+
+§ 4
+@place Derrota de práctica
+@terrain cementerio
+@end dead
+El guardián te vence. Es solo práctica.
+
+§ 5
+@place Salida
+@terrain ruinas
+@end win
+Prueba de magia terminada.

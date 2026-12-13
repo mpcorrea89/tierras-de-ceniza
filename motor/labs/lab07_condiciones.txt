@@ -1,0 +1,39 @@
+# Lab 7 · Opciones con condición
+@ruleset medieval_magic
+
+§ 1
+@place Corredor de las puertas
+@terrain camino
+MECÁNICA: condiciones. Las opciones aparecen según lo que tengas o sepas.
+QUÉ REVISAR: al principio no tienes la llave, así que ves "intenta forzar". Toma la llave y vuelve: ahora debe aparecer "abre la puerta" y desaparecer "forzar".
+Toma la llave del gancho, ve al 2.
+Si tienes Llave de latón, abre la puerta de latón, ve al 3.
+Si no tienes Llave de latón, intenta forzar la cerradura, ve al 4.
+Termina la prueba, ve al 5.
+
+§ 2
+@place Gancho
+@terrain camino
+@item key Llave de latón
+Descuelgas una llave de latón.
+Vuelve al corredor, ve al 1.
+
+§ 3
+@place Tras la puerta
+@terrain pueblo
+@repeat
+La llave gira. Esta sala solo se alcanza con ella.
+Vuelve al corredor, ve al 1.
+
+§ 4
+@place Cerradura terca
+@terrain camino
+@repeat
+La cerradura no cede sin llave.
+Vuelve al corredor, ve al 1.
+
+§ 5
+@place Salida
+@terrain camino
+@end win
+Prueba de condiciones terminada.

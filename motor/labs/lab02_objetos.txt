@@ -1,0 +1,36 @@
+# Lab 2 · Mochila y objetos
+@ruleset medieval_magic
+
+§ 1
+@place Armería
+@terrain pueblo
+MECÁNICA: objetos. El arma cambia tu daño y tu afinidad, la armadura reduce el daño recibido, la comida cura, la llave abre opciones y el objeto especial solo se muestra.
+@item weapon Espada de prueba | espada | 4
+@item armor Coraza de prueba | 2
+@item special Medallón gris | Un recuerdo sin efecto, solo para ver cómo se muestra.
+@item key Llave de latón
+@item food Pan duro
+QUÉ REVISAR: abre la mochila. Deben estar los cinco objetos, cada uno con su icono, y el límite de espacio a la vista.
+Prueba la llave en una puerta, ve al 2.
+Come en la despensa, ve al 3.
+
+§ 2
+@place Puerta de latón
+@terrain pueblo
+QUÉ REVISAR: la primera opción solo aparece si llevas la Llave de latón.
+Si tienes Llave de latón, abre la puerta, ve al 4.
+Vuelve a la armería, ve al 1.
+
+§ 3
+@place Despensa
+@terrain pueblo
+@eat
+QUÉ REVISAR: aquí puedes comer el Pan duro. Si te falta vida, debe subir; el pan sale de la mochila.
+Vuelve a la armería, ve al 1.
+Termina la prueba, ve al 4.
+
+§ 4
+@place Salida
+@terrain pueblo
+@end win
+Prueba de objetos terminada.

@@ -1,0 +1,15 @@
+# Lab 1 · Nombre y género
+@ruleset medieval_magic
+
+§ 1
+@place Sala del espejo
+@terrain pueblo
+MECÁNICA: nombre y género. Un espejo te devuelve la mirada: {nombre}, ves a {un viajero|una viajera} con el cansancio de quien sigue vivo.
+QUÉ REVISAR: que tu nombre aparezca bien escrito y que las palabras cambien con el género. Juega otra vez con el otro género y compara.
+Termina la prueba, ve al 2.
+
+§ 2
+@place Salida
+@terrain pueblo
+@end win
+Prueba terminada, {nombre}. Bien hech{o|a}.

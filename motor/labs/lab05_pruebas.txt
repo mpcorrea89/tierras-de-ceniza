@@ -1,0 +1,43 @@
+# Lab 5 · Pruebas de atributo
+@ruleset medieval_magic
+
+§ 1
+@place Pasillo de las pruebas
+@terrain camino
+MECÁNICA: pruebas de atributo. Tiras dados y sumas tu atributo; si alcanzas el objetivo, pasas.
+QUÉ REVISAR: en Pulso aparece el dial, en Táctico los dados y en Relato pasa solo. Ganar y perder llevan a salas distintas.
+Prueba de suerte, cruzas un suelo que se rompe, ve al 2.
+Prueba de destreza, esquivas un péndulo, ve al 3.
+Termina la prueba, ve al 6.
+
+§ 2
+@place Suelo quebradizo
+@terrain camino
+@test suerte 8 win=4 lose=5
+El suelo cruje bajo tus pies. Todo depende de tu suerte.
+
+§ 3
+@place Sala del péndulo
+@terrain ruinas
+@test destreza 8 win=4 lose=5
+Un péndulo oscila en el pasillo. Todo depende de tu destreza.
+
+§ 4
+@place Lado seguro
+@terrain camino
+@repeat
+Pasaste la prueba.
+Vuelve al pasillo, ve al 1.
+
+§ 5
+@place Caída
+@terrain camino
+@repeat
+Fallaste la prueba, pero sigues en pie: fallar abre otro camino.
+Vuelve al pasillo, ve al 1.
+
+§ 6
+@place Salida
+@terrain camino
+@end win
+Prueba de atributos terminada.

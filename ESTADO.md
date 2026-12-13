@@ -58,7 +58,7 @@ Tú revisas y apruebas entre cada paso.
 ## Próximos 3 pasos pequeños (uno por día)
 1. **Siguiente módulo:** el autor elige otro del catálogo (`motor/catalogo_mecanicas.md`). Mismo patrón: directiva + `modules` + ejemplo en el laboratorio + validador.
 2. **Plantilla de biblia:** sacarla de `nuevas/biblia.md`, con una sección de "señales" que diga qué módulos del catálogo pide el libro.
-3. **Demo de cada módulo:** una página sola con la mecánica, como `motor/demos/ganzua.html` (el autor la aprobó el 13-12).
+3. **Laboratorios por mecánica:** `motor/labs/labNN_*.txt` (uno por mecánica, con líneas QUÉ REVISAR) y `tools/build_labs.py` → `dist/labs.html` con menú. Hechos 1–8 el 13-12; faltan 9–19 (mapa, movimiento en el tablero, punto sin retorno, pistas, peligros, descanso, recetas, cadáveres, retratos, música, diario). El combate se prueba en la Arena.
 
 ## Cómo ahorrar uso
 - Cada sesión: leer este archivo, hacer un solo paso, actualizar "Próximos pasos" y una línea en `BITACORA.md`.
