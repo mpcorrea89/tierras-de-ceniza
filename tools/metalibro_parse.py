@@ -14,6 +14,7 @@ Formato de entrada (texto plano):
   @clue id | texto           -> pista o misión (misiones: id q_nombre; al cumplirla q_nombre_ok)
   @take Objeto               -> quita un objeto de la mochila al entrar a la sección
   @lock Nombre | key=Llave | pick=8 | force=10 | trap=3 | win=N | lose=M
+  @lock Nombre | code=714 | intentos=3 | pista=c_id | simbolos=runas | ayuda=1 | win=N | lose=M  (candado de combinación)
                              -> cerradura (módulo opcional: el ruleset debe tener "modules": ["cerraduras"])
   @learn Hechizo             -> el protagonista aprende un hechizo (puede ser oculto en el ruleset)
   @npc Nombre                -> personaje en la sección (retrato por nombre)
@@ -111,7 +112,7 @@ def parse_directive(n, d, book):
             i = sgm.find("=")
             if i > 0:
                 k, v = sgm[:i].strip(), sgm[i + 1:].strip()
-                L[k] = int(v) if re.fullmatch(r"\d+", v) else v
+                L[k] = int(v) if k != "code" and re.fullmatch(r"\d+", v) else v  # code= queda como texto (ceros a la izquierda)
         n["lock"] = L
     elif cmd == "mood":                          # v5.5: emoción para la música
         n["mood"] = rest.strip().lower()

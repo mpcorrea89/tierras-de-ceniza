@@ -186,6 +186,20 @@ def validate(book, rules, stem=None):
                 warn.append(f"§{n['id']}: @lock con ganzúa o forzar sin lose=N; al fallar se queda en la sección")
             if not n["choices"]:
                 warn.append(f"§{n['id']}: @lock sin otra opción; si el jugador no puede abrir, queda atrapado")
+            if "code" in L:                      # candado de combinación
+                dg = re.sub(r"\D", "", str(L["code"]))
+                if not 2 <= len(dg) <= 6:
+                    err.append(f"§{n['id']}: code={L['code']} debe tener de 2 a 6 cifras")
+                if "lose" not in L:
+                    warn.append(f"§{n['id']}: @lock con code= sin lose=N; al acabar los intentos se queda en la sección")
+                clues = {e["id"]: e.get("text", "") for m in nodes.values() for e in m["effects"] if e.get("type") == "clue"}
+                if L.get("pista") and norm(str(L["pista"])) not in clues:
+                    warn.append(f"§{n['id']}: pista={L['pista']} no aparece en ningún @clue del libro")
+                if L.get("simbolos") != "runas" and dg:
+                    pat = re.compile(r"(?<!\d)" + r"(?:\s*[-–·.,/]?\s*|\s+y\s+)".join(dg) + r"(?!\d)")
+                    seen = any(m["id"] != n["id"] and pat.search(" ".join(m["text"]) + " " + " ".join(e.get("text", "") for e in m["effects"] if e.get("type") == "clue")) for m in nodes.values())
+                    if not seen:
+                        warn.append(f"§{n['id']}: el código {dg} no aparece en el texto de otra sección ni en una pista; el lector no podrá encontrarlo")
         if n["end"] and (n["choices"] or n["combat"] or n["test"]):
             warn.append(f"§{n['id']} tiene @end y además salidas: el final corta la partida antes")
 

@@ -1,0 +1,55 @@
+# Nuevo · Candado de combinación
+@ruleset medieval_magic
+
+§ 1
+@place Vestíbulo de la torre
+@terrain pueblo
+MECÁNICA: candado de combinación (módulo cerraduras). El código no se adivina: está escrito en algún lugar del libro o se guarda como pista.
+QUÉ REVISAR: baja primero a la bóveda sin haber subido al campanario; no recordarás ningún código. Luego sube, lee la campana y vuelve: ahora el código aparece como recuerdo. En Relato, con la pista se abre solo.
+Sube al campanario, ve al 2.
+Baja a la bóveda, ve al 3.
+Mira el cofre rúnico, ve al 7.
+Termina la prueba, ve al 6.
+
+§ 2
+@place Campanario
+@terrain pueblo
+@clue c_campana | En la campana del campanario está grabado 7-1-4.
+En el bronce de la campana alguien grabó tres cifras: 7-1-4.
+Vuelve al vestíbulo, ve al 1.
+
+§ 3
+@place Bóveda del alquimista
+@terrain ruinas
+@lock Bóveda del alquimista | code=714 | intentos=3 | pista=c_campana | win=4 | lose=5
+Una puerta de hierro con tres ruedas numeradas.
+Vuelve al vestíbulo, ve al 1.
+
+§ 4
+@place Bóveda abierta
+@terrain ruinas
+@gold +5
+La puerta gira sobre sus goznes. Dentro hay 5 monedas olvidadas.
+Vuelve al vestíbulo, ve al 1.
+
+§ 5
+@place Bóveda del alquimista
+@terrain ruinas
+@repeat
+Se acabaron los intentos y el mecanismo se traba. Fallar abre otro camino: puedes volver a intentarlo.
+Prueba otra vez, ve al 3.
+Vuelve al vestíbulo, ve al 1.
+
+§ 6
+@place Salida
+@terrain pueblo
+@end win
+Prueba del candado terminada.
+
+§ 7
+@place Cofre rúnico
+@terrain ruinas
+@clue c_runas | En la tapa del cofre se ven cuatro runas desgastadas: ᚨ ᚠ ᚲ ᚦ.
+@lock Cofre rúnico | code=3052 | simbolos=runas | intentos=4 | ayuda=1 | pista=c_runas | win=4 | lose=5
+QUÉ REVISAR: ruedas de runas, cuatro ruedas y la ayuda que dice cuántas van bien. En la tapa se ven las runas ᚨ ᚠ ᚲ ᚦ.
+Vuelve al vestíbulo, ve al 1.

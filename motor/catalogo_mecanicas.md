@@ -57,7 +57,7 @@ Esfuerzo: **S** = una sesión · **M** = 2 a 4 sesiones · **L** = 5 o más.
 | Diálogo con actitud | Idea | negociaciones, interrogatorios | M |
 | Palabras clave entre libros | Idea | sagas de varios libros | S |
 | Acertijos | Idea | esfinges, puertas mágicas, misterios | S |
-| Candado de combinación | Idea (13-12) | códigos escondidos en el texto, cofres, bóvedas | S |
+| Candado de combinación | **Juego (módulo `cerraduras`, `code=`, 13-12)** | códigos escondidos en el texto, cofres, bóvedas | — |
 | Combinar objetos | Idea (13-12) | aventuras de ingenio, supervivencia | M |
 | Examinar la escena | Idea (13-12) | salas con secretos, investigación | S |
 | Palancas e interruptores | Idea (13-12) | templos, máquinas, mazmorras | M |
@@ -89,6 +89,7 @@ En el ruleset: `"modules": ["cerraduras"]`. Sin esa línea el motor ignora la di
 - Niveles: `nivel=` o, si falta, según pick (≤7 sencilla, 8–9 firme, 10–11 recia, ≥12 maestra). Zona buena 36/24/14/8 grados, más ancha con Destreza; aguante 1,4/1,1/0,85/0,65 s + 0,05 s por punto de Destreza. Simulado con Destreza 5: ganzúas rotas por cerradura 0,1 / 0,3 / 0,8 / 2,0.
 - Táctico (o dados físicos): 2d6 + Destreza ≥ pick; si falla, se rompe una ganzúa y lleva a `lose`. Relato abre solo.
 - La sección debe tener otra opción para irse. Ejemplo en `books/laboratorio.txt` §17–§20.
+- Candado de combinación: `@lock Nombre | code=714 | intentos=3 | pista=c_id | simbolos=runas | ayuda=1 | win=N | lose=M`. Ruedas que se giran deslizando el dedo; igual en Pulso y Táctico. Relato abre solo si tienes la pista; si no, muestra las ruedas. Con la pista, el texto del @clue aparece como recuerdo. `ayuda=1` dice cuántas ruedas van bien. Acabar los intentos lleva a `lose`. El validador avisa si el código no aparece en otra sección ni en una pista. Demo: `motor/demos/candado.html`; laboratorio: `motor/labs/lab50_candado.txt`.
 
 ## Cómo se eligen al convertir un libro
 1. La biblia del libro marca las señales (¿hay dinero?, ¿hay magia?, ¿hay viaje largo?).

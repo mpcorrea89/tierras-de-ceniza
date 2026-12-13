@@ -188,6 +188,12 @@ details{margin:8px 0}summary{cursor:pointer;color:var(--gold)}
 #ov .obtn{min-height:56px;width:100%;background:#3a2a1a;color:var(--par);border:1px solid var(--gold);border-radius:10px;font-family:inherit;font-size:17px;padding:6px 10px}
 #ov .obtn:disabled{opacity:.35}
 #ov .obtn small{display:block;font-size:12px;color:#c9b07a}
+#ov .cdw{display:flex;justify-content:center;gap:10px;margin:8px 0}#ov .cdw .wh{width:62px;display:flex;flex-direction:column;align-items:center}
+#ov .cdw .wh button{width:62px;height:44px;border:1px solid var(--gold);background:#3a2a1a;color:var(--par);border-radius:6px;font-size:18px}
+#ov .cdw .win{width:62px;height:108px;margin:4px 0;border:3px solid var(--ink);border-radius:8px;background:linear-gradient(#b9a274,#efe2bf 30%,#efe2bf 70%,#b9a274);overflow:hidden;touch-action:none;display:flex;flex-direction:column;align-items:center;justify-content:center;user-select:none;-webkit-user-select:none}
+#ov .cdw .win span{display:block;height:32px;line-height:32px;font-size:19px;color:#8b6b3d}#ov .cdw .win span.c{font-size:32px;height:40px;line-height:40px;color:var(--ink);font-weight:700}
+#ov .cdw .win.ok{border-color:#3f6b2a;box-shadow:0 0 12px #c8a24a}#ov .shake{animation:cdsh .35s}@keyframes cdsh{20%,60%{transform:translateX(-7px)}40%,80%{transform:translateX(7px)}}
+@media(prefers-reduced-motion:reduce){#ov .shake{animation:none}}
 @media(min-width:600px){#app{max-width:720px}}
 @media(min-width:1024px){#app{max-width:960px}}
 .mbtn{min-height:40px}.mbtn.mback{right:auto;left:8px;min-width:44px;font-size:20px}.mbtn:disabled{opacity:.35}
@@ -377,7 +383,7 @@ function parseDirective(n,d,book){
   else if(cmd==='npc')n.npc=rest;
   else if(cmd==='learn')n.effects.push({type:'learn',name:rest});
   else if(cmd==='corpse'){const m=rest.match(/(\d+)d(\d+)/i);n.corpse={n:m?+m[1]:1,s:m?+m[2]:6};}
-  else if(cmd==='lock'){const p=rest.split('|').map(x=>x.trim());const L={name:p[0]||'Cerradura'};p.slice(1).forEach(x=>{const i=x.indexOf('=');if(i>0){const k=x.slice(0,i).trim(),v=x.slice(i+1).trim();L[k]=/^\d+$/.test(v)?+v:v;}});n.lock=L;}
+  else if(cmd==='lock'){const p=rest.split('|').map(x=>x.trim());const L={name:p[0]||'Cerradura'};p.slice(1).forEach(x=>{const i=x.indexOf('=');if(i>0){const k=x.slice(0,i).trim(),v=x.slice(i+1).trim();L[k]=(k!=='code'&&/^\d+$/.test(v))?+v:v;}});n.lock=L;}
   else if(cmd==='mood')n.mood=rest.trim().toLowerCase();
   else if(cmd==='end')n.end=rest.toLowerCase().startsWith('win')?'win':'dead';
   else book.warnings.push('Directiva desconocida en §'+n.id+': @'+cmd);
@@ -712,7 +718,7 @@ function applyEffect(e){
 const cpList=()=>RULES.checkpoints||(RULES.checkpoint!=null?[RULES.checkpoint]:[]);
 function enterNode(id){
   const n=book.nodes[id];if(!n){G.msgs=['La sección '+id+' no existe en este libro.'];render();return;}
-  G.rev=G.visited.has(id);G.relee=false;G.magicOpen=false;G.node=id;G.visited.add(id);mapSel=null;warnTo=null;if((RULES.noReturn||[]).includes(id))G.hist=[];G.msgs=[];G.combat=null;G.testRes=null;G.lockRes=null;G.lockTried=[];if(G.buff){if(G.buff.unit==='rondas')G.buff=null;else tickBuff('secciones');}
+  G.rev=G.visited.has(id);G.relee=false;G.magicOpen=false;G.node=id;G.visited.add(id);mapSel=null;warnTo=null;if((RULES.noReturn||[]).includes(id))G.hist=[];G.msgs=[];G.combat=null;G.testRes=null;G.lockRes=null;G.lockTried=[];G.codeLeft=null;if(G.buff){if(G.buff.unit==='rondas')G.buff=null;else tickBuff('secciones');}
   if(G.poison>0){if(n.safe){G.poison=0;G.msgs.push('Aquí el veneno cede y el cuerpo vuelve a ser tuyo.');}else{const d=G.hp>1?1:0;if(d){G.hp-=1;fxHurt(1);}G.msgs.push('El veneno te quema por dentro'+(d?': −1 de vida.':'.'));if(G.poison<99&&--G.poison===0)G.msgs.push('El veneno por fin se agota.');}}
   if(!G.applied.has(id)||n.repeat){G.applied.add(id);n.effects.forEach(applyEffect);}
   if(n.combat&&(G.killed.has(id)||(G.epi&&(G.slain||{})[n.combat.name]))&&n.combat.win!=null){const w=n.combat.win;G.msgs=[];return enterNode(w);}
@@ -936,6 +942,30 @@ function pickGame(L){return new Promise(res=>{
       say('¡Crac! Se rompe la ganzúa. Sacas otra.');}
     drawPick(x,w,ang,st.rot,st.hp,jam);draf=requestAnimationFrame(fr);}
   draf=requestAnimationFrame(fr);});}
+/* Candado de combinación (módulo «cerraduras», opción code=): @lock Nombre | code=714 | intentos=3 | pista=c_id | simbolos=runas | ayuda=1 | win=N | lose=M
+   El código está escondido en el texto del libro o en una pista (@clue). Pulso y Táctico giran ruedas; Relato abre solo si tienes la pista. */
+const CODE_SYM={num:'0123456789'.split(''),runas:['ᚠ','ᚢ','ᚦ','ᚨ','ᚱ','ᚲ','ᚷ','ᚹ','ᚺ','ᚾ']};
+function codeCheck(g,c){let r=0;for(let i=0;i<c.length;i++)if(g[i]===c[i])r++;return {ok:r===c.length&&g.length===c.length,right:r};}
+const codeDigits=L=>String(L.code).replace(/\D/g,'').split('').map(Number);
+const codeClue=L=>{if(!L.pista||!G.clues)return null;const id=norm(L.pista);return id in G.clues?(G.clues[id]||'Recuerdas el código.'):null;};
+function codeGame(L){return new Promise(res=>{
+  const code=codeDigits(L),SY=CODE_SYM[L.simbolos==='runas'?'runas':'num'],N=SY.length,cur=code.map(()=>0),max=+L.intentos||3,mem=codeClue(L);let done=false;
+  if(G.codeLeft==null)G.codeLeft=max;
+  ov('<div class="ot">🔢 '+esc(L.name)+'</div><div class="od" style="font-size:15px;font-style:italic">'+(mem?'Recuerdas: '+esc(mem):'No recuerdas ningún código.')+'</div><div class="cdw" id="cdw"></div><div class="od" id="cdleft" style="font-size:14px;min-height:20px"></div><div class="oi" id="cdres" style="font-size:16px;min-height:44px;letter-spacing:0"></div><button class="obtn big" id="cdgo">PROBAR</button><button class="obtn" id="cdno" style="margin-top:8px;min-height:44px">Dejarlo</button>');
+  const W=document.getElementById('cdw'),say=t=>{const e=document.getElementById('cdres');if(e)e.textContent=t;},left=()=>{const e=document.getElementById('cdleft');if(e)e.textContent='Intentos: '+G.codeLeft+' de '+max;};
+  const draw=()=>{W.innerHTML=cur.map((v,i)=>'<div class="wh"><button data-i="'+i+'" data-d="-1" aria-label="Rueda '+(i+1)+' arriba">▲</button><div class="win" data-i="'+i+'"><span>'+SY[(v+N-1)%N]+'</span><span class="c">'+SY[v]+'</span><span>'+SY[(v+1)%N]+'</span></div><button data-i="'+i+'" data-d="1" aria-label="Rueda '+(i+1)+' abajo">▼</button></div>').join('');};
+  const turn=(i,d)=>{if(done)return;cur[i]=(cur[i]+d+N)%N;draw();try{navigator.vibrate&&navigator.vibrate(6);}catch(e){}};
+  W.onclick=e=>{const b=e.target.closest('button');if(b){e.stopPropagation();turn(+b.dataset.i,+b.dataset.d);}};
+  let drag=null;W.onpointerdown=e=>{const w=e.target.closest('.win');if(!w||done)return;e.preventDefault();e.stopPropagation();drag={i:+w.dataset.i,y:e.clientY};try{w.setPointerCapture(e.pointerId);}catch(x){}};
+  W.onpointermove=e=>{if(!drag)return;const dy=e.clientY-drag.y;if(Math.abs(dy)>=26){turn(drag.i,dy>0?-1:1);drag.y=e.clientY;}};W.onpointerup=W.onpointercancel=()=>{drag=null;};
+  const end=r=>{done=true;setTimeout(()=>{ovClose();res(r);},r.ok?800:600);};
+  document.getElementById('cdgo').onclick=ev=>{ev.stopPropagation();if(done)return;const r=codeCheck(cur,code);
+    if(r.ok){for(const w of W.querySelectorAll('.win'))w.classList.add('ok');say('¡Clic! Las ruedas encajan.');try{navigator.vibrate&&navigator.vibrate([30,40,60]);}catch(e){}end({ok:true});return;}
+    G.codeLeft--;left();const oc=W.parentNode;oc.classList.remove('shake');void oc.offsetWidth;oc.classList.add('shake');try{navigator.vibrate&&navigator.vibrate(120);}catch(e){}
+    const hint=(+L.ayuda===1)?' '+r.right+' de '+code.length+' ruedas están en su sitio.':'';
+    if(G.codeLeft<=0){say('Clac. No cede, y algo se mueve en el mecanismo.'+hint);end({ok:false,out:true});}else say('Clac. No cede.'+hint);};
+  document.getElementById('cdno').onclick=ev=>{ev.stopPropagation();if(!done)end({ok:false,quit:true});};
+  dcur=null;draw();left();});}
 const modOn=id=>(RULES.modules||[]).includes(id);
 const lockOn=n=>!!(n&&n.lock&&modOn('cerraduras'));
 const lockHas=name=>{const nm=norm(name||'');return !!nm&&G.inv.some(i=>norm(i.name)===nm);};
@@ -944,6 +974,11 @@ async function doLock(how){
   try{
     if(how==='key'){if(!lockHas(L.key))return;G.lockRes={ok:true,how,txt:'Usas '+L.key+'. La cerradura cede con un chasquido.'};}
     else if(how==='relato')G.lockRes={ok:true,how,txt:'Trabajas la cerradura con paciencia hasta que cede.'};
+    else if(how==='code'){if(L.code==null)return;busy=false;const g=await codeGame(L);
+      if(g.ok)G.lockRes={ok:true,how,txt:'Las ruedas encajan con un clic y '+L.name+' se abre.'};
+      else if(g.out)G.lockRes={ok:false,how,txt:'Se acabaron los intentos. El mecanismo se traba con un ruido que se oye lejos.'};
+      else toast('Dejas el candado.');
+      saveAuto();render();return;}
     else{
       const pick=how==='pick';if(pick&&!lockHas(L.tool||'Ganzúa'))return;
       if(pick&&G.mode==='pulso'&&!physical){busy=false;const g=await pickGame(L);
@@ -971,7 +1006,9 @@ function lockHTML(n){
   if(G.lockRes)return '<div class="note">'+esc(G.lockRes.txt)+'</div><button class="act" onclick="afterLock()">Continuar</button>';
   const tried=G.lockTried||[],b=(how,lab,ok,sm)=>'<button class="act'+(how==='force'?' alt':'')+'" '+(ok&&!tried.includes(how)?'':'disabled')+' onclick="doLock(\''+how+'\')">'+lab+(sm?'<small style="display:block;font-size:12px">'+sm+'</small>':'')+'</button>';
   h+='<div class="note">🔒 '+esc(L.name)+'</div>';
-  if(relato())return h+b('relato','🗝 Abrir '+esc(L.name),true,'');
+  const cb=()=>b('code','🔢 Girar las ruedas',true,(codeClue(L)?'Recuerdas el código. ':'')+'Intentos: '+(G.codeLeft==null?(+L.intentos||3):G.codeLeft));
+  if(relato())return h+((L.code!=null&&!L.key&&L.pick==null&&L.force==null&&!codeClue(L))?cb():b('relato','🗝 Abrir '+esc(L.name),true,''));
+  if(L.code!=null)h+=cb();
   if(L.key)h+=b('key','🔑 Usar '+esc(L.key),lockHas(L.key),lockHas(L.key)?'':'No la tienes');
   if(L.pick!=null){const has=lockHas(L.tool||'Ganzúa'),mg=G.mode==='pulso'&&!physical,nc=pickCount(L);h+=b('pick',mg?'🗝 Usar la ganzúa (cerradura '+LOCK_TIERS[lockTier(L)].n+')':'🗝 Ganzúa (2d6 '+fmt(stv('destreza'))+' ≥ '+L.pick+')',has,has?(mg?'Te quedan '+nc+'. Busca el punto y gira':'Te quedan '+nc+'. Si fallas, se rompe una'):'Necesitas '+esc(L.tool||'una ganzúa'));}
   if(L.force!=null)h+=b('force','💪 Forzar (2d6 '+fmt(stv('fuerza'))+' ≥ '+L.force+')',true,'Si fallas, te hieres');
