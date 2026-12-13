@@ -1147,6 +1147,11 @@ const lvCode=n=>String(n.levers.code||'').split(',').map(x=>x.trim()).filter(Boo
 const lvNames=n=>{const k=Math.max(lvCode(n).length,(n.leverList||[]).length),R=['I','II','III','IV','V','VI'];return Array.from({length:k},(_,i)=>(n.leverList&&n.leverList[i]&&n.leverList[i].name)||R[i]||String(i+1));};
 const lvMax=n=>relato()?Infinity:(+n.levers.intentos||3);
 function lvSt(n){const S=(G.lv=G.lv||{});if(!S[G.node])S[G.node]={pos:lvNames(n).map((_,i)=>{const L=n.leverList&&n.leverList[i];return L&&L.inicio!=null?(lvUp(L.inicio)?1:0):0;}),tries:0,res:null,last:''};return S[G.node];}
+/* Cómo explicar una palanca dura: cuánto pide, cuánto tienes y a qué ritmo moverla. */
+function lvPace(have,need){const d=have-need;return d>=0?'con calma':d>=-3?'despacio':'muy despacio';}
+function lvHardTxt(n,names){return names.map((nm,i)=>{const hd=lvHard(n,i);if(!hd)return '';const v=stv(hd.stat);
+  return '⛓ '+nm+' es dura: pide '+hd.name+' '+hd.n+' y tú tienes '+v+'. Muévela '+lvPace(v,hd.n)+'; si vas rápido, resbala y vuelve a su sitio.';}).filter(Boolean).join(' ')+
+  (names.some((_,i)=>lvHard(n,i))?' Con más '+lvHard(n,names.findIndex((_,i)=>lvHard(n,i))).name+' puedes moverlas más rápido.':'');}
 function lvHard(n,i){const L=n.leverList&&n.leverList[i];const m=L&&String(L.dura||'').trim().match(/^(\S+)\s+(\d+)$/);if(!m)return null;const st=RULES.stats.find(x=>norm(x.id)===norm(m[1])||norm(x.name)===norm(m[1]));return {stat:st?st.id:norm(m[1]),name:st?st.name:m[1],n:+m[2]};}
 const lvPos=v=>v?'arriba':'abajo';
 async function lvFlip(i){const n=book.nodes[G.node];if(!lvOn(n)||busy||G.combat)return;const S=lvSt(n);if(S.res)return;const h=lvHard(n,i);
@@ -1166,9 +1171,9 @@ function lvGo(){const n=book.nodes[G.node],S=lvOn(n)&&lvSt(n);if(!S||!S.res||bus
 function lvPanel(){const n=book.nodes[G.node];if(!lvOn(n)||busy)return;const S=lvSt(n);if(S.res)return;
   const names=lvNames(n),src=n.scene&&typeof SCENES!=='undefined'&&SCENES[norm(n.scene)];
   const pos=i=>{const L=n.leverList&&n.leverList[i],m=L&&String(L.en||'').match(/^\s*(\d+(?:\.\d+)?)\s*,\s*(\d+(?:\.\d+)?)\s*$/);return m?[Math.min(92,Math.max(8,+m[1])),Math.min(80,Math.max(20,+m[2]))]:[(i+.5)*100/names.length,50];};
-  let h='<b>⚙ '+esc(n.levers.name)+'</b><p style="font-size:14px;margin:6px 0 8px">Arrastra cada palanca hasta el tope; las duras, despacio.</p>'+
+  let h='<b>⚙ '+esc(n.levers.name)+'</b><p style="font-size:14px;margin:6px 0 4px">Arrastra cada palanca con el dedo hasta el otro tope.</p>'+(names.some((_,i)=>lvHard(n,i))?'<p style="font-size:13.5px;margin:0 0 8px">'+esc(lvHardTxt(n,names))+'</p>':'')+
     '<div id="lvwall" style="position:relative;height:250px;border-radius:8px;border:2px solid #8b6b3d;overflow:hidden;touch-action:none;background:'+(src?'#0d0906 url('+src+') center/cover':'repeating-linear-gradient(0deg,#3a2c1e 0 21px,#2a1d10 21px 23px)')+'">';
-  names.forEach((nm,i)=>{const [x,y]=pos(i),hd=lvHard(n,i);h+='<div class="lvslot" style="left:'+x+'%;top:'+y+'%"><div class="lvtrack"></div><div class="lvknob" data-i="'+i+'"></div><span>'+esc(nm)+(hd?' ⛓':'')+'</span></div>';});
+  names.forEach((nm,i)=>{const [x,y]=pos(i),hd=lvHard(n,i);h+='<div class="lvslot" style="left:'+x+'%;top:'+y+'%"><div class="lvtrack"></div><div class="lvknob" data-i="'+i+'"></div><span>'+esc(nm)+(hd?' ⛓ dura':'')+'</span></div>';});
   h+='</div><p id="lvmsg" style="min-height:40px;font-size:14px;margin:8px 0">'+esc(S.last||'')+'</p><button class="obtn big" id="lvpull">⚙ Accionar</button> <button class="obtn" id="lvquit">Salir</button>';
   ov(h);const wall=document.getElementById('lvwall'),TR=96;
   const place=(k,i,frac)=>{k.style.transform='translate(-50%,'+(-TR/2+frac*TR-22)+'px)';};
@@ -1176,15 +1181,16 @@ function lvPanel(){const n=book.nodes[G.node];if(!lvOn(n)||busy)return;const S=l
     k.onpointerdown=e=>{e.preventDefault();e.stopPropagation();try{k.setPointerCapture(e.pointerId);}catch(_){}const hd=lvHard(n,i),v0=S.pos[i]?0:1,y0=e.clientY;let fr=v0,lt=performance.now(),ly=e.clientY,slip=false;
       const vmax=hd?Math.max(.12,.32+.05*(stv(hd.stat)+7-hd.n)):9;
       k.onpointermove=ev=>{if(slip)return;const t=performance.now(),sp=Math.abs(ev.clientY-ly)/Math.max(1,t-lt);lt=t;ly=ev.clientY;
-        if(sp>vmax){slip=true;place(k,i,v0);k.classList.add('lvslip');setTimeout(()=>k.classList.remove('lvslip'),300);try{navigator.vibrate&&navigator.vibrate(60);}catch(_){}document.getElementById('lvmsg').textContent=names[i]+' resbala: muy rápido. Despacio.';return;}
+        if(hd){const r=sp/vmax;k.style.boxShadow=r>.6?'0 0 0 4px rgba(200,60,30,'+Math.min(.9,(r-.6)*2.2)+'),0 3px 6px rgba(0,0,0,.6)':'';}
+        if(sp>vmax){slip=true;k.style.boxShadow='';place(k,i,v0);k.classList.add('lvslip');setTimeout(()=>k.classList.remove('lvslip'),300);try{navigator.vibrate&&navigator.vibrate(60);}catch(_){}document.getElementById('lvmsg').textContent=names[i]+' resbala y vuelve a su sitio: es dura para tu '+hd.name+' '+stv(hd.stat)+' (pide '+hd.n+'). Muévela más despacio; el mango se pone rojo cuando vas demasiado rápido.';return;}
         fr=Math.min(1,Math.max(0,v0+(ev.clientY-y0)/TR));place(k,i,fr);};
-      k.onpointerup=k.onpointercancel=()=>{k.onpointermove=null;if(slip)return;const flip=Math.abs(fr-v0)>.8;if(flip){S.pos[i]=1-S.pos[i];try{navigator.vibrate&&navigator.vibrate(15);}catch(_){}}place(k,i,S.pos[i]?0:1);saveAuto();};};});
+      k.onpointerup=k.onpointercancel=()=>{k.onpointermove=null;k.style.boxShadow='';if(slip)return;const flip=Math.abs(fr-v0)>.8;if(flip){S.pos[i]=1-S.pos[i];try{navigator.vibrate&&navigator.vibrate(15);}catch(_){}}place(k,i,S.pos[i]?0:1);saveAuto();};};});
   document.getElementById('lvpull').onclick=()=>{const ok=lvPull();const m=document.getElementById('lvmsg');if(m)m.textContent=S.last;try{navigator.vibrate&&navigator.vibrate(S.res==='win'?[30,40,60]:[80]);}catch(_){}
     if(S.res)setTimeout(()=>{ovClose();render();},1100);};
   document.getElementById('lvquit').onclick=()=>{ovClose();render();};}
 function lvHTML(n){const S=lvSt(n),names=lvNames(n),code=lvCode(n),mx=lvMax(n),pul=G.mode==='pulso'&&!physical;
   let h='<div class="exbox"><div class="exh">⚙ '+esc(n.levers.name)+'</div>';
-  if(!S.res){h+='<div class="lvrow">'+names.map((nm,i)=>{const hd=lvHard(n,i);return '<button class="act alt lvb" '+(pul?'disabled':'')+' onclick="lvFlip('+i+')">'+(S.pos[i]?'⬆':'⬇')+' '+esc(nm)+'<small style="display:block;font-size:12px">'+lvPos(S.pos[i])+(hd&&!relato()?' · dura: '+(pul?'despacio':'2d6 '+fmt(stv(hd.stat))+' ≥ '+hd.n):'')+'</small></button>';}).join('')+'</div>';
+  if(!S.res){h+='<div class="lvrow">'+names.map((nm,i)=>{const hd=lvHard(n,i);return '<button class="act alt lvb" '+(pul?'disabled':'')+' onclick="lvFlip('+i+')">'+(S.pos[i]?'⬆':'⬇')+' '+esc(nm)+'<small style="display:block;font-size:12px">'+lvPos(S.pos[i])+(hd&&!relato()?' · dura: '+(pul?lvPace(stv(hd.stat),hd.n):'2d6 '+fmt(stv(hd.stat))+' ≥ '+hd.n):'')+'</small></button>';}).join('')+'</div>';
     if(n.levers.pista&&(norm(String(n.levers.pista)) in G.clues))h+='<button class="act alt" onclick="lvHint()">📜 Colocar según la pista</button>';
     h+=pul?'<button class="act" onclick="lvPanel()">⚙ Ir al muro de las palancas</button>':'<button class="act" onclick="lvPull()">⚙ Accionar el mecanismo</button>';
     h+='<div class="note">'+(mx===Infinity?'Intentos sin límite.':'Intentos: '+(mx-S.tries)+' de '+mx+'.')+(n.levers.trampa&&!relato()?' Si fallas, salta una trampa.':'')+'</div>';}

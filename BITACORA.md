@@ -163,3 +163,7 @@ Formato: fecha · quién · qué se hizo · archivos · pendiente.
 - `tools/metalibro_parse.py`: mismo parser y aristas win/lose de `@levers`. `tools/test_engine.py` compara también las palancas. `tools/validate_book.py`: avisos de `@levers` y `@lever`.
 - `motor/labs/lab53_palancas.txt` y `tools/nodetest/palancas.js` (20 comprobaciones, en `run.sh`).
 - Pruebas: `run.sh` sin errores (12 laboratorios × 12 partidas; combinar, examinar y palancas todo bien); `validate_book.py --all` sin errores; paridad JS/Python en 5 libros y 12 laboratorios; arrastre probado en navegador (rápido resbala, despacio pasa). Tierras de Ceniza sin cambios.
+
+## 13-12 · Palancas: se explica mejor la palanca dura
+- Al abrir el muro en Pulso, cada palanca dura dice cuánto pide, cuánto tienes y a qué ritmo moverla («pide Fuerza 9 y tú tienes 5. Muévela muy despacio»), y que con más Fuerza se mueve más rápido. La etiqueta dice «⛓ dura».
+- Mientras arrastras una dura, el mango se pone rojo cuando te acercas al límite de velocidad; si resbala, el mensaje dice por qué. Igual en la demo. Chequeo nuevo en `tools/nodetest/palancas.js`.

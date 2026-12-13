@@ -28,3 +28,5 @@ start('pulso');R('enterNode(2)');ok(page().includes('lvPanel()'),'Pulso: «Ir al
 ok(R('JSON.stringify(snapObj()).includes("\\"lv\\"")'),'las palancas se guardan');
 start('relato');R("RULES.modules=['cerraduras']");R('enterNode(2)');ok(!page().includes('lvPull()'),'módulo apagado: no aparecen las palancas');
 console.log(fails?fails+' fallos':'palancas: todo bien');process.exitCode=fails?1:0;
+// Explicación de la palanca dura (pide, tienes, ritmo)
+try{const t=R("lvHardTxt(book.nodes[2],lvNames(book.nodes[2]))");console.log((/pide .+ 9 y tú tienes/.test(t)&&/despacio/.test(t)?'  ✓ ':'  ✗ ')+'la palanca dura explica cuánto pide y a qué ritmo: '+t);if(!(/pide .+ 9 y tú tienes/.test(t)))process.exitCode=1;}catch(e){console.log('  ✗ lvHardTxt: '+e.message);process.exitCode=1;}

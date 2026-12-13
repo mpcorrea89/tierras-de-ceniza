@@ -83,6 +83,7 @@ const L=[{n:'Sol',x:20},{n:'Luna',x:40,up:1},{n:'Estrella',x:60,dura:9},{n:'Ola'
 const O={m:'pulso',p:'0',a:'0',f:'5'};let pos,tries,res,hp,msg,log;
 const $=id=>document.getElementById(id);
 function reset(){pos=L.map(l=>l.up?1:0);tries=0;res=null;hp=20;msg='';log=[];draw();}
+const pace=(h,n)=>{const d=h-n;return d>=0?'con calma':d>=-3?'despacio':'muy despacio';};
 const vib=p=>{try{navigator.vibrate&&navigator.vibrate(p);}catch(e){}};
 function pull(){if(res)return;const ok=pos.filter((p,i)=>p===CODE[i]).length;
   if(ok===CODE.length){res='win';msg='Un chasquido grave recorre el muro y la puerta del templo cede.';vib([30,40,60]);}
@@ -93,18 +94,19 @@ function pull(){if(res)return;const ok=pos.filter((p,i)=>p===CODE[i]).length;
 function flipTac(i){if(res)return;const l=L[i];if(l.dura&&O.m==='tactico'){const a=1+Math.floor(Math.random()*6),b=1+Math.floor(Math.random()*6),t=a+b+(+O.f);
     if(t<l.dura){msg=l.n+' no cede ('+a+'+'+b+'+'+O.f+' = '+t+' contra '+l.dura+'). Puedes insistir.';draw();return;}}
   pos[i]=1-pos[i];msg='';draw();}
-function wall(){const TR=96;let h='<div class="wall" id="wall">'+L.map((l,i)=>'<div class="lvslot" style="left:'+l.x+'%;top:50%"><div class="lvtrack"></div><div class="lvknob" data-i="'+i+'"></div><span>'+l.n+(l.dura?' ⛓':'')+'</span></div>').join('')+'</div>';return h;}
+function wall(){const TR=96;let h='<div class="wall" id="wall">'+L.map((l,i)=>'<div class="lvslot" style="left:'+l.x+'%;top:50%"><div class="lvtrack"></div><div class="lvknob" data-i="'+i+'"></div><span>'+l.n+(l.dura?' ⛓ dura':'')+'</span></div>').join('')+'</div>';return h;}
 function wire(){const TR=96,place=(k,f)=>{k.style.transform='translateY('+(-TR/2+f*TR-22)+'px)';};
   document.querySelectorAll('.lvknob').forEach(k=>{const i=+k.dataset.i;place(k,pos[i]?0:1);
     k.onpointerdown=e=>{if(res)return;e.preventDefault();try{k.setPointerCapture(e.pointerId);}catch(_){}const l=L[i],v0=pos[i]?0:1,y0=e.clientY;let fr=v0,lt=performance.now(),ly=e.clientY,slip=false;
       const vmax=l.dura?Math.max(.12,.32+.05*((+O.f)+7-l.dura)):9;
       k.onpointermove=ev=>{if(slip)return;const t=performance.now(),sp=Math.abs(ev.clientY-ly)/Math.max(1,t-lt);lt=t;ly=ev.clientY;
-        if(sp>vmax){slip=true;place(k,v0);k.classList.add('lvslip');setTimeout(()=>k.classList.remove('lvslip'),300);vib(60);msg=l.n+' resbala: muy rápido. Despacio.';$('out').innerHTML='<div class="read">'+msg+'</div>';return;}
+        if(l.dura){const r=sp/vmax;k.style.boxShadow=r>.6?'0 0 0 4px rgba(200,60,30,'+Math.min(.9,(r-.6)*2.2)+'),0 3px 6px rgba(0,0,0,.6)':'';}
+        if(sp>vmax){slip=true;k.style.boxShadow='';place(k,v0);k.classList.add('lvslip');setTimeout(()=>k.classList.remove('lvslip'),300);vib(60);msg=l.n+' resbala y vuelve a su sitio: es dura para tu Fuerza '+O.f+' (pide '+l.dura+'). Muévela más despacio; el mango se pone rojo cuando vas demasiado rápido.';$('out').innerHTML='<div class="read">'+msg+'</div>';return;}
         fr=Math.min(1,Math.max(0,v0+(ev.clientY-y0)/TR));place(k,fr);};
-      k.onpointerup=k.onpointercancel=()=>{k.onpointermove=null;if(slip)return;if(Math.abs(fr-v0)>.8){pos[i]=1-pos[i];vib(15);}place(k,pos[i]?0:1);};};});}
+      k.onpointerup=k.onpointercancel=()=>{k.onpointermove=null;k.style.boxShadow='';if(slip)return;if(Math.abs(fr-v0)>.8){pos[i]=1-pos[i];vib(15);}place(k,pos[i]?0:1);};};});}
 function draw(){$('hint').textContent=O.p==='1'?'📜 La losa: «Sol en lo alto, Luna dormida, Estrella en lo alto, Ola en el fondo».':'';
   let h='';const pul=O.m==='pulso';
-  if(!res){h+=pul?'<p class="note" style="color:#5a4128">Arrastra cada palanca hasta el tope; las duras, despacio.</p>'+wall()
+  if(!res){h+=pul?'<p class="note" style="color:#5a4128">Arrastra cada palanca con el dedo hasta el otro tope.</p>'+L.filter(l=>l.dura).map(l=>'<p class="note" style="color:#5a4128">⛓ '+l.n+' es dura: pide Fuerza '+l.dura+' y tú tienes '+O.f+'. Muévela '+pace(+O.f,l.dura)+'; si vas rápido, resbala y vuelve a su sitio. Con más Fuerza puedes moverla más rápido.</p>').join('')+wall()
       :'<div class="btns">'+L.map((l,i)=>'<button data-i="'+i+'">'+(pos[i]?'⬆':'⬇')+' '+l.n+'<small>'+(pos[i]?'arriba':'abajo')+(l.dura&&O.m==='tactico'?' · 2d6+'+O.f+' ≥ '+l.dura:'')+'</small></button>').join('')+'</div>';
     if(O.p==='1')h+='<button class="pull" id="hintb" style="background:#3a2a1a;border-color:var(--gold)">📜 Colocar según la pista</button>';
     h+='<button class="pull" id="pull">⚙ Accionar el mecanismo</button><p class="note" style="color:#5a4128">'+(O.m==='relato'?'Intentos sin límite.':'Intentos: '+(MAXT-tries)+' de '+MAXT+'. Si fallas, salen dardos.')+'</p>';}
