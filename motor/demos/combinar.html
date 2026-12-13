@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Combinar objetos de MetaLibro</title>
+<meta name="claude:search" content="Demo de combinar objetos del motor MetaLibro, solo la mecánica, para el teléfono. Se tocan objetos de la mochila para ponerlos en la mesa y se toca Combinar; hay ingredientes por tipo, estaciones, usos, sobrantes, recetario y separar objetos.">
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;700&family=IM+Fell+English&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#17110c;--ink:#2a1d10;--par:#e9dab6;--par2:#d8c395;--red:#8e2b1c;--gold:#c8a24a;--line:#8b6b3d;color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;background:var(--bg);color:var(--par);font-family:'IM Fell English',Georgia,serif}
+button{font-family:inherit;cursor:pointer}
+main{max-width:520px;margin:0 auto;padding:14px 14px 40px}
+h1{font-family:Cinzel,serif;color:var(--gold);font-size:24px;line-height:1.1;margin:6px 0 4px;text-align:center}
+.sub{text-align:center;color:var(--par2);font-size:15px;margin:0 0 12px}
+.table{background:var(--par);color:var(--ink);border-radius:10px;padding:14px 10px 16px;text-align:center;box-shadow:inset 0 0 40px rgba(120,80,30,.3)}
+.table h2{font-family:Cinzel,serif;color:var(--red);font-size:17px;margin:0 0 2px}
+#where{font-style:italic;color:#5a4128;font-size:15px;margin-bottom:8px}
+#slots{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:6px 0 10px}
+.slot{min-height:74px;border:2px dashed var(--line);border-radius:8px;background:#f4eacd;display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:13px;line-height:1.15;padding:4px;color:var(--ink)}
+.slot b{font-size:26px;line-height:1}
+.slot.full{border-style:solid;background:#efe2bf}
+.shake{animation:sh .35s}@keyframes sh{20%,60%{transform:translateX(-7px)}40%,80%{transform:translateX(7px)}}
+.pop{animation:pp .4s cubic-bezier(.34,1.56,.64,1)}@keyframes pp{0%{transform:scale(.7)}100%{transform:scale(1)}}
+@media(prefers-reduced-motion:reduce){.shake,.pop{animation:none}}
+#mix{width:100%;min-height:56px;border:1px solid #5a1a10;background:linear-gradient(#a8381f,#7a2314);color:#f6e8c8;border-radius:8px;font-family:Cinzel,serif;font-size:19px;letter-spacing:.08em}
+#mix:disabled{opacity:.4}
+#res{min-height:48px;font-size:17px;margin-top:10px}
+.panel{background:#2a1f15;border:1px solid var(--line);border-radius:6px;padding:14px;margin-top:16px}
+.panel h2{font-family:Cinzel,serif;color:var(--gold);font-size:16px;margin:0 0 8px}
+.note{font-size:14px;color:var(--par2);margin:0 0 8px}
+#bag{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.it{min-height:72px;border:1px solid var(--line);background:#3a2a1a;color:var(--par);border-radius:8px;padding:6px 4px;font-size:14px;line-height:1.15;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px}
+.it b{font-size:24px;line-height:1}
+.it small{font-size:12px;color:var(--par2)}
+.it[aria-pressed=true]{border:2px solid var(--gold);background:#4a3620}
+.it:disabled{opacity:.35}
+.rc{border:1px solid var(--line);border-radius:8px;padding:8px 10px;margin:8px 0;background:#33261a}
+.rc strong{display:block;font-size:16px}
+.rc code{display:block;font-size:12px;color:#b9a77d;word-break:break-word;margin-top:4px}
+.rc .rb{display:flex;gap:6px;margin-top:6px;flex-wrap:wrap}
+.rc button,.acts button{min-height:44px;border:1px solid var(--gold);background:#3a2a1a;color:var(--par);border-radius:6px;font-size:15px;padding:0 12px}
+.rc button:disabled,.acts button:disabled{opacity:.4}
+.acts{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.row{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px}
+.row button{flex:1 1 90px;min-height:44px;border:1px solid var(--gold);background:#3a2a1a;color:var(--par);border-radius:6px;font-size:15px}
+.row button[aria-pressed=true]{background:var(--gold);color:var(--ink)}
+.again{width:100%;min-height:48px;border:1px solid var(--gold);background:#3a2a1a;color:var(--par);border-radius:6px;font-family:Cinzel,serif;font-size:15px}
+#log{margin:10px 0 0;padding-left:18px;font-size:15px;color:var(--par2)}
+:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+</style></head><body>
+<main>
+<h1>Combinar objetos</h1>
+<p class="sub">Toca objetos de tu mochila para ponerlos en la mesa (hasta 4). Luego toca Combinar.</p>
+<section class="table" id="table">
+<h2>Mesa de trabajo</h2>
+<div id="where"></div>
+<div id="slots"></div>
+<button id="mix">COMBINAR</button>
+<div id="res"></div>
+</section>
+
+<section class="panel">
+<h2>🎒 Mochila</h2>
+<p class="note">Los objetos con <b>#</b> son de un tipo: cualquiera de ese tipo sirve (por ejemplo, cualquier <b>#hierba</b>). Toca un objeto hecho para ver qué puedes hacer con él.</p>
+<div id="bag"></div>
+<div class="acts" id="acts"></div>
+</section>
+
+<section class="panel">
+<h2>📖 Recetario (diario)</h2>
+<p class="note">Las recetas que conoces por una pista o que descubriste probando. «Preparar» pone los ingredientes en la mesa.</p>
+<div id="book"></div>
+</section>
+
+<section class="panel">
+<h2>Ajustes de prueba</h2>
+<div class="row" id="o-f"><button data-v="1">Junto al fuego</button><button data-v="0">Sin fuego</button></div>
+<div class="row" id="o-p"><button data-v="1">Tengo las pistas</button><button data-v="0">Sin pistas</button></div>
+<div class="row" id="o-x"><button data-v="nada">Fallo: no pasa nada</button><button data-v="pierde">Fallo: pierdes un ingrediente</button></div>
+<button class="again" id="again">Mochila nueva</button>
+<ol id="log"></ol>
+</section>
+</main>
+<script>
+{
+/* Objetos de la demo. tags = tipos (#hierba). tool = herramienta (no se gasta si la receta la conserva). */
+const ITEMS={
+ raiz:{n:'Raíz amarga',ic:'🌿',tags:['hierba']},salvia:{n:'Salvia',ic:'🍃',tags:['hierba']},
+ venda:{n:'Venda',ic:'🩹'},trapo:{n:'Trapo',ic:'🧻'},aceite:{n:'Aceite',ic:'🫙'},palo:{n:'Palo',ic:'🪵'},
+ frasco:{n:'Frasco vacío',ic:'🧪'},cuerda:{n:'Cuerda',ic:'🪢'},gancho:{n:'Gancho de hierro',ic:'🪝'},
+ mortero:{n:'Mortero',ic:'🥣',tool:1},piedra:{n:'Piedra de afilar',ic:'🪨',tool:1},daga:{n:'Daga',ic:'🗡️'},
+ // resultados
+ tisana:{n:'Tisana de raíz',ic:'🍵',fx:'cura el veneno y 2 de vida'},
+ cataplasma:{n:'Cataplasma',ic:'🩹',fx:'cura 3 de vida y corta el sangrado'},
+ antorcha:{n:'Antorcha',ic:'🔥',fx:'luz para lugares oscuros'},
+ bomba:{n:'Frasco de aceite',ic:'🍾',fx:'arrojadizo: 4 de daño con fuego'},
+ garfio:{n:'Garfio con cuerda',ic:'⚓',fx:'herramienta para trepar'},
+ polvo:{n:'Polvo calmante',ic:'✨',fx:'calma a una bestia'},
+ dagaf:{n:'Daga afilada',ic:'🗡️',fx:'+1 de daño'}};
+/* Recetas, escritas como irían en el libro:
+   @combine A + B (+ C, D) = tipo Objeto | usos= | deja= | conserva= | donde=estación | fallo= | pista=c_id | separar=si */
+const RECIPES=[
+ {id:'tisana',ing:['raiz','raiz'],out:'tisana',type:'pocion',where:'fuego',pista:'c_tisana',src:'@combine Raíz amarga + Raíz amarga = pocion Tisana de raíz | donde=fuego | pista=c_tisana'},
+ {id:'cataplasma',ing:['#hierba','venda'],out:'cataplasma',type:'pocion',uses:2,pista:'c_cataplasma',src:'@combine #hierba + Venda = pocion Cataplasma | usos=2 | pista=c_cataplasma'},
+ {id:'antorcha',ing:['aceite','trapo','palo'],out:'antorcha',type:'herramienta',uses:3,src:'@combine Aceite + Trapo + Palo = herramienta Antorcha | usos=3'},
+ {id:'bomba',ing:['frasco','aceite','trapo'],out:'bomba',type:'arma',left:'frasco',where:'fuego',fail:'quema',pista:'c_bomba',src:'@combine Frasco vacío + Aceite + Trapo = arma Frasco de aceite | deja=Frasco vacío | donde=fuego | fallo=quema 1 | pista=c_bomba'},
+ {id:'garfio',ing:['cuerda','gancho'],out:'garfio',type:'herramienta',sep:1,src:'@combine Cuerda + Gancho de hierro = herramienta Garfio con cuerda | separar=si'},
+ {id:'polvo',ing:['#hierba','#hierba','mortero'],out:'polvo',type:'pocion',keep:['mortero'],pista:'c_polvo',src:'@combine #hierba + #hierba + Mortero = pocion Polvo calmante | conserva=Mortero | pista=c_polvo'},
+ {id:'dagaf',ing:['daga','piedra'],out:'dagaf',type:'arma',uses:3,keep:['piedra'],src:'@combine Daga + Piedra de afilar = arma Daga afilada | usos=3 | conserva=Piedra de afilar'}];
+const O={f:'1',p:'1',x:'nada'};
+let bag=[],sel=[],known=new Set(),pick=null,busy=false;
+const $=id=>document.getElementById(id),I=k=>ITEMS[k.key||k];
+/* Puro (para el motor): ¿qué receta forman estos objetos? Orden libre; #tipo acepta cualquier objeto de ese tipo. */
+function matchRecipe(keys,recipes,items){for(const r of recipes){if(r.ing.length!==keys.length)continue;
+  const left=keys.slice(),named=r.ing.filter(x=>x[0]!=='#'),typed=r.ing.filter(x=>x[0]==='#');let ok=true;
+  for(const n of named){const i=left.indexOf(n);if(i<0){ok=false;break;}left.splice(i,1);}
+  if(!ok)continue;
+  for(const t of typed){const i=left.findIndex(k=>(items[k].tags||[]).includes(t.slice(1)));if(i<0){ok=false;break;}left.splice(i,1);}
+  if(ok&&!left.length)return r;}return null;}
+let uid=0;const mk=(key,uses)=>({id:++uid,key,uses:uses||0});
+function newBag(){bag=['raiz','raiz','salvia','venda','trapo','trapo','aceite','aceite','palo','frasco','cuerda','gancho','mortero','piedra','daga'].map(k=>mk(k));sel=[];pick=null;
+  known=new Set(O.p==='1'?RECIPES.filter(r=>r.pista).map(r=>r.id):[]);$('res').textContent='';$('log').innerHTML='';draw();}
+const log=t=>{const li=document.createElement('li');li.textContent=t;$('log').prepend(li);};
+const vib=p=>{try{navigator.vibrate&&navigator.vibrate(p);}catch(e){}};
+function drawSlots(){let h='';for(let i=0;i<4;i++){const o=sel[i]&&bag.find(b=>b.id===sel[i]);
+  h+='<div class="slot'+(o?' full':'')+'">'+(o?'<b>'+I(o).ic+'</b>'+I(o).n:'vacío')+'</div>';}
+  $('slots').innerHTML=h;$('mix').disabled=busy||sel.length<2;
+  $('where').textContent=O.f==='1'?'🔥 Estás junto a un fuego.':'Aquí no hay fuego.';}
+function drawBag(){$('bag').innerHTML=bag.map(o=>{const it=I(o),on=sel.includes(o.id)||pick===o.id;
+  const sub=it.fx?(o.uses?'×'+o.uses+' usos':'listo'):(it.tags?'#'+it.tags.join(' #'):it.tool?'herramienta':'');
+  return '<button class="it" data-id="'+o.id+'" aria-pressed="'+on+'"><b>'+it.ic+'</b>'+it.n+(sub?'<small>'+sub+'</small>':'')+'</button>';}).join('')||'<p class="note">La mochila está vacía.</p>';
+  const p=pick&&bag.find(b=>b.id===pick);let a='';
+  if(p){const it=I(p),r=RECIPES.find(x=>x.out===p.key);
+    a+='<button data-a="use">Usar '+it.n+'</button>';if(r&&r.sep)a+='<button data-a="sep">Separar</button>';a+='<button data-a="x">Cerrar</button>';
+    a='<p class="note" style="width:100%;margin:6px 0 0">'+it.ic+' <b>'+it.n+'</b>: '+it.fx+(p.uses?' · quedan '+p.uses+' usos':'')+'.</p>'+a;}
+  $('acts').innerHTML=a;}
+function have(r){const keys=bag.filter(o=>!I(o).fx).map(o=>o.key),pickIds=[],pool=bag.filter(o=>!I(o).fx).slice();
+  for(const g of r.ing){const i=pool.findIndex(o=>g[0]==='#'?(I(o).tags||[]).includes(g.slice(1)):o.key===g);if(i<0)return null;pickIds.push(pool[i].id);pool.splice(i,1);}return pickIds;}
+function drawBook(){const ks=RECIPES.filter(r=>known.has(r.id));
+  $('book').innerHTML=ks.length?ks.map(r=>{const it=ITEMS[r.out],ids=have(r);
+    return '<div class="rc"><strong>'+it.ic+' '+it.n+'</strong>'+r.ing.map(g=>g[0]==='#'?'cualquier '+g:ITEMS[g].n).join(' + ')+
+    (r.where?' · necesita '+r.where:'')+(r.uses?' · '+r.uses+' usos':'')+(r.keep?' · conserva '+r.keep.map(k=>ITEMS[k].n).join(', '):'')+(r.left?' · al usarlo deja '+ITEMS[r.left].n:'')+
+    '<code>'+r.src+'</code><div class="rb"><button data-r="'+r.id+'" '+(ids?'':'disabled')+'>'+(ids?'Preparar':'Te faltan ingredientes')+'</button></div></div>';}).join('')
+    :'<p class="note">Aún no conoces recetas. Prueba a combinar cosas.</p>';}
+function draw(){drawSlots();drawBag();drawBook();}
+$('bag').onclick=e=>{const b=e.target.closest('.it');if(!b||busy)return;const id=+b.dataset.id,o=bag.find(x=>x.id===id);
+  if(I(o).fx){pick=pick===id?null:id;draw();return;}
+  const i=sel.indexOf(id);if(i>=0)sel.splice(i,1);else if(sel.length<4)sel.push(id);else{vib(60);return;}pick=null;vib(6);draw();};
+$('acts').onclick=e=>{const b=e.target.closest('button');if(!b)return;const p=bag.find(x=>x.id===pick);if(!p)return;const it=I(p),r=RECIPES.find(x=>x.out===p.key);
+  if(b.dataset.a==='use'){log('Usas '+it.n+': '+it.fx+'.');if(p.uses>1)p.uses--;else{bag=bag.filter(x=>x!==p);pick=null;if(r&&r.left){bag.push(mk(r.left));log('Te queda: '+ITEMS[r.left].n+'.');}}}
+  else if(b.dataset.a==='sep'){bag=bag.filter(x=>x!==p);r.ing.forEach(k=>bag.push(mk(k)));pick=null;log('Separas '+it.n+': recuperas '+r.ing.map(k=>ITEMS[k].n).join(' y ')+'.');}
+  else pick=null;draw();};
+$('book').onclick=e=>{const b=e.target.closest('button[data-r]');if(!b||busy)return;const r=RECIPES.find(x=>x.id===b.dataset.r),ids=have(r);if(ids){sel=ids;pick=null;draw();$('table').scrollIntoView({behavior:'smooth',block:'center'});}};
+$('mix').onclick=()=>{if(busy||sel.length<2)return;const objs=sel.map(id=>bag.find(x=>x.id===id)),keys=objs.map(o=>o.key),r=matchRecipe(keys,RECIPES,ITEMS),T=$('table');
+  const names=objs.map(o=>I(o).n).join(' + ');
+  if(!r){T.classList.remove('shake');void T.offsetWidth;T.classList.add('shake');vib(120);
+    if(O.x==='pierde'){const lost=objs.find(o=>!I(o).tool)||objs[0];bag=bag.filter(x=>x!==lost);$('res').textContent='No encajan. Al probar, estropeas: '+I(lost).n+'.';log(names+': no encajan, pierdes '+I(lost).n);}
+    else{$('res').textContent='No encajan. Nada pasa.';log(names+': no encajan');}
+    sel=[];draw();return;}
+  if(r.where&&O.f!=='1'){T.classList.remove('shake');void T.offsetWidth;T.classList.add('shake');vib(120);
+    if(r.fail==='quema'){$('res').textContent='Sin fuego no prende: el aceite se derrama y te quemas los dedos (−1 vida). No pierdes nada más.';log(names+': necesitas '+r.where+' (te quemas)');}
+    else{$('res').textContent='Para esto necesitas '+r.where+'.';log(names+': necesitas '+r.where);}
+    draw();return;}
+  const keep=r.keep||[];bag=bag.filter(o=>!sel.includes(o.id)||keep.includes(o.key));
+  bag.push(mk(r.out,r.uses));
+  const nuevo=!known.has(r.id);known.add(r.id);sel=[];pick=null;
+  $('res').innerHTML=(nuevo?'<b>¡Descubres una receta!</b> ':'')+ITEMS[r.out].ic+' Haces <b>'+ITEMS[r.out].n+'</b>'+(r.uses?' ('+r.uses+' usos)':'')+': '+ITEMS[r.out].fx+'.'+(keep.length?' Conservas '+keep.map(k=>ITEMS[k].n).join(', ')+'.':'');
+  $('res').classList.remove('pop');void $('res').offsetWidth;$('res').classList.add('pop');vib([30,40,60]);
+  log(names+' = '+ITEMS[r.out].n+(nuevo?' (receta nueva)':''));draw();};
+const tg=(id,k,re)=>{const e=$(id),sy=()=>{for(const b of e.children)b.setAttribute('aria-pressed',b.dataset.v===O[k]);};e.onclick=ev=>{const b=ev.target.closest('button');if(!b)return;O[k]=b.dataset.v;sy();if(re)newBag();else draw();};sy();};
+tg('o-f','f',0);tg('o-p','p',1);tg('o-x','x',0);
+$('again').onclick=newBag;
+newBag();
+window.matchRecipe=matchRecipe;
+}
+</script></body></html>

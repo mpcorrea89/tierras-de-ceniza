@@ -126,3 +126,6 @@ Formato: fecha · quién · qué se hizo · archivos · pendiente.
 - Demo suelta de la ganzúa en `motor/demos/ganzua.html`; el autor la probó y le gustó.
 - Laboratorios por mecánica: 8 libros chicos en `motor/labs/` y `tools/build_labs.py` (menú). `build.py` acepta ML_BOOKS y ML_OUT. Probados en Node: 96 partidas, 0 errores.
 - Candado de combinación (`code=` en @lock): ruedas táctiles, intentos, pista como recuerdo, runas y ayuda opcional. Parsers JS y Python, validador (avisa si el código no está escrito en el libro), laboratorio lab50. Probado en Node: paridad, validador, 108 partidas de laboratorio y 30 de cenizas sin errores.
+
+## 2026-12-13 · Demo suelta de combinar objetos
+- `motor/demos/combinar.html`: página sola, sin el motor, con el estilo del candado. Mesa de 4 huecos, mochila táctil, recetas escritas como `@combine` (ingredientes por nombre o por tipo `#hierba`, `usos=`, `deja=` al gastarse, `conserva=` herramienta, `donde=fuego`, `fallo=quema 1`, `pista=`, `separar=si`), recetario en el diario con «Preparar», descubrir recetas probando, usar y separar objetos hechos. Ajustes de prueba: con o sin fuego, con o sin pistas, fallo «no pasa nada» o «pierdes un ingrediente». Función pura `matchRecipe` lista para el motor. Probada en Playwright a 390×800 sin errores.
