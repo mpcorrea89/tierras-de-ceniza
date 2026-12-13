@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Ganzúa de MetaLibro</title>
+<meta name="claude:search" content="Minijuego de ganzúa del motor MetaLibro, solo la mecánica, para el teléfono. Se arrastra el dedo sobre la cerradura para buscar el ángulo y se mantiene GIRAR; si el ángulo es malo se traba, vibra y la ganzúa se rompe. Se eligen el nivel de la cerradura, la Destreza y las ganzúas. Estilo de tinta sobre papel crema, parecido a la ganzúa de los juegos de rol.">
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;700&family=IM+Fell+English&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#17110c;--ink:#2a1d10;--par:#e9dab6;--par2:#d8c395;--red:#8e2b1c;--gold:#c8a24a;--line:#8b6b3d;color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;background:var(--bg);color:var(--par);font-family:'IM Fell English',Georgia,serif}
+button{font-family:inherit;cursor:pointer}
+main{max-width:520px;margin:0 auto;padding:14px 14px 40px}
+h1{font-family:Cinzel,serif;color:var(--gold);font-size:24px;line-height:1.1;margin:6px 0 4px;text-align:center}
+.sub{text-align:center;color:var(--par2);font-size:15px;margin:0 0 12px}
+#ov{display:flex;justify-content:center}
+#ov .oc{width:100%;text-align:center;color:var(--par);font-family:Cinzel,serif;padding:4px 0}
+#ov .ot{font-size:18px;color:var(--gold);min-height:26px;margin-bottom:6px}
+#ov .od{min-height:24px;color:#e8d9b0}
+#ov .oi{letter-spacing:0;min-height:26px}
+#ov .obtn{min-height:56px;width:100%;background:#3a2a1a;color:var(--par);border:1px solid var(--gold);border-radius:10px;font-family:inherit;font-size:17px;padding:6px 10px}
+#ov .obtn.big{min-height:72px;font-size:22px;letter-spacing:.12em;background:#4a2f1a;user-select:none;-webkit-user-select:none}
+.panel{background:var(--par);color:var(--ink);border-radius:6px;padding:14px;margin-top:16px;box-shadow:inset 0 0 40px rgba(120,80,30,.25)}
+.panel h2{font-family:Cinzel,serif;color:var(--red);font-size:16px;margin:0 0 8px}
+.row{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px}
+.row button{flex:1 1 70px;min-height:44px;border:1px solid var(--line);background:#f4eacd;color:var(--ink);border-radius:5px;font-size:15px}
+.row button[aria-pressed=true]{background:var(--ink);color:var(--par)}
+label{display:block;font-size:16px;margin-bottom:12px}
+input[type=range]{width:100%;height:32px;accent-color:#8e2b1c}
+.again{width:100%;min-height:48px;border:1px solid #5a1a10;background:linear-gradient(#a8381f,#7a2314);color:#f6e8c8;border-radius:5px;font-family:Cinzel,serif;font-size:15px}
+#log{margin:10px 0 0;padding-left:18px;font-size:15px}
+.note{font-size:13px;color:#5a4128;margin:8px 0 0}
+:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+</style></head><body>
+<main>
+<h1>Ganzúa</h1>
+<p class="sub">Arrastra sobre la cerradura para buscar el punto. Mantén GIRAR. Si se traba, suelta antes de que se rompa.</p>
+<div id="ov"></div>
+<section class="panel">
+<h2>Cerradura de prueba</h2>
+<div class="row" id="lv"></div>
+<label>Destreza <b id="dxv"></b><input type="range" id="dx" min="0" max="8" value="5"></label>
+<label>Ganzúas <b id="gzv"></b><input type="range" id="gz" min="1" max="9" value="3"></label>
+<button class="again" id="again">Nueva cerradura</button>
+<ol id="log"></ol>
+<p class="note">Solo la mecánica, sin el resto del juego. Cada cerradura nueva esconde el punto en otro ángulo.</p>
+</section>
+</main>
+<script>
+{
+const norm=s=>String(s).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').trim();
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const fmt=n=>n>=0?'+'+n:''+n;
+let dcur=null,draf=0;
+const G={inv:[]};
+const S={nivel:1,dex:5,gz:3};
+const stv=()=>S.dex;
+function ov(h){const o=document.getElementById('ov');o.innerHTML='<div class="oc">'+h+'</div>';return o;}
+function ovClose(){}
+const LOCK_TIERS=[{n:'sencilla',z:36,b:1.4},{n:'firme',z:24,b:1.1},{n:'recia',z:14,b:.85},{n:'maestra',z:8,b:.65}];  // z: punto bueno en grados; b: segundos trabada antes de romperse
+function lockTier(L){if(L.nivel!=null)return Math.max(1,Math.min(4,+L.nivel||1))-1;const p=+L.pick||8;return p<=7?0:p<=9?1:p<=11?2:3;}
+function pickZone(L,dex){const z=LOCK_TIERS[lockTier(L)].z*(1+.08*Math.max(0,dex||0));return {full:z,part:Math.min(150,z*2)};}
+function pickTurn(ang,sweet,zone){const d=Math.abs(ang-sweet),f=zone.full/2,e=zone.part/2;if(d<=f)return 1;if(d>=e)return .08;return 1-(d-f)/(e-f)*.92;}
+/* Un paso de la simulación (dt en segundos). st={rot,hp}; devuelve 'open', 'break' o null. Puro, para poder probarlo. */
+function pickStep(st,dt,holding,maxTurn,brk){
+  if(!holding){st.rot=Math.max(0,st.rot-dt*3);return null;}
+  if(st.rot<maxTurn-1e-6){st.rot=Math.min(maxTurn,st.rot+dt*1.4);if(st.rot>=1-1e-6)return 'open';return null;}
+  if(maxTurn>=1-1e-6)return 'open';
+  st.hp-=dt/brk;if(st.hp<=0){st.hp=1;st.rot=0;return 'break';}return null;}
+const pickCount=L=>{const nm=norm(L.tool||'Ganzúa'),it=G.inv.find(i=>norm(i.name)===nm);return it?(it.qty||1):0;};
+function breakPick(L){const nm=norm(L.tool||'Ganzúa'),k=G.inv.findIndex(i=>norm(i.name)===nm);if(k<0)return;const it=G.inv[k];if((it.qty||1)>1)it.qty--;else G.inv.splice(k,1);}
+function drawPick(x,s,ang,rot,hp,jam,zoneShown){const W=s,H=s*.62,cx=W/2,cy=H*.92,R=Math.min(W*.46,H*.86);x.clearRect(0,0,W,H);
+  const rd=a=>Math.PI+a*Math.PI/180;
+  x.beginPath();x.arc(cx,cy,R,Math.PI,0);x.closePath();x.fillStyle='#e9dab6';x.fill();x.lineWidth=3;x.strokeStyle='#2a1d10';x.stroke();
+  for(let a=0;a<=180;a+=15){const t=rd(a),l=a%45===0?.84:.9;x.beginPath();x.moveTo(cx+Math.cos(t)*R*l,cy+Math.sin(t)*R*l);x.lineTo(cx+Math.cos(t)*R*.97,cy+Math.sin(t)*R*.97);x.lineWidth=a%45===0?2:1;x.strokeStyle='#5a4128';x.stroke();}
+  x.save();x.translate(cx,cy);x.rotate(rot*Math.PI/2);
+  x.beginPath();x.arc(0,0,R*.34,0,7);x.fillStyle='#d8c395';x.fill();x.lineWidth=2.5;x.strokeStyle='#2a1d10';x.stroke();
+  x.beginPath();x.arc(0,-R*.08,R*.07,0,7);x.moveTo(-R*.035,-R*.06);x.lineTo(-R*.06,R*.14);x.lineTo(R*.06,R*.14);x.lineTo(R*.035,-R*.06);x.fillStyle='#2a1d10';x.fill();
+  x.restore();
+  const t=rd(ang),jx=jam?(Math.random()-.5)*3:0;
+  x.beginPath();x.moveTo(cx+jx,cy);x.lineTo(cx+jx+Math.cos(t)*R*.95,cy+Math.sin(t)*R*.95);x.lineWidth=4;x.lineCap='round';x.strokeStyle=jam?'#8e2b1c':'#2a1d10';x.stroke();
+  x.beginPath();x.arc(cx+Math.cos(t)*R*.95,cy+Math.sin(t)*R*.95,4,0,7);x.fillStyle=x.strokeStyle;x.fill();
+  const bw=W*.5;x.fillStyle='#5a4128';x.fillRect((W-bw)/2,H-6,bw,4);x.fillStyle=hp>.35?'#c8a24a':'#8e2b1c';x.fillRect((W-bw)/2,H-6,bw*Math.max(0,hp),4);}
+function pickGame(L){return new Promise(res=>{
+  const dex=stv('destreza'),zone=pickZone(L,dex),tier=LOCK_TIERS[lockTier(L)].n,sweet=12+Math.random()*156,brk=LOCK_TIERS[lockTier(L)].b+.05*Math.max(0,dex);
+  let ang=90,holding=false,done=false,broken=0,last=null,jamV=0;const st={rot:0,hp:1};
+  ov('<div class="ot">🗝 '+esc(L.name)+' · cerradura '+tier+'</div><div class="od" id="pkinfo" style="font-size:15px"></div><canvas id="pkcv" style="width:100%;touch-action:none;display:block;margin:6px 0"></canvas><div class="oi" id="pkres" style="font-size:16px;min-height:24px">Desliza para mover la ganzúa</div><button class="obtn big" id="pkgo" style="touch-action:none">GIRAR</button><button class="obtn" id="pkno" style="margin-top:8px;min-height:44px">Dejarlo</button>');
+  const cv=document.getElementById('pkcv'),w=Math.round(cv.getBoundingClientRect().width)||300,dpr=window.devicePixelRatio||1;cv.width=w*dpr;cv.height=Math.round(w*.62)*dpr;cv.style.height=Math.round(w*.62)+'px';const x=cv.getContext('2d');x.setTransform(dpr,0,0,dpr,0,0);
+  const info=()=>{const e=document.getElementById('pkinfo');if(e)e.textContent='Ganzúas: '+pickCount(L)+' · Destreza '+fmt(dex);};info();
+  const say=t=>{const e=document.getElementById('pkres');if(e)e.textContent=t;};
+  const setAng=ev=>{const r=cv.getBoundingClientRect(),px=ev.clientX-r.left,py=ev.clientY-r.top,cx=r.width/2,cy=r.height*.92;let a=Math.atan2(cy-py,cx-px)*180/Math.PI;if(a<0)a=px<cx?0:180;ang=Math.max(0,Math.min(180,a));};
+  let drag=false;cv.onpointerdown=ev=>{ev.preventDefault();ev.stopPropagation();drag=true;try{cv.setPointerCapture(ev.pointerId);}catch(e){}setAng(ev);};
+  cv.onpointermove=ev=>{if(drag)setAng(ev);};cv.onpointerup=cv.onpointercancel=()=>{drag=false;};
+  const go=document.getElementById('pkgo');go.onpointerdown=ev=>{ev.preventDefault();ev.stopPropagation();holding=true;try{go.setPointerCapture(ev.pointerId);}catch(e){}};
+  go.onpointerup=go.onpointercancel=go.onpointerleave=()=>{holding=false;};
+  const end=r=>{if(done)return;done=true;cancelAnimationFrame(draf);setTimeout(()=>{ovClose();res(r);},r.ok?700:500);};
+  document.getElementById('pkno').onclick=ev=>{ev.stopPropagation();end({ok:false,broken,quit:true});};
+  dcur=null;
+  function fr(ts){if(done)return;const dt=last==null?0:Math.min(.05,(ts-last)/1000);last=ts;
+    const mt=pickTurn(ang,sweet,zone),r=pickStep(st,dt,holding,mt,brk),jam=holding&&mt<1&&st.rot>=mt-1e-3;
+    if(jam){jamV+=dt;if(jamV>.12){jamV=0;try{navigator.vibrate&&navigator.vibrate(18);}catch(e){}}say('Se traba… suelta y mueve la ganzúa');}
+    else if(holding)say('Girando…');
+    if(r==='open'){drawPick(x,w,ang,1,st.hp,false);say('¡Se abre!');try{navigator.vibrate&&navigator.vibrate([30,40,60]);}catch(e){}end({ok:true,broken});return;}
+    if(r==='break'){broken++;breakPick(L);holding=false;info();try{navigator.vibrate&&navigator.vibrate(120);}catch(e){}
+      if(pickCount(L)<=0){say('La última ganzúa se parte.');drawPick(x,w,ang,0,0,false);end({ok:false,broken,out:true});return;}
+      say('¡Crac! Se rompe la ganzúa. Sacas otra.');}
+    drawPick(x,w,ang,st.rot,st.hp,jam);draf=requestAnimationFrame(fr);}
+  draf=requestAnimationFrame(fr);});}
+
+const names=['Sencilla','Firme','Recia','Maestra'],lv=document.getElementById('lv'),log=document.getElementById('log');
+lv.innerHTML=names.map((n,i)=>'<button data-i="'+(i+1)+'">'+n+'</button>').join('');
+const sync=()=>{for(const b of lv.children)b.setAttribute('aria-pressed',+b.dataset.i===S.nivel);document.getElementById('dxv').textContent=S.dex;document.getElementById('gzv').textContent=S.gz;};
+let run=0;
+async function start(){const id=++run;cancelAnimationFrame(draf);G.inv=[{name:'Ganzúa',type:'material',qty:S.gz}];
+  const r=await pickGame({name:'Cofre',nivel:S.nivel,tool:'Ganzúa'});if(id!==run)return;
+  const li=document.createElement('li'),b=r.broken?', '+r.broken+' rota'+(r.broken>1?'s':''):', ninguna rota';
+  li.textContent=names[S.nivel-1]+', Destreza '+S.dex+': '+(r.ok?'abierta'+b:r.out?'sin ganzúas':'la dejaste'+b);log.prepend(li);
+  setTimeout(()=>{if(id===run)start();},900);}
+lv.onclick=e=>{const b=e.target.closest('button');if(!b)return;S.nivel=+b.dataset.i;sync();start();};
+document.getElementById('dx').oninput=e=>{S.dex=+e.target.value;sync();};
+document.getElementById('dx').onchange=()=>start();
+document.getElementById('gz').oninput=e=>{S.gz=+e.target.value;sync();};
+document.getElementById('gz').onchange=()=>start();
+document.getElementById('again').onclick=()=>start();
+sync();start();
+}
+</script></body></html>

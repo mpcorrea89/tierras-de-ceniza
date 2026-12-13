@@ -123,3 +123,4 @@ Formato: fecha · quién · qué se hizo · archivos · pendiente.
 - Módulo «cerraduras» (`@lock`): parser JS y Python, motor (`modOn`, `doLock`, `lockHTML`), validador (avisa si el ruleset no lo enciende) y paridad en `test_engine.py`. Encendido en `medieval_magic`; ejemplo en laboratorio §17–§20. Cenizas sin cambios.
 - Pendiente: correr `test_engine.py` y `bot_partidas.py` en un equipo con Playwright y Chromium.
 - Ganzúa al estilo Skyrim en Pulso (minijuego táctil: ángulo + GIRAR, se traba, vibra y se rompe). 4 niveles (`nivel=`), Destreza ensancha la zona, ganzúas como material apilable. Táctico rompe una al fallar. Probado en Node (sin navegador): paridad 5 libros, validador sin cambios, 30 partidas de humo de cenizas sin errores. Falta probarlo en un teléfono.
+- Demo suelta de la ganzúa en `motor/demos/ganzua.html`; el autor la probó y le gustó.

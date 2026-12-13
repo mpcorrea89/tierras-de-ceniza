@@ -58,7 +58,7 @@ Tú revisas y apruebas entre cada paso.
 ## Próximos 3 pasos pequeños (uno por día)
 1. **Siguiente módulo:** el autor elige otro del catálogo (`motor/catalogo_mecanicas.md`). Mismo patrón: directiva + `modules` + ejemplo en el laboratorio + validador.
 2. **Plantilla de biblia:** sacarla de `nuevas/biblia.md`, con una sección de "señales" que diga qué módulos del catálogo pide el libro.
-3. **Probar la ganzúa en el teléfono:** laboratorio, Puerta 9, modo Pulso. Ajustar `LOCK_TIERS` en `template.html` si se siente fácil o difícil.
+3. **Demo de cada módulo:** una página sola con la mecánica, como `motor/demos/ganzua.html` (el autor la aprobó el 13-12).
 
 ## Cómo ahorrar uso
 - Cada sesión: leer este archivo, hacer un solo paso, actualizar "Próximos pasos" y una línea en `BITACORA.md`.
