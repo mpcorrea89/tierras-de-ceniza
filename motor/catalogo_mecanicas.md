@@ -109,7 +109,7 @@ En el ruleset: `"modules": ["cerraduras"]`. Sin esa línea el motor ignora la di
 - Bajo el texto aparece «🔍 Examinar» con un botón por punto. Cada punto se mira una vez por partida y lo encontrado queda escrito en la página, en el tono del libro.
 - `pista=` anota una pista; `objeto=` da un objeto (`llave`, `pocion`, `arma`, `herramienta`, `material`…); `oro=` monedas; `ir=N` deja un botón para pasar a otra sección.
 - `oculto=c_id`: el punto solo aparece si sabes esa pista (saber premia). `requiere=Linterna`: sin el objeto el punto queda a la vista pero «muy oscuro».
-- `prueba=destreza 8`: Relato lo encuentra sin prueba; Táctico tira 2d6 + atributo ≥ N; Pulso detiene la aguja en una zona más ancha cuanto mayor el atributo. Si falla, se lee `falla=` y el punto queda mirado.
+- `prueba=destreza 8`: Relato lo encuentra sin prueba; Táctico tira 2d6 + atributo ≥ N; Pulso abre la lupa: el rincón en penumbra con cada punto como figura, y se arrastra la lupa hasta el brillo antes de que se apague la vela (el atributo agranda la lupa; la dificultad acorta la vela). Si falla, se lee `falla=` y el punto queda mirado.
 - `trampa=N` quita N de vida al examinar (nunca mata); con la pista `aviso=` se esquiva.
 - El validador avisa: módulo apagado, falta `texto=`, `ir=` a una sección que no existe, pistas u objetos que no existen, `prueba=` mal escrita, más de 6 puntos. Lo encontrado cuenta como obtenido en esa sección.
 - Demo: `motor/demos/examinar.html`; laboratorio: `motor/labs/lab52_examinar.txt`; prueba en Node: `tools/nodetest/examinar.js`.

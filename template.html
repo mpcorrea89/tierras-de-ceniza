@@ -1062,18 +1062,46 @@ function cmbSheet(){let h='<h3>COMBINAR</h3><p style="font-size:14px;color:#cdbf
    @spot Nombre | texto=lo que lees | pista=c_id:Texto | objeto=tipo Nombre | oro=N | ir=N | requiere=Objeto | oculto=c_id
                 | prueba=atributo N | falla=texto | trampa=N | aviso=c_id
    Cada punto se mira una vez por partida; lo encontrado queda escrito en la página. Relato: sin prueba. Táctico: 2d6 + atributo ≥ N.
-   Pulso: detener la aguja en la zona (más ancha con el atributo). La trampa nunca mata; con la pista de aviso= se evita. */
+   Pulso: la lupa. El rincón queda en penumbra con cada punto como figura; se arrastra la lupa (va sobre el dedo) hasta el brillo
+   antes de que se apague la vela. El atributo agranda la lupa; la dificultad acorta la vela. La trampa nunca mata; con la pista de aviso= se evita. */
 const exOn=n=>!!(n&&n.spots&&n.spots.length&&modOn('examinar'));
 const EX_T={pocion:'potion',potion:'potion',arma:'weapon',weapon:'weapon',armadura:'armor',armor:'armor',herramienta:'special',objeto:'special',special:'special',material:'material',comida:'food',food:'food',llave:'key',key:'key'};
 const exSt=()=>(G.spots=G.spots||{})[G.node]||(G.spots[G.node]={});
 const exVis=s=>!s.oculto||(norm(String(s.oculto)) in G.clues);
 const exLock=s=>!!s.requiere&&!G.inv.some(i=>norm(i.name)===norm(String(s.requiere)));
+function exLupa(s,val,dif){return new Promise(res=>{
+  ov('<b>🔍 '+esc(s.name)+'</b><p style="font-size:14px;margin:6px 0 0">Arrastra la lupa por el rincón y busca el brillo antes de que se apague la vela. La lupa va justo sobre tu dedo.</p><canvas id="excv" style="display:block;width:100%;height:240px;margin:10px 0 8px;border-radius:8px;background:#0d0906;touch-action:none;user-select:none;-webkit-user-select:none"></canvas><div style="display:flex;align-items:center;gap:8px;font-size:14px;margin-bottom:10px">🕯️<span style="flex:1;height:10px;border-radius:5px;background:#b99c66;overflow:hidden"><i id="exwax" style="display:block;height:100%;width:100%;background:linear-gradient(90deg,#c8a24a,#f3d27a)"></i></span></div><button class="act alt" id="exquit">Dejarlo</button>');
+  const cv=document.getElementById('excv'),wax=document.getElementById('exwax'),dpr=window.devicePixelRatio||1,W=cv.clientWidth||300,H=cv.clientHeight||240;cv.width=W*dpr;cv.height=H*dpr;
+  const x=cv.getContext('2d');x.setTransform(dpr,0,0,dpr,0,0);
+  const n=book.nodes[G.node],vis=(n.spots||[]).filter(exVis),k=vis.length||1,cols=k>4?3:2,rows=Math.ceil(k/cols),cw=W/cols,ch=H/rows;
+  const figs=vis.map((p,j)=>{const c=j%cols,r=Math.floor(j/cols),fw=cw*.72,fh=ch*.6;return {p,x:c*cw+(cw-fw)/2+(Math.random()-.5)*cw*.1,y:r*ch+(ch-fh)/2+(Math.random()-.5)*ch*.1,w:fw,h:fh};});
+  const tf=figs.find(f=>f.p===s)||figs[0]||{x:W*.3,y:H*.3,w:W*.4,h:H*.4},gx=tf.x+tf.w*(.2+.6*Math.random()),gy=tf.y+tf.h*(.25+.5*Math.random());
+  const R=24+3*Math.max(0,val),T=Math.max(4,Math.min(12,5+(val-(dif-7))*.8))*1000;
+  let lx=W/2,ly=H/2,t0=0,last=0,hold=0,end=0,raf;
+  const finish=ok=>{if(end)return;end=performance.now();try{navigator.vibrate&&navigator.vibrate(ok?[30,40,30]:[80]);}catch(_){}
+    setTimeout(()=>{cancelAnimationFrame(raf);res(ok);},ok?650:250);};
+  const scene=()=>{x.fillStyle='#3a2c1e';x.fillRect(0,0,W,H);x.strokeStyle='rgba(0,0,0,.35)';x.lineWidth=1;
+    for(let yy=18;yy<H;yy+=22){x.beginPath();x.moveTo(0,yy);x.lineTo(W,yy);x.stroke();for(let xx=(yy/22%2)*20;xx<W;xx+=40){x.beginPath();x.moveTo(xx,yy-22);x.lineTo(xx,yy);x.stroke();}}
+    figs.forEach(f=>{x.fillStyle='#6b5236';x.strokeStyle='#2a1d10';x.lineWidth=2;x.beginPath();x.roundRect?x.roundRect(f.x,f.y,f.w,f.h,8):x.rect(f.x,f.y,f.w,f.h);x.fill();x.stroke();
+      x.fillStyle='#e9dab6';x.font='15px "IM Fell English",Georgia,serif';x.textAlign='center';x.fillText(f.p.name,f.x+f.w/2,f.y+f.h-8);});};
+  const draw=t=>{const el=t-t0;wax.style.width=(Math.max(0,1-el/T)*100)+'%';const d=Math.hypot(lx-gx,ly-gy),warm=d<R*1.8;
+    if(d<R*.6&&!end){hold+=t-last;if(hold>350)finish(true);}else hold=Math.max(0,hold-(t-last));last=t;
+    scene();x.save();x.fillStyle='rgba(6,4,2,.9)';x.beginPath();x.rect(0,0,W,H);x.arc(lx,ly,R,0,Math.PI*2);x.fill('evenodd');x.restore();
+    x.save();x.beginPath();x.arc(lx,ly,R,0,Math.PI*2);x.clip();const gl=end?14:5+2.5*Math.sin(t/140);x.fillStyle='rgba(255,240,180,.95)';x.beginPath();
+    for(let q=0;q<8;q++){const a=q*Math.PI/4,rr=q%2?gl*.35:gl;x.lineTo(gx+Math.cos(a)*rr,gy+Math.sin(a)*rr);}x.closePath();x.fill();x.restore();
+    x.strokeStyle=end?'#f3d27a':warm?'#e0b85a':'#8b6b3d';x.lineWidth=warm?5:4;x.beginPath();x.arc(lx,ly,R,0,Math.PI*2);x.stroke();
+    x.lineWidth=7;x.strokeStyle='#4a3420';x.beginPath();x.moveTo(lx+R*.7,ly+R*.7);x.lineTo(lx+R*1.35,ly+R*1.35);x.stroke();
+    if(!end&&el>=T){finish(false);return;}if(!end||t-end<600)raf=requestAnimationFrame(draw);};
+  const mv=e=>{e.preventDefault();const b=cv.getBoundingClientRect(),fy=e.pointerType==='mouse'?0:R+18;lx=Math.max(0,Math.min(W,e.clientX-b.left));ly=Math.max(0,Math.min(H,e.clientY-b.top-fy));};
+  cv.onpointerdown=e=>{e.stopPropagation();try{cv.setPointerCapture(e.pointerId);}catch(_){}mv(e);};cv.onpointermove=mv;
+  document.getElementById('exquit').onclick=()=>finish(false);
+  raf=requestAnimationFrame(t=>{t0=last=t;draw(t);});});}
 function exTest(s){const m=String(s.prueba||'').trim().match(/^(\S+)\s+(\d+)$/);if(!m)return null;const st=RULES.stats.find(x=>norm(x.id)===norm(m[1])||norm(x.name)===norm(m[1]));return {stat:st?st.id:norm(m[1]),name:st?st.name:m[1],n:+m[2]};}
 async function exLook(i){const n=book.nodes[G.node],s=n&&n.spots&&n.spots[i];if(!exOn(n)||!s||busy||G.combat)return;const S=exSt();if(S[i]||!exVis(s)||exLock(s))return;
   busy=true;let ok=true,note='';
   try{const t=exTest(s);
     if(t&&!relato()){const val=stv(t.stat);
-      if(G.mode==='pulso'&&!physical){const z=Math.max(26,Math.min(150,60+8*(val+7-t.n)));const r=await dial([z],1500,'🔍 '+esc(s.name)+' · '+esc(t.name),['','Lo ves']);ovClose();ok=r>=1;}
+      if(G.mode==='pulso'&&!physical){ok=await exLupa(s,val,t.n);ovClose();}
       else{const r=await rollGroups('Examinar: '+s.name,[{name:'Tú',n:2}]);const tot=r[0][0]+r[0][1]+val;ok=tot>=t.n;note='('+r[0][0]+'+'+r[0][1]+' '+fmt(val)+' = '+tot+' contra '+t.n+')';ovClose&&ovClose();}}
     if(ok&&s.trampa){if(s.aviso&&(norm(String(s.aviso)) in G.clues))note+=' Lo veías venir y lo esquivas.';else{const d=Math.min(+s.trampa,G.hp-1);G.hp-=Math.max(0,d);note+=' ¡Una trampa! Pierdes '+Math.max(0,d)+' de vida.';if(d>0&&typeof fxHurt==='function')fxHurt(d);}}
     if(ok){if(s.pista){const p=String(s.pista),j=p.indexOf(':');applyEffect({type:'clue',id:norm(j<0?p:p.slice(0,j)),text:j<0?s.name:p.slice(j+1).trim()});}
@@ -1083,7 +1111,7 @@ async function exLook(i){const n=book.nodes[G.node],s=n&&n.spots&&n.spots[i];if(
   }finally{busy=false;}render();}
 function exHTML(n){const S=exSt();let h='<div class="exbox"><div class="exh">🔍 Examinar</div>';
   n.spots.forEach((s,i)=>{if(!exVis(s))return;const d=S[i],lk=exLock(s),t=exTest(s);
-    const sub=d?(d.ok?'✔ examinado':'✖ ya lo miraste'):lk?'Está muy oscuro: necesitas '+s.requiere:t&&!relato()?(G.mode==='pulso'&&!physical?'Prueba de '+t.name+': detén la aguja en la zona':'Prueba de '+t.name+': 2d6 '+fmt(stv(t.stat))+' ≥ '+t.n):'Mirar de cerca';
+    const sub=d?(d.ok?'✔ examinado':'✖ ya lo miraste'):lk?'Está muy oscuro: necesitas '+s.requiere:t&&!relato()?(G.mode==='pulso'&&!physical?'Prueba de '+t.name+': búscalo con la lupa':'Prueba de '+t.name+': 2d6 '+fmt(stv(t.stat))+' ≥ '+t.n):'Mirar de cerca';
     h+='<button class="act alt exspot" '+(d||lk?'disabled':'')+' onclick="exLook('+i+')">'+(s.oculto?'✦ ':'🔍 ')+esc(s.name)+'<small style="display:block;font-size:12.5px">'+esc(sub)+'</small></button>';});
   n.spots.forEach((s,i)=>{const d=S[i];if(!d)return;h+='<div class="exread"><b>'+esc(s.name)+'.</b> '+esc(d.ok?(s.texto||''):(s.falla||'No encuentras nada más.'))+(d.note?' <small>'+esc(d.note)+'</small>':'')+'</div>';
     if(d.ok&&s.ir!=null&&book.nodes[s.ir])h+='<button class="choice" onclick="if(!busy)enterNode('+(+s.ir)+')">→ '+esc(s.name)+'</button>';});

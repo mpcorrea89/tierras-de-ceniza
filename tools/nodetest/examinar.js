@@ -22,6 +22,10 @@ start('relato');R("delete G.clues['c_aguja']");R('enterNode(2)');const hp2=R('G.
 R('G.hp=2');R('G.spots[2]={}');R('exLook(1)');ok(R('G.hp')===1,'la trampa nunca mata (queda en 1)');
 // Táctico: prueba con dados
 start('tactico');R('enterNode(2)');ok(html().includes('2d6'),'Táctico: la Mesa muestra 2d6 + Destreza ≥ 8');
+// Pulso: la lupa
+start('pulso');R('enterNode(2)');ok(html().includes('búscalo con la lupa'),'Pulso: la Mesa pide buscar con la lupa');
+sets.length=0;let thrown=null;try{R('globalThis._lp=exLupa(book.nodes[2].spots[2],5,8)');}catch(e){thrown=e;}
+ok(!thrown&&sets.some(x=>typeof x==='string'&&x.includes('excv')&&x.includes('Dejarlo')),'Pulso: se abre la lupa con su vela y «Dejarlo»'+(thrown?' ('+thrown.message+')':''));
 // sin linterna
 start('relato');R('enterNode(4)');h=html();ok(h.includes('Está muy oscuro')&&h.includes('disabled'),'sin Linterna la Grieta queda bloqueada');
 // guardado

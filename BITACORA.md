@@ -148,3 +148,4 @@ Formato: fecha · quién · qué se hizo · archivos · pendiente.
 - En `motor/demos/examinar.html`, la prueba de Pulso al examinar ya no es una aguja que va y viene: el rincón aparece en penumbra, cada punto de la sección es una figura simple con su nombre, y se arrastra una lupa (va justo sobre el dedo) hasta encontrar un brillo escondido en el punto que pide prueba, antes de que se apague la vela.
 - Destreza agranda la lupa (24 + 3 × Destreza px); la dificultad de la prueba acorta la vela (entre 4 y 12 s). Al fallar se ve dónde estaba el brillo.
 - Nuevo ajuste de prueba: Destreza 3, 5 u 8. Falta llevar la lupa al módulo `examinar` del motor.
+- Ya en el motor: el módulo `examinar` usa la lupa en Pulso (`exLupa`) en vez del dial. Relato y Táctico no cambian. Prueba en Node con dos chequeos nuevos; catálogo y ESTADO al día.
