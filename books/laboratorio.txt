@@ -135,8 +135,10 @@ Un guardián de piedra se alza. Prueba tus hechizos en combate: Chispa daña, Es
 § 17
 @place Taller del cerrajero
 @terrain pueblo
-@item key Ganzúa
-Sobre el banco del taller hay una ganzúa de hierro, fina como una aguja. Al fondo espera un cofre cerrado. Esta puerta prueba el módulo de cerraduras: con la llave se abre siempre, con la ganzúa pruebas tu Destreza y forzando pruebas tu Fuerza, a riesgo de herirte. En modo Relato se abre solo.
+@item material Ganzúa
+@item material Ganzúa
+@item material Ganzúa
+Sobre el banco del taller hay tres ganzúas de hierro, finas como agujas. Al fondo espera un cofre cerrado. Esta puerta prueba el módulo de cerraduras: con la llave se abre siempre y forzando pruebas tu Fuerza, a riesgo de herirte. Con la ganzúa, en Pulso buscas el punto deslizando el dedo y mantienes GIRAR; si se traba, suelta antes de que se rompa. En Táctico tiras Destreza. En modo Relato se abre solo.
 Acércate al cofre, ve al 18.
 Vuelve al vestíbulo, ve al 1.
 

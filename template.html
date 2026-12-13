@@ -872,7 +872,60 @@ async function doTest(){
 /* ===== Módulo opcional: cerraduras y ganzúa (RULES.modules incluye 'cerraduras') =====
    @lock Nombre | key=Llave | pick=8 | force=10 | trap=3 | tool=Ganzúa | win=N | lose=M
    Llave: abre siempre. Ganzúa: 2d6+Destreza ≥ pick. Forzar: 2d6+Fuerza ≥ force; si fallas, trampa de 1 a trap de daño (nunca mata).
-   Relato abre solo. Fallar lleva a lose (si no hay lose, ese intento queda gastado y sigues en la sección). */
+   Relato abre solo. Fallar lleva a lose (si no hay lose, ese intento queda gastado y sigues en la sección).
+   Ganzúas: objeto apilable (@item material Ganzúa, hasta 9 por casilla). Táctico: si fallas, se rompe una.
+   Pulso: minijuego de ganzúa. Deslizas para elegir el ángulo y mantienes GIRAR. En el punto bueno la cerradura
+   gira entera; cerca gira a medias y se traba, y la ganzúa se gasta hasta romperse. 4 niveles (nivel=1..4, o según
+   pick: ≤7 sencilla, 8-9 firme, 10-11 recia, ≥12 maestra) achican el punto bueno; la Destreza lo agranda. */
+const LOCK_TIERS=[{n:'sencilla',z:36,b:1.4},{n:'firme',z:24,b:1.1},{n:'recia',z:14,b:.85},{n:'maestra',z:8,b:.65}];  // z: punto bueno en grados; b: segundos trabada antes de romperse
+function lockTier(L){if(L.nivel!=null)return Math.max(1,Math.min(4,+L.nivel||1))-1;const p=+L.pick||8;return p<=7?0:p<=9?1:p<=11?2:3;}
+function pickZone(L,dex){const z=LOCK_TIERS[lockTier(L)].z*(1+.08*Math.max(0,dex||0));return {full:z,part:Math.min(150,z*2)};}
+function pickTurn(ang,sweet,zone){const d=Math.abs(ang-sweet),f=zone.full/2,e=zone.part/2;if(d<=f)return 1;if(d>=e)return .08;return 1-(d-f)/(e-f)*.92;}
+/* Un paso de la simulación (dt en segundos). st={rot,hp}; devuelve 'open', 'break' o null. Puro, para poder probarlo. */
+function pickStep(st,dt,holding,maxTurn,brk){
+  if(!holding){st.rot=Math.max(0,st.rot-dt*3);return null;}
+  if(st.rot<maxTurn-1e-6){st.rot=Math.min(maxTurn,st.rot+dt*1.4);if(st.rot>=1-1e-6)return 'open';return null;}
+  if(maxTurn>=1-1e-6)return 'open';
+  st.hp-=dt/brk;if(st.hp<=0){st.hp=1;st.rot=0;return 'break';}return null;}
+const pickCount=L=>{const nm=norm(L.tool||'Ganzúa'),it=G.inv.find(i=>norm(i.name)===nm);return it?(it.qty||1):0;};
+function breakPick(L){const nm=norm(L.tool||'Ganzúa'),k=G.inv.findIndex(i=>norm(i.name)===nm);if(k<0)return;const it=G.inv[k];if((it.qty||1)>1)it.qty--;else G.inv.splice(k,1);}
+function drawPick(x,s,ang,rot,hp,jam,zoneShown){const W=s,H=s*.62,cx=W/2,cy=H*.92,R=Math.min(W*.46,H*.86);x.clearRect(0,0,W,H);
+  const rd=a=>Math.PI+a*Math.PI/180;
+  x.beginPath();x.arc(cx,cy,R,Math.PI,0);x.closePath();x.fillStyle='#e9dab6';x.fill();x.lineWidth=3;x.strokeStyle='#2a1d10';x.stroke();
+  for(let a=0;a<=180;a+=15){const t=rd(a),l=a%45===0?.84:.9;x.beginPath();x.moveTo(cx+Math.cos(t)*R*l,cy+Math.sin(t)*R*l);x.lineTo(cx+Math.cos(t)*R*.97,cy+Math.sin(t)*R*.97);x.lineWidth=a%45===0?2:1;x.strokeStyle='#5a4128';x.stroke();}
+  x.save();x.translate(cx,cy);x.rotate(rot*Math.PI/2);
+  x.beginPath();x.arc(0,0,R*.34,0,7);x.fillStyle='#d8c395';x.fill();x.lineWidth=2.5;x.strokeStyle='#2a1d10';x.stroke();
+  x.beginPath();x.arc(0,-R*.08,R*.07,0,7);x.moveTo(-R*.035,-R*.06);x.lineTo(-R*.06,R*.14);x.lineTo(R*.06,R*.14);x.lineTo(R*.035,-R*.06);x.fillStyle='#2a1d10';x.fill();
+  x.restore();
+  const t=rd(ang),jx=jam?(Math.random()-.5)*3:0;
+  x.beginPath();x.moveTo(cx+jx,cy);x.lineTo(cx+jx+Math.cos(t)*R*.95,cy+Math.sin(t)*R*.95);x.lineWidth=4;x.lineCap='round';x.strokeStyle=jam?'#8e2b1c':'#2a1d10';x.stroke();
+  x.beginPath();x.arc(cx+Math.cos(t)*R*.95,cy+Math.sin(t)*R*.95,4,0,7);x.fillStyle=x.strokeStyle;x.fill();
+  const bw=W*.5;x.fillStyle='#5a4128';x.fillRect((W-bw)/2,H-6,bw,4);x.fillStyle=hp>.35?'#c8a24a':'#8e2b1c';x.fillRect((W-bw)/2,H-6,bw*Math.max(0,hp),4);}
+function pickGame(L){return new Promise(res=>{
+  const dex=stv('destreza'),zone=pickZone(L,dex),tier=LOCK_TIERS[lockTier(L)].n,sweet=12+Math.random()*156,brk=LOCK_TIERS[lockTier(L)].b+.05*Math.max(0,dex);
+  let ang=90,holding=false,done=false,broken=0,last=null,jamV=0;const st={rot:0,hp:1};
+  ov('<div class="ot">🗝 '+esc(L.name)+' · cerradura '+tier+'</div><div class="od" id="pkinfo" style="font-size:15px"></div><canvas id="pkcv" style="width:100%;touch-action:none;display:block;margin:6px 0"></canvas><div class="oi" id="pkres" style="font-size:16px;min-height:24px">Desliza para mover la ganzúa</div><button class="obtn big" id="pkgo" style="touch-action:none">GIRAR</button><button class="obtn" id="pkno" style="margin-top:8px;min-height:44px">Dejarlo</button>');
+  const cv=document.getElementById('pkcv'),w=Math.round(cv.getBoundingClientRect().width)||300,dpr=window.devicePixelRatio||1;cv.width=w*dpr;cv.height=Math.round(w*.62)*dpr;cv.style.height=Math.round(w*.62)+'px';const x=cv.getContext('2d');x.setTransform(dpr,0,0,dpr,0,0);
+  const info=()=>{const e=document.getElementById('pkinfo');if(e)e.textContent='Ganzúas: '+pickCount(L)+' · Destreza '+fmt(dex);};info();
+  const say=t=>{const e=document.getElementById('pkres');if(e)e.textContent=t;};
+  const setAng=ev=>{const r=cv.getBoundingClientRect(),px=ev.clientX-r.left,py=ev.clientY-r.top,cx=r.width/2,cy=r.height*.92;let a=Math.atan2(cy-py,cx-px)*180/Math.PI;if(a<0)a=px<cx?0:180;ang=Math.max(0,Math.min(180,a));};
+  let drag=false;cv.onpointerdown=ev=>{ev.preventDefault();ev.stopPropagation();drag=true;try{cv.setPointerCapture(ev.pointerId);}catch(e){}setAng(ev);};
+  cv.onpointermove=ev=>{if(drag)setAng(ev);};cv.onpointerup=cv.onpointercancel=()=>{drag=false;};
+  const go=document.getElementById('pkgo');go.onpointerdown=ev=>{ev.preventDefault();ev.stopPropagation();holding=true;try{go.setPointerCapture(ev.pointerId);}catch(e){}};
+  go.onpointerup=go.onpointercancel=go.onpointerleave=()=>{holding=false;};
+  const end=r=>{if(done)return;done=true;cancelAnimationFrame(draf);setTimeout(()=>{ovClose();res(r);},r.ok?700:500);};
+  document.getElementById('pkno').onclick=ev=>{ev.stopPropagation();end({ok:false,broken,quit:true});};
+  dcur=null;
+  function fr(ts){if(done)return;const dt=last==null?0:Math.min(.05,(ts-last)/1000);last=ts;
+    const mt=pickTurn(ang,sweet,zone),r=pickStep(st,dt,holding,mt,brk),jam=holding&&mt<1&&st.rot>=mt-1e-3;
+    if(jam){jamV+=dt;if(jamV>.12){jamV=0;try{navigator.vibrate&&navigator.vibrate(18);}catch(e){}}say('Se traba… suelta y mueve la ganzúa');}
+    else if(holding)say('Girando…');
+    if(r==='open'){drawPick(x,w,ang,1,st.hp,false);say('¡Se abre!');try{navigator.vibrate&&navigator.vibrate([30,40,60]);}catch(e){}end({ok:true,broken});return;}
+    if(r==='break'){broken++;breakPick(L);holding=false;info();try{navigator.vibrate&&navigator.vibrate(120);}catch(e){}
+      if(pickCount(L)<=0){say('La última ganzúa se parte.');drawPick(x,w,ang,0,0,false);end({ok:false,broken,out:true});return;}
+      say('¡Crac! Se rompe la ganzúa. Sacas otra.');}
+    drawPick(x,w,ang,st.rot,st.hp,jam);draf=requestAnimationFrame(fr);}
+  draf=requestAnimationFrame(fr);});}
 const modOn=id=>(RULES.modules||[]).includes(id);
 const lockOn=n=>!!(n&&n.lock&&modOn('cerraduras'));
 const lockHas=name=>{const nm=norm(name||'');return !!nm&&G.inv.some(i=>norm(i.name)===nm);};
@@ -883,10 +936,15 @@ async function doLock(how){
     else if(how==='relato')G.lockRes={ok:true,how,txt:'Trabajas la cerradura con paciencia hasta que cede.'};
     else{
       const pick=how==='pick';if(pick&&!lockHas(L.tool||'Ganzúa'))return;
+      if(pick&&G.mode==='pulso'&&!physical){busy=false;const g=await pickGame(L);
+        if(g.ok)G.lockRes={ok:true,how,txt:'La cerradura gira entera y se abre'+(g.broken?' (rompiste '+g.broken+' ganzúa'+(g.broken>1?'s':'')+').':'.')};
+        else{toast(g.out?'Te quedaste sin ganzúas.':'Dejas la cerradura'+(g.broken?' (rompiste '+g.broken+')':'')+'.');if(g.out)G.lockTried=(G.lockTried||[]).concat('pick');}
+        saveAuto();render();return;}
       const stat=pick?'destreza':'fuerza',tg=pick?L.pick:L.force,st=RULES.stats.find(s=>s.id===stat);
       const r=await rollGroups((pick?'Ganzúa':'Forzar')+' · '+(st?st.name:stat),[{name:'Tú',n:2}]);
       const val=stv(stat),dice=r[0][0]+r[0][1],tot=dice+val,ok=tot>=tg;
       let txt='Sacas '+dice+' '+fmt(val)+' = '+tot+' (objetivo '+tg+'): '+(ok?(pick?'¡la ganzúa encuentra el punto y se abre!':'¡la cerradura salta!'):(pick?'la ganzúa no encuentra el punto.':'la cerradura aguanta.'));
+      if(!ok&&pick){breakPick(L);txt+=' La ganzúa se parte.';}
       if(!ok&&!pick){let d=1+Math.floor(Math.random()*Math.max(1,+L.trap||3));d=Math.max(0,Math.min(d,G.hp-1));if(d){G.hp-=d;fxHurt(d);txt+=' Algo salta del mecanismo y te hiere (−'+d+' de vida).';}}
       G.lockRes={ok,how,txt};
     }
@@ -905,7 +963,7 @@ function lockHTML(n){
   h+='<div class="note">🔒 '+esc(L.name)+'</div>';
   if(relato())return h+b('relato','🗝 Abrir '+esc(L.name),true,'');
   if(L.key)h+=b('key','🔑 Usar '+esc(L.key),lockHas(L.key),lockHas(L.key)?'':'No la tienes');
-  if(L.pick!=null){const has=lockHas(L.tool||'Ganzúa');h+=b('pick','🗝 Ganzúa (2d6 '+fmt(stv('destreza'))+' ≥ '+L.pick+')',has,has?'Si fallas, la cerradura se traba':'Necesitas '+esc(L.tool||'una ganzúa'));}
+  if(L.pick!=null){const has=lockHas(L.tool||'Ganzúa'),mg=G.mode==='pulso'&&!physical,nc=pickCount(L);h+=b('pick',mg?'🗝 Usar la ganzúa (cerradura '+LOCK_TIERS[lockTier(L)].n+')':'🗝 Ganzúa (2d6 '+fmt(stv('destreza'))+' ≥ '+L.pick+')',has,has?(mg?'Te quedan '+nc+'. Busca el punto y gira':'Te quedan '+nc+'. Si fallas, se rompe una'):'Necesitas '+esc(L.tool||'una ganzúa'));}
   if(L.force!=null)h+=b('force','💪 Forzar (2d6 '+fmt(stv('fuerza'))+' ≥ '+L.force+')',true,'Si fallas, te hieres');
   return h;
 }

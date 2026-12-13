@@ -62,10 +62,13 @@ Esfuerzo: **S** = una sesión · **M** = 2 a 4 sesiones · **L** = 5 o más.
 En el ruleset: `"modules": ["cerraduras"]`. Sin esa línea el motor ignora la directiva y el validador avisa.
 
 ### Cerraduras (`@lock`)
-`@lock Nombre | key=Llave | pick=8 | force=10 | trap=3 | win=N | lose=M` (opcional `tool=Ganzúa`)
-- Llave: abre siempre. Ganzúa (objeto `@item key Ganzúa`): 2d6 + Destreza ≥ pick. Forzar: 2d6 + Fuerza ≥ force; si falla, daño de 1 a trap, nunca mata.
-- Relato abre solo. Fallar lleva a `lose`. La sección debe tener otra opción para irse.
-- Pendiente: dial en Pulso (hoy usa dados como Táctico). Ejemplo en `books/laboratorio.txt` §17–§20.
+`@lock Nombre | key=Llave | pick=8 | force=10 | trap=3 | win=N | lose=M` (opcionales `tool=Ganzúa`, `nivel=1..4`)
+- Llave: abre siempre. Forzar: 2d6 + Fuerza ≥ force; si falla, daño de 1 a trap, nunca mata.
+- Ganzúas: objeto `@item material Ganzúa` (se apilan hasta 9 en un hueco; se encuentran de a 2 o 3).
+- Pulso: minijuego táctil (la mecánica de Skyrim, con estilo MetaLibro). Arrastrar para elegir el ángulo, mantener GIRAR. Si el ángulo es malo la cerradura se traba, el teléfono vibra y la ganzúa se gasta; trabada mucho rato, se rompe. Soltar no rompe nada. Abrir no lleva a `lose`; quedarse sin ganzúas o dejarlo cierra esa opción en esta visita.
+- Niveles: `nivel=` o, si falta, según pick (≤7 sencilla, 8–9 firme, 10–11 recia, ≥12 maestra). Zona buena 36/24/14/8 grados, más ancha con Destreza; aguante 1,4/1,1/0,85/0,65 s + 0,05 s por punto de Destreza. Simulado con Destreza 5: ganzúas rotas por cerradura 0,1 / 0,3 / 0,8 / 2,0.
+- Táctico (o dados físicos): 2d6 + Destreza ≥ pick; si falla, se rompe una ganzúa y lleva a `lose`. Relato abre solo.
+- La sección debe tener otra opción para irse. Ejemplo en `books/laboratorio.txt` §17–§20.
 
 ## Cómo se eligen al convertir un libro
 1. La biblia del libro marca las señales (¿hay dinero?, ¿hay magia?, ¿hay viaje largo?).
