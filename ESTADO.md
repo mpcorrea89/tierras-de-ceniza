@@ -56,6 +56,7 @@ Tú revisas y apruebas entre cada paso.
 - Pruebas pendientes en navegador: `tools/test_engine.py` y `tools/bot_partidas.py` necesitan Playwright con Chromium, que no estaba en la sesión de Claude. Se probó con Node: paridad de parsers en los 5 libros, validador sin cambios, y 30 partidas de humo sin errores.
 
 ## Próximos 3 pasos pequeños (uno por día)
+0. **Combinar objetos (en curso, 13-12):** ficha aprobada como pieza general del motor. Diseño: `@combine A + B (+ C, D) = tipo Objeto | usos= | deja= | conserva= | donde=estación | fallo= | pista=c_id`, ingredientes por tipo (`#hierba`), resultado con números, recetario en el diario, separar objetos. Une las recetas de `@station` con combinar; las de Cenizas deben seguir igual. Falta: demo suelta → motor → laboratorio lab51.
 1. **Siguiente módulo:** el autor elige otro del catálogo (`motor/catalogo_mecanicas.md`). Mismo patrón: directiva + `modules` + ejemplo en el laboratorio + validador.
 2. **Plantilla de biblia:** sacarla de `nuevas/biblia.md`, con una sección de "señales" que diga qué módulos del catálogo pide el libro.
 3. **Laboratorios por mecánica:** `motor/labs/labNN_*.txt` (uno por mecánica, con líneas QUÉ REVISAR) y `tools/build_labs.py` → `dist/labs.html` con menú. Hechos 1–8 el 13-12; faltan 9–19 (mapa, movimiento en el tablero, punto sin retorno, pistas, peligros, descanso, recetas, cadáveres, retratos, música, diario). El combate se prueba en la Arena.
