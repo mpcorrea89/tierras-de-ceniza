@@ -33,10 +33,11 @@ h1{font-family:Cinzel,serif;color:var(--gold);font-size:24px;margin:6px 0 4px;te
 #state{font-size:15px;color:var(--par2)}
 #ov{position:fixed;inset:0;background:rgba(10,6,3,.88);display:none;align-items:center;justify-content:center;z-index:9;padding:16px}
 #ov .box{background:var(--par);color:var(--ink);border-radius:10px;padding:16px;max-width:360px;width:100%;text-align:center}
-#bar{position:relative;height:46px;border:2px solid var(--line);border-radius:8px;background:#f4eacd;margin:12px 0;overflow:hidden}
-#zone{position:absolute;top:0;bottom:0;background:rgba(200,162,74,.6)}
-#needle{position:absolute;top:0;bottom:0;width:4px;background:var(--red)}
-#now{width:100%;min-height:64px;border:1px solid #5a1a10;background:linear-gradient(#a8381f,#7a2314);color:#f6e8c8;border-radius:8px;font-family:Cinzel,serif;font-size:20px}
+#cv{display:block;width:100%;height:240px;margin:10px 0 8px;border-radius:8px;background:#0d0906;touch-action:none;-webkit-user-select:none;user-select:none}
+#candle{display:flex;align-items:center;gap:8px;font-size:14px;margin-bottom:10px}
+#candle span{flex:1;height:10px;border-radius:5px;background:#b99c66;overflow:hidden}
+#candle i{display:block;height:100%;width:100%;background:linear-gradient(90deg,#c8a24a,#f3d27a)}
+#quit{width:100%;min-height:48px;border:1px solid var(--line);background:#f4eacd;color:var(--ink);border-radius:8px;font-family:Cinzel,serif;font-size:15px}
 :focus-visible{outline:2px solid var(--gold);outline-offset:2px}
 </style></head><body>
 <main>
@@ -50,12 +51,13 @@ h1{font-family:Cinzel,serif;color:var(--gold);font-size:24px;margin:6px 0 4px;te
 <section class="panel"><h2>Ajustes de prueba</h2>
 <div class="row" id="o-m"><button data-v="pulso">Pulso</button><button data-v="tactico">Táctico</button><button data-v="relato">Relato</button></div>
 <div class="row" id="o-l"><button data-v="1">Llevas Linterna</button><button data-v="0">Sin Linterna</button></div>
+<div class="row" id="o-d"><button data-v="3">Destreza 3</button><button data-v="5">Destreza 5</button><button data-v="8">Destreza 8</button></div>
 <div class="row" id="o-c"><button data-v="1">Sabes lo del arcón</button><button data-v="0">No lo sabes</button></div>
 <p id="state"></p>
 <button class="again" id="again">Volver a entrar</button>
 </section>
 </main>
-<div id="ov"><div class="box"><b id="ovt"></b><p id="ovs" style="font-size:14px;margin:6px 0 0"></p><div id="bar"><div id="zone"></div><div id="needle"></div></div><button id="now">¡AHORA!</button></div></div>
+<div id="ov"><div class="box"><b id="ovt"></b><p id="ovs" style="font-size:14px;margin:6px 0 0"></p><canvas id="cv"></canvas><div id="candle">🕯️<span><i id="wax"></i></span></div><button id="quit">Dejarlo</button></div></div>
 <script>
 {
 /* Cómo iría en el libro:
@@ -70,28 +72,59 @@ const SPOTS=[
  {name:'Mesa',texto:'Entre los restos de cera brillan unas monedas.',oro:4,prueba:['Destreza',8],falla:'Solo encuentras cera fría.'},
  {name:'Grieta del muro',texto:'Acercas la luz: tras la grieta hay un pasadizo estrecho.',requiere:'Linterna',ir:'Entrar por la grieta'},
  {name:'Nombre en la pared',texto:'Alguien grabó con una uña: «Orsa estuvo aquí».',oculto:1}];
-const O={m:'pulso',l:'1',c:'0'};let done={},hp=20,gold=0,inv=[],clues=[],busy=false;const STAT=5;
+const O={m:'pulso',l:'1',c:'0',d:'5'};let done={},hp=20,gold=0,inv=[],clues=[],busy=false;const ST=()=>+O.d;
 const $=id=>document.getElementById(id);
 function visible(s){return !s.oculto||O.c==='1';}
 function draw(){$('spots').innerHTML=SPOTS.filter(visible).map(s=>{const i=SPOTS.indexOf(s),d=done[i],lock=s.requiere&&O.l!=='1';
-  const sub=d?(d.r==='ok'?'✔ examinado':'✖ ya lo miraste'):lock?'Está muy oscuro: necesitas '+s.requiere:s.prueba?(O.m==='relato'?'Lo miras con calma':O.m==='tactico'?'Prueba de '+s.prueba[0]+': 2d6 + '+STAT+' ≥ '+s.prueba[1]:'Prueba de '+s.prueba[0]+': atina con la aguja'):'Mirar de cerca';
+  const sub=d?(d.r==='ok'?'✔ examinado':'✖ ya lo miraste'):lock?'Está muy oscuro: necesitas '+s.requiere:s.prueba?(O.m==='relato'?'Lo miras con calma':O.m==='tactico'?'Prueba de '+s.prueba[0]+': 2d6 + '+ST()+' ≥ '+s.prueba[1]:'Prueba de '+s.prueba[0]+': búscalo con la lupa'):'Mirar de cerca';
   return '<button class="spot'+(d?' done':'')+'" data-i="'+i+'" '+(d||lock?'disabled':'')+'>'+(s.oculto?'✦ ':'🔍 ')+s.name+'<small>'+sub+'</small></button>';}).join('');
   $('out').innerHTML=Object.keys(done).map(i=>{const s=SPOTS[i],r=done[i];return '<div class="read"><b>'+s.name+'.</b> '+(r.r==='ok'?s.texto:(s.falla||'No encuentras nada más.'))+(r.note?' '+r.note:'')+'</div>';}).join('')+
    (done[3]&&done[3].r==='ok'?'<button class="go">→ '+SPOTS[3].ir+'</button>':'');
   $('state').textContent='Vida '+hp+' · oro '+gold+(inv.length?' · '+inv.join(', '):'')+(clues.length?' · pistas: '+clues.join('; '):'');}
-function pulse(title,sub,zw){return new Promise(res=>{$('ovt').textContent=title;$('ovs').textContent=sub;const z=$('zone'),nd=$('needle'),w=$('bar').clientWidth;const zl=Math.random()*(w-zw-20)+10;z.style.left=zl+'px';z.style.width=zw+'px';$('ov').style.display='flex';
-  const t0=performance.now(),per=1500;let raf;const loop=t=>{const p=((t-t0)%per)/per,x=(p<.5?p*2:2-p*2)*(w-4);nd.style.left=x+'px';raf=requestAnimationFrame(loop);};raf=requestAnimationFrame(loop);
-  $('now').onpointerdown=e=>{e.preventDefault();cancelAnimationFrame(raf);const x=parseFloat(nd.style.left)+2,ok=x>=zl&&x<=zl+zw;try{navigator.vibrate&&navigator.vibrate(ok?30:[60,40,60]);}catch(_){}setTimeout(()=>{$('ov').style.display='none';res(ok);},350);};});}
+/* Lupa: el rincón está en penumbra; arrastras la lupa y buscas el brillo antes de que se apague la vela.
+   Destreza agranda la lupa; la dificultad de la prueba acorta la vela. */
+function lupa(title,sub,target,dif){return new Promise(res=>{
+  $('ovt').textContent=title;$('ovs').textContent=sub;$('ov').style.display='flex';
+  const cv=$('cv'),dpr=window.devicePixelRatio||1,W=cv.clientWidth,H=cv.clientHeight;cv.width=W*dpr;cv.height=H*dpr;
+  const x=cv.getContext('2d');x.setTransform(dpr,0,0,dpr,0,0);
+  const vis=SPOTS.filter(visible),n=vis.length,cols=n>4?3:2,rows=Math.ceil(n/cols),cw=W/cols,ch=H/rows;
+  const figs=vis.map((s,k)=>{const c=k%cols,r=Math.floor(k/cols),fw=cw*.72,fh=ch*.6;
+    return {s,x:c*cw+(cw-fw)/2+(Math.random()-.5)*cw*.1,y:r*ch+(ch-fh)/2+(Math.random()-.5)*ch*.1,w:fw,h:fh};});
+  const tf=figs.find(f=>f.s===target)||figs[0],gx=tf.x+tf.w*(.2+.6*Math.random()),gy=tf.y+tf.h*(.25+.5*Math.random());
+  const R=24+3*ST(),T=Math.max(4,Math.min(12,5+(ST()-(dif-7))*.8))*1000;
+  let lx=W/2,ly=H/2,t0=performance.now(),hold=0,last=t0,end=false,raf,warm=false;
+  const finish=ok=>{if(end)return;end=performance.now();try{navigator.vibrate&&navigator.vibrate(ok?[30,40,30]:[80]);}catch(_){}
+    setTimeout(()=>{$('ov').style.display='none';res(ok);},ok?650:250);};
+  const scene=()=>{x.fillStyle='#3a2c1e';x.fillRect(0,0,W,H);x.strokeStyle='rgba(0,0,0,.35)';x.lineWidth=1;
+    for(let yy=18;yy<H;yy+=22){x.beginPath();x.moveTo(0,yy);x.lineTo(W,yy);x.stroke();for(let xx=(yy/22%2)*20;xx<W;xx+=40){x.beginPath();x.moveTo(xx,yy-22);x.lineTo(xx,yy);x.stroke();}}
+    figs.forEach(f=>{x.fillStyle='#6b5236';x.strokeStyle='#2a1d10';x.lineWidth=2;x.beginPath();x.roundRect?x.roundRect(f.x,f.y,f.w,f.h,8):x.rect(f.x,f.y,f.w,f.h);x.fill();x.stroke();
+      x.fillStyle='#e9dab6';x.font='15px "IM Fell English",Georgia,serif';x.textAlign='center';x.fillText(f.s.name,f.x+f.w/2,f.y+f.h-8);});};
+  const draw=t=>{const el=t-t0,left=Math.max(0,1-el/T);$('wax').style.width=(left*100)+'%';
+    const d=Math.hypot(lx-gx,ly-gy);warm=d<R*1.8;
+    if(d<R*.6&&!end){hold+=t-last;if(hold>350){finish(true);}}else hold=Math.max(0,hold-(t-last));last=t;
+    scene();
+    x.save();x.fillStyle='rgba(6,4,2,.9)';x.beginPath();x.rect(0,0,W,H);x.arc(lx,ly,R,0,Math.PI*2);x.fill('evenodd');x.restore();
+    x.save();x.beginPath();x.arc(lx,ly,R,0,Math.PI*2);x.clip();
+    const tw=5+2.5*Math.sin(t/140),gl=end?14:tw;x.fillStyle='rgba(255,240,180,.95)';x.beginPath();
+    for(let k=0;k<8;k++){const a=k*Math.PI/4,rr=k%2?gl*.35:gl;x.lineTo(gx+Math.cos(a)*rr,gy+Math.sin(a)*rr);}x.closePath();x.fill();x.restore();
+    x.strokeStyle=end?'#f3d27a':warm?'#e0b85a':'#8b6b3d';x.lineWidth=warm?5:4;x.beginPath();x.arc(lx,ly,R,0,Math.PI*2);x.stroke();
+    x.lineWidth=7;x.strokeStyle='#4a3420';x.beginPath();x.moveTo(lx+R*.7,ly+R*.7);x.lineTo(lx+R*1.35,ly+R*1.35);x.stroke();
+    if(!end&&el>=T){finish(false);return;}if(!end||t-end<600)raf=requestAnimationFrame(draw);};
+  const mv=e=>{e.preventDefault();const b=cv.getBoundingClientRect(),fy=e.pointerType==='mouse'?0:R+18;
+    lx=Math.max(0,Math.min(W,e.clientX-b.left));ly=Math.max(0,Math.min(H,e.clientY-b.top-fy));};
+  cv.onpointerdown=e=>{cv.setPointerCapture&&cv.setPointerCapture(e.pointerId);mv(e);};cv.onpointermove=mv;
+  $('quit').onclick=()=>{finish(false);cancelAnimationFrame(raf);};
+  raf=requestAnimationFrame(t=>{t0=t;last=t;draw(t);});});}
 $('spots').onclick=async e=>{const b=e.target.closest('.spot');if(!b||busy)return;busy=true;const i=+b.dataset.i,s=SPOTS[i];let ok=true,note='';
   try{
-    if(s.prueba){if(O.m==='tactico'){const a=1+Math.floor(Math.random()*6),c=1+Math.floor(Math.random()*6);ok=a+c+STAT>=s.prueba[1];note='('+a+'+'+c+'+'+STAT+' = '+(a+c+STAT)+' contra '+s.prueba[1]+')';}
-      else if(O.m==='pulso')ok=await pulse('🔍 '+s.name,'Detén la aguja dentro de la zona dorada',Math.max(30,60+8*(STAT+7-s.prueba[1])));}
+    if(s.prueba){if(O.m==='tactico'){const a=1+Math.floor(Math.random()*6),c=1+Math.floor(Math.random()*6);ok=a+c+ST()>=s.prueba[1];note='('+a+'+'+c+'+'+ST()+' = '+(a+c+ST())+' contra '+s.prueba[1]+')';}
+      else if(O.m==='pulso')ok=await lupa('🔍 '+s.name,'Arrastra la lupa por el rincón y busca el brillo antes de que se apague la vela. La lupa va justo sobre tu dedo.',s,s.prueba[1]);}
     if(ok&&s.trampa){if(O.c==='1')note+=' Sabías lo de la aguja envenenada y la esquivas.';else{const d=Math.min(s.trampa,hp-1);hp-=d;note+=' ¡Una aguja salta del cierre! Pierdes '+d+' de vida.';}}
     if(ok){if(s.pista)clues.push(s.pista);if(s.objeto)inv.push(s.objeto);if(s.oro)gold+=s.oro;}
     done[i]={r:ok?'ok':'fail',note};
   }finally{busy=false;}draw();};
 const tg=(id,k)=>{const e=$(id),sy=()=>{for(const b of e.children)b.setAttribute('aria-pressed',b.dataset.v===O[k]);};e.onclick=ev=>{const b=ev.target.closest('button');if(!b)return;O[k]=b.dataset.v;sy();draw();};sy();};
-tg('o-m','m');tg('o-l','l');tg('o-c','c');
+tg('o-m','m');tg('o-l','l');tg('o-c','c');tg('o-d','d');
 $('again').onclick=()=>{done={};hp=20;gold=0;inv=[];clues=[];draw();};
 draw();
 }

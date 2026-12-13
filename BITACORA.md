@@ -143,3 +143,8 @@ Formato: fecha · quién · qué se hizo · archivos · pendiente.
 - `tools/metalibro_parse.py`: mismo parser. `tools/test_engine.py` compara también los @spot. `tools/validate_book.py`: avisos de @spot y lo encontrado cuenta como obtenido.
 - `motor/labs/lab52_examinar.txt` y `tools/nodetest/examinar.js` (17 comprobaciones, en `run.sh`).
 - Pruebas: `run.sh` sin errores (11 laboratorios × 12 partidas, combinar 19/19, examinar 17/17); `validate_book.py --all` sin errores; paridad JS/Python en 5 libros y 11 laboratorios. Tierras de Ceniza sin cambios.
+
+## 13-12 · Examinar: la lupa reemplaza la aguja (demo)
+- En `motor/demos/examinar.html`, la prueba de Pulso al examinar ya no es una aguja que va y viene: el rincón aparece en penumbra, cada punto de la sección es una figura simple con su nombre, y se arrastra una lupa (va justo sobre el dedo) hasta encontrar un brillo escondido en el punto que pide prueba, antes de que se apague la vela.
+- Destreza agranda la lupa (24 + 3 × Destreza px); la dificultad de la prueba acorta la vela (entre 4 y 12 s). Al fallar se ve dónde estaba el brillo.
+- Nuevo ajuste de prueba: Destreza 3, 5 u 8. Falta llevar la lupa al módulo `examinar` del motor.
