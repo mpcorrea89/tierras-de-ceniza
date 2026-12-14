@@ -170,3 +170,12 @@ Formato: fecha · quién · qué se hizo · archivos · pendiente.
 
 ## 13-12 · Guía de fondos de cada mecánica
 - `motor/guia_fondos_mecanicas.md`: ficha de arte por libro (estilo, color, época, materiales, símbolos, prohibido), reglas comunes (zona libre para los controles, sin texto, 3:4) y una plantilla de prompt por mecánica, con Tierras de Ceniza y un ejemplo romano. Falta que el motor cargue `assets/fondos/<libro>/<mecanica>.webp`.
+
+## 14-12 · Los diez acertijos que faltaban
+- Marcelo pidió hacer todas las mecánicas seguidas y revisarlas después. Se hicieron las diez en el motor, cada una con su módulo apagado por defecto: `secuencia`, `descifrar`, `mapa_tesoro`, `contrarreloj`, `pistas`, `juicio`, `deduccion`, `trampas`, `oficio`, `dados` (encendidos en medieval_magic).
+- Base común en `template.html` (`pzSt`, `pzWin`, `pzFail`, `pzFoot`): intentos, win/lose, trampa que nunca mata con aviso, pista que lo resuelve y premio `da=`. Estado en `G.pz`, que se guarda. La cuenta atrás va en `G.cd` y avanza en `enterNode`.
+- Cada una tiene gesto propio en Pulso que se parece a la acción: repisa para ordenar, disco de letras, dedo por la cuadrícula, tarjeta de prueba que se arrastra, fichas a los huecos de la frase, herramienta por un canal, anillo de ritmo, cubilete que se agita.
+- Lectores JS y Python iguales (paridad comprobada en los diez laboratorios); el validador revisa cada acertijo (destinos, huecos y opciones de la deducción, pruebas del juicio que existan, cuadrícula del mapa, tipo de cifrado, `@countdown fin`).
+- Laboratorios `lab54_secuencia` … `lab63_dados` y `tools/nodetest/acertijos.js` (61 chequeos) en `run.sh`.
+- Pruebas: `run.sh` todo bien (22 laboratorios); `validate_book.py --all` sin errores. Sin probar en el teléfono los gestos de Pulso. Tierras de Ceniza sin cambios.
+

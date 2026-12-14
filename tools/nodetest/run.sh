@@ -16,3 +16,4 @@ cd tools/nodetest 2>/dev/null || true
 ML_ENGINE=../../dist/engine_labs.js node combinar.js
 ML_ENGINE=../../dist/engine_labs.js node examinar.js
 ML_ENGINE=../../dist/engine_labs.js node palancas.js
+ML_ENGINE=../../dist/engine_labs.js node acertijos.js

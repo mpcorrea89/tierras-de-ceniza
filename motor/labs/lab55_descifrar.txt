@@ -1,0 +1,51 @@
+# Nuevo · Descifrar un mensaje
+@ruleset medieval_magic
+
+§ 1
+@place Faro abandonado
+@terrain ruinas
+MECÁNICA: descifrar un mensaje (módulo descifrar). Hay una carta escrita con las letras corridas y una inscripción escrita al revés.
+QUÉ REVISAR: Relato y Táctico: corre las letras con los botones hasta que el mensaje se lea y pulsa «Leer así». Pulso: gira el disco de letras con el dedo. En Táctico también puedes estudiar el patrón con una tirada. Si lees la nota del farero, aparece «Usar la clave». Al descifrar ganas la pista con el mensaje.
+Lee la carta del farero, ve al 2.
+Mira la inscripción de la puerta, ve al 3.
+Busca en el escritorio, ve al 4.
+Termina la prueba, ve al 7.
+
+§ 2
+@place Carta del farero
+@terrain ruinas
+Una carta con letras que no forman palabras.
+@cipher Carta del farero | texto=La llave esta bajo la tercera escalera | tipo=cesar 3 | clave=c_clave_tres | prueba=suerte 8 | intentos=4 | da=c_carta:La llave está bajo la tercera escalera | win=5 | lose=6
+Vuelve a la entrada, ve al 1.
+
+§ 3
+@place Puerta del faro
+@terrain ruinas
+Sobre la puerta hay una frase tallada que nadie entiende.
+@cipher Inscripción de la puerta | texto=Quien lee al reves entra | tipo=espejo | intentos=3 | win=5 | lose=6
+QUÉ REVISAR: este es un alfabeto al revés (la A vale Z). Hay un botón para leerlo así.
+Vuelve a la entrada, ve al 1.
+
+§ 4
+@place Escritorio
+@terrain ruinas
+@clue c_clave_tres | En el borde del escritorio alguien escribió: «Cuenta tres letras hacia atrás».
+Un escritorio carcomido con marcas de tinta.
+Vuelve a la entrada, ve al 1.
+
+§ 5
+@place Mensaje leído
+@terrain ruinas
+Ahora sabes lo que dice.
+Vuelve a la entrada, ve al 1.
+
+§ 6
+@place Papel arrugado
+@terrain ruinas
+Te rindes con el mensaje, pero en el suelo hay otro papel con un dibujo de la escalera.
+Vuelve a la entrada, ve al 1.
+
+§ 7
+@place Fin de la prueba
+@end win
+El faro sigue apagado, pero tú sabes más que antes.

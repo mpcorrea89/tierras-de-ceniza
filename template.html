@@ -396,6 +396,8 @@ function parseDirective(n,d,book){
   else if(cmd==='lock'){const p=rest.split('|').map(x=>x.trim());const L={name:p[0]||'Cerradura'};p.slice(1).forEach(x=>{const i=x.indexOf('=');if(i>0){const k=x.slice(0,i).trim(),v=x.slice(i+1).trim();L[k]=(k!=='code'&&/^\d+$/.test(v))?+v:v;}});n.lock=L;}
   else if(cmd==='levers'||cmd==='lever'){const p=rest.split('|').map(x=>x.trim()),S={name:p[0]};p.slice(1).forEach(x=>{const i=x.indexOf('=');if(i>0){const k=norm(x.slice(0,i)),v=x.slice(i+1).trim();S[k]=/^\d+$/.test(v)?+v:v;}});
     if(cmd==='levers')n.levers=S;else(n.leverList=n.leverList||[]).push(S);}
+  else if(['sequence','cipher','treasure','countdown','trial','deduce','disarm','craft','dice','claim','option','hint'].includes(cmd)){const p=rest.split('|').map(x=>x.trim()),S={name:p[0]};p.slice(1).forEach(x=>{const i=x.indexOf('=');if(i>0){const k=norm(x.slice(0,i)),v=x.slice(i+1).trim();S[k]=/^\d+$/.test(v)?+v:v;}});
+    if(cmd==='claim')(n.claims=n.claims||[]).push(S);else if(cmd==='option')(n.options=n.options||[]).push(S);else if(cmd==='hint')(n.hints=n.hints||[]).push(S);else n[cmd]=S;}
   else if(cmd==='spot'){const p=rest.split('|').map(x=>x.trim()),S={name:p[0]};p.slice(1).forEach(x=>{const i=x.indexOf('=');if(i>0){const k=norm(x.slice(0,i)),v=x.slice(i+1).trim();S[k]=/^\d+$/.test(v)?+v:v;}});(n.spots=n.spots||[]).push(S);}
   else if(cmd==='combine'){const p=rest.split('|').map(x=>x.trim()),eq=p[0].indexOf('=');if(eq<0){book.warnings.push('@combine sin «=» en §'+n.id);return;}
     const ing=p[0].slice(0,eq).replace(/[()]/g,' ').split(/[+,]/).map(x=>x.trim()).filter(Boolean).map(x=>x[0]==='#'?{tag:norm(x.slice(1))}:{name:x});
@@ -436,7 +438,7 @@ function nodeEdges(b){
   const E=[];
   Object.values(b.nodes).forEach(n=>{
     n.choices.forEach(c=>E.push({from:n.id,to:c.to,kind:'choice',c}));
-    ['combat','test','lock','levers'].forEach(key=>{const blk=n[key];if(blk)['win','lose','flee'].forEach(k=>{if(blk[k]!=null)E.push({from:n.id,to:blk[k],kind:k});});});
+    ['combat','test','lock','levers','sequence','cipher','treasure','countdown','trial','deduce','disarm','craft','dice'].forEach(key=>{const blk=n[key];if(blk)['win','lose','flee'].forEach(k=>{if(blk[k]!=null)E.push({from:n.id,to:blk[k],kind:k});});});
   });
   return E;
 }
@@ -446,7 +448,7 @@ function validateBook(b){
   const seen=new Set(),st=[b.start];
   while(st.length){const u=st.pop();if(seen.has(u)||!ids.has(u))continue;seen.add(u);E.forEach(e=>{if(e.from===u)st.push(e.to);});}
   [...ids].sort((a,b)=>a-b).forEach(i=>{if(!seen.has(i))w.push('§'+i+' es inalcanzable desde el inicio');});
-  Object.values(b.nodes).forEach(n=>{if(!n.choices.length&&!n.combat&&!n.test&&!n.lock&&!n.levers&&!n.end)w.push('§'+n.id+' no tiene salidas ni final');});
+  Object.values(b.nodes).forEach(n=>{if(!n.choices.length&&!n.combat&&!n.test&&!n.lock&&!n.levers&&!['sequence','cipher','treasure','trial','deduce','disarm','craft','dice'].some(k=>n[k]&&n[k].win!=null)&&!(n.countdown&&n.countdown.lose!=null)&&!n.end)w.push('§'+n.id+' no tiene salidas ni final');});
   return w;
 }
 //#parser-end
@@ -738,6 +740,7 @@ function enterNode(id){
   G.rev=G.visited.has(id);G.relee=false;G.magicOpen=false;G.node=id;G.visited.add(id);mapSel=null;warnTo=null;if((RULES.noReturn||[]).includes(id))G.hist=[];G.msgs=[];G.combat=null;G.testRes=null;G.lockRes=null;G.lockTried=[];G.codeLeft=null;if(G.buff){if(G.buff.unit==='rondas')G.buff=null;else tickBuff('secciones');}
   if(G.poison>0){if(n.safe){G.poison=0;G.msgs.push('Aquí el veneno cede y el cuerpo vuelve a ser tuyo.');}else{const d=G.hp>1?1:0;if(d){G.hp-=1;fxHurt(1);}G.msgs.push('El veneno te quema por dentro'+(d?': −1 de vida.':'.'));if(G.poison<99&&--G.poison===0)G.msgs.push('El veneno por fin se agota.');}}
   if(!G.applied.has(id)||n.repeat){G.applied.add(id);n.effects.forEach(applyEffect);}
+  {const cdTo=(typeof cdEnter==='function')?cdEnter(id):null;if(cdTo!=null){const keep=G.msgs.slice();enterNode(cdTo);G.msgs=keep.concat(G.msgs);render();return;}}
   if(n.combat&&(G.killed.has(id)||(G.epi&&(G.slain||{})[n.combat.name]))&&n.combat.win!=null){const w=n.combat.win;G.msgs=[];return enterNode(w);}
   if(n.combat)G.combat=mkCombat(n.combat);
   if(n.end)G.ended=n.end;else if(G.hp<=0){if(rescue())G.msgs.push('Esto es lo que habría pasado: caes. Pero una visión de Ember te sostiene y despiertas con fuerzas (modo relato).');else G.ended='dead';}
@@ -1197,6 +1200,302 @@ function lvHTML(n){const S=lvSt(n),names=lvNames(n),code=lvCode(n),mx=lvMax(n),p
   if(S.last)h+='<div class="exread">'+esc(S.last)+'</div>';
   if(S.res){const to=S.res==='win'?n.levers.win:n.levers.lose;if(to!=null&&book.nodes[to])h+='<button class="choice" onclick="lvGo()">'+(S.res==='win'?'→ Pasar':'→ Buscar otro camino')+'</button>';}
   return h+'</div>';}
+/* ===== Módulos de acertijos (13-12). Cada uno se enciende en el ruleset con su nombre en "modules":
+   secuencia (@sequence) · descifrar (@cipher) · mapa_tesoro (@treasure) · contrarreloj (@countdown) · pistas (@hint)
+   juicio (@trial + @claim) · deduccion (@deduce + @option) · trampas (@disarm) · oficio (@craft) · dados (@dice)
+   Todos comparten: intentos=N (Relato: sin límite) · win=N · lose=M (fallar abre otro camino) · trampa=N + aviso=c_id
+   (la trampa nunca mata; con la pista se esquiva) · pista=c_id (si la sabes, hay un botón que lo resuelve) · da=… (premio:
+   «tipo Nombre» da un objeto, «c_id:Texto» una pista, «oro N» monedas; varios con ;). Las opciones del acertijo siguen al bloque. */
+const PZK={sequence:'secuencia',cipher:'descifrar',treasure:'mapa_tesoro',trial:'juicio',deduce:'deduccion',disarm:'trampas',craft:'oficio',dice:'dados'};
+const pzOn=(n,k)=>!!(n&&n[k]&&modOn(PZK[k]));
+const pzPul=()=>G.mode==='pulso'&&!physical;
+const pzKnows=c=>!!c&&(norm(String(c)) in G.clues);
+const pzMax=b=>relato()?Infinity:(+b.intentos||3);
+function pzSt(k){const A=(G.pz=G.pz||{}),id=G.node+':'+k;return A[id]||(A[id]={tries:0,res:null,last:''});}
+function pzTest(v){const m=String(v||'').trim().match(/^(\S+)\s+(\d+)$/);if(!m)return null;const st=RULES.stats.find(x=>norm(x.id)===norm(m[1])||norm(x.name)===norm(m[1]));return {stat:st?st.id:norm(m[1]),name:st?st.name:m[1],n:+m[2]};}
+function pzGive(v){String(v||'').split(';').forEach(x=>{x=x.trim();if(!x)return;let m;
+  if((m=x.match(/^oro\s+(\d+)$/i)))applyEffect({type:'gold',n:+m[1]});
+  else if(/^c_/i.test(x)){const j=x.indexOf(':');applyEffect({type:'clue',id:norm(j<0?x:x.slice(0,j)),text:j<0?x:x.slice(j+1).trim()});}
+  else{const k=x.indexOf(' ');applyEffect({type:'item',item:{type:EX_T[norm(k<0?x:x.slice(0,k))]||'special',name:k<0?x:x.slice(k+1).trim()}});}});}
+function pzWin(k,t,prize){const b=book.nodes[G.node][k],S=pzSt(k);if(S.res)return;S.res='win';S.last=t;G.msgs.push(t);pzGive(prize!=null?prize:b.da);try{navigator.vibrate&&navigator.vibrate([30,40,60]);}catch(_){}saveAuto();render();}
+function pzFail(k,t){const b=book.nodes[G.node][k],S=pzSt(k);if(S.res)return;S.tries++;
+  if(b.trampa&&!relato()){if(pzKnows(b.aviso))t+=' Lo veías venir y lo esquivas.';else{const d=Math.max(0,Math.min(+b.trampa,G.hp-1));G.hp-=d;t+=' ¡Salta la trampa! Pierdes '+d+' de vida.';if(d>0&&typeof fxHurt==='function')fxHurt(d);}}
+  if(S.tries>=pzMax(b)){S.res='lose';t+=' '+(b.pierde||'No quedan intentos: tendrás que buscar otro camino.');}
+  S.last=t;try{navigator.vibrate&&navigator.vibrate(80);}catch(_){}saveAuto();render();}
+function pzGo(k){const n=book.nodes[G.node],S=pzSt(k);if(!S.res||busy)return;const to=S.res==='win'?n[k].win:n[k].lose;if(to!=null&&book.nodes[to])enterNode(+to);}
+function pzFoot(k,n){const b=n[k],S=pzSt(k),mx=pzMax(b);let h='';
+  if(!S.res&&k!=='dice'&&k!=='craft')h+='<div class="note">'+(mx===Infinity?'Intentos sin límite.':'Intentos: '+(mx-S.tries)+' de '+mx+'.')+(b.trampa&&!relato()?' Si fallas, salta una trampa.':'')+'</div>';
+  if(S.last)h+='<div class="exread">'+esc(S.last)+'</div>';
+  if(S.res){const to=S.res==='win'?b.win:b.lose;if(to!=null&&book.nodes[to])h+='<button class="choice" onclick="pzGo(\''+k+'\')">'+(S.res==='win'?'→ Seguir':'→ Buscar otro camino')+'</button>';}
+  return h;}
+const pzBox=(icon,title,body)=>'<div class="exbox"><div class="exh">'+icon+' '+esc(title)+'</div>'+body+'</div>';
+function pzPanel(html){ov('<div style="text-align:left">'+html+'</div>');}
+const pzEl=id=>document.getElementById(id);
+function pzTone(i){try{const A=window.__pzA||(window.__pzA=new (window.AudioContext||window.webkitAudioContext)());const o=A.createOscillator(),g=A.createGain();o.type='triangle';o.frequency.value=220*Math.pow(2,i/5);g.gain.setValueAtTime(.25,A.currentTime);g.gain.exponentialRampToValueAtTime(.001,A.currentTime+.9);o.connect(g);g.connect(A.destination);o.start();o.stop(A.currentTime+.9);}catch(_){}}
+
+/* ---- Ordenar una secuencia ----
+   @sequence Nombre | orden=Grave, Media, Aguda, Media | intentos=3 | pista=c_id | win | lose | trampa | aviso | da
+   Las piezas son los nombres distintos de orden=. Se tocan en orden (suena cada una). En Pulso, si ninguna se repite,
+   se arrastran a su lugar en la repisa y se acciona; si se repiten (campanas), se tocan en ritmo. */
+const sqOrd=b=>String(b.orden||'').split(',').map(x=>x.trim()).filter(Boolean);
+const sqPieces=b=>{const u=[...new Set(sqOrd(b))];const r=[...u];let s=0;for(const c of String(b.name))s=(s*31+c.charCodeAt(0))>>>0;for(let i=r.length-1;i>0;i--){s=(s*1103515245+12345)>>>0;const j=s%(i+1);[r[i],r[j]]=[r[j],r[i]];}
+  if(r.join()===u.join()&&r.length>1)r.push(r.shift());return r;};
+function sqTap(p){const n=book.nodes[G.node];if(!pzOn(n,'sequence')||busy)return;const b=n.sequence,S=pzSt('sequence');if(S.res)return;S.cur=S.cur||[];
+  const ord=sqOrd(b),ps=sqPieces(b);pzTone(ps.indexOf(p));S.cur.push(p);const i=S.cur.length-1;
+  if(norm(ord[i])!==norm(p)){const ok=i;S.cur=[];pzFail('sequence','Suena '+p+' y el eco se rompe: acertaste '+ok+' de '+ord.length+' antes de equivocarte.');return;}
+  if(S.cur.length===ord.length){S.cur=[];pzWin('sequence','La secuencia se completa y algo cede en '+b.name+'.');return;}
+  saveAuto();render();}
+function sqHint(){const n=book.nodes[G.node],b=n.sequence;if(!pzKnows(b.pista))return;pzWin('sequence','Sigues la pista paso a paso y '+b.name+' responde.');}
+function sqClear(){const S=pzSt('sequence');S.cur=[];render();}
+function sqPanel(){const n=book.nodes[G.node],b=n.sequence,S=pzSt('sequence');if(S.res)return;const ord=sqOrd(b);let row=sqPieces(b).slice();
+  const draw=()=>{pzEl('sqrow').innerHTML=row.map((p,i)=>'<div class="sqp" data-i="'+i+'" style="flex:1;min-height:84px;display:flex;align-items:center;justify-content:center;text-align:center;border:2px solid #8b6b3d;border-radius:8px;background:#f4eacd;color:#2a1d10;font-size:15px;touch-action:none;user-select:none;padding:4px"><span><b style="display:block;font-size:12px;color:#8b6b3d">'+(i+1)+'</b>'+esc(p)+'</span></div>').join('');wire();};
+  const wire=()=>{document.querySelectorAll('.sqp').forEach(el=>{el.onpointerdown=e=>{e.preventDefault();e.stopPropagation();const i0=+el.dataset.i;try{el.setPointerCapture(e.pointerId);}catch(_){}const x0=e.clientX,w=el.offsetWidth+6;el.style.opacity=.6;
+    el.onpointermove=ev=>{el.style.transform='translateX('+(ev.clientX-x0)+'px)';};
+    el.onpointerup=ev=>{el.onpointermove=null;el.style.opacity=1;el.style.transform='';const j=Math.max(0,Math.min(row.length-1,i0+Math.round((ev.clientX-x0)/w)));if(j!==i0){const [p]=row.splice(i0,1);row.splice(j,0,p);pzTone(j);}draw();};};});};
+  pzPanel('<b>⛩ '+esc(b.name)+'</b><p style="font-size:14px;margin:6px 0">Arrastra cada pieza a su lugar en la repisa, de izquierda a derecha, y luego acciona.</p><div id="sqrow" style="display:flex;gap:6px;margin:8px 0"></div><p id="sqmsg" style="min-height:36px;font-size:14px;margin:6px 0">'+esc(S.last||'')+'</p><button class="obtn big" id="sqgo">⚙ Accionar</button> <button class="obtn" id="sqx">Salir</button>');
+  draw();
+  pzEl('sqgo').onclick=()=>{const ok=row.filter((p,i)=>norm(p)===norm(ord[i])).length;if(ok===ord.length){ovClose();pzWin('sequence','Las piezas encajan en su orden y '+b.name+' cede.');}else{pzFail('sequence','Oyes '+ok+' encaje'+(ok===1?'':'s')+' de '+ord.length+': '+(ok?'algunas piezas están en su lugar.':'ninguna está en su lugar.'));const m=pzEl('sqmsg');if(m)m.textContent=pzSt('sequence').last;if(pzSt('sequence').res)setTimeout(()=>{ovClose();render();},1100);}};
+  pzEl('sqx').onclick=()=>{ovClose();render();};}
+function sqHTML(n){const b=n.sequence,S=pzSt('sequence'),ord=sqOrd(b),rep=new Set(ord.map(norm)).size<ord.length;let h='';
+  if(!S.res){if(pzPul()&&!rep)h+='<button class="act" onclick="sqPanel()">⛩ Colocar las piezas en su orden</button>';
+    else{h+='<div class="note">Toca las piezas en el orden correcto ('+ord.length+' toques).'+(S.cur&&S.cur.length?' Llevas: '+esc(S.cur.join(' → ')):'')+'</div><div class="lvrow">'+sqPieces(b).map(p=>'<button class="act alt" onclick="sqTap(\''+esc(p).replace(/'/g,"\\'")+'\')">'+esc(p)+'</button>').join('')+'</div>';
+      if(S.cur&&S.cur.length)h+='<button class="act alt" onclick="sqClear()">Empezar de nuevo</button>';}
+    if(pzKnows(b.pista))h+='<button class="act alt" onclick="sqHint()">📜 Seguir la pista</button>';}
+  return pzBox('⛩',b.name,h+pzFoot('sequence',n));}
+
+/* ---- Descifrar un mensaje ----
+   @cipher Nombre | texto=EL FARO CAE AL ALBA | tipo=cesar 3 (o espejo) | clave=c_id | prueba=suerte 9 | da=c_id:Texto | win | lose | intentos
+   Se ve el texto cifrado. Se gira la rueda de letras hasta que se lea. Con la pista clave= hay «Usar la clave».
+   Táctico: «Estudiar» con prueba= revela la clave. Pulso: se gira el disco con el dedo. */
+const CI_AB='ABCDEFGHIJKLMNÑOPQRSTUVWXYZ';
+const ciClean=t=>String(t||'').toUpperCase().replace(/Ñ/g,'\u0001').normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/\u0001/g,'Ñ');
+const ciKey=b=>{const m=String(b.tipo||'cesar 3').match(/(\d+)/);return /espejo|atbash/.test(norm(b.tipo||''))?-1:(m?+m[1]%27:3);};
+function ciMap(t,k,dec){return ciClean(t).split('').map(c=>{const i=CI_AB.indexOf(c);if(i<0)return c;if(k<0)return CI_AB[26-i];return CI_AB[((i+(dec?-k:k))%27+27)%27];}).join('');}
+const ciEnc=b=>ciMap(b.texto,ciKey(b),false);
+function ciRead(s){const n=book.nodes[G.node],b=n.cipher,S=pzSt('cipher');if(S.res)return;const k=ciKey(b);
+  if((k<0&&s===-1)||(k>=0&&((s%27)+27)%27===k)){pzWin('cipher','Las letras se acomodan y lees: «'+ciClean(b.texto)+'».',b.da!=null?b.da:'c_'+norm(b.name).replace(/\s+/g,'_')+':'+ciClean(b.texto));}
+  else pzFail('cipher','Lo que lees no tiene sentido: esa no es la clave.');}
+function ciShift(d){const S=pzSt('cipher');S.s=(((S.s||0)+d)%27+27)%27;S.mir=false;saveAuto();render();}
+function ciMirror(){const S=pzSt('cipher');S.mir=!S.mir;saveAuto();render();}
+async function ciStudy(){const n=book.nodes[G.node],b=n.cipher,t=pzTest(b.prueba),S=pzSt('cipher');if(!t||S.studied||busy)return;busy=true;
+  try{const r=await rollGroups('Estudiar '+b.name,[{name:'Tú',n:2}]);ovClose&&ovClose();const v=stv(t.stat),tot=r[0][0]+r[0][1]+v;S.studied=1;
+    S.last=tot>=t.n?'Ves un patrón ('+tot+' contra '+t.n+'): '+(ciKey(b)<0?'el alfabeto está al revés.':'cada letra está corrida '+ciKey(b)+' lugares.'):'No ves ningún patrón ('+tot+' contra '+t.n+').';saveAuto();}finally{busy=false;render();}}
+function ciPanel(){const n=book.nodes[G.node],b=n.cipher,S=pzSt('cipher');if(S.res)return;const k=ciKey(b);let s=S.s||0,mir=!!S.mir;
+  pzPanel('<b>🔤 '+esc(b.name)+'</b><p style="font-size:14px;margin:6px 0">Gira el disco de adentro con el dedo. Cuando el mensaje de abajo tenga sentido, pulsa «Leer».</p><canvas id="cicv" style="display:block;width:100%;height:260px;touch-action:none"></canvas><p id="ciout" style="font-family:monospace;font-size:17px;letter-spacing:.08em;text-align:center;margin:8px 0;word-break:break-word"></p>'+(k<0?'<button class="obtn" id="cimir">↔ Leer el alfabeto al revés</button> ':'')+'<button class="obtn big" id="ciok">📜 Leer</button> <button class="obtn" id="cix">Salir</button>');
+  const cv=pzEl('cicv'),dpr=window.devicePixelRatio||1,W=cv.clientWidth||300,H=cv.clientHeight||260;cv.width=W*dpr;cv.height=H*dpr;const x=cv.getContext('2d');x.setTransform(dpr,0,0,dpr,0,0);
+  const cx=W/2,cy=H/2,R=Math.min(W,H)/2-6;let rot=-s*2*Math.PI/27;
+  const draw=()=>{x.clearRect(0,0,W,H);x.fillStyle='#e9dab6';x.beginPath();x.arc(cx,cy,R,0,7);x.fill();x.strokeStyle='#8b6b3d';x.lineWidth=2;x.stroke();
+    x.fillStyle='#d8c395';x.beginPath();x.arc(cx,cy,R*.7,0,7);x.fill();x.stroke();x.font='bold 13px Georgia';x.textAlign='center';x.textBaseline='middle';
+    for(let i=0;i<27;i++){const a=i*2*Math.PI/27-Math.PI/2;x.fillStyle='#2a1d10';x.fillText(CI_AB[i],cx+Math.cos(a)*R*.85,cy+Math.sin(a)*R*.85);
+      const a2=a+rot;x.fillStyle='#8e2b1c';x.fillText(CI_AB[i],cx+Math.cos(a2)*R*.57,cy+Math.sin(a2)*R*.57);}
+    x.fillStyle='#8b6b3d';x.beginPath();x.arc(cx,cy,R*.18,0,7);x.fill();
+    x.strokeStyle='#c8a24a';x.lineWidth=3;x.beginPath();x.moveTo(cx,cy-R*.98);x.lineTo(cx,cy-R*.45);x.stroke();
+    pzEl('ciout').textContent=mir?ciMap(ciEnc(b),-1,true):ciMap(ciEnc(b),s,true);};
+  let a0=null,r0=0;const ang=e=>{const bb=cv.getBoundingClientRect();return Math.atan2(e.clientY-bb.top-cy,e.clientX-bb.left-cx);};
+  cv.onpointerdown=e=>{e.stopPropagation();try{cv.setPointerCapture(e.pointerId);}catch(_){}a0=ang(e);r0=rot;};
+  cv.onpointermove=e=>{if(a0==null)return;rot=r0+(ang(e)-a0);const ns=((Math.round(-rot*27/(2*Math.PI))%27)+27)%27;if(ns!==s){s=ns;mir=false;try{navigator.vibrate&&navigator.vibrate(8);}catch(_){}}draw();};
+  cv.onpointerup=cv.onpointercancel=()=>{a0=null;rot=-s*2*Math.PI/27;S.s=s;S.mir=mir;draw();};
+  draw();if(pzEl('cimir'))pzEl('cimir').onclick=()=>{mir=!mir;S.mir=mir;draw();};
+  pzEl('ciok').onclick=()=>{S.s=s;S.mir=mir;ciRead(mir?-1:s);const m=pzSt('cipher');if(m.res){setTimeout(()=>{ovClose();render();},900);}else{const o=pzEl('ciout');if(o)o.textContent=m.last;}};
+  pzEl('cix').onclick=()=>{ovClose();render();};}
+function ciHTML(n){const b=n.cipher,S=pzSt('cipher'),k=ciKey(b);let h='<div class="exread" style="font-family:monospace;letter-spacing:.08em;font-style:normal">'+esc(ciEnc(b))+'</div>';
+  if(!S.res){if(pzPul())h+='<button class="act" onclick="ciPanel()">🔤 Girar la rueda de letras</button>';
+    else{const s=S.s||0;h+='<div class="note">Corre cada letra hasta que el mensaje tenga sentido.</div><div class="exread" style="font-family:monospace;font-style:normal">'+esc(S.mir?ciMap(ciEnc(b),-1,true):ciMap(ciEnc(b),s,true))+'</div>'+
+      '<div class="lvrow"><button class="act alt" onclick="ciShift(-1)">◀ Letra anterior</button><button class="act alt" onclick="ciShift(1)">Letra siguiente ▶</button></div>'+(k<0?'<button class="act alt" onclick="ciMirror()">↔ Alfabeto al revés</button>':'')+
+      '<button class="act" onclick="ciRead(pzSt(\'cipher\').mir?-1:(pzSt(\'cipher\').s||0))">📜 Leer así</button>';}
+    if(pzKnows(b.clave))h+='<button class="act alt" onclick="(function(){const S=pzSt(\'cipher\'),k=ciKey(book.nodes[G.node].cipher);if(k<0){S.mir=true;}else{S.s=k;S.mir=false;}ciRead(k<0?-1:k);})()">📜 Usar la clave que conoces</button>';
+    if(pzTest(b.prueba)&&G.mode==='tactico'&&!S.studied)h+='<button class="act alt" onclick="ciStudy()">🔎 Estudiar el patrón (2d6 '+fmt(stv(pzTest(b.prueba).stat))+' ≥ '+pzTest(b.prueba).n+')</button>';}
+  return pzBox('🔤',b.name,h+pzFoot('cipher',n));}
+
+/* ---- Instrucciones de un mapa ----
+   @treasure Nombre | tam=6 | inicio=2,5 | meta=5,2 | marcas=2,5:Roca;5,1:Palmera | intentos=3 | da=oro 20 | win | lose
+   Columnas y filas desde 1 (1,1 arriba a la izquierda). Las instrucciones van en el texto o en una pista.
+   Se lleva la marca por la cuadrícula y se cava. Al fallar: «frío», «tibio» o «caliente». Pulso: se arrastra la marca. */
+const trXY=v=>{const m=String(v||'').match(/(\d+)\s*,\s*(\d+)/);return m?[+m[1],+m[2]]:null;};
+const trTam=b=>Math.max(3,Math.min(9,+b.tam||6));
+const trMarks=b=>String(b.marcas||'').split(';').map(x=>{const j=x.indexOf(':');const p=trXY(j<0?x:x.slice(0,j));return p?{p,t:j<0?'✕':x.slice(j+1).trim()}:null;}).filter(Boolean);
+function trPos(){const b=book.nodes[G.node].treasure,S=pzSt('treasure');if(!S.at)S.at=(trXY(b.inicio)||[1,1]).slice();return S.at;}
+function trMove(dx,dy){const b=book.nodes[G.node].treasure,S=pzSt('treasure'),p=trPos(),T=trTam(b);if(S.res)return;p[0]=Math.max(1,Math.min(T,p[0]+dx));p[1]=Math.max(1,Math.min(T,p[1]+dy));S.steps=(S.steps||0)+1;saveAuto();render();}
+function trReset(){const S=pzSt('treasure');S.at=null;S.steps=0;render();}
+function trDig(){const b=book.nodes[G.node].treasure,p=trPos(),g=trXY(b.meta)||[1,1],d=Math.abs(p[0]-g[0])+Math.abs(p[1]-g[1]);
+  if(!d)pzWin('treasure','Cavas y la pala golpea algo duro: ¡aquí está!');else pzFail('treasure','Cavas y no hay nada. '+(d<=1?'Caliente: estás al lado.':d<=3?'Tibio: no estás lejos.':'Frío: estás lejos.'));}
+function trGrid(b,p,id){const T=trTam(b),mk=trMarks(b);let h='<div id="'+id+'" style="display:grid;grid-template-columns:repeat('+T+',1fr);gap:2px;background:#8b6b3d;border:2px solid #8b6b3d;border-radius:6px;touch-action:none;user-select:none;margin:8px 0">';
+  for(let r=1;r<=T;r++)for(let c=1;c<=T;c++){const m=mk.find(o=>o.p[0]===c&&o.p[1]===r),me=p[0]===c&&p[1]===r;
+    h+='<div data-c="'+c+'" data-r="'+r+'" style="aspect-ratio:1;display:flex;align-items:center;justify-content:center;background:'+(me?'#c8a24a':'#e9dab6')+';font-size:11px;line-height:1.05;text-align:center;color:#2a1d10;overflow:hidden">'+(me?'<b style="font-size:20px">✕</b>':m?esc(m.t):'')+'</div>';}
+  return h+'</div><div class="note" style="text-align:center">↑ Norte · columna '+p[0]+', fila '+p[1]+'</div>';}
+function trPanel(){const n=book.nodes[G.node],b=n.treasure,S=pzSt('treasure');if(S.res)return;const p=trPos();
+  const paint=()=>{pzEl('trwrap').innerHTML=trGrid(b,p,'trg');wire();};
+  const wire=()=>{const g=pzEl('trg');const pick=e=>{const el=document.elementFromPoint(e.clientX,e.clientY);const c=el&&el.closest&&el.closest('[data-c]');if(!c)return;const nc=+c.dataset.c,nr=+c.dataset.r;if(Math.abs(nc-p[0])+Math.abs(nr-p[1])===1){p[0]=nc;p[1]=nr;S.steps=(S.steps||0)+1;try{navigator.vibrate&&navigator.vibrate(10);}catch(_){}paint();}};
+    let on=false;g.onpointerdown=e=>{e.preventDefault();e.stopPropagation();on=true;pick(e);};g.onpointermove=e=>{if(on)pick(e);};g.onpointerup=g.onpointercancel=()=>{on=false;saveAuto();};};
+  pzPanel('<b>🗺 '+esc(b.name)+'</b><p style="font-size:14px;margin:6px 0">Desliza el dedo desde la ✕ casilla por casilla, siguiendo las instrucciones. Cuando creas que llegaste, cava.</p><div id="trwrap"></div><p id="trmsg" style="min-height:30px;font-size:14px;margin:4px 0">'+esc(S.last||'')+'</p><button class="obtn big" id="trgo">⛏ Cavar aquí</button> <button class="obtn" id="trre">Volver al inicio</button> <button class="obtn" id="trx">Salir</button>');
+  paint();pzEl('trgo').onclick=()=>{trDig();const m=pzSt('treasure');if(m.res)setTimeout(()=>{ovClose();render();},1000);else{const e=pzEl('trmsg');if(e)e.textContent=m.last;}};
+  pzEl('trre').onclick=()=>{const q=(trXY(b.inicio)||[1,1]);p[0]=q[0];p[1]=q[1];S.steps=0;paint();};pzEl('trx').onclick=()=>{ovClose();render();};}
+function trHTML(n){const b=n.treasure,S=pzSt('treasure');let h='';
+  if(!S.res){if(pzPul())h+='<button class="act" onclick="trPanel()">🗺 Seguir el mapa</button>';
+    else h+=trGrid(b,trPos(),'trg0')+'<div class="lvrow"><button class="act alt" onclick="trMove(0,-1)">↑ Norte</button><button class="act alt" onclick="trMove(0,1)">↓ Sur</button><button class="act alt" onclick="trMove(1,0)">→ Este</button><button class="act alt" onclick="trMove(-1,0)">← Oeste</button></div><button class="act" onclick="trDig()">⛏ Cavar aquí</button><button class="act alt" onclick="trReset()">Volver al inicio</button>';}
+  return pzBox('🗺',b.name,h+pzFoot('treasure',n));}
+
+/* ---- Contrarreloj por turnos ----
+   @countdown Nombre | turnos=4 | lose=9 | texto=El agua sube   (empieza al entrar; cada sección nueva gasta un turno)
+   @countdown fin                                                (en la sección donde se sale a salvo)
+   Relato: dos turnos más. Al acabarse, se va a lose= (otro camino, nunca la muerte). */
+function cdEnter(id){const n=book.nodes[id];if(!modOn('contrarreloj'))return null;const C=n.countdown;
+  if(C&&norm(C.name)==='fin'){if(G.cd){G.msgs.push('Saliste a tiempo de '+G.cd.name+'.');G.cd=null;}return null;}
+  if(C&&!G.cd&&!(G.cdDone||[]).includes(id)){G.cd={name:C.name,left:(+C.turnos||4)+(relato()?2:0),max:(+C.turnos||4)+(relato()?2:0),lose:C.lose,texto:C.texto||'',from:id};(G.cdDone=G.cdDone||[]).push(id);G.msgs.push('⏳ '+C.name+': tienes '+G.cd.left+' turnos.');return null;}
+  if(G.cd){G.cd.left--;if(G.cd.left<=0){const to=G.cd.lose;G.msgs.push('⏳ Se acabó el tiempo: '+G.cd.name+'.');G.cd=null;if(to!=null&&book.nodes[to]&&to!==id)return +to;}}
+  return null;}
+function cdHTML(){if(!G.cd||!modOn('contrarreloj'))return '';const f=G.cd.left/G.cd.max;
+  return '<div class="exbox" style="border-color:#8e2b1c"><div class="exh">⏳ '+esc(G.cd.name)+'</div><div style="height:12px;border-radius:6px;background:#3a2a1a;overflow:hidden;margin:4px 0"><i style="display:block;height:100%;width:'+(100-f*100)+'%;background:linear-gradient(90deg,#4a6a8a,#8e2b1c)"></i></div><div class="note">Quedan '+G.cd.left+' turno'+(G.cd.left===1?'':'s')+'. Cada lugar al que vas gasta uno.'+(G.cd.texto?' '+esc(G.cd.texto):'')+'</div></div>';}
+
+/* ---- Pistas graduales ----
+   @hint Texto de la pista | costo=2     (varias líneas, de la más vaga a la más clara; costo en monedas, 0 por defecto)
+   Botón «💡 Pedir una pista»: muestra la siguiente. En Relato no cuestan. */
+function hnShow(){const n=book.nodes[G.node];if(!n.hints||!modOn('pistas')||busy)return;const S=pzSt('hints');S.shown=S.shown||0;const h=n.hints[S.shown];if(!h)return;const c=relato()?0:(+h.costo||0);
+  if(G.gold<c){toast('Esa pista cuesta '+c+' monedas.');return;}G.gold-=c;S.shown++;saveAuto();render();}
+function hnHTML(n){const S=pzSt('hints'),k=S.shown||0,H=n.hints;let h=H.slice(0,k).map((x,i)=>'<div class="exread">💡 '+(i+1)+'. '+esc(x.name)+'</div>').join('');
+  if(k<H.length){const c=relato()?0:(+H[k].costo||0);h+='<button class="act alt" onclick="hnShow()">💡 Pedir una pista ('+(k+1)+' de '+H.length+')'+(c?' · '+c+' monedas':'')+'</button>';}
+  return '<div class="exbox"><div class="exh">💡 Pistas</div>'+h+'</div>';}
+
+/* ---- Presentar una prueba ----
+   @trial Nombre | intentos=3 | win | lose | da
+   @claim Lo que afirma el otro | prueba=c_id o Nombre del objeto      (una línea por afirmación, en orden)
+   Ante cada afirmación se elige qué pista u objeto la contradice. Pulso: se arrastra la prueba sobre la afirmación. */
+function tlEvid(){const out=[];for(const id in G.clues)out.push({k:'c:'+id,t:'📜 '+(G.clues[id]||id)});(G.inv||[]).forEach(i=>{if(!out.some(o=>o.k==='i:'+norm(i.name)))out.push({k:'i:'+norm(i.name),t:'🎒 '+i.name});});return out;}
+function tlCheck(key){const n=book.nodes[G.node],b=n.trial,S=pzSt('trial');if(S.res)return;S.i=S.i||0;const cl=(n.claims||[])[S.i];if(!cl)return;const want=norm(String(cl.prueba||''));
+  const ok=key==='c:'+want||key==='i:'+want;
+  if(ok){S.i++;if(S.i>=(n.claims||[]).length)pzWin('trial','Presentas la última prueba y la sala queda en silencio: has demostrado la verdad.');else{S.last='¡Eso lo contradice! '+(cl.si||'El otro titubea.');saveAuto();render();}}
+  else pzFail('trial','Presentas la prueba, pero no contradice lo que dijo. La sala murmura.');}
+function tlPanel(){const n=book.nodes[G.node],S=pzSt('trial');if(S.res)return;S.i=S.i||0;const cl=n.claims[S.i],ev=tlEvid();
+  pzPanel('<b>⚖ '+esc(n.trial.name)+'</b><p style="font-size:14px;margin:6px 0">Arrastra hacia arriba la prueba que contradice lo que dicen y suéltala sobre la afirmación.</p><div id="tlclaim" style="border:2px dashed #8e2b1c;border-radius:8px;padding:12px;margin:6px 0 10px;font-style:italic;min-height:70px">«'+esc(cl.name)+'»</div><div id="tlcards" style="display:flex;flex-wrap:wrap;gap:6px">'+ev.map((e,i)=>'<div class="tlc" data-k="'+esc(e.k)+'" style="flex:1 1 45%;min-height:48px;padding:8px;border:1px solid #8b6b3d;border-radius:6px;background:#f4eacd;color:#2a1d10;font-size:13.5px;touch-action:none;user-select:none">'+esc(e.t)+'</div>').join('')+'</div><p id="tlmsg" style="min-height:30px;font-size:14px;margin:6px 0">'+esc(S.last||'')+'</p><button class="obtn" id="tlx">Salir</button>');
+  const zone=pzEl('tlclaim');document.querySelectorAll('.tlc').forEach(c=>{c.onpointerdown=e=>{e.preventDefault();e.stopPropagation();try{c.setPointerCapture(e.pointerId);}catch(_){}const x0=e.clientX,y0=e.clientY;c.style.position='relative';c.style.zIndex=5;
+    c.onpointermove=ev=>{c.style.transform='translate('+(ev.clientX-x0)+'px,'+(ev.clientY-y0)+'px) rotate(-3deg)';const zr=zone.getBoundingClientRect();zone.style.background=ev.clientY<zr.bottom&&ev.clientY>zr.top?'rgba(200,162,74,.35)':'';};
+    c.onpointerup=ev=>{c.onpointermove=null;c.style.transform='';zone.style.background='';const zr=zone.getBoundingClientRect();if(ev.clientY<zr.bottom&&ev.clientY>zr.top-20){tlCheck(c.dataset.k);const m=pzSt('trial');if(m.res)setTimeout(()=>{ovClose();render();},1000);else tlPanel();}};};});
+  pzEl('tlx').onclick=()=>{ovClose();render();};}
+function tlHTML(n){const S=pzSt('trial'),C=n.claims||[];S.i=S.i||0;let h='';
+  if(!S.res&&C[S.i]){h+='<div class="note">Afirmación '+(S.i+1)+' de '+C.length+':</div><div class="exread">«'+esc(C[S.i].name)+'»</div>';
+    if(pzPul())h+='<button class="act" onclick="tlPanel()">⚖ Presentar una prueba</button>';
+    else{const ev=tlEvid();h+=ev.length?'<div class="note">¿Qué la contradice?</div>'+ev.map(e=>'<button class="act alt" onclick="tlCheck(\''+esc(e.k).replace(/'/g,"\\'")+'\')">'+esc(e.t)+'</button>').join(''):'<div class="note">No tienes pistas ni objetos que presentar todavía.</div>';}}
+  return pzBox('⚖',n.trial.name,h+pzFoot('trial',n));}
+
+/* ---- Deducción y acusación ----
+   @deduce Nombre | frase=[culpable] apagó el faro con [objeto]. | culpable=Orsa | objeto=el balde | intentos=3 | win | lose | da
+   @option culpable | opciones=Orsa, Brena, Ilmo        (una línea por hueco de la frase)
+   Se llena cada hueco. Al acusar: si fallan dos o más, «algo no encaja»; si falla uno, «casi». Pulso: se arrastran las fichas. */
+const ddSlots=b=>[...String(b.frase||'').matchAll(/\[([^\]]+)\]/g)].map(m=>norm(m[1]));
+const ddOpts=(n,s)=>{const o=(n.options||[]).find(x=>norm(x.name)===s);return o?String(o.opciones||'').split(',').map(x=>x.trim()).filter(Boolean):[];};
+function ddCycle(s){const n=book.nodes[G.node],S=pzSt('deduce');if(S.res)return;S.f=S.f||{};const o=ddOpts(n,s);if(!o.length)return;const i=o.indexOf(S.f[s]);S.f[s]=o[(i+1)%o.length];saveAuto();render();}
+function ddAccuse(){const n=book.nodes[G.node],b=n.deduce,S=pzSt('deduce');S.f=S.f||{};const sl=ddSlots(b);if(sl.some(s=>!S.f[s])){toast('Te falta llenar algún hueco.');return;}
+  const bad=sl.filter(s=>norm(S.f[s])!==norm(String(b[s]||''))).length;
+  if(!bad)pzWin('deduce','Lo dices en voz alta y todo encaja: '+ddText(b,S.f)+'');
+  else pzFail('deduce',bad===1?'Casi: una pieza no encaja.':'Algo no encaja: hay '+(bad===2?'dos piezas':'varias piezas')+' mal puestas.');}
+function ddText(b,f){return String(b.frase||'').replace(/\[([^\]]+)\]/g,(_,k)=>f[norm(k)]||'…');}
+function ddSentence(b,f,click){return String(b.frase||'').replace(/\[([^\]]+)\]/g,(_,k)=>{const s=norm(k);return '<button class="obtn dds" data-s="'+esc(s)+'" '+(click?'onclick="ddCycle(\''+esc(s)+'\')"':'')+' style="margin:2px;min-height:40px;border:1px dashed #8e2b1c">'+esc(f[s]||'¿'+k+'?')+'</button>';});}
+function ddPanel(){const n=book.nodes[G.node],b=n.deduce,S=pzSt('deduce');if(S.res)return;S.f=S.f||{};
+  const paint=()=>{pzEl('ddsent').innerHTML=ddSentence(b,S.f,false);pzEl('ddpool').innerHTML=ddSlots(b).map(s=>'<div style="margin:4px 0"><small style="color:#6b4a22">'+esc(s)+':</small> '+ddOpts(n,s).map(o=>'<span class="ddt" data-s="'+esc(s)+'" data-v="'+esc(o)+'" style="display:inline-block;margin:3px;padding:8px 10px;border:1px solid #8b6b3d;border-radius:14px;background:#f4eacd;color:#2a1d10;font-size:14px;touch-action:none;user-select:none">'+esc(o)+'</span>').join('')+'</div>').join('');wire();};
+  const wire=()=>{document.querySelectorAll('.ddt').forEach(t=>{t.onpointerdown=e=>{e.preventDefault();e.stopPropagation();try{t.setPointerCapture(e.pointerId);}catch(_){}const x0=e.clientX,y0=e.clientY;t.style.position='relative';t.style.zIndex=5;
+      t.onpointermove=ev=>{t.style.transform='translate('+(ev.clientX-x0)+'px,'+(ev.clientY-y0)+'px)';};
+      t.onpointerup=ev=>{t.onpointermove=null;t.style.transform='';t.style.visibility='hidden';const el=document.elementFromPoint(ev.clientX,ev.clientY);t.style.visibility='';const sl=el&&el.closest&&el.closest('.dds');
+        if(sl&&sl.dataset.s===t.dataset.s){S.f[t.dataset.s]=t.dataset.v;try{navigator.vibrate&&navigator.vibrate(12);}catch(_){}saveAuto();paint();}else if(Math.hypot(ev.clientX-x0,ev.clientY-y0)<8){S.f[t.dataset.s]=t.dataset.v;saveAuto();paint();}};};});};
+  pzPanel('<b>🕵 '+esc(b.name)+'</b><p style="font-size:14px;margin:6px 0">Arrastra cada ficha a su hueco de la frase (o tócala). Cuando estés seguro, acusa.</p><div id="ddsent" style="font-size:16px;line-height:1.9;margin:8px 0"></div><div id="ddpool"></div><p id="ddmsg" style="min-height:30px;font-size:14px;margin:6px 0">'+esc(S.last||'')+'</p><button class="obtn big" id="ddgo">☝ Acusar</button> <button class="obtn" id="ddx">Salir</button>');
+  paint();pzEl('ddgo').onclick=()=>{ddAccuse();const m=pzSt('deduce');if(m.res)setTimeout(()=>{ovClose();render();},1100);else{const e=pzEl('ddmsg');if(e)e.textContent=m.last;}};pzEl('ddx').onclick=()=>{ovClose();render();};}
+function ddHTML(n){const b=n.deduce,S=pzSt('deduce');S.f=S.f||{};let h='';
+  if(!S.res){if(pzPul())h+='<div class="exread" style="font-style:normal">'+esc(ddText(b,S.f))+'</div><button class="act" onclick="ddPanel()">🕵 Armar la acusación</button>';
+    else h+='<div class="note">Toca cada hueco para cambiarlo y luego acusa.</div><div style="font-size:16px;line-height:1.9">'+ddSentence(b,S.f,true)+'</div><button class="act" onclick="ddAccuse()">☝ Acusar</button>';}
+  return pzBox('🕵',b.name,h+pzFoot('deduce',n));}
+
+/* ---- Desactivar una trampa ----
+   @disarm Nombre | prueba=destreza 8 | pasos=3 | trampa=3 | aviso=c_id | intentos=2 | win | lose | da
+   Relato: se desarma sola. Táctico: una tirada por paso (2d6 + atributo ≥ N). Pulso: pulso firme: se lleva la
+   herramienta por el canal sin tocar los bordes; el atributo ensancha el canal. */
+async function dsTac(){const n=book.nodes[G.node],b=n.disarm,t=pzTest(b.prueba)||{stat:'destreza',name:'Destreza',n:8},S=pzSt('disarm');if(S.res||busy)return;busy=true;
+  try{const P=+b.pasos||3;for(let i=0;i<P;i++){const r=await rollGroups('Paso '+(i+1)+' de '+P,[{name:'Tú',n:2}]);const tot=r[0][0]+r[0][1]+stv(t.stat);ovClose&&ovClose();
+      if(tot<t.n){busy=false;pzFail('disarm','En el paso '+(i+1)+' la mano tiembla ('+tot+' contra '+t.n+') y el mecanismo se dispara.');return;}}
+    busy=false;pzWin('disarm','Desarmas '+b.name+' pieza por pieza.');}finally{busy=false;render();}}
+function dsPanel(){const n=book.nodes[G.node],b=n.disarm,t=pzTest(b.prueba)||{stat:'destreza',name:'Destreza',n:8},S=pzSt('disarm');if(S.res)return;
+  pzPanel('<b>🪤 '+esc(b.name)+'</b><p style="font-size:14px;margin:6px 0">Pon el dedo en el círculo verde y lleva la herramienta por el canal hasta el rojo, sin tocar los bordes. Con más '+esc(t.name)+' el canal es más ancho (tienes '+stv(t.stat)+', pide '+t.n+').</p><canvas id="dscv" style="display:block;width:100%;height:300px;touch-action:none;background:#2a1f15;border-radius:8px"></canvas><p id="dsmsg" style="min-height:30px;font-size:14px;margin:6px 0"></p><button class="obtn" id="dsx">Salir</button>');
+  const cv=pzEl('dscv'),dpr=window.devicePixelRatio||1,W=cv.clientWidth||300,H=cv.clientHeight||300;cv.width=W*dpr;cv.height=H*dpr;const x=cv.getContext('2d');x.setTransform(dpr,0,0,dpr,0,0);
+  const P=Math.max(1,Math.min(5,+b.pasos||3)),half=Math.max(9,Math.min(26,15+2*(stv(t.stat)-t.n+4)));
+  const pts=[];for(let i=0;i<=40*P;i++){const u=i/(40*P);pts.push([W*.12+W*.76*(.5+.5*Math.sin(u*Math.PI*P*1.5+.3)),24+u*(H-48)]);}
+  const near=(px,py)=>{let m=1e9;for(const p of pts){const d=Math.hypot(p[0]-px,p[1]-py);if(d<m)m=d;}return m;};
+  let on=false,prog=0,done=false,tool=null;
+  const draw=()=>{x.clearRect(0,0,W,H);x.lineCap='round';x.lineJoin='round';x.strokeStyle='#8b6b3d';x.lineWidth=half*2+4;x.beginPath();pts.forEach((p,i)=>i?x.lineTo(p[0],p[1]):x.moveTo(p[0],p[1]));x.stroke();
+    x.strokeStyle='#0d0906';x.lineWidth=half*2;x.stroke();x.fillStyle='#4a8a4a';x.beginPath();x.arc(pts[0][0],pts[0][1],half,0,7);x.fill();x.fillStyle='#8e2b1c';const e=pts[pts.length-1];x.beginPath();x.arc(e[0],e[1],half,0,7);x.fill();
+    if(prog>0){x.strokeStyle='rgba(200,162,74,.7)';x.lineWidth=4;x.beginPath();for(let i=0;i<=prog;i++){const p=pts[i];i?x.lineTo(p[0],p[1]):x.moveTo(p[0],p[1]);}x.stroke();}
+    if(tool){x.fillStyle='#e0c37a';x.beginPath();x.arc(tool[0],tool[1],6,0,7);x.fill();}};
+  const pos=e=>{const bb=cv.getBoundingClientRect();return [e.clientX-bb.left,e.clientY-bb.top];};
+  const fail=()=>{if(done)return;done=true;on=false;pzFail('disarm','Rozas el borde: el mecanismo salta.');const m=pzSt('disarm');pzEl('dsmsg').textContent=m.last;setTimeout(()=>{if(m.res){ovClose();render();}else dsPanel();},1100);};
+  cv.onpointerdown=e=>{e.stopPropagation();const p=pos(e);if(Math.hypot(p[0]-pts[0][0],p[1]-pts[0][1])<=half+6){on=true;prog=0;tool=p;try{cv.setPointerCapture(e.pointerId);}catch(_){}draw();}};
+  cv.onpointermove=e=>{if(!on||done)return;const p=pos(e);tool=p;if(near(p[0],p[1])>half){fail();draw();return;}
+    for(let i=prog;i<Math.min(pts.length,prog+12);i++)if(Math.hypot(pts[i][0]-p[0],pts[i][1]-p[1])<half)prog=i;
+    if(prog>=pts.length-2){done=true;on=false;try{navigator.vibrate&&navigator.vibrate([30,40,60]);}catch(_){}pzEl('dsmsg').textContent='¡Desarmada!';setTimeout(()=>{ovClose();pzWin('disarm','Llevas la herramienta hasta el fondo y '+b.name+' queda inútil.');},700);}draw();};
+  cv.onpointerup=cv.onpointercancel=()=>{if(on&&!done){on=false;pzEl('dsmsg').textContent='Soltaste a medio camino: vuelve a empezar desde el círculo verde.';prog=0;tool=null;draw();}};
+  draw();pzEl('dsx').onclick=()=>{ovClose();render();};}
+function dsHTML(n){const b=n.disarm,S=pzSt('disarm'),t=pzTest(b.prueba)||{stat:'destreza',name:'Destreza',n:8};let h='';
+  if(!S.res){if(relato())h+='<button class="act" onclick="pzWin(\'disarm\',\'Con calma, desarmas '+esc(b.name).replace(/'/g,"\\'")+'.\')">🪤 Desarmar con cuidado</button>';
+    else if(pzPul())h+='<button class="act" onclick="dsPanel()">🪤 Desarmar (pulso firme)</button>';
+    else h+='<button class="act" onclick="dsTac()">🪤 Desarmar: '+(+b.pasos||3)+' pasos de 2d6 '+fmt(stv(t.stat))+' ≥ '+t.n+'</button>';}
+  return pzBox('🪤',b.name,h+pzFoot('disarm',n));}
+
+/* ---- Forja o pesca (minijuego de ritmo) ----
+   @craft Nombre | tipo=forja|pesca | golpes=5 | prueba=fuerza 7 | da=arma Hoja templada | mejor=arma Hoja maestra | win | lose
+   Pulso: un anillo se cierra sobre el blanco; se toca cuando coinciden (el atributo ensancha el margen). Con 3 de 5 sale
+   da=; con todos, mejor=. Táctico: una tirada (≥ N da; ≥ N+4 mejor). Relato: sale da=. Se intenta una vez por sección. */
+async function crTac(){const n=book.nodes[G.node],b=n.craft,t=pzTest(b.prueba)||{stat:'fuerza',name:'Fuerza',n:7},S=pzSt('craft');if(S.res||busy)return;busy=true;
+  try{const r=await rollGroups(b.name,[{name:'Tú',n:2}]);ovClose&&ovClose();const tot=r[0][0]+r[0][1]+stv(t.stat);busy=false;
+    if(tot>=t.n+4&&b.mejor)pzWin('craft','Te sale perfecto ('+tot+' contra '+t.n+').',b.mejor);else if(tot>=t.n)pzWin('craft','Te sale bien ('+tot+' contra '+t.n+').');else{S.tries=99;pzFail('craft','No te sale ('+tot+' contra '+t.n+').');}}finally{busy=false;render();}}
+function crPanel(){const n=book.nodes[G.node],b=n.craft,t=pzTest(b.prueba)||{stat:'fuerza',name:'Fuerza',n:7},S=pzSt('craft');if(S.res)return;const fish=norm(b.tipo||'')==='pesca';
+  const N=Math.max(3,Math.min(9,+b.golpes||5)),need=Math.ceil(N*.6),win=Math.max(.06,Math.min(.2,.12+.015*(stv(t.stat)-t.n)));
+  pzPanel('<b>'+(fish?'🎣 ':'🔨 ')+esc(b.name)+'</b><p style="font-size:14px;margin:6px 0">'+(fish?'Cuando el anillo se cierre sobre el corcho, toca para tirar de la caña.':'Cuando el anillo se cierre sobre el hierro al rojo, toca para dar el golpe.')+' Son '+N+' '+(fish?'tirones':'golpes')+'; necesitas '+need+'.</p><canvas id="crcv" style="display:block;width:100%;height:240px;touch-action:none;background:'+(fish?'#1c2a33':'#2a1f15')+';border-radius:8px"></canvas><p id="crmsg" style="min-height:30px;font-size:15px;margin:6px 0;text-align:center"></p><button class="obtn" id="crx">Salir</button>');
+  const cv=pzEl('crcv'),dpr=window.devicePixelRatio||1,W=cv.clientWidth||300,H=cv.clientHeight||240;cv.width=W*dpr;cv.height=H*dpr;const x=cv.getContext('2d');x.setTransform(dpr,0,0,dpr,0,0);
+  const cx=W/2,cy=H/2,r0=26,per=1300;let k=0,hits=0,t0=null,raf,tapped=false,flash=0,fl='';
+  const ph=t=>((t-t0)%per)/per;
+  const draw=t=>{if(t0==null)t0=t;const p=ph(t),beat=Math.floor((t-t0)/per);if(beat>k){if(!tapped){fl='Se te pasó';flash=t;}k=beat;tapped=false;if(k>=N){end();return;}}
+    x.clearRect(0,0,W,H);x.fillStyle=fish?'#d9d2b5':'#e0703a';x.beginPath();x.arc(cx,cy,r0,0,7);x.fill();
+    const R=r0+(1-p)*90;x.strokeStyle=Math.abs(R-r0)/90<win?'#f3d27a':'#c8a24a';x.lineWidth=5;x.beginPath();x.arc(cx,cy,R,0,7);x.stroke();
+    x.fillStyle='#e9dab6';x.font='16px Georgia';x.textAlign='center';x.fillText((fish?'Tirones ':'Golpes ')+hits+' de '+N,cx,H-14);if(t-flash<450){x.fillStyle='#f3d27a';x.font='bold 20px Georgia';x.fillText(fl,cx,30);}
+    raf=requestAnimationFrame(draw);};
+  const end=()=>{cancelAnimationFrame(raf);const best=hits>=N;setTimeout(()=>{ovClose();if(best&&b.mejor)pzWin('craft','¡Todos los '+(fish?'tirones':'golpes')+' a tiempo! Te sale perfecto.',b.mejor);else if(hits>=need)pzWin('craft','Aciertas '+hits+' de '+N+': te sale bien.');else{pzSt('craft').tries=99;pzFail('craft','Aciertas '+hits+' de '+N+': no alcanza.');}},300);};
+  cv.onpointerdown=e=>{e.stopPropagation();if(tapped||t0==null)return;tapped=true;const p=ph(performance.now()),R=(1-p)*90;if(R/90<win||p>1-win){hits++;fl=fish?'¡Tirón!':'¡Clang!';try{navigator.vibrate&&navigator.vibrate(25);}catch(_){}}else fl='A destiempo';flash=performance.now();};
+  pzEl('crx').onclick=()=>{cancelAnimationFrame(raf);ovClose();render();};raf=requestAnimationFrame(draw);}
+function crHTML(n){const b=n.craft,S=pzSt('craft'),t=pzTest(b.prueba)||{stat:'fuerza',name:'Fuerza',n:7},fish=norm(b.tipo||'')==='pesca';let h='';
+  if(!S.res){if(relato())h+='<button class="act" onclick="pzWin(\'craft\',\'Te tomas tu tiempo y te sale bien.\')">'+(fish?'🎣 Pescar':'🔨 Forjar')+'</button>';
+    else if(pzPul())h+='<button class="act" onclick="crPanel()">'+(fish?'🎣 Pescar (al ritmo)':'🔨 Forjar (al ritmo)')+'</button>';
+    else h+='<button class="act" onclick="crTac()">'+(fish?'🎣':'🔨')+' '+esc(b.name)+' (2d6 '+fmt(stv(t.stat))+' ≥ '+t.n+(b.mejor?'; ≥ '+(t.n+4)+' perfecto':'')+')</button>';}
+  return pzBox(fish?'🎣':'🔨',b.name,h+pzFoot('craft',n));}
+
+/* ---- Dados de taberna ----
+   @dice Nombre | rival=Barquero | apuesta=5 | win | lose
+   Tres dados cada uno. Puedes volver a tirar los que elijas una vez (dos veces con Suerte 6 o más, o en Relato).
+   El rival vuelve a tirar los menores de 4. Gana la suma mayor; empate, nadie pierde. Se apuesta oro. Pulso: se agita el cubilete. */
+const dcR=()=>1+Math.floor(Math.random()*6);
+function dcRe(){return relato()||stv('suerte')>=6?2:1;}
+function dcStart(){const n=book.nodes[G.node],b=n.dice,S=pzSt('dice'),bet=+b.apuesta||0;if(S.res||S.me)return;if(G.gold<bet){toast('Necesitas '+bet+' monedas para jugar.');return;}S.me=[dcR(),dcR(),dcR()];S.keep=[false,false,false];S.re=dcRe();S.last='';saveAuto();render();}
+function dcKeep(i){const S=pzSt('dice');if(!S.me||S.res)return;S.keep[i]=!S.keep[i];render();}
+function dcReroll(){const S=pzSt('dice');if(!S.me||S.res||S.re<=0)return;S.me=S.me.map((v,i)=>S.keep[i]?v:dcR());S.re--;saveAuto();render();}
+function dcStand(){const n=book.nodes[G.node],b=n.dice,S=pzSt('dice'),bet=+b.apuesta||0;if(!S.me||S.res)return;let r=[dcR(),dcR(),dcR()];r=r.map(v=>v<4?dcR():v);S.riv=r;
+  const a=S.me.reduce((x,y)=>x+y,0),c=r.reduce((x,y)=>x+y,0),who=b.rival||'el rival';
+  if(a>c){G.gold+=bet;pzWin('dice','Sacas '+a+' contra '+c+' de '+who+'. Ganas '+bet+' monedas.',null);}
+  else if(a<c){G.gold=Math.max(0,G.gold-bet);S.res='lose';S.last='Sacas '+a+' contra '+c+' de '+who+'. Pierdes '+bet+' monedas.';saveAuto();render();}
+  else{S.res='tie';S.last='Empate a '+a+' con '+who+'. Nadie pierde.';saveAuto();render();}}
+const dcFace=(v,k,i)=>'<button class="obtn" '+(i!=null?'onclick="dcKeep('+i+')"':'')+' style="width:54px;height:54px;font-size:26px;margin:3px;'+(k?'outline:3px solid #c8a24a;':'')+'">'+'⚀⚁⚂⚃⚄⚅'[v-1]+'</button>';
+function dcPanel(){const S=pzSt('dice');if(S.res)return;
+  pzPanel('<b>🎲 Agita el cubilete</b><p style="font-size:14px;margin:6px 0">Mueve el dedo de un lado a otro sobre el cubilete y suéltalo para tirar.</p><div id="dccup" style="height:180px;border-radius:50%/30%;background:radial-gradient(#6b5236,#2a1d10);border:3px solid #8b6b3d;display:flex;align-items:center;justify-content:center;font-size:40px;touch-action:none;user-select:none">🥤</div><p id="dcmsg" style="min-height:30px;font-size:14px;text-align:center"></p><button class="obtn" id="dcx">Salir</button>');
+  const cup=pzEl('dccup');let sh=0,lx=null;cup.onpointerdown=e=>{e.preventDefault();e.stopPropagation();try{cup.setPointerCapture(e.pointerId);}catch(_){}lx=e.clientX;sh=0;};
+  cup.onpointermove=e=>{if(lx==null)return;sh+=Math.abs(e.clientX-lx);lx=e.clientX;cup.style.transform='rotate('+((e.clientX%20)-10)+'deg)';pzEl('dcmsg').textContent=sh>300?'¡Listo, suelta!':'Agita más…';if(sh%60<6){try{navigator.vibrate&&navigator.vibrate(6);}catch(_){}}};
+  cup.onpointerup=()=>{lx=null;cup.style.transform='';if(sh>300){ovClose();if(!S.me)dcStart();else dcReroll();}else pzEl('dcmsg').textContent='Agita un poco más antes de soltar.';};
+  pzEl('dcx').onclick=()=>{ovClose();render();};}
+function dcHTML(n){const b=n.dice,S=pzSt('dice'),bet=+b.apuesta||0;let h='';
+  if(!S.me&&!S.res)h+='<div class="note">Tres dados cada uno; gana la suma mayor. Apuesta: '+bet+' monedas (tienes '+G.gold+'). Puedes volver a tirar los dados que elijas '+(dcRe()===2?'dos veces':'una vez')+'.</div><button class="act" '+(G.gold<bet?'disabled':'')+' onclick="'+(pzPul()?'dcPanel()':'dcStart()')+'">🎲 Jugar con '+esc(b.rival||'el rival')+'</button>';
+  else if(S.me){h+='<div class="note">Tus dados'+(S.res?'':' (toca los que quieres guardar)')+':</div><div>'+S.me.map((v,i)=>dcFace(v,S.keep&&S.keep[i],S.res?null:i)).join('')+'</div>';
+    if(S.riv)h+='<div class="note">Dados de '+esc(b.rival||'el rival')+':</div><div>'+S.riv.map(v=>dcFace(v,false,null)).join('')+'</div>';
+    if(!S.res){if(S.re>0)h+='<button class="act alt" onclick="'+(pzPul()?'dcPanel()':'dcReroll()')+'">🎲 Volver a tirar los no guardados ('+S.re+')</button>';h+='<button class="act" onclick="dcStand()">✋ Plantarme</button>';}}
+  if(S.last)h+='<div class="exread">'+esc(S.last)+'</div>';
+  if(S.res==='win'||S.res==='lose'){const to=S.res==='win'?b.win:b.lose;if(to!=null&&book.nodes[to])h+='<button class="choice" onclick="pzGo(\'dice\')">→ Seguir</button>';}
+  return pzBox('🎲',b.name,h);}
+function pzHTML(n){let h='';if(n.sequence&&pzOn(n,'sequence'))h+=sqHTML(n);if(n.cipher&&pzOn(n,'cipher'))h+=ciHTML(n);if(n.treasure&&pzOn(n,'treasure'))h+=trHTML(n);
+  if(n.trial&&pzOn(n,'trial'))h+=tlHTML(n);if(n.deduce&&pzOn(n,'deduce'))h+=ddHTML(n);if(n.disarm&&pzOn(n,'disarm'))h+=dsHTML(n);if(n.craft&&pzOn(n,'craft'))h+=crHTML(n);if(n.dice&&pzOn(n,'dice'))h+=dcHTML(n);
+  if(n.hints&&n.hints.length&&modOn('pistas'))h+=hnHTML(n);return h;}
+
 function lockHTML(n){
   const L=n.lock;let h='';
   if(G.lockRes)return '<div class="note">'+esc(G.lockRes.txt)+'</div><button class="act" onclick="afterLock()">Continuar</button>';
@@ -1422,6 +1721,7 @@ function renderPlay(){
     }
     if(exOn(n)&&!G.combat)h+=exHTML(n);
     if(lvOn(n)&&!G.combat)h+=lvHTML(n);
+    if(!G.combat)h+=cdHTML()+pzHTML(n);
     if(lockOn(n)&&!G.combat)h+=lockHTML(n);
     if(n.corpse&&!G.combat)h+=G.looted.has('n'+G.node)?'<div class="note">Ya registraste el cuerpo.</div>':'<button class="act alt" onclick="lootCorpse()">🔍 Registrar el cuerpo ('+n.corpse.n+'d6)</button>';
     if(!G.combat&&!(lockOn(n)&&G.lockRes))n.choices.forEach((c,i)=>{

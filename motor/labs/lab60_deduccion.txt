@@ -1,0 +1,53 @@
+# Nuevo · Deducción y acusación
+@ruleset medieval_magic
+
+§ 1
+@place Posada del cruce
+@terrain ciudad
+MECÁNICA: deducción y acusación (módulo deduccion). Juntas pistas y armas una frase con huecos: quién, con qué y dónde.
+QUÉ REVISAR: Relato y Táctico: tocas cada hueco para cambiarlo. Pulso: arrastras cada ficha a su hueco. Al acusar te dice «casi» si falla una pieza.
+Habla con el cocinero, ve al 2.
+Mira la bodega, ve al 3.
+Reúne a todos, ve al 4.
+Termina la prueba, ve al 7.
+
+§ 2
+@place Cocina
+@terrain ciudad
+@clue c_cocinero | El cocinero vio a la criada bajar a la bodega con un candil.
+El cocinero pela cebollas y habla sin parar.
+Vuelve a la sala, ve al 1.
+
+§ 3
+@place Bodega
+@terrain ciudad
+@clue c_vino | En la bodega hay una botella rota con olor a cicuta.
+Barriles y una mancha oscura en el suelo.
+Vuelve a la sala, ve al 1.
+
+§ 4
+@place La sala reunida
+@terrain ciudad
+Todos te miran. Es hora de decir quién envenenó al viajero.
+@deduce El veneno del viajero | frase=[culpable] envenenó al viajero con [objeto] en [lugar]. | culpable=La criada | objeto=el vino | lugar=la bodega | intentos=3 | win=5 | lose=6
+@option culpable | opciones=El cocinero, La criada, El mozo
+@option objeto | opciones=el pan, el vino, la sopa
+@option lugar | opciones=la cocina, la bodega, el establo
+Vuelve a la sala, ve al 1.
+
+§ 5
+@place Confesión
+@terrain ciudad
+La criada baja la cabeza y confiesa.
+Vuelve a la sala, ve al 1.
+
+§ 6
+@place La duda
+@terrain ciudad
+Nadie confiesa. El posadero te pide que sigas buscando.
+Vuelve a la sala, ve al 1.
+
+§ 7
+@place Fin de la prueba
+@end win
+La posada cierra sus puertas.

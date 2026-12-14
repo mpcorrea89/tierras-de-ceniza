@@ -53,6 +53,7 @@ Tú revisas y apruebas entre cada paso.
 
 ## Módulos hechos
 - **Palancas e interruptores** (13-12): `@levers` + `@lever`, encendido con `"modules": ["palancas"]` (ya en medieval_magic). Probado en `motor/labs/lab53_palancas.txt`. Cenizas no lo usa.
+- **Diez acertijos** (14-12): secuencia (`@sequence`), descifrar (`@cipher`), mapa (`@treasure`), contrarreloj (`@countdown`), pistas (`@hint`), juicio (`@trial` + `@claim`), deducción (`@deduce` + `@option`), trampa (`@disarm`), oficio (`@craft`) y dados (`@dice`). Encendidos en medieval_magic; laboratorios `lab54` a `lab63`; prueba `tools/nodetest/acertijos.js`. Hechos sin probar en el teléfono: Marcelo los revisa todos juntos y pide cambios. Cenizas no los usa.
 - **Examinar la escena** (13-12): `@spot`, encendido con `"modules": ["examinar"]` (ya en medieval_magic). Probado en `motor/labs/lab52_examinar.txt`. Cenizas no lo usa.
 - **Combinar objetos** (13-12): `@combine`, encendido con `"modules": ["combinar"]` (ya en medieval_magic). Etiquetas de tipo en `@item ... #hierba`. Probado en `motor/labs/lab51_combinar.txt`. Cenizas no lo usa y sus recetas de `@station` no cambian.
 - **Cerraduras y ganzúa** (13-12): `@lock`, encendido con `"modules": ["cerraduras"]` en el ruleset. Probado en `books/laboratorio.txt` §17–§20 (ruleset medieval_magic). Cenizas no lo usa y no cambia. Desde el 13-12 la ganzúa en Pulso es un minijuego táctil al estilo Skyrim (ver catálogo); falta probarlo en un teléfono real.

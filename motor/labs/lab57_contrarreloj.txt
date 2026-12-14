@@ -1,0 +1,55 @@
+# Nuevo · Contrarreloj por turnos
+@ruleset medieval_magic
+
+§ 1
+@place Muelle inundado
+@terrain ciudad
+MECÁNICA: contrarreloj por turnos (módulo contrarreloj). Al bajar a la bodega empieza la cuenta: cada lugar al que vas gasta un turno. Si llegas a la escotilla a tiempo, la cuenta para.
+QUÉ REVISAR: la barra de arriba se llena con cada paso. En Relato tienes dos turnos más. Si se acaba, te lleva a otro camino (nunca a la muerte).
+Baja a la bodega, ve al 2.
+Termina la prueba, ve al 8.
+
+§ 2
+@place Bodega
+@terrain ciudad
+@countdown El agua sube | turnos=4 | lose=7 | texto=Busca la escotilla.
+El agua entra por las tablas. Hay tres pasillos.
+Ve a la izquierda, ve al 3.
+Ve al centro, ve al 4.
+
+§ 3
+@place Pasillo de barriles
+@terrain ciudad
+Barriles flotando. Un callejón sin salida.
+Vuelve atrás, ve al 2.
+
+§ 4
+@place Pasillo central
+@terrain ciudad
+El agua te llega a las rodillas. Hay una escalera de cuerda.
+Sube por la escalera, ve al 5.
+Sigue por el pasillo, ve al 3.
+
+§ 5
+@place Cubierta baja
+@terrain ciudad
+Al fondo se ve la luz de la escotilla.
+Corre a la escotilla, ve al 6.
+
+§ 6
+@place Escotilla
+@terrain ciudad
+@countdown fin
+Sales a la cubierta justo cuando el agua cubre la bodega.
+Vuelve al muelle, ve al 1.
+
+§ 7
+@place Arrastrado por el agua
+@terrain ciudad
+El agua te arrastra y te escupe por una vía de agua al muelle. Estás empapado, pero vivo.
+Vuelve al muelle, ve al 1.
+
+§ 8
+@place Fin de la prueba
+@end win
+El barco se hunde despacio.

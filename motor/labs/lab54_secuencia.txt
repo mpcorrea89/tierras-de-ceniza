@@ -1,0 +1,51 @@
+# Nuevo · Ordenar una secuencia
+@ruleset medieval_magic
+
+§ 1
+@place Cripta de las estaciones
+@terrain templo
+MECÁNICA: ordenar una secuencia (módulo secuencia). Hay dos acertijos: cuatro estatuas que se ordenan, y tres campanas que suenan en un ritmo.
+QUÉ REVISAR: en las estatuas, Pulso abre una repisa donde arrastras cada pieza a su lugar y luego accionas; oyes cuántas encajan. Relato y Táctico: se tocan en orden. En las campanas las notas se repiten, así que en todos los modos se tocan en orden y cada una suena distinta. Lee el fresco y vuelve: aparece «Seguir la pista».
+Ve a las estatuas, ve al 2.
+Ve a las campanas, ve al 3.
+Lee el fresco del muro, ve al 4.
+Termina la prueba, ve al 7.
+
+§ 2
+@place Las cuatro estatuas
+@terrain templo
+Cuatro estatuas pequeñas sobre una repisa de piedra: una flor, un sol, una hoja seca y un copo de nieve. Bajo la repisa hay cuatro huecos.
+@sequence Repisa de las estaciones | orden=Flor, Sol, Hoja seca, Copo de nieve | intentos=3 | pista=c_estaciones | win=5 | lose=6 | trampa=2 | aviso=c_estaciones
+QUÉ REVISAR: tres fallos llevan al 6 (otro camino). La trampa quita 2 de vida, nunca mata, y con la pista del fresco la esquivas.
+Vuelve a la entrada, ve al 1.
+
+§ 3
+@place Las tres campanas
+@terrain templo
+Tres campanas cuelgan de una viga: una grave, una media y una aguda. En la viga está grabado: «Grave, aguda, media, aguda».
+@sequence Campanas de la viga | orden=Grave, Aguda, Media, Aguda | intentos=4 | win=5 | lose=6
+Vuelve a la entrada, ve al 1.
+
+§ 4
+@place Fresco del muro
+@terrain templo
+@clue c_estaciones | El fresco muestra el año: primero florece, luego quema el sol, después caen las hojas y al final nieva.
+Un fresco gastado con cuatro escenas del año.
+Vuelve a la entrada, ve al 1.
+
+§ 5
+@place Puerta abierta
+@terrain templo
+Una losa se hunde y se abre el paso hacia la cámara.
+Vuelve a la entrada, ve al 1.
+
+§ 6
+@place Pozo de servicio
+@terrain templo
+El mecanismo se cierra con un golpe. Por un pozo estrecho encuentras otra manera de bajar.
+Vuelve a la entrada, ve al 1.
+
+§ 7
+@place Fin de la prueba
+@end win
+La cripta guarda silencio.

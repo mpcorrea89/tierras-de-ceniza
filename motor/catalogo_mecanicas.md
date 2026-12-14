@@ -61,16 +61,16 @@ Esfuerzo: **S** = una sesión · **M** = 2 a 4 sesiones · **L** = 5 o más.
 | Combinar objetos | **Juego (módulo `combinar`, `@combine`, 13-12)** | aventuras de ingenio, supervivencia, alquimia | — |
 | Examinar la escena | **Juego (módulo `examinar`, `@spot`, 13-12)** | salas con secretos, investigación | — |
 | Palancas e interruptores | **Juego (módulo `palancas`, `@levers`, 13-12)** | templos, máquinas, mazmorras | — |
-| Ordenar una secuencia | Idea (13-12) | rituales, campanas, estatuas | S |
-| Descifrar un mensaje | Idea (13-12) | espías, runas, cartas secretas | M |
-| Instrucciones de un mapa | Idea (13-12) | tesoros, búsquedas | S |
-| Contrarreloj por turnos | Idea (13-12) | salas que se inundan o se cierran | M |
-| Pistas graduales | Idea (13-12) | cualquier libro con rompecabezas | S |
-| Presentar una prueba | Idea (13-12) | juicios, interrogatorios, discusiones | M |
-| Deducción y acusación | Idea (13-12) | misterios, crímenes | L |
-| Desactivar una trampa (minijuego) | Idea (13-12) | trampas, artefactos | M |
-| Forja o pesca (minijuego de ritmo) | Idea (13-12) | oficios, aldeas, viajes | M |
-| Dados de taberna | Idea (13-12) | tabernas, apuestas | M |
+| Ordenar una secuencia | **Juego (módulo `secuencia`, `@sequence`, 14-12, sin probar en teléfono)** | rituales, campanas, estatuas | S |
+| Descifrar un mensaje | **Juego (módulo `descifrar`, `@cipher`, 14-12, sin probar en teléfono)** | espías, runas, cartas secretas | M |
+| Instrucciones de un mapa | **Juego (módulo `mapa_tesoro`, `@treasure`, 14-12, sin probar en teléfono)** | tesoros, búsquedas | S |
+| Contrarreloj por turnos | **Juego (módulo `contrarreloj`, `@countdown`, 14-12, sin probar en teléfono)** | salas que se inundan o se cierran | M |
+| Pistas graduales | **Juego (módulo `pistas`, `@hint`, 14-12, sin probar en teléfono)** | cualquier libro con rompecabezas | S |
+| Presentar una prueba | **Juego (módulo `juicio`, `@trial`, 14-12, sin probar en teléfono)** | juicios, interrogatorios, discusiones | M |
+| Deducción y acusación | **Juego (módulo `deduccion`, `@deduce`, 14-12, sin probar en teléfono)** | misterios, crímenes | L |
+| Desactivar una trampa (minijuego) | **Juego (módulo `trampas`, `@disarm`, 14-12, sin probar en teléfono)** | trampas, artefactos | M |
+| Forja o pesca (minijuego de ritmo) | **Juego (módulo `oficio`, `@craft`, 14-12, sin probar en teléfono)** | oficios, aldeas, viajes | M |
+| Dados de taberna | **Juego (módulo `dados`, `@dice`, 14-12, sin probar en teléfono)** | tabernas, apuestas | M |
 
 ## Cómo se desarrolla cada mecánica (una a la vez)
 1. Ficha: media página con qué hace, cómo se escribe en el libro y cómo se ve en Pulso, Táctico y Relato. El autor la aprueba.
@@ -131,3 +131,17 @@ En el ruleset: `"modules": ["cerraduras"]`. Sin esa línea el motor ignora la di
 1. La biblia del libro marca las señales (¿hay dinero?, ¿hay magia?, ¿hay viaje largo?).
 2. Cada señal enciende los módulos de la columna "Úsala cuando...".
 3. El libro declara sus módulos en su ruleset; los demás quedan apagados.
+
+### Los diez acertijos (14-12, `@sequence` `@cipher` `@treasure` `@countdown` `@hint` `@trial` `@deduce` `@disarm` `@craft` `@dice`)
+Hechos de una vez para que Marcelo los pruebe juntos en el laboratorio (lab54 a lab63). Comparten una base: `intentos=N` (Relato sin límite), `win=N`, `lose=M` (fallar abre otro camino), `trampa=N` con `aviso=c_id` (nunca mata; con la pista se esquiva), `pista=c_id` (botón que lo resuelve) y `da=` (premio: `tipo Nombre`, `c_id:Texto`, `oro N`, separados por `;`). El estado de cada acertijo queda en `G.pz` y se guarda.
+- **Secuencia** `@sequence Nombre | orden=A, B, C`: se tocan las piezas en orden y al equivocarse dice cuántas acertaste. En Pulso, si no hay piezas repetidas, se arrastran a su lugar en una repisa y se acciona; si se repiten (campanas), se tocan con sonido.
+- **Descifrar** `@cipher Nombre | texto= | tipo=cesar N|espejo | clave=c_id | prueba=atributo N`: se ve el texto cifrado y se corren las letras hasta que se lea. Pulso: disco de letras que se gira con el dedo. Táctico: «Estudiar» con tirada revela la clave. Al descifrar ganas una pista con el mensaje.
+- **Mapa** `@treasure Nombre | tam=6 | inicio=X,Y | meta=X,Y | marcas=X,Y:Roca;…`: se lleva la ✕ por la cuadrícula siguiendo las instrucciones del texto y se cava; al fallar dice frío, tibio o caliente. Pulso: se desliza el dedo casilla por casilla.
+- **Contrarreloj** `@countdown Nombre | turnos=4 | lose=N` y `@countdown fin`: cada sección nueva gasta un turno; una barra muestra lo que queda. Relato: dos turnos más.
+- **Pistas** `@hint Texto | costo=N`: varias líneas, de la más vaga a la más clara; se piden de a una. En Relato son gratis.
+- **Juicio** `@trial` + `@claim Afirmación | prueba=c_id u Objeto`: ante cada afirmación se presenta la pista u objeto que la contradice. Pulso: se arrastra la tarjeta sobre la afirmación.
+- **Deducción** `@deduce Nombre | frase=[culpable] … [objeto] | culpable=X | objeto=Y` + `@option culpable | opciones=…`: se llenan los huecos y se acusa; «Casi» si falla una pieza. Pulso: se arrastran las fichas a los huecos.
+- **Trampa** `@disarm Nombre | prueba=destreza 8 | pasos=3`: Relato se desarma sola; Táctico, una tirada por paso; Pulso, se lleva la herramienta por un canal que serpentea sin tocar los bordes (más atributo, canal más ancho).
+- **Oficio** `@craft Nombre | tipo=forja|pesca | golpes=5 | prueba=fuerza 7 | da= | mejor=`: Pulso, un anillo se cierra y se toca a tiempo (todos los golpes dan `mejor=`); Táctico, una tirada (4 de más da `mejor=`); Relato, sale bien.
+- **Dados** `@dice Nombre | rival= | apuesta=5`: tres dados cada uno, una nueva tirada de los que elijas (dos con Suerte 6 o en Relato); el rival vuelve a tirar los menores de 4. Pulso: se agita el cubilete con el dedo.
+Pendiente: probarlos en el teléfono y que usen su fondo de `assets/fondos/<libro>/<mecánica>.webp` cuando exista (ver `guia_fondos_mecanicas.md`).

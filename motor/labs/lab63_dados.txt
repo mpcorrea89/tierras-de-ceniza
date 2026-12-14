@@ -1,0 +1,35 @@
+# Nuevo · Dados de taberna
+@ruleset medieval_magic
+
+§ 1
+@place Taberna del puerto
+@terrain ciudad
+@gold 10
+MECÁNICA: dados de taberna (módulo dados). Tres dados cada uno; puedes volver a tirar los que elijas una vez (dos veces con Suerte 6 o más, o en Relato). Gana la suma mayor.
+QUÉ REVISAR: toca los dados que quieres guardar, vuelve a tirar los demás y plántate. Pulso: agitas el cubilete con el dedo y lo sueltas. Se apuesta oro: necesitas tener la apuesta.
+Siéntate con el barquero, ve al 2.
+Termina la prueba, ve al 5.
+
+§ 2
+@place Mesa del barquero
+@terrain ciudad
+El barquero sacude el cubilete y sonríe.
+@dice Dados con el barquero | rival=El barquero | apuesta=5 | win=3 | lose=4
+Levántate de la mesa, ve al 1.
+
+§ 3
+@place Ganaste
+@terrain ciudad
+El barquero paga y pide otra ronda.
+Vuelve a la barra, ve al 1.
+
+§ 4
+@place Perdiste
+@terrain ciudad
+El barquero guarda tus monedas con una risa.
+Vuelve a la barra, ve al 1.
+
+§ 5
+@place Fin de la prueba
+@end win
+La taberna se vacía.

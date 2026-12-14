@@ -1,0 +1,35 @@
+# Nuevo · Desactivar una trampa
+@ruleset medieval_magic
+
+§ 1
+@place Pasillo de la tumba
+@terrain templo
+@clue c_hilo | En el polvo se ve un hilo fino que cruza el pasillo: si lo tocas, salta algo.
+MECÁNICA: desactivar una trampa (módulo trampas).
+QUÉ REVISAR: Relato: se desarma sola. Táctico: tres tiradas seguidas de Destreza; si una falla, salta. Pulso: llevas la herramienta por un canal que serpentea sin tocar los bordes; con más Destreza el canal es más ancho. La trampa quita vida pero nunca mata, y con la advertencia del pasillo la esquivas.
+Acércate a la trampa, ve al 2.
+Termina la prueba, ve al 5.
+
+§ 2
+@place Mecanismo de la pared
+@terrain templo
+Un mecanismo de ruedas y resortes sale de la pared, unido a unas cuchillas.
+@disarm Cuchillas de la pared | prueba=destreza 8 | pasos=3 | trampa=3 | aviso=c_hilo | intentos=2 | win=3 | lose=4
+Vuelve al pasillo, ve al 1.
+
+§ 3
+@place Paso libre
+@terrain templo
+Las cuchillas quedan quietas. El pasillo está libre.
+Vuelve al pasillo, ve al 1.
+
+§ 4
+@place El túnel lateral
+@terrain templo
+Las cuchillas se traban abiertas. Rodeas por un túnel estrecho.
+Vuelve al pasillo, ve al 1.
+
+§ 5
+@place Fin de la prueba
+@end win
+La tumba sigue cerrada.

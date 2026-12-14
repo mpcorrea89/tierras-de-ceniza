@@ -18,6 +18,17 @@ Formato de entrada (texto plano):
   @scene archivo  (ilustración de la sección, assets/scenes/archivo.webp)
   @levers Nombre | code=arriba,abajo | intentos=3 | pista=c_id | win=N | lose=M | trampa=N | aviso=c_id  (módulo «palancas»)
   @lever Nombre | en=X,Y | inicio=arriba | dura=fuerza 9
+  Acertijos (cada uno con su módulo; comunes: intentos= win= lose= trampa= aviso= pista= da=):
+  @sequence Nombre | orden=A, B, C            (módulo «secuencia»)
+  @cipher Nombre | texto= | tipo=cesar 3|espejo | clave=c_id | prueba=atributo N   (módulo «descifrar»)
+  @treasure Nombre | tam=6 | inicio=X,Y | meta=X,Y | marcas=X,Y:Roca;...   (módulo «mapa_tesoro»)
+  @countdown Nombre | turnos=4 | lose=N | texto=   ·   @countdown fin   (módulo «contrarreloj»)
+  @hint Texto | costo=N                        (módulo «pistas»)
+  @trial Nombre  +  @claim Afirmación | prueba=c_id u Objeto   (módulo «juicio»)
+  @deduce Nombre | frase=[a] ... [b] | a=X | b=Y  +  @option a | opciones=X, Z   (módulo «deduccion»)
+  @disarm Nombre | prueba=destreza 8 | pasos=3   (módulo «trampas»)
+  @craft Nombre | tipo=forja|pesca | golpes=5 | prueba=fuerza 7 | mejor=   (módulo «oficio»)
+  @dice Nombre | rival= | apuesta=5            (módulo «dados»)
   @spot Nombre | texto= | pista=c_id:Texto | objeto=tipo Nombre | oro=N | ir=N | requiere=Obj | oculto=c_id | prueba=atributo N | falla= | trampa=N | aviso=c_id  (módulo «examinar»)
   @combine A + B (+ C, D) = tipo Objeto | usos= | deja= | conserva= | donde= | fallo= | pista= | separar=si  (módulo «combinar»)
   @item material Salvia #hierba  (etiquetas de tipo para @combine)
@@ -137,6 +148,22 @@ def parse_directive(n, d, book):
             n["levers"] = lv
         else:
             n.setdefault("leverList", []).append(lv)
+    elif cmd in ("sequence", "cipher", "treasure", "countdown", "trial", "deduce", "disarm", "craft", "dice", "claim", "option", "hint"):  # acertijos opcionales
+        p = [x.strip() for x in rest.split("|")]
+        pz = {"name": p[0]}
+        for sgm in p[1:]:
+            i = sgm.find("=")
+            if i > 0:
+                k, v = norm(sgm[:i]), sgm[i + 1:].strip()
+                pz[k] = int(v) if re.fullmatch(r"\d+", v) else v
+        if cmd == "claim":
+            n.setdefault("claims", []).append(pz)
+        elif cmd == "option":
+            n.setdefault("options", []).append(pz)
+        elif cmd == "hint":
+            n.setdefault("hints", []).append(pz)
+        else:
+            n[cmd] = pz
     elif cmd == "spot":                          # módulo opcional «examinar»
         p = [x.strip() for x in rest.split("|")]
         sp = {"name": p[0]}
@@ -243,12 +270,15 @@ def parse_book(text):
     return book
 
 
+PZKEYS = ("sequence", "cipher", "treasure", "trial", "deduce", "disarm", "craft", "dice")
+
+
 def node_edges(book):
     E = []
     for n in book["nodes"].values():
         for c in n["choices"]:
             E.append({"from": n["id"], "to": c["to"], "kind": "choice"})
-        for key in ("combat", "test", "lock", "levers"):
+        for key in ("combat", "test", "lock", "levers", "sequence", "cipher", "treasure", "countdown", "trial", "deduce", "disarm", "craft", "dice"):
             blk = n.get(key)
             if blk:
                 for k in ("win", "lose", "flee"):
@@ -274,7 +304,7 @@ def validate(book):
     for i in sorted(ids - seen):
         w.append(f"§{i} es inalcanzable desde el inicio")
     for n in book["nodes"].values():
-        if not n["choices"] and not n["combat"] and not n["test"] and not n.get("lock") and not n.get("levers") and not n["end"]:
+        if not n["choices"] and not n["combat"] and not n["test"] and not n.get("lock") and not n.get("levers") and not any((n.get(k) or {}).get("win") is not None for k in PZKEYS) and not (n.get("countdown") or {}).get("lose") is not None and not n["end"]:
             w.append(f"§{n['id']} no tiene salidas ni final")
     return w
 

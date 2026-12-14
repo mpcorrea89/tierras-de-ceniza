@@ -1,0 +1,38 @@
+# Nuevo · Pistas graduales
+@ruleset medieval_magic
+
+§ 1
+@place Puerta de la esfinge
+@terrain templo
+MECÁNICA: pistas graduales (módulo pistas). Si te trabas en un acertijo, pides una pista; cada una es más clara que la anterior.
+QUÉ REVISAR: el botón «Pedir una pista» muestra la siguiente. En Táctico y Pulso la segunda y la tercera cuestan monedas; en Relato son gratis.
+Acércate a la esfinge, ve al 2.
+Termina la prueba, ve al 5.
+
+§ 2
+@place La esfinge
+@terrain templo
+@gold 5
+La esfinge pregunta: «Tiene dientes pero no muerde, abre pero no habla. ¿Qué es?».
+@hint Piensa en algo que llevas encima.
+@hint Sirve para las puertas. | costo=1
+@hint Es de metal y entra en una cerradura. | costo=2
+Responde «una llave», ve al 3.
+Responde «un peine», ve al 4.
+
+§ 3
+@place La esfinge se aparta
+@terrain templo
+«Correcto», dice, y se aparta.
+Vuelve a la puerta, ve al 1.
+
+§ 4
+@place La esfinge se ríe
+@terrain templo
+«No», dice, y te deja intentar de nuevo.
+Vuelve a la esfinge, ve al 2.
+
+§ 5
+@place Fin de la prueba
+@end win
+La esfinge se queda dormida.

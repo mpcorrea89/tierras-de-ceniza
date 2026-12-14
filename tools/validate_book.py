@@ -26,7 +26,7 @@ from collections import deque
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "tools"))
-from metalibro_parse import parse_book, node_edges, norm  # noqa: E402
+from metalibro_parse import parse_book, node_edges, norm, PZKEYS  # noqa: E402
 
 
 def has_like(inv, name):
@@ -188,7 +188,7 @@ def validate(book, rules, stem=None):
         if e["to"] not in ids:
             err.append(f"§{e['from']} ({e['kind']}) apunta a §{e['to']}, que no existe")
     for n in nodes.values():
-        if not n["choices"] and not n["combat"] and not n["test"] and not n.get("lock") and not n.get("levers") and not n["end"]:
+        if not n["choices"] and not n["combat"] and not n["test"] and not n.get("lock") and not n.get("levers") and not any((n.get(k) or {}).get("win") is not None for k in PZKEYS) and not (n.get("countdown") or {}).get("lose") is not None and not n["end"]:
             err.append(f"§{n['id']} es un callejón sin salida: no tiene opciones ni @end")
         L = n.get("lock")
         if L:                                    # módulo opcional «cerraduras»
@@ -314,6 +314,116 @@ def validate(book, rules, stem=None):
                 warn.append(f"§{n['id']}: @scene {n['scene']} no está en assets/scenes/ (las palancas irán sobre un muro dibujado)")
     if nlev and "palancas" not in (rules.get("modules") or []):
         warn.append(f"el libro tiene {nlev} @levers pero el ruleset no enciende el módulo «palancas»: el motor los ignora")
+
+    # 1a'''. acertijos (módulos opcionales: secuencia, descifrar, mapa_tesoro, contrarreloj, pistas, juicio, deduccion, trampas, oficio, dados)
+    PZMOD = {"sequence": "secuencia", "cipher": "descifrar", "treasure": "mapa_tesoro", "trial": "juicio", "deduce": "deduccion", "disarm": "trampas", "craft": "oficio", "dice": "dados", "countdown": "contrarreloj", "hints": "pistas"}
+    allclues_pz = allclues_lv
+    allitems_pz = {norm(e["item"]["name"]) for m in nodes.values() for e in m["effects"] if e.get("type") == "item"} | {norm(x.get("name", x) if isinstance(x, dict) else x) for x in rules.get("startItems", [])} | {norm(str(sp["objeto"]).strip().split(" ", 1)[-1]) for m in nodes.values() for sp in m.get("spots") or [] if sp.get("objeto")}
+    for m in nodes.values():
+        for k in PZKEYS:
+            if m.get(k) and m[k].get("da"):
+                for x in str(m[k]["da"]).split(";"):
+                    x = x.strip()
+                    if x.lower().startswith("c_"):
+                        allclues_pz.add(norm(x.split(":")[0]))
+                    elif x and not x.lower().startswith("oro"):
+                        allitems_pz.add(norm(x.split(" ", 1)[-1]))
+    stats_pz = {norm(s0["id"]) for s0 in rules.get("stats", [])} | {norm(s0.get("name", "")) for s0 in rules.get("stats", [])}
+    used_pz = {}
+    for n in nodes.values():
+        for k, mod in PZMOD.items():
+            if n.get(k):
+                used_pz[mod] = used_pz.get(mod, 0) + 1
+        if n.get("claims") and not n.get("trial"):
+            err.append(f"§{n['id']}: tiene @claim sin @trial")
+        if n.get("options") and not n.get("deduce"):
+            err.append(f"§{n['id']}: tiene @option sin @deduce")
+        for k in PZKEYS:
+            B = n.get(k)
+            if not B:
+                continue
+            w0 = f"§{n['id']} @{k} {B['name']}"
+            if "win" not in B and k != "dice":
+                err.append(f"{w0}: sin win=N (a dónde lleva resolverlo)")
+            for kk in ("win", "lose"):
+                if kk in B and B[kk] not in ids:
+                    err.append(f"{w0}: {kk}={B[kk]} no existe")
+            if "lose" not in B and k not in ("dice", "craft") and not n["choices"]:
+                warn.append(f"{w0}: sin lose=N y sin otra opción; si se acaban los intentos el jugador queda atrapado")
+            for kk in ("intentos", "trampa", "pasos", "golpes", "apuesta", "tam"):
+                if kk in B and not isinstance(B[kk], int):
+                    err.append(f"{w0}: {kk}= debe ser un número")
+            for kk in ("pista", "aviso", "clave"):
+                if B.get(kk) and norm(str(B[kk])) not in allclues_pz:
+                    warn.append(f"{w0}: {kk}={B[kk]} no aparece en ningún @clue")
+            if B.get("prueba"):
+                mm = re.match(r"^(\S+)\s+(\d+)$", str(B["prueba"]).strip())
+                if not mm:
+                    err.append(f"{w0}: prueba={B['prueba']} debe ser «atributo N»")
+                elif norm(mm.group(1)) not in stats_pz:
+                    warn.append(f"{w0}: el atributo «{mm.group(1)}» no existe en el ruleset")
+        S = n.get("sequence")
+        if S:
+            o = [x.strip() for x in str(S.get("orden", "")).split(",") if x.strip()]
+            if len(o) < 2:
+                err.append(f"§{n['id']} @sequence {S['name']}: orden= necesita al menos 2 piezas separadas por comas")
+            if len(set(map(norm, o))) > 6:
+                warn.append(f"§{n['id']} @sequence {S['name']}: más de 6 piezas distintas; en el teléfono conviene 6 o menos")
+        C = n.get("cipher")
+        if C:
+            if not C.get("texto"):
+                err.append(f"§{n['id']} @cipher {C['name']}: sin texto= (el mensaje en claro)")
+            t = norm(str(C.get("tipo", "cesar 3")))
+            if not re.match(r"^(cesar \d+|espejo|atbash)$", t):
+                err.append(f"§{n['id']} @cipher {C['name']}: tipo= debe ser «cesar N» o «espejo»")
+        T = n.get("treasure")
+        if T:
+            tam = T.get("tam", 6)
+            for kk in ("inicio", "meta"):
+                mm = re.match(r"^\s*(\d+)\s*,\s*(\d+)\s*$", str(T.get(kk, "")))
+                if not mm:
+                    err.append(f"§{n['id']} @treasure {T['name']}: {kk}= debe ser columna,fila (por ejemplo 2,5)")
+                elif isinstance(tam, int) and not (1 <= int(mm.group(1)) <= tam and 1 <= int(mm.group(2)) <= tam):
+                    err.append(f"§{n['id']} @treasure {T['name']}: {kk}={T[kk]} cae fuera de la cuadrícula de {tam}")
+        TL = n.get("trial")
+        if TL:
+            if not n.get("claims"):
+                err.append(f"§{n['id']} @trial {TL['name']}: sin ningún @claim")
+            for c in n.get("claims") or []:
+                pr = norm(str(c.get("prueba", "")))
+                if not pr:
+                    err.append(f"§{n['id']} @claim «{c['name']}»: sin prueba=")
+                elif pr not in allclues_pz and pr not in allitems_pz:
+                    warn.append(f"§{n['id']} @claim «{c['name']}»: prueba={c['prueba']} no se consigue en ninguna parte del libro")
+        D = n.get("deduce")
+        if D:
+            slots = [norm(x) for x in re.findall(r"\[([^\]]+)\]", str(D.get("frase", "")))]
+            if not slots:
+                err.append(f"§{n['id']} @deduce {D['name']}: frase= sin huecos [así]")
+            for sl in slots:
+                opt = next((o for o in n.get("options") or [] if norm(o["name"]) == sl), None)
+                if sl not in D:
+                    err.append(f"§{n['id']} @deduce {D['name']}: falta {sl}= (la respuesta correcta del hueco)")
+                if not opt:
+                    err.append(f"§{n['id']} @deduce {D['name']}: falta «@option {sl} | opciones=…»")
+                elif sl in D and norm(str(D[sl])) not in [norm(x) for x in str(opt.get("opciones", "")).split(",")]:
+                    err.append(f"§{n['id']} @deduce {D['name']}: la respuesta {D[sl]} no está entre las opciones de {sl}")
+        CR = n.get("craft")
+        if CR and norm(str(CR.get("tipo", "forja"))) not in ("forja", "pesca"):
+            err.append(f"§{n['id']} @craft {CR['name']}: tipo= debe ser forja o pesca")
+        CD = n.get("countdown")
+        if CD and norm(CD["name"]) != "fin":
+            if "lose" not in CD:
+                err.append(f"§{n['id']} @countdown {CD['name']}: sin lose=N (a dónde lleva quedarse sin tiempo)")
+            elif CD["lose"] not in ids:
+                err.append(f"§{n['id']} @countdown {CD['name']}: lose={CD['lose']} no existe")
+            if not isinstance(CD.get("turnos", 4), int):
+                err.append(f"§{n['id']} @countdown {CD['name']}: turnos= debe ser un número")
+            if not any(norm(m["countdown"]["name"]) == "fin" for m in nodes.values() if m.get("countdown")):
+                warn.append(f"§{n['id']} @countdown {CD['name']}: ninguna sección tiene «@countdown fin»; la cuenta solo termina al agotarse")
+    for mod, cnt in used_pz.items():
+        if mod not in (rules.get("modules") or []):
+            warn.append(f"el libro usa {cnt} acertijo(s) del módulo «{mod}» pero el ruleset no lo enciende: el motor los ignora")
 
     # 1a'. examinar la escena (módulo opcional «examinar»)
     allclues = {e["id"] for m in nodes.values() for e in m["effects"] if e.get("type") == "clue"} | {norm(str(sp["pista"]).split(":")[0]) for m in nodes.values() for sp in m.get("spots") or [] if sp.get("pista")}
@@ -458,7 +568,7 @@ def validate(book, rules, stem=None):
         if u in ends or u in after_nr:
             continue
         for v in adj[u]:
-            if v in ends or v not in ids or nodes[v].get("combat") or nodes[u].get("combat") or nodes[u].get("test") or nodes[u].get("lock") or nodes[u].get("levers"):
+            if v in ends or v not in ids or nodes[v].get("combat") or nodes[u].get("combat") or nodes[u].get("test") or nodes[u].get("lock") or nodes[u].get("levers") or any(nodes[u].get(k) for k in PZKEYS):
                 continue
             if nodes[u]["place"] == nodes[v]["place"]:
                 continue
