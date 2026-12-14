@@ -5,14 +5,14 @@
 @place Muelle inundado
 @terrain ciudad
 MECÁNICA: contrarreloj por turnos (módulo contrarreloj). Al bajar a la bodega empieza la cuenta: cada lugar al que vas gasta un turno. Si llegas a la escotilla a tiempo, la cuenta para.
-QUÉ REVISAR: la barra de arriba se llena con cada paso. En Relato tienes dos turnos más. Si se acaba, te lleva a otro camino (nunca a la muerte).
+QUÉ REVISAR: como el reloj de Majora's Mask, los turnos se ven siempre arriba; te avisa a la mitad y el último turno se pone rojo. En Relato tienes dos turnos más. Si se acaba, te lleva a otro camino (nunca a la muerte).
 Baja a la bodega, ve al 2.
 Termina la prueba, ve al 8.
 
 § 2
 @place Bodega
 @terrain ciudad
-@countdown El agua sube | turnos=4 | lose=7 | texto=Busca la escotilla.
+@countdown El agua sube | turnos=4 | lose=7 | texto=Busca la escotilla. | mitad=El agua ya te llega a la cintura. | final=El agua te llega al cuello: el próximo paso tiene que ser el bueno.
 El agua entra por las tablas. Hay tres pasillos.
 Ve a la izquierda, ve al 3.
 Ve al centro, ve al 4.

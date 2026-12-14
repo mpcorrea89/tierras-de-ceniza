@@ -5,7 +5,7 @@
 @place Posada del cruce
 @terrain ciudad
 MECÁNICA: deducción y acusación (módulo deduccion). Juntas pistas y armas una frase con huecos: quién, con qué y dónde.
-QUÉ REVISAR: Relato y Táctico: tocas cada hueco para cambiarlo. Pulso: arrastras cada ficha a su hueco. Al acusar te dice «casi» si falla una pieza.
+QUÉ REVISAR: Relato y Táctico: tocas cada hueco para cambiarlo. Pulso: arrastras cada ficha a su hueco. Al acusar te dice «casi» si falla una pieza. Como en The Case of the Golden Idol, algunas palabras aparecen solo cuando encuentras la pista que las nombra («La criada» y «el vino»). En Relato están todas.
 Habla con el cocinero, ve al 2.
 Mira la bodega, ve al 3.
 Reúne a todos, ve al 4.
@@ -30,8 +30,8 @@ Vuelve a la sala, ve al 1.
 @terrain ciudad
 Todos te miran. Es hora de decir quién envenenó al viajero.
 @deduce El veneno del viajero | frase=[culpable] envenenó al viajero con [objeto] en [lugar]. | culpable=La criada | objeto=el vino | lugar=la bodega | intentos=3 | win=5 | lose=6
-@option culpable | opciones=El cocinero, La criada, El mozo
-@option objeto | opciones=el pan, el vino, la sopa
+@option culpable | opciones=El cocinero, La criada:c_cocinero, El mozo
+@option objeto | opciones=el pan, el vino:c_vino, la sopa
 @option lugar | opciones=la cocina, la bodega, el establo
 Vuelve a la sala, ve al 1.
 

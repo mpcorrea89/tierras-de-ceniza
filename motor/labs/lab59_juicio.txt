@@ -5,7 +5,7 @@
 @place Plaza del mercado
 @terrain ciudad
 MECÁNICA: presentar una prueba (módulo juicio). El mercader miente; ante cada cosa que dice, presentas la pista u objeto que lo contradice.
-QUÉ REVISAR: primero junta pruebas en el puesto y en el almacén. Relato y Táctico: eliges la prueba de una lista. Pulso: arrastras la tarjeta de la prueba sobre lo que dijo. Tres fallos llevan a otro camino.
+QUÉ REVISAR: primero junta pruebas en el puesto y en el almacén. Como en Ace Attorney, el testimonio tiene cuatro frases y solo tres mienten: pasa de una a otra con ◀ ▶, «Insistir» hace que el testigo diga más, y presentas la prueba justo donde miente. Relato y Táctico: eliges la prueba de una lista. Pulso: arrastras la tarjeta sobre la frase. Presentar donde no miente gasta un intento; tres fallos llevan a otro camino.
 Mira el puesto del mercader, ve al 2.
 Entra al almacén, ve al 3.
 Ve ante el juez, ve al 4.
@@ -31,9 +31,10 @@ Vuelve a la plaza, ve al 1.
 @terrain ciudad
 El mercader levanta la voz ante el juez.
 @trial Juicio al mercader | intentos=3 | win=5 | lose=6
-@claim Mi balanza es la más honrada del mercado. | prueba=c_balanza
-@claim Vendo solo trigo limpio. | prueba=c_sacos
-@claim Ese hombre nunca me pagó. | prueba=Recibo sellado
+@claim Llevo veinte años vendiendo en esta plaza. | mas=Mi padre ya vendía aquí, y nadie se quejó nunca.
+@claim Mi balanza es la más honrada del mercado. | prueba=c_balanza | mas=¡La revisa el alguacil cada mes!
+@claim Vendo solo trigo limpio. | prueba=c_sacos | mas=Lo guardo en mi almacén, y allí no entra nadie.
+@claim Ese hombre nunca me pagó. | prueba=Recibo sellado | mas=Si me hubiera pagado, tendría un recibo con mi sello.
 Vuelve a la plaza, ve al 1.
 
 § 5

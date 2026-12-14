@@ -6,7 +6,7 @@
 @terrain costa
 @clue c_mapa | El mapa dice: «Desde la barca, tres pasos al norte hasta la roca. Luego dos al este y cava junto a la palmera».
 MECÁNICA: instrucciones de un mapa (módulo mapa_tesoro). Sigues unas instrucciones casilla por casilla y cavas.
-QUÉ REVISAR: Relato y Táctico: mueve la ✕ con Norte, Sur, Este y Oeste y cava. Pulso: desliza el dedo desde la ✕ casilla por casilla. Al cavar en un lugar equivocado te dice frío, tibio o caliente.
+QUÉ REVISAR: Relato y Táctico: mueve la ✕ con Norte, Sur, Este y Oeste y cava. Pulso: desliza el dedo desde la ✕ casilla por casilla. Al cavar en un lugar equivocado te dice frío, tibio o caliente. Como en Red Dead 2, «Mirar el boceto» muestra un dibujo de las señales y la ✕ sin tu posición; en Pulso y Táctico solo ves las casillas de alrededor, así que tienes que reconocer las señales en el terreno. En Relato ves todo.
 Sigue el mapa, ve al 2.
 Termina la prueba, ve al 5.
 
@@ -14,7 +14,7 @@ Termina la prueba, ve al 5.
 @place La playa
 @terrain costa
 La arena se extiende hasta las palmeras. Tu barca está varada abajo.
-@treasure Cofre enterrado | tam=6 | inicio=2,6 | meta=4,3 | marcas=2,6:Barca;2,3:Roca;5,3:Palmera;6,1:Cueva | intentos=3 | da=oro 20 | win=3 | lose=4
+@treasure Cofre enterrado | mapa=c_mapa | tam=6 | inicio=2,6 | meta=4,3 | marcas=2,6:Barca;2,3:Roca;5,3:Palmera;6,1:Cueva | intentos=3 | da=oro 20 | win=3 | lose=4
 Vuelve al comienzo, ve al 1.
 
 § 3

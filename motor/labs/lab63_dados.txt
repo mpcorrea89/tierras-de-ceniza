@@ -5,8 +5,8 @@
 @place Taberna del puerto
 @terrain ciudad
 @gold 10
-MECÁNICA: dados de taberna (módulo dados). Tres dados cada uno; puedes volver a tirar los que elijas una vez (dos veces con Suerte 6 o más, o en Relato). Gana la suma mayor.
-QUÉ REVISAR: toca los dados que quieres guardar, vuelve a tirar los demás y plántate. Pulso: agitas el cubilete con el dedo y lo sueltas. Se apuesta oro: necesitas tener la apuesta.
+MECÁNICA: dados de taberna (módulo dados). Como los dados de Kingdom Come: seis dados, apartas los que puntúan y decides si anotar o arriesgarte con los que quedan. Si una tirada no puntúa nada, pierdes lo de esa ronda. Gana quien llega primero a 1500.
+QUÉ REVISAR: toca los dados que apartas (te dice cuánto valen) y elige «Apartar y tirar» o «Anotar». Con Suerte 6 o más, o en Relato, una vez por partida puedes volver a tirar sin perder la ronda. Pulso: agitas el cubilete antes de cada tirada. Se apuesta oro: necesitas tener la apuesta.
 Siéntate con el barquero, ve al 2.
 Termina la prueba, ve al 5.
 
@@ -14,7 +14,7 @@ Termina la prueba, ve al 5.
 @place Mesa del barquero
 @terrain ciudad
 El barquero sacude el cubilete y sonríe.
-@dice Dados con el barquero | rival=El barquero | apuesta=5 | win=3 | lose=4
+@dice Dados con el barquero | rival=El barquero | apuesta=5 | meta=1500 | win=3 | lose=4
 Levántate de la mesa, ve al 1.
 
 § 3

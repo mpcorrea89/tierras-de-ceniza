@@ -5,7 +5,7 @@
 @place Pueblo junto al río
 @terrain bosque
 MECÁNICA: forja o pesca, un minijuego de ritmo (módulo oficio).
-QUÉ REVISAR: Pulso: un anillo se cierra sobre el centro y tocas cuando coinciden; con más Fuerza tienes más margen. Si aciertas todos, sale la versión perfecta. Táctico: una tirada (con 4 de más sale perfecto). Relato: sale bien siempre. Se intenta una vez por visita.
+QUÉ REVISAR: Pulso. La forja es como en Kingdom Come 2: el hierro se enfría de amarillo a rojo; golpea cada marca de la hoja mientras está caliente, una distinta cada vez y sin apurarte, y mantén el fuelle para recalentar. Golpear en frío lo agrieta, y tres grietas lo arruinan. Con dos calentadas o menos y sin grietas sale la Hoja maestra. La pesca es como en Stardew Valley: mantén apretado para subir la barra verde y deja al pez dentro hasta llenar el medidor; si nunca se escapa, sale la Trucha dorada. Con más Fuerza o Destreza el hierro dura más caliente y la barra es más grande. Táctico: una tirada (con 4 de más sale perfecto). Relato: sale bien siempre. Se intenta una vez por visita.
 Entra a la herrería, ve al 2.
 Baja al río, ve al 3.
 Termina la prueba, ve al 6.

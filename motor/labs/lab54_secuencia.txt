@@ -5,7 +5,7 @@
 @place Cripta de las estaciones
 @terrain templo
 MECÁNICA: ordenar una secuencia (módulo secuencia). Hay dos acertijos: cuatro estatuas que se ordenan, y tres campanas que suenan en un ritmo.
-QUÉ REVISAR: en las estatuas, Pulso abre una repisa donde arrastras cada pieza a su lugar y luego accionas; oyes cuántas encajan. Relato y Táctico: se tocan en orden. En las campanas las notas se repiten, así que en todos los modos se tocan en orden y cada una suena distinta. Lee el fresco y vuelve: aparece «Seguir la pista».
+QUÉ REVISAR: en las estatuas, Pulso abre una repisa donde arrastras cada pieza a su lugar y luego accionas; oyes cuántas encajan. Relato y Táctico: se tocan en orden. En las campanas las notas se repiten, así que en todos los modos se tocan en orden y cada una suena distinta. Lo que tocas se ve como notas (como las canciones de Ocarina of Time). Lee el fresco y vuelve: aparece «Recordar el orden de la pista», que te dice el orden y lo hace sonar; después lo repites tú. En Relato, la pista lo resuelve.
 Ve a las estatuas, ve al 2.
 Ve a las campanas, ve al 3.
 Lee el fresco del muro, ve al 4.

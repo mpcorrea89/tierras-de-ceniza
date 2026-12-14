@@ -5,10 +5,12 @@
 @place Faro abandonado
 @terrain ruinas
 MECÁNICA: descifrar un mensaje (módulo descifrar). Hay una carta escrita con las letras corridas y una inscripción escrita al revés.
-QUÉ REVISAR: Relato y Táctico: corre las letras con los botones hasta que el mensaje se lea y pulsa «Leer así». Pulso: gira el disco de letras con el dedo. En Táctico también puedes estudiar el patrón con una tirada. Si lees la nota del farero, aparece «Usar la clave». Al descifrar ganas la pista con el mensaje.
+QUÉ REVISAR: Relato y Táctico: corre las letras con los botones hasta que el mensaje se lea y pulsa «Leer así». Pulso: gira el disco de letras con el dedo. En Táctico también puedes estudiar el patrón con una tirada. Si lees la nota del farero, aparece «Usar la clave». Al descifrar ganas la pista con el mensaje. La lápida está escrita en glifos, como en Chants of Sennaar: tocas un glifo y eliges su letra, y cada palabra queda fija cuando está entera bien. El registro de la torre te da algunas letras.
 Lee la carta del farero, ve al 2.
 Mira la inscripción de la puerta, ve al 3.
 Busca en el escritorio, ve al 4.
+Mira la lápida del farero, ve al 8.
+Lee el registro de la torre, ve al 9.
 Termina la prueba, ve al 7.
 
 § 2
@@ -49,3 +51,19 @@ Vuelve a la entrada, ve al 1.
 @place Fin de la prueba
 @end win
 El faro sigue apagado, pero tú sabes más que antes.
+
+§ 8
+@place Lápida del farero
+@terrain ruinas
+Una lápida cubierta de signos que no son letras.
+@cipher Lápida del farero | tipo=glifos | texto=Aqui descansa el guardian de la luz | letras=c_registro:ADE | da=c_lapida:Aquí descansa el guardián de la luz | win=5
+QUÉ REVISAR: cada glifo es siempre la misma letra. Toca uno, elige una letra y mira cómo cambia en todo el texto. No hay intentos: puedes probar hasta que las palabras se confirmen. En Táctico, «Estudiar los glifos» te da tres letras si pasas la tirada.
+Vuelve a la entrada, ve al 1.
+
+§ 9
+@place Registro de la torre
+@terrain ruinas
+@clue c_registro | En el registro, el farero copió tres glifos con su letra al lado: la A, la D y la E.
+Un libro de registro con la tinta corrida.
+Vuelve a la entrada, ve al 1.
+

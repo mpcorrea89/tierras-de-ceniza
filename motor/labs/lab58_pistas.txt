@@ -5,7 +5,7 @@
 @place Puerta de la esfinge
 @terrain templo
 MECÁNICA: pistas graduales (módulo pistas). Si te trabas en un acertijo, pides una pista; cada una es más clara que la anterior.
-QUÉ REVISAR: el botón «Pedir una pista» muestra la siguiente. En Táctico y Pulso la segunda y la tercera cuestan monedas; en Relato son gratis.
+QUÉ REVISAR: el botón «Pedir una pista» muestra la siguiente. Como en Layton, mira la escena (el jarrón y la estatua) y encontrarás monedas de pista: las pistas se pagan con ellas y, si no tienes, con oro. La tercera es la «súper pista». En Relato son gratis.
 Acércate a la esfinge, ve al 2.
 Termina la prueba, ve al 5.
 
@@ -13,6 +13,8 @@ Termina la prueba, ve al 5.
 @place La esfinge
 @terrain templo
 @gold 5
+@spot Jarrón roto | texto=Entre los pedazos brilla una moneda con un signo de interrogación. | objeto=objeto Moneda de pista
+@spot Pie de la estatua | texto=Bajo el polvo hay otra moneda de pista. | objeto=objeto Moneda de pista
 La esfinge pregunta: «Tiene dientes pero no muerde, abre pero no habla. ¿Qué es?».
 @hint Piensa en algo que llevas encima.
 @hint Sirve para las puertas. | costo=1

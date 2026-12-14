@@ -374,8 +374,11 @@ def validate(book, rules, stem=None):
             if not C.get("texto"):
                 err.append(f"§{n['id']} @cipher {C['name']}: sin texto= (el mensaje en claro)")
             t = norm(str(C.get("tipo", "cesar 3")))
-            if not re.match(r"^(cesar \d+|espejo|atbash)$", t):
-                err.append(f"§{n['id']} @cipher {C['name']}: tipo= debe ser «cesar N» o «espejo»")
+            if not re.match(r"^(cesar \d+|espejo|atbash|glifos)$", t):
+                err.append(f"§{n['id']} @cipher {C['name']}: tipo= debe ser «cesar N», «espejo» o «glifos»")
+            lt = str(C.get("letras", ""))
+            if lt.lower().startswith("c_") and norm(lt.split(":")[0]) not in allclues_pz:
+                warn.append(f"§{n['id']} @cipher {C['name']}: letras={lt.split(':')[0]} no aparece en ningún @clue")
         T = n.get("treasure")
         if T:
             tam = T.get("tam", 6)
@@ -389,10 +392,14 @@ def validate(book, rules, stem=None):
         if TL:
             if not n.get("claims"):
                 err.append(f"§{n['id']} @trial {TL['name']}: sin ningún @claim")
+            elif not any(c.get("prueba") for c in n["claims"]):
+                err.append(f"§{n['id']} @trial {TL['name']}: ninguna @claim tiene prueba= (no hay mentira que encontrar)")
             for c in n.get("claims") or []:
                 pr = norm(str(c.get("prueba", "")))
+                if c.get("revela") and str(c["revela"]).lower().startswith("c_"):
+                    allclues_pz.add(norm(str(c["revela"]).split(":")[0]))
                 if not pr:
-                    err.append(f"§{n['id']} @claim «{c['name']}»: sin prueba=")
+                    continue
                 elif pr not in allclues_pz and pr not in allitems_pz:
                     warn.append(f"§{n['id']} @claim «{c['name']}»: prueba={c['prueba']} no se consigue en ninguna parte del libro")
         D = n.get("deduce")
@@ -402,12 +409,25 @@ def validate(book, rules, stem=None):
                 err.append(f"§{n['id']} @deduce {D['name']}: frase= sin huecos [así]")
             for sl in slots:
                 opt = next((o for o in n.get("options") or [] if norm(o["name"]) == sl), None)
+                words = [x.strip() for x in str(opt.get("opciones", "")).split(",")] if opt else []
+                for wd in words:
+                    if ":" in wd and norm(wd.split(":", 1)[1]) not in allclues_pz:
+                        warn.append(f"§{n['id']} @option {sl}: la palabra «{wd.split(':')[0].strip()}» pide la pista {wd.split(':', 1)[1].strip()}, que no aparece en ningún @clue")
                 if sl not in D:
                     err.append(f"§{n['id']} @deduce {D['name']}: falta {sl}= (la respuesta correcta del hueco)")
                 if not opt:
                     err.append(f"§{n['id']} @deduce {D['name']}: falta «@option {sl} | opciones=…»")
-                elif sl in D and norm(str(D[sl])) not in [norm(x) for x in str(opt.get("opciones", "")).split(",")]:
+                elif sl in D and norm(str(D[sl])) not in [norm(x.split(":")[0]) for x in words]:
                     err.append(f"§{n['id']} @deduce {D['name']}: la respuesta {D[sl]} no está entre las opciones de {sl}")
+        DS = n.get("disarm")
+        if DS and DS.get("herramienta") and norm(str(DS["herramienta"])) not in allitems_pz:
+            warn.append(f"§{n['id']} @disarm {DS['name']}: herramienta={DS['herramienta']} no se consigue en ninguna parte del libro")
+        DC = n.get("dice")
+        if DC and norm(str(DC.get("juego", "farkle"))) not in ("farkle", "suma"):
+            err.append(f"§{n['id']} @dice {DC['name']}: juego= debe ser suma (o no ponerlo)")
+        T2 = n.get("treasure")
+        if T2 and T2.get("mapa") and norm(str(T2["mapa"])) not in allclues_pz:
+            warn.append(f"§{n['id']} @treasure {T2['name']}: mapa={T2['mapa']} no aparece en ningún @clue")
         CR = n.get("craft")
         if CR and norm(str(CR.get("tipo", "forja"))) not in ("forja", "pesca"):
             err.append(f"§{n['id']} @craft {CR['name']}: tipo= debe ser forja o pesca")
