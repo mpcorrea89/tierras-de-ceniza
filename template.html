@@ -332,6 +332,49 @@ body{position:fixed;inset:0;width:100%}
 .wcard ul{list-style:none;margin:4px 0 0;padding:0}.wcard li{font-size:15.5px;line-height:1.38;color:var(--par);padding-left:22px;position:relative;margin-bottom:3px}
 .wcard .pro li:before{content:"+";position:absolute;left:4px;color:#9fd18a;font-weight:700}
 .wcard .con li:before{content:"−";position:absolute;left:4px;color:#ff9b85;font-weight:700}
+
+/* portada: el libro que se abre */
+body.porting #story{display:flex;flex-direction:column;justify-content:center;padding:14px 12px}
+.port{perspective:1400px;width:100%}
+.pbook{display:flex;justify-content:center;padding:10px 0}
+.pcover{position:relative;width:min(78vw,330px);aspect-ratio:3/4.3;border:0;border-radius:4px 10px 10px 4px;padding:28px 18px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;
+ background:radial-gradient(ellipse at 40% 30%,#5a5550,#34302c 60%,#1d1a17);color:#d8cfc0;box-shadow:inset 10px 0 18px rgba(0,0,0,.6),inset -2px 0 0 #6b655c,0 18px 40px rgba(0,0,0,.75);
+ transform-origin:left center;transition:transform 1s cubic-bezier(.6,.05,.4,1),opacity 1s;font-family:Cinzel,serif}
+.pcover:before{content:"";position:absolute;inset:12px;border:1px solid rgba(216,207,192,.28);border-radius:3px;pointer-events:none}
+.pcover:after{content:"";position:absolute;left:0;top:0;bottom:0;width:16px;background:linear-gradient(90deg,#141210,#3a352f);border-radius:4px 0 0 4px}
+.pcover.opening{transform:rotateY(-160deg);opacity:.2}
+.pc-s{font-size:12px;letter-spacing:.18em;text-transform:uppercase;opacity:.75;text-align:center}
+.pc-t{font-size:30px;line-height:1.15;letter-spacing:.06em;text-align:center;color:#ece3d2;text-shadow:0 2px 6px #000}
+.pclasp{width:34px;height:34px;border-radius:50%;background:radial-gradient(circle at 45% 40%,#ffb060,#d0461c 45%,#6a1a0c 80%);box-shadow:0 0 18px rgba(255,110,40,.7),0 0 0 3px #2a2522;animation:ember 2.6s ease-in-out infinite}
+@keyframes ember{50%{box-shadow:0 0 30px rgba(255,130,50,.95),0 0 0 3px #2a2522}}
+.pc-a{font-family:'IM Fell English',serif;font-style:italic;font-size:15px;opacity:.7;margin-top:10px}
+.bpage{background:var(--par);color:var(--ink);border-radius:3px 8px 8px 3px;padding:20px 18px 18px;box-shadow:0 4px 22px rgba(0,0,0,.7),inset 0 0 50px rgba(120,80,30,.3),inset 6px 0 10px rgba(80,50,20,.25);animation:pturn .45s ease-out;transform-origin:left center;min-height:56vh}
+.bpage.dark{background:#22180f;color:var(--par);box-shadow:0 4px 22px rgba(0,0,0,.7),inset 0 0 0 1px #4a3623}
+@keyframes pturn{from{transform:rotateY(-24deg);opacity:.2}to{transform:none;opacity:1}}
+.phead{text-align:center;font-family:Cinzel,serif;font-size:11px;letter-spacing:.2em;text-transform:uppercase;color:#7a5a32;margin:0 0 4px}
+.ptitle{font-family:Cinzel,serif;color:var(--red);text-align:center;font-size:24px;letter-spacing:.06em;margin:0 0 14px}
+.bpage.dark .ptitle{color:var(--gold)}.ptitle.sm{font-size:18px;margin:14px 0 8px;text-align:left}
+.ix{display:flex;flex-direction:column;gap:2px}
+.ixr{display:flex;align-items:baseline;gap:8px;min-height:48px;padding:10px 4px;background:none;border:0;color:var(--ink);font-family:'IM Fell English',serif;font-size:20px;text-align:left;width:100%}
+.ixr i{flex:1;border-bottom:2px dotted #8b6b3d;transform:translateY(-5px)}.ixr b{font-family:Cinzel,serif;font-size:15px;color:#7a5a32}
+button.ixr:active{background:rgba(142,43,28,.1)}.ixr.blank span{color:#9a845e;font-style:italic}
+.pnote{text-align:center;color:#6a5232;font-size:15px;margin:4px 0 10px}.bpage.dark .pnote{color:var(--par2)}.pnote.faint{opacity:.6;margin-top:18px}
+.bpage .link{color:#6a5232}.bpage.dark .link{color:var(--par2)}
+.pmode{display:block;width:100%;text-align:left;min-height:48px;padding:10px 12px;margin-bottom:6px;background:#f2e6c6;border:1px solid #b89a66;border-radius:6px;color:var(--ink)}
+.pmode b{display:block;font-family:Cinzel,serif;font-size:16px}.pmode small{display:block;font-size:14px;color:#5a4428;line-height:1.3;margin-top:2px}
+.pmode.on{border:2px solid var(--red);background:#f8ecd0}
+.pdiff{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}.pdiff button{min-height:44px;background:#f2e6c6;border:1px solid #b89a66;border-radius:6px;color:var(--ink);font-size:16px}
+.pdiff button.on{border:2px solid var(--red);background:#f8ecd0;font-weight:700}
+.bpage.inv{display:flex;flex-direction:column;justify-content:center;cursor:pointer}
+.pline{font-size:21px;line-height:1.6;text-align:center;margin:0 0 8px;font-style:italic;min-height:1.6em}
+.pcaret{display:inline-block;width:2px;height:1em;background:var(--ink);margin-left:2px;vertical-align:-2px;animation:blink 1s steps(2) infinite}
+@keyframes blink{50%{opacity:0}}
+.pword{font:inherit;font-style:italic;background:none;border:0;padding:0 2px;color:var(--red);text-shadow:0 0 10px rgba(255,120,40,.85);animation:ember2 1.8s ease-in-out infinite;min-height:44px;border-bottom:1px dashed rgba(142,43,28,.6)}
+@keyframes ember2{50%{text-shadow:0 0 16px rgba(255,150,60,1)}}
+.pword.run{animation:inkrun 1s ease-in forwards}
+@keyframes inkrun{to{transform:translateY(26px) scaleY(1.8);filter:blur(2px);opacity:0;color:#2a1d10}}
+#portal{position:fixed;inset:0;width:100vw;height:100vh;z-index:9999;background:#000}
+@media (prefers-reduced-motion:reduce){.pcover,.bpage,.pword,.pclasp{animation:none!important;transition:none!important}}
 </style>
 </head>
 <body>
@@ -522,7 +565,7 @@ function randStats(){const cr=RULES.creation;
 function startGame(){
   const hasSk=RULES.skills&&RULES.skills.length;
   if(poolLeft()!==0||(RULES.genders&&!draft.gender)||(hasSk&&!draft.skill)||(RULES.magic&&RULES.magic.atCreation!==false&&draft.spells.length!==RULES.magic.pick)||(RULES.bonds&&RULES.bondsAtCreation!==false&&!draft.bond))return;
-  newGame({name:(draft.name||'').trim()||'Viajero',stats:{...draft.stats},gender:draft.gender,skill:hasSk?draft.skill:null,spells:[...draft.spells],bond:draft.bond||null,mode:draft.mode||'dados'});
+  newGame({name:(draft.name||'').trim()||'Viajero',stats:{...draft.stats},gender:draft.gender,skill:hasSk?draft.skill:null,spells:[...draft.spells],bond:draft.bond||null,mode:draft.mode||'dados',diff:draft.diff||'Normal'});
 }
 function newGame(char){
   const sk=char.skill?RULES.skills.find(s=>s.id===char.skill):null;
@@ -1933,28 +1976,136 @@ function introEnd(){introOn=false;introP=0;try{localStorage.setItem('ml:intro','
 function showHelp(){sheet=null;renderSheet();ov('<div class="helpbox"><div class="ot">'+INTRO[2].t+'</div>'+INTRO[2].h+'<div class="ot" style="margin-top:10px">'+INTRO[3].t+'</div>'+INTRO[3].h+'<button class="obtn" onclick="ovClose()">Cerrar</button></div>');}
 async function wipeData(){if(busy)return;sheet=null;renderSheet();const a=await ask('¿Borrar partida, finales vistos y ajustes?',[{id:'s',t:'Sí, borrar todo',s:'no se puede deshacer'},{id:'n',t:'Cancelar',s:''}]);ovClose();if(a!=='s')return;
   try{Object.keys(localStorage).filter(k=>k.startsWith('metalibro:')||k.startsWith('ml:')).forEach(k=>localStorage.removeItem(k));}catch(e){}location.reload();}
+/* ===== Portada: el libro que se abre (ruleset.portada) ===== */
+let PORT={step:'cover',n:0,word:null,timer:null,replay:false,running:false};
+function portOn(){return !!(RULES&&RULES.portada);}
+function portGo(s){PORT.step=s;if(s!=='invoke'){clearInterval(PORT.timer);PORT.timer=null;}render();const st=$('#story');if(st)st.scrollTop=0;}
+function portRoman(i){return ['I','II','III','IV','V','VI','VII','VIII','IX','X'][i]||String(i+1);}
+function portOpen(){const c=document.querySelector('.pcover');if(!c||fastMo()){portGo('index');return;}
+  c.classList.add('opening');setTimeout(()=>portGo('index'),1050);}
+function portIx(rows){return '<div class="ix">'+rows.map((r,i)=>'<button class="ixr" onclick="'+r[1]+'"><span>'+r[0]+'</span><i></i><b>'+portRoman(i)+'</b></button>').join('')+'</div>';}
+function portLines(){return (RULES.portada.invocacion||[]);}
+function portWords(){return (RULES.portada.palabras||[]).map(norm);}
+function portText(){return portLines().join('\n');}
+/* la invocación: se escribe sola, letra a letra; al final tres palabras brillan */
+function portInvokeHTML(){const full=portText(),n=Math.min(PORT.n,full.length),done=n>=full.length,ws=portWords();
+  let h='';const lines=full.slice(0,n).split('\n');
+  lines.forEach((ln,li)=>{let s='';const finished=done||li<lines.length-1;
+    if(finished&&done){s=ln.replace(/[A-Za-zÁÉÍÓÚÑáéíóúñü]+/g,w=>{const k=norm(w);return ws.includes(k)?'<button class="pword'+(PORT.word===k?' run':'')+'" onclick="portWord(\''+k+'\',\''+esc(w)+'\')">'+esc(w)+'</button>':esc(w);});}
+    else s=esc(ln)+(li===lines.length-1&&!done?'<span class="pcaret"></span>':'');
+    h+='<p class="pline">'+s+'</p>';});
+  return h;}
+function portTick(){PORT.n++;const box=document.getElementById('pinv');const full=portText();
+  if(box)box.innerHTML=portInvokeHTML();
+  if(PORT.n>=full.length){clearInterval(PORT.timer);PORT.timer=null;try{localStorage.setItem('ml:inv','1');}catch(e){}render();}}
+function portTap(){const full=portText();if(PORT.n>=full.length)return;
+  const first=portLines()[0]||'';if(!lsGet('ml:inv')&&PORT.n<first.length)return; /* la primera vez, la primera línea no se salta */
+  PORT.n=full.length;portTick();}
+function portWord(k,w){if(PORT.replay){PORT.replay=false;portGo('index');return;}if(PORT.word)return;PORT.word=k;PORT.wordTxt=w;
+  const b=[...document.querySelectorAll('.pword')].find(x=>norm(x.textContent)===k);if(b)b.classList.add('run');
+  setTimeout(()=>portalAnim(portFinish),fastMo()?50:900);}
+function portFinish(){startGame();if(G&&PORT.word){G.clues['v_palabra_'+PORT.word]='La palabra que leíste para entrar en el libro fue «'+PORT.wordTxt+'».';saveAuto();render();}
+  PORT={step:'cover',n:0,word:null,timer:null,replay:false,running:false};}
+function portFichaOk(){const R=RULES,hasSk=R.skills&&R.skills.length;return poolLeft()===0&&(!R.genders||draft.gender)&&(!hasSk||draft.skill);}
+function portToInvoke(){if(!portFichaOk()){toast('Te faltan puntos por repartir, un género o un arma.');return;}PORT.replay=false;PORT.word=null;PORT.n=0;portGo('invoke');}
+function renderPortada(){const P=RULES.portada,st=$('#story');let h='';
+  const head='<p class="phead">'+esc(P.serie||'')+'</p>';
+  if(PORT.step==='cover'){
+    h='<div class="pbook"><button class="pcover" onclick="portOpen()" aria-label="Abrir el libro"><span class="pc-s">'+esc(P.serie||'')+'</span><span class="pc-t">'+esc(P.titulo||book.title)+'</span><span class="pclasp"></span><span class="pc-a">Toca para abrir</span></button></div>';
+  }else if(PORT.step==='index'){
+    const rows=[];if(hasSave())rows.push(['Continuar','loadAuto()']);
+    rows.push(['Nuevo libro','portGo(\'mode\')'],['Finales vistos','portGo(\'ends\')'],['Cómo se juega','portGo(\'help\')']);
+    if(lsGet('ml:inv'))rows.push(['Ver la invocación','PORT.replay=true;PORT.n=0;portGo(\'invoke\')']);
+    rows.push(['Ajustes y partidas','openSheet(\'libro\')']);
+    h='<div class="bpage">'+head+'<h1 class="ptitle">Índice</h1>'+portIx(rows)+'<button class="link" onclick="portGo(\'cover\')">Cerrar el libro</button></div>';
+  }else if(PORT.step==='ends'){
+    const ids=endingIds(),seen=new Set([...endingsSeen(false),...endingsSeen(true)]),E=RULES.endings||{};
+    h='<div class="bpage">'+head+'<h1 class="ptitle">Finales vistos</h1><p class="pnote">'+seen.size+' de '+ids.length+'</p><div class="ix">'+ids.map((id,i)=>'<div class="ixr'+(seen.has(id)?'':' blank')+'"><span>'+(seen.has(id)?esc((E[id]||{}).title||('Final '+(i+1))):'página en blanco')+'</span><i></i><b>'+portRoman(i)+'</b></div>').join('')+'</div><button class="link" onclick="portGo(\'index\')">Volver al índice</button></div>';
+  }else if(PORT.step==='help'){
+    h='<div class="bpage dark">'+[1,2,3].map(i=>INTRO[i]?'<h2 class="ptitle sm">'+INTRO[i].t+'</h2>'+INTRO[i].h:'').join('')+'<button class="link" onclick="portGo(\'index\')">Volver al índice</button></div>';
+  }else if(PORT.step==='mode'){
+    h='<div class="bpage">'+head+'<h1 class="ptitle">Cómo quieres leer</h1><p class="pnote">La historia es la misma; cambia cómo se juegan las peleas. Puedes cambiarlo después desde la Ficha.</p><div class="ix">'+
+      MODES.map(m=>'<button class="pmode'+((draft.mode||'pulso')===m[0]?' on':'')+'" onclick="pickMode(\''+m[0]+'\')"><b>'+m[1]+'</b><small>'+m[2]+'</small></button>').join('')+'</div>'+
+      ((draft.mode||'pulso')!=='relato'?'<p class="pnote" style="margin-top:12px">Dificultad</p><div class="pdiff">'+['Fácil','Normal','Difícil'].map(x=>'<button class="'+((draft.diff||'Normal')===x?'on':'')+'" onclick="pickDiff(\''+x+'\')">'+x+'</button>').join('')+'</div>':'')+
+      '<button class="primary" style="margin-top:16px" onclick="portGo(\'ficha\')">PASAR LA PÁGINA</button><button class="link" onclick="portGo(\'index\')">Volver al índice</button></div>';
+  }else if(PORT.step==='ficha'){
+    h='<div class="bpage dark"><h1 class="ptitle">Quién lee este libro</h1>'+createBody()+'<button class="primary" '+(portFichaOk()?'':'disabled')+' onclick="portToInvoke()">LEER LAS PALABRAS</button><button class="link" onclick="portGo(\'mode\')">Volver</button></div>';
+  }else if(PORT.step==='invoke'){
+    const full=portText(),done=PORT.n>=full.length;
+    h='<div class="bpage inv" onclick="portTap()"><div id="pinv">'+portInvokeHTML()+'</div>'+(done?'<p class="pnote">'+(PORT.replay?'Toca una palabra para volver al índice.':'Tres palabras arden en la página. Toca la que quieras llevarte.')+'</p>':'<p class="pnote faint">'+(!lsGet('ml:inv')?'Lee en voz baja.':'Toca para terminar de leer.')+'</p>')+'</div>';
+    if(!done&&!PORT.timer)PORT.timer=setInterval(portTick,fastMo()?8:55);
+  }
+  st.innerHTML='<div class="port">'+h+'</div>';
+}
+/* el viaje: las letras se vuelven ceniza, caes entre los árboles y despiertas */
+function portalAnim(done){
+  if(PORT.running)return;PORT.running=true;
+  const cv=document.createElement('canvas');cv.id='portal';document.body.appendChild(cv);
+  const W=window.innerWidth||390,H=window.innerHeight||800,dpr=Math.min(2,window.devicePixelRatio||1);
+  cv.width=W*dpr;cv.height=H*dpr;const x=cv.getContext&&cv.getContext('2d');
+  let fin=false;const end=()=>{if(fin)return;fin=true;PORT.running=false;try{localStorage.setItem('ml:portal','1');}catch(e){}cv.remove();done();};
+  if(!x){end();return;}x.scale(dpr,dpr);
+  const seen=!!lsGet('ml:portal'),reduce=fastMo();
+  const T1=reduce?0:2600,T2=reduce?0:5200,T3=reduce?1400:7000;
+  const t0=performance.now();cv.onclick=()=>{if(seen||performance.now()-t0>1800)end();};
+  const cx=W/2,cy=H/2,R=Math.max(W,H);
+  const chars=[...portText().replace(/\s+/g,'')];
+  const gl=Array.from({length:Math.min(150,chars.length*2)},(_,i)=>({c:chars[i%chars.length],a:Math.random()*6.283,r:R*(.25+Math.random()*.45),s:13+Math.random()*12,sp:.6+Math.random()*.9}));
+  const ash=Array.from({length:140},()=>({x:Math.random()*W,y:Math.random()*H,v:.4+Math.random()*1.6,s:.6+Math.random()*2.2,w:Math.random()*6.28}));
+  const trees=Array.from({length:11},(_,i)=>({x:(i+.5)/11*W+(Math.random()-.5)*W*.06,w:10+Math.random()*34,y:Math.random()*H*1.6,d:.5+Math.random()*1.1,b:Math.random()}));
+  const ease=t=>t<0?0:t>1?1:t*t*(3-2*t);
+  function tree(t,sh){const fx=t.x+Math.sin(sh+t.b*6)*6;x.fillStyle='rgba(18,13,9,'+(.55+.45*t.d/1.6)+')';x.fillRect(fx-t.w/2,t.y,t.w,H*.9);
+    x.strokeStyle=x.fillStyle;x.lineWidth=Math.max(2,t.w/5);for(let k=0;k<4;k++){const yy=t.y+H*.12+k*H*.18,dir=(k+Math.floor(t.b*4))%2?1:-1;x.beginPath();x.moveTo(fx,yy);x.lineTo(fx+dir*(t.w*1.6+30),yy-28-k*4);x.stroke();}}
+  function txt(s,a,size){x.globalAlpha=a;x.fillStyle='#e9dab6';x.font=size+'px Cinzel, serif';x.textAlign='center';x.fillText(s,cx,cy);x.globalAlpha=1;}
+  let last=t0;
+  function frame(now){if(fin)return;const t=now-t0,dt=Math.min(50,now-last);last=now;
+    if(t<T1){const k=t/T1;
+      const g=x.createLinearGradient(0,0,0,H);const bgA=ease(k);g.addColorStop(0,'rgba(233,218,182,'+(1-bgA)+')');g.addColorStop(1,'rgba(216,195,149,'+(1-bgA)+')');
+      x.fillStyle='#0b0806';x.fillRect(0,0,W,H);x.fillStyle=g;x.fillRect(0,0,W,H);
+      const glow=x.createRadialGradient(cx,cy,0,cx,cy,R*.5*(.2+k));glow.addColorStop(0,'rgba(255,140,60,'+(.15+.5*k)+')');glow.addColorStop(.4,'rgba(142,43,28,'+(.25*k)+')');glow.addColorStop(1,'rgba(0,0,0,0)');x.fillStyle=glow;x.fillRect(0,0,W,H);
+      gl.forEach(p=>{const kk=ease(Math.min(1,k*p.sp*1.3));const r=p.r*(1-kk),a=p.a+kk*5*p.sp;const px=cx+Math.cos(a)*r,py=cy+Math.sin(a)*r;
+        x.globalAlpha=Math.max(0,1-kk*1.1);x.fillStyle=kk<.5?'#2a1d10':'#ff9a4a';x.font=p.s*(1-kk*.6)+'px "IM Fell English", serif';x.fillText(p.c,px,py);});x.globalAlpha=1;
+    }else if(t<T2){const k=(t-T1)/(T2-T1);
+      const g=x.createLinearGradient(0,0,0,H);g.addColorStop(0,'rgb('+Math.round(70-50*k)+','+Math.round(66-48*k)+','+Math.round(60-44*k)+')');g.addColorStop(1,'#060504');x.fillStyle=g;x.fillRect(0,0,W,H);
+      const sp=(.6+k*1.8)*dt;trees.forEach(tr=>{tr.y-=sp*tr.d*1.1;if(tr.y<-H*1.1){tr.y=H+Math.random()*H*.3;tr.b=Math.random();}tree(tr,t/400);});
+      ash.forEach(a=>{a.y-=a.v*sp*.9;a.w+=.03;if(a.y<-4){a.y=H+4;a.x=Math.random()*W;}x.fillStyle='rgba(200,190,170,.55)';x.fillRect(a.x+Math.sin(a.w)*4,a.y,a.s,a.s);});
+      x.fillStyle='rgba(0,0,0,'+ease((k-.6)/.4)+')';x.fillRect(0,0,W,H);
+      if(k<.55)txt('Caes.',k<.12?k/.12:k<.42?1:Math.max(0,1-(k-.42)/.13),22);
+    }else{const k=(t-T2)/Math.max(1,T3-T2);
+      x.fillStyle='#000';x.fillRect(0,0,W,H);
+      if(!reduce&&t-T2<140){x.fillStyle='rgba(233,218,182,'+(1-(t-T2)/140)*.7+')';x.fillRect(0,0,W,H);}
+      if(k>.25)txt('Despiertas.',ease((k-.25)/.4),24);
+    }
+    if(t>=T3){end();return;}requestAnimationFrame(frame);}
+  requestAnimationFrame(frame);
+}
 function render(){
   const creating=!G;musNode();{const bm=document.getElementById('bmus');if(bm)bm.textContent=MUS.on?'♪':'♪✕';}
   $('#top').style.display=$('#mapwrap').style.display=$('#tabs').style.display=$('#tray').style.display=creating?'none':'';
   if(creating)$('#bw').style.display='none';
-  creating?(introOn?renderIntro():renderCreate()):renderPlay();
+  document.body.classList.toggle('porting',creating&&portOn());
+  creating?(portOn()?renderPortada():introOn?renderIntro():renderCreate()):renderPlay();
   updateTray();renderSheet();
 }
 function wpnCard(){const k=(RULES.skills||[]).find(s=>s.id===draft.skill);if(!k||!k.pros)return '<p class="wnote">Toca un arma para ver sus ventajas y desventajas.</p>';
   return '<div class="wcard"><b>'+(k.icon||'')+' '+esc(k.weapon)+'</b><ul class="pro">'+k.pros.map(x=>'<li>'+esc(x)+'</li>').join('')+'</ul><ul class="con">'+(k.cons||[]).map(x=>'<li>'+esc(x)+'</li>').join('')+'</ul></div>';}
-function renderCreate(){
+function createBody(){
   const R=RULES,cr=R.creation||{mode:'pointbuy'},left=poolLeft(),hasSk=R.skills&&R.skills.length,pb=cr.mode==='pointbuy';
-  $('#story').innerHTML='<div class="create"><h1>'+esc(book.title)+'</h1><p class="sub">Forja a tu personaje · '+esc(R.name||R.id)+'</p><button class="link" style="margin:0 auto 12px" onclick="introOn=true;introP=0;render()">Ver la introducción</button>'+
-  '<label class="fld">Nombre<input id="cname" value="'+esc(draft.name)+'" maxlength="24" oninput="draft.name=this.value" placeholder="Nombre…"></label>'+
+  return '<label class="fld">Nombre<input id="cname" value="'+esc(draft.name)+'" maxlength="24" oninput="draft.name=this.value" placeholder="Nombre…"></label>'+
   (R.genders?'<div class="card"><b>Género</b><small>Adapta cómo te habla la historia.</small><div class="skills" style="grid-template-columns:repeat(3,1fr)">'+R.genders.map(g=>'<button class="skill '+(draft.gender===g.id?'on':'')+'" onclick="pickGender(\''+g.id+'\')"><b>'+esc(g.label)+'</b></button>').join('')+'</div></div>':'')+
   '<div class="card"><div class="row between"><b>Atributos</b><span class="pill">'+(pb?left+' puntos':'tirada')+'</span></div>'+
   R.stats.map(s=>'<div class="stat"><div><b>'+esc(s.name)+'</b><small>'+esc(s.desc||'')+'</small></div><div class="stepper">'+(pb?'<button onclick="adj(\''+s.id+'\',-1)">−</button>':'')+'<span>'+draft.stats[s.id]+'</span>'+(pb?'<button onclick="adj(\''+s.id+'\',1)">+</button>':'')+'</div></div>').join('')+
   '<div class="derived">Vida: <b>'+hpFor(draft.stats)+'</b> · Oro inicial: <b>'+(R.startGold||0)+'</b></div><button class="ghost" onclick="randStats()">🎲 '+(pb?'Repartir al azar':'Tirar de nuevo')+'</button></div>'+
   (hasSk?'<div class="card"><b>Arma afín</b>'+(R.affinity?'<small>Con tu arma afín atacas con '+fmt(R.affinity.match)+'; con cualquier otro tipo de arma, '+fmt(R.affinity.mismatch)+'.</small>':'')+'<div class="skills">'+
   R.skills.map(k=>'<button class="skill '+(draft.skill===k.id?'on':'')+'" onclick="pickSkill(\''+k.id+'\')"><span>'+(k.icon||'')+'</span><b>'+esc(k.weapon)+'</b><small>Daño '+k.dmg+' · Parada: '+esc(k.guard||'—')+'</small></button>').join('')+'</div>'+wpnCard()+'</div>':'')+
-  '<div class="card"><b>Modo de juego</b><small>La misma historia, tres formas de vivirla. Puedes cambiarlo fuera de combate desde la Ficha.</small><div class="modes">'+MODES.map(m=>'<button class="skill '+((draft.mode||'pulso')===m[0]?'on':'')+'" onclick="pickMode(\''+m[0]+'\')"><b>'+m[1]+'</b><small>'+m[2]+'</small></button>').join('')+'</div>'+((draft.mode||'pulso')!=='relato'?'<b style="display:block;margin-top:10px">Dificultad</b><div class="skills" style="grid-template-columns:repeat(3,1fr)">'+['Fácil','Normal','Difícil'].map(x=>'<button class="skill '+((draft.diff||'Normal')===x?'on':'')+'" onclick="pickDiff(\''+x+'\')"><b>'+x+'</b></button>').join('')+'</div><small>Equivalente en Pulso y Táctico: elegir la mecánica no cambia el desafío.</small>':'')+'</div>'+
   (R.bonds&&R.bondsAtCreation!==false?'<div class="card"><b>Tu vínculo</b><small>Cómo conociste a la farera Orsa Venn. Cambia lo que te dice la historia.</small><div class="skills" style="grid-template-columns:1fr">'+R.bonds.map(b=>'<button class="skill '+(draft.bond===b.id?'on':'')+'" onclick="pickBond(\''+b.id+'\')"><b>'+esc(b.label)+'</b><small>'+esc(b.desc)+'</small></button>').join('')+'</div></div>':'')+
-  (R.magic&&R.magic.atCreation!==false?'<div class="card"><div class="row between"><b>Hechizos</b><span class="pill">'+draft.spells.length+' / '+R.magic.pick+'</span></div><small>Cada lanzamiento cuesta vida. Elige con cuidado.</small>'+R.magic.spells.filter(s=>!s.hidden).map(s=>'<div class="item"><div>'+esc(s.name)+'<small>'+esc(s.desc||'')+' · coste '+s.cost+'</small></div><button class="mini '+(draft.spells.includes(s.id)?'on':'')+'" onclick="toggleSpell(\''+s.id+'\')">'+(draft.spells.includes(s.id)?'Elegido':'Elegir')+'</button></div>').join('')+'</div>':'')+
+  (R.magic&&R.magic.atCreation!==false?'<div class="card"><div class="row between"><b>Hechizos</b><span class="pill">'+draft.spells.length+' / '+R.magic.pick+'</span></div><small>Cada lanzamiento cuesta vida. Elige con cuidado.</small>'+R.magic.spells.filter(s=>!s.hidden).map(s=>'<div class="item"><div>'+esc(s.name)+'<small>'+esc(s.desc||'')+' · coste '+s.cost+'</small></div><button class="mini '+(draft.spells.includes(s.id)?'on':'')+'" onclick="toggleSpell(\''+s.id+'\')">'+(draft.spells.includes(s.id)?'Elegido':'Elegir')+'</button></div>').join('')+'</div>':'');
+}
+function modeCard(){const R=RULES;return '<div class="card"><b>Modo de juego</b><small>La misma historia, tres formas de vivirla. Puedes cambiarlo fuera de combate desde la Ficha.</small><div class="modes">'+MODES.map(m=>'<button class="skill '+((draft.mode||'pulso')===m[0]?'on':'')+'" onclick="pickMode(\''+m[0]+'\')"><b>'+m[1]+'</b><small>'+m[2]+'</small></button>').join('')+'</div>'+((draft.mode||'pulso')!=='relato'?'<b style="display:block;margin-top:10px">Dificultad</b><div class="skills" style="grid-template-columns:repeat(3,1fr)">'+['Fácil','Normal','Difícil'].map(x=>'<button class="skill '+((draft.diff||'Normal')===x?'on':'')+'" onclick="pickDiff(\''+x+'\')"><b>'+x+'</b></button>').join('')+'</div><small>Equivalente en Pulso y Táctico: elegir la mecánica no cambia el desafío.</small>':'')+'</div>';}
+function renderCreate(){
+  const R=RULES,cr=R.creation||{mode:'pointbuy'},left=poolLeft(),hasSk=R.skills&&R.skills.length,pb=cr.mode==='pointbuy';
+  $('#story').innerHTML='<div class="create"><h1>'+esc(book.title)+'</h1><p class="sub">Forja a tu personaje · '+esc(R.name||R.id)+'</p><button class="link" style="margin:0 auto 12px" onclick="introOn=true;introP=0;render()">Ver la introducción</button>'+
+  createBody()+modeCard()+
   '<button class="primary" '+(left===0&&(!R.genders||draft.gender)&&(!hasSk||draft.skill)&&(!R.magic||R.magic.atCreation===false||draft.spells.length===R.magic.pick)&&(!R.bonds||R.bondsAtCreation===false||draft.bond)?'':'disabled')+' onclick="startGame()">COMENZAR AVENTURA</button>'+
   (hasSave()?'<button class="primary" style="background:#3a5a2a" onclick="loadAuto()">▶ CONTINUAR PARTIDA</button>':'')+'<button class="link" onclick="openSheet(\'libro\')">📜 Libro e importación</button></div>';
 }

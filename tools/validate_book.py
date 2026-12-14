@@ -97,6 +97,8 @@ def start_state(rules):
             s["item"].add(norm(sk["weapon"]))
     for b in (rules.get("bonds", []) if rules.get("bondsAtCreation", True) else []):  # cada vínculo es una pista posible al inicio
         s["clue"].add("v_" + b["id"])
+    for w in (rules.get("portada") or {}).get("palabras", []):  # la palabra que el lector guarda al abrir el libro
+        s["clue"].add("v_palabra_" + norm(w).replace(" ", "_"))
     mg = rules.get("magic") or {}
     for sp in (mg.get("spells", []) if mg.get("atCreation", True) else []):
         if not sp.get("hidden"):

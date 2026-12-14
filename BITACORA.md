@@ -2,6 +2,14 @@
 
 Formato: fecha · quién · qué se hizo · archivos · pendiente.
 
+## 14-12 · La portada es un libro que se abre
+
+- Con `portada` en el ruleset (solo Ceniza), el menú de crear personaje se cambia por un libro: tapa gris con broche de brasa, índice (Continuar, Nuevo libro, Finales vistos, Cómo se juega, Ver la invocación, Ajustes y partidas), página «Cómo quieres leer» (modo y dificultad) y ficha.
+- Invocación: cuatro versos que se escriben letra a letra; la primera vez la primera línea no se salta. Brillan tres palabras (ceniza, página, sangre); la que tocas se guarda como pista `v_palabra_*` y §121 la recuerda.
+- Viaje: animación en lienzo, provisional hasta las ilustraciones: las letras giran hacia un remolino de brasa, caes entre troncos quemados con ceniza subiendo, golpe, «Despiertas.». Con movimiento reducido, solo un fundido.
+- Corregido: la dificultad elegida al crear no llegaba a la partida.
+- El validador da por entregadas las pistas de la portada. Prueba nueva `tools/nodetest/portada.js`.
+
 ## 2026-11-14 · Claude
 - Repositorio creado y proyecto importado (libro v5.3, reglas, motor, herramientas, análisis).
 - Arreglos de vueltas en el exterior (§1,§2,§4,§5,§6,§7,§8) y botón Atrás con mapa tocable.

@@ -558,5 +558,20 @@
   193,
   194,
   196
- ]
+ ],
+ "portada": {
+  "serie": "Crónicas de las Tierras de Ceniza",
+  "titulo": "El último faro",
+  "invocacion": [
+   "Ceniza que cubres lo que fue,",
+   "abre la página al que te lee.",
+   "Lo que olvide, guárdalo tú;",
+   "lo que pague, lo pago en sangre."
+  ],
+  "palabras": [
+   "ceniza",
+   "página",
+   "sangre"
+  ]
+ }
 }
