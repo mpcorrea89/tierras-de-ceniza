@@ -27,3 +27,4 @@ import re;h=open('dist/index.html',encoding='utf-8').read();open('dist/engine_ce
 ML_ENGINE=../../dist/engine_cenizas.js node cenizas_sim.js 300 1 | sed -n '1,3p'
 ML_ENGINE=../../dist/engine_cenizas.js node portada.js
 ML_ENGINE=../../dist/engine_cenizas.js node niveles.js
+ML_ENGINE=../../dist/engine_cenizas.js node clase.js

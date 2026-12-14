@@ -1904,6 +1904,7 @@ Si no sabes la pista v_fin_faro, vuelve a la escalera del faro, ve al 77.
 @safe
 Empujas la hoja de bronce con el hombro y entras en una bóveda baja excavada en la piedra viva mucho antes de que alguien levantara el faro. No hay vigas de madera que puedan pudrirse: los anaqueles están tallados a cincel en las paredes de pizarra y guardan docenas de tubos de plomo sellados con brea negra. Una vena de calor subterráneo corre bajo las losas del suelo y mantiene seco el polvo de las baldosas. En el centro de la sala hay un pupitre de hierro con un libro grueso de cuero crudo sujeto por una cadena corta. A la derecha se extiende una mesa plana de cartografía cubierta de ceniza gris, y en el rincón del fondo, sentado junto a una rueda de compuerta oxidada, descansa el cuerpo seco de un hombre viejo con un delantal de cuero y un punzón entre los dedos. Al fondo de todo, tras el pupitre, humea una grieta roja en la roca.
 Examina los tubos de plomo en los anaqueles de pizarra, ve al 322.
+Acércate a la mesa baja donde esperan cuatro tubos con sellos distintos, ve al 329.
 Si conoces Voz de las cenizas, interroga al escriba seco junto a la compuerta, ve al 325.
 Acércate a la grieta roja del fondo para decidir el descanso de Ember, ve al 326.
 Regresa a los peldaños del umbral, ve al 320.
@@ -1974,3 +1975,99 @@ Si no sabes la pista v_fin_faro, cruza el postigo hacia la cala, ve al 328.
 El túnel termina bajo el paredón de la cala. Sales con el agua por las rodillas y la sal te muerde los cortes. La barcaza cabecea donde la dejaste.
 Si sabes la pista r_codicia, sal a la orilla de la cala, ve al 88.
 Si no sabes la pista r_codicia, sal a la orilla de la cala, ve al 78.
+
+§ 329
+@zona archivo
+@place Biblioteca Bajo la Isla
+@terrain ruinas
+@mood calma
+Junto al pupitre hay una mesa baja de pizarra que no viste al entrar. Sobre ella esperan cuatro tubos de plomo apartados de los demás, cada uno con un sello distinto hundido en la brea: un yunque, una hoja de sauce, una boca cosida con hilo y un ojo de vidrio. Los archiveros que abandonaban la isla cuando moría una brasa dejaban aquí noticias del continente, por si alguien llegaba algún día con ganas de irse y sin saber adónde. Debajo de la mesa, en un cajón sin llave, hay cuatro discos de cobre con los mismos cuños. Leer un tubo entero te llevará un buen rato. {si:v_sello_tomado|Uno de los cajones está vacío: el disco que te llevaste ya pesa en tu bolsillo.}
+Rompe el sello del yunque, ve al 330.
+Rompe el sello de la hoja de sauce, ve al 331.
+Rompe el sello de la boca cosida, ve al 332.
+Rompe el sello del ojo de vidrio, ve al 333.
+Si no sabes la pista v_sello_tomado, saca uno de los discos de cobre del cajón y quédatelo, ve al 334.
+Vuelve al centro de la nave de los anaqueles, ve al 321.
+
+§ 330
+@zona archivo
+@place Biblioteca Bajo la Isla
+@terrain ruinas
+@tiempo 1
+@clue m_orden_juramentados | En el continente, los Juramentados luchan por la virtud: solo pelean de frente y nunca dejan atrás a un herido.
+El pergamino huele a sebo de armadura. Lo escribió alguien que contaba los muertos con cuidado. Habla de los Juramentados, una orden de hombres y mujeres que juran sobre un yunque frío y viven en una fortaleza de piedra gris sobre el paso del río. No usan veneno ni atacan por la espalda; pelean de frente y cargan con sus heridos aunque eso los haga perder. Al final, con otra tinta, alguien añadió: «Los vi aguantar una noche entera en un puente mientras el resto huíamos. Nadie les pagó por eso.» Fuerza para sostener el golpe, Aguante para seguir de pie: eso es lo que piden.
+Deja el pergamino en la mesa de los tubos, ve al 329.
+
+§ 331
+@zona archivo
+@place Biblioteca Bajo la Isla
+@terrain ruinas
+@tiempo 1
+@clue m_orden_sauces | En el continente, la aldea de los Sauces Hondos forma arqueros que leen el bosque como un libro.
+Dentro del tubo hay una hoja de sauce prensada y un pergamino escrito con una letra fina y torcida. Habla de una aldea escondida entre sauces tan viejos que sus raíces forman puentes, donde vive un pueblo de orejas largas que nadie del puerto ha visto de cerca. Enseñan el arco a quien sepa callar en el bosque y nombrar cada raíz que pisa. Dicen que un buen tirador lee el viento, las huellas y el miedo de la presa antes de tensar la cuerda. Destreza en la mano y cabeza para leer: eso piden.
+Deja el pergamino en la mesa de los tubos, ve al 329.
+
+§ 332
+@zona archivo
+@place Biblioteca Bajo la Isla
+@terrain ruinas
+@tiempo 1
+@clue m_orden_silencio | En el continente, la Cofradía del Silencio enseña a entrar sin ser visto y a salir sin dejar nombre.
+El tubo está casi vacío. Solo hay una tira corta de pergamino y un hilo negro anudado siete veces. La tira dice poco, y eso ya es una lección: la Cofradía del Silencio no tiene casa ni bandera, cobra por lo que nadie quiere hacer y no pregunta por qué. Sus miembros se reconocen por un nudo, no por una cara. El que la escribió terminó con una advertencia: «Te van a ofrecer más de lo que vale tu vida. No lo cobres todo de una vez.» Manos rápidas y buena suerte: eso piden.
+Deja la tira en la mesa de los tubos, ve al 329.
+
+§ 333
+@zona archivo
+@place Biblioteca Bajo la Isla
+@terrain ruinas
+@tiempo 1
+@clue m_orden_lente | En el continente, la Escuela de la Lente estudia la luz de los faros y enseña magia que no se paga con sangre.
+Este pergamino es el más largo y el más gastado. Lo escribió un aprendiz de la Escuela de la Lente, una torre de vidrio y bronce en la costa firme donde estudian la luz de los faros hermanos. Allí aprendieron a sacar del estudio lo que aquí se saca de la sangre: hechizos que se pagan con memoria y con cansancio, no con heridas. El aprendiz cuenta que muchos entran y pocos aguantan, porque la Escuela no perdona al que no recuerda lo que leyó. Inteligencia para retener y Temple para pagar: eso piden.
+Deja el pergamino en la mesa de los tubos, ve al 329.
+
+§ 334
+@zona archivo
+@place Biblioteca Bajo la Isla
+@terrain ruinas
+Abres el cajón. Los cuatro discos de cobre tienen el tamaño de una moneda grande y un agujero para colgarlos del cuello. Quien lleva uno al continente puede presentarse ante la orden que lo acuñó y pedir que lo prueben. Solo hay uno de cada, y algo te dice que este lugar no te dejará llevarte dos. {no:m_orden_juramentados|No has leído todos los tubos: quizá convenga saber qué pide cada orden antes de elegir.}
+Toma el disco del yunque y serás guerrero, ve al 335.
+Toma el disco de la hoja de sauce y serás arquero, ve al 336.
+Toma el disco de la boca cosida y serás asesino, ve al 337.
+Toma el disco del ojo de vidrio y serás mago, ve al 338.
+Cierra el cajón sin elegir todavía, ve al 329.
+
+§ 335
+@zona archivo
+@place Biblioteca Bajo la Isla
+@terrain ruinas
+@clue c_guerrero | Clase: guerrero, de los Juramentados.
+@clue v_sello_tomado | Tomaste el disco de una orden en la biblioteca.
+Cuelgas el disco del yunque de tu cuello. Pesa más de lo que debería. Sientes los hombros más firmes, como si alguien te hubiera puesto la mano en la espalda para empujarte hacia adelante. Desde ahora, si alguien te pregunta qué eres, ya tienes una respuesta.
+Vuelve a la mesa de los tubos, ve al 329.
+
+§ 336
+@zona archivo
+@place Biblioteca Bajo la Isla
+@terrain ruinas
+@clue c_arquero | Clase: arquero, de los Sauces Hondos.
+@clue v_sello_tomado | Tomaste el disco de una orden en la biblioteca.
+Cuelgas el disco de la hoja de sauce de tu cuello. Es liviano y tibio. De pronto escuchas con más claridad el goteo lejano de la bóveda, el roce de una rata entre los anaqueles, tu propio pulso. Desde ahora, si alguien te pregunta qué eres, ya tienes una respuesta.
+Vuelve a la mesa de los tubos, ve al 329.
+
+§ 337
+@zona archivo
+@place Biblioteca Bajo la Isla
+@terrain ruinas
+@clue c_asesino | Clase: asesino, de la Cofradía del Silencio.
+@clue v_sello_tomado | Tomaste el disco de una orden en la biblioteca.
+Atas el disco de la boca cosida con el hilo negro de siete nudos y lo escondes bajo la ropa, no sobre ella. Te das cuenta de que estás pisando sin hacer ruido y no recuerdas haberlo decidido. Desde ahora, si alguien te pregunta qué eres, ya sabes que no se lo vas a decir.
+Vuelve a la mesa de los tubos, ve al 329.
+
+§ 338
+@zona archivo
+@place Biblioteca Bajo la Isla
+@terrain ruinas
+@clue c_mago | Clase: mago, de la Escuela de la Lente.
+@clue v_sello_tomado | Tomaste el disco de una orden en la biblioteca.
+Cuelgas el disco del ojo de vidrio de tu cuello. Por un instante las letras de los anaqueles se ordenan solas y las lees todas a la vez, sin entender ninguna. Luego se quedan quietas. Lo que leíste en esta isla ya no se te va a olvidar tan fácil. Desde ahora, si alguien te pregunta qué eres, ya tienes una respuesta.
+Vuelve a la mesa de los tubos, ve al 329.

@@ -225,3 +225,10 @@ Formato: fecha · quién · qué se hizo · archivos · pendiente.
 - Pendiente para la biblioteca: la clase suma +2 a sus dos atributos clave y permite mover hasta 3 puntos una vez.
 - Simulación 2×500: sin errores ni atascos. Nivel mediano 4 al terminar y 5 en finales de victoria, con media isla escrita; el resto de la isla debería llevarlo a 6. Muertes: Mastín ~50, Hollin ~45 de 500.
 - Pruebas nuevas: `tools/nodetest/niveles.js`.
+
+## 14-12 · La clase se elige en la biblioteca
+
+- Nueva mesa de los tubos (§329): cuatro tubos con noticias de las órdenes del continente (§330–§333; cada uno gasta un tramo y da una memoria) y un cajón con cuatro discos de cobre (§334). Tomar un disco (§335–§338) da la pista `c_guerrero`, `c_arquero`, `c_asesino` o `c_mago` y la clase, una sola vez.
+- Motor: `ruleset.classes` con los dos atributos que pesan. La clase suma +2 a cada uno (`classBonus`, sin pasar del tope) y abre un cambio único de hasta 3 puntos (`classMove`): panel «El sello de tu orden», con «Así me quedo» para cerrarlo. La ficha muestra la clase junto al nivel.
+- Falta: el rango extra por la preparación de cada clase, la mesa de estudio del mago y los otros dos caminos a la biblioteca.
+- Pruebas: `tools/nodetest/clase.js` (17). Simulación 500: sin errores ni atascos.

@@ -589,5 +589,45 @@
   "boss": {
    "Hollin": 5
   }
- }
+ },
+ "classes": [
+  {
+   "id": "guerrero",
+   "name": "Guerrero",
+   "orden": "los Juramentados",
+   "keys": [
+    "fuerza",
+    "aguante"
+   ]
+  },
+  {
+   "id": "arquero",
+   "name": "Arquero",
+   "orden": "la aldea de los Sauces Hondos",
+   "keys": [
+    "destreza",
+    "inteligencia"
+   ]
+  },
+  {
+   "id": "asesino",
+   "name": "Asesino",
+   "orden": "la Cofradía del Silencio",
+   "keys": [
+    "destreza",
+    "suerte"
+   ]
+  },
+  {
+   "id": "mago",
+   "name": "Mago",
+   "orden": "la Escuela de la Lente",
+   "keys": [
+    "inteligencia",
+    "temple"
+   ]
+  }
+ ],
+ "classBonus": 2,
+ "classMove": 3
 }

@@ -379,7 +379,7 @@ button.ixr:active{background:rgba(142,43,28,.1)}.ixr.blank span{color:#9a845e;fo
 .diary{margin:12px 0 4px;padding:10px 12px;border:1px solid var(--line);border-left:4px solid var(--gold);border-radius:6px;background:#f4eacd}
 .diary b{display:block;font-family:Cinzel,serif;font-size:15px;color:var(--red)}.diary small{display:block;font-size:14px;color:#5a4428;margin:2px 0 6px}
 .dgrid{display:grid;grid-template-columns:1fr 1fr;gap:6px}.dgrid button{min-height:48px;background:#fbf3dc;border:1px solid #b89a66;border-radius:6px;color:var(--ink);font-size:16px}
-.dgrid button small{display:block;font-size:12px;margin:0;color:#6a5232}.dgrid button[disabled]{opacity:.45}
+.dgrid button.on{border-color:var(--red);background:#f0d9b0}.diary .ghost{margin-top:8px;width:100%;min-height:44px}.dgrid button small{display:block;font-size:12px;margin:0;color:#6a5232}.dgrid button[disabled]{opacity:.45}
 </style>
 </head>
 <body>
@@ -636,10 +636,34 @@ function canSpend(){return lvOnR()&&G&&(G.pts||0)>0&&G.diaryOpen&&!(G.combat&&!G
 function spendPt(id){if(!canSpend())return;const st=RULES.stats.find(x=>x.id===id),mx=RULES.levels.max||10;if(!st||G.stats[id]>=mx)return;
   G.stats[id]++;G.pts--;if(RULES.hp&&RULES.hp.stat===id){G.maxHp+=RULES.hp.perStat;G.hp+=RULES.hp.perStat;}
   G.msgs.push('Escribes en tu diario lo que el día te enseñó: '+st.name+' sube a '+G.stats[id]+'.');if(!G.pts)G.diaryOpen=false;saveAuto();render();}
-function lvTxt(){if(!lvOnR())return '';const nx=lvNext();return 'Nivel '+(G.lvl||1)+' · experiencia '+(G.xp||0)+(nx!=null?' / '+nx:' (máximo)');}
+function lvTxt(){if(!lvOnR())return '';const nx=lvNext(),c=G.clase&&clsOf(G.clase);return (c?c.name+' · ':'')+'Nivel '+(G.lvl||1)+' · experiencia '+(G.xp||0)+(nx!=null?' / '+nx:' (máximo)');}
 function diaryHTML(){if(!canSpend())return '';const mx=RULES.levels.max||10;
   return '<div class="diary"><b>📓 El diario de la noche</b><small>Te '+(G.pts>1?'quedan '+G.pts+' puntos':'queda un punto')+'. Elige qué te enseñó la isla.</small><div class="dgrid">'+
    RULES.stats.map(x=>'<button '+(G.stats[x.id]>=mx?'disabled':'')+' onclick="spendPt(\''+x.id+'\')">'+esc(x.name)+'<small>'+G.stats[x.id]+' → '+(G.stats[x.id]+1)+'</small></button>').join('')+'</div></div>';}
+/* ===== Clase (ruleset.classes): la pista c_<clase> te da la clase una sola vez.
+   Suma bonus a sus dos atributos que pesan y abre un cambio único de hasta N puntos entre atributos. */
+function clsList(){return RULES.classes||[];}
+function clsOf(id){return clsList().find(c=>c.id===id);}
+function statCap(){return (RULES.levels&&RULES.levels.max)||10;}
+function statAdd(id,d){G.stats[id]+=d;if(RULES.hp&&RULES.hp.stat===id){G.maxHp+=RULES.hp.perStat*d;G.hp=Math.max(1,G.hp+RULES.hp.perStat*d);}}
+function applyClass(c){if(!c||G.clase)return;G.clase=c.id;const b=RULES.classBonus!=null?RULES.classBonus:2,cap=statCap(),got=[];
+  (c.keys||[]).forEach(k=>{const st=RULES.stats.find(x=>x.id===k);if(!st)return;const d=Math.max(0,Math.min(b,cap-G.stats[k]));if(d){statAdd(k,d);got.push(st.name+' '+G.stats[k]);}});
+  G.moveLeft=RULES.classMove!=null?RULES.classMove:3;G.moveFrom=null;
+  G.msgs.push('Tomas el sello de '+c.orden+'. Ahora eres '+c.name.toLowerCase()+(got.length?': '+got.join(', ')+'.':'.'));
+  if(G.moveLeft)G.msgs.push('Una sola vez puedes mover hasta '+G.moveLeft+' puntos de un atributo a otro.');}
+function canMove(){return G&&(G.moveLeft||0)>0&&!(G.combat&&!G.combat.done)&&!G.ended;}
+function moveStat(id){if(!canMove())return;const st=RULES.stats.find(x=>x.id===id);if(!st)return;
+  if(!G.moveFrom){if(G.stats[id]<=1)return;G.moveFrom=id;render();return;}
+  if(G.moveFrom===id){G.moveFrom=null;render();return;}
+  if(G.stats[id]>=statCap())return;const fr=RULES.stats.find(x=>x.id===G.moveFrom);
+  statAdd(G.moveFrom,-1);statAdd(id,1);G.moveLeft--;G.moveFrom=null;
+  G.msgs.push('Mueves un punto de '+fr.name+' a '+st.name+'.');if(!G.moveLeft)G.msgs.push('Ya no puedes mover más puntos: así quedas.');saveAuto();render();}
+function moveDone(){if(!G)return;G.moveLeft=0;G.moveFrom=null;G.msgs.push('Dejas tus atributos como están.');saveAuto();render();}
+function moveHTML(){if(!canMove())return '';const cap=statCap(),f=G.moveFrom,fs=f&&RULES.stats.find(x=>x.id===f);
+  return '<div class="diary"><b>⚖️ El sello de tu orden</b><small>'+(f?'Quitas de '+esc(fs.name)+'. Elige a qué atributo va el punto.':'Puedes mover hasta '+G.moveLeft+(G.moveLeft>1?' puntos':' punto')+', una sola vez. Elige de qué atributo quitar.')+'</small><div class="dgrid">'+
+   RULES.stats.map(x=>{const v=G.stats[x.id],dis=f?(x.id!==f&&v>=cap):v<=1;
+     return '<button '+(dis?'disabled ':'')+(x.id===f?'class="on" ':'')+'onclick="moveStat(\''+x.id+'\')">'+esc(x.name)+'<small>'+(x.id===f?v+' → '+(v-1):f?v+' → '+(v+1):v)+'</small></button>';}).join('')+
+   '</div><button class="ghost" onclick="moveDone()">Así me quedo</button></div>';}
 function sleepNight(){const n=book.nodes[G.node];if(!canWait(n)||(G.phase||0)!==2)return;G.msgs=[];
   const h=Math.max(1,Math.ceil(G.maxHp/2)),b=G.hp;G.hp=Math.min(G.maxHp,G.hp+h);G.poison=0;
   G.msgs.push('Duermes. '+(G.hp>b?'Recuperas '+(G.hp-b)+' de vida.':'Despiertas entero.'));if((G.pts||0)>0){G.diaryOpen=true;G.msgs.push('Antes de dormir abres el diario: tienes '+(G.pts>1?G.pts+' puntos':'un punto')+' para repartir.');}
@@ -873,7 +897,7 @@ function applyEffect(e){
   else if(e.type==='eat'){const k=G.inv.findIndex(i=>i.type==='food');
     if(k>=0){G.inv.splice(k,1);G.msgs.push('Comes una ración.');}
     else{const pen=(RULES.meal&&RULES.meal.penalty)||3;G.hp=Math.max(0,G.hp-pen);G.msgs.push('No tienes comida: pierdes '+pen+' de vida.');}}
-  else if(e.type==='clue'){if(!G.clues[e.id]){G.clues[e.id]=e.text||e.id;if(!G.clueDay)G.clueDay={};G.clueDay[e.id]=G.day||0;if(e.id.startsWith('v_')){}else G.msgs.push((e.id.startsWith('m_')?'Misterio descubierto: ':e.id.startsWith('r_')?'Marca: ':e.id.startsWith('q_')&&!e.id.endsWith('_ok')&&!e.id.endsWith('_fail')?'Nueva misión: ':e.id.endsWith('_ok')?'Misión cumplida: ':e.id.endsWith('_fail')?'Misión fallida: ':'Nueva pista: ')+(e.text||e.id).replace(/^(misión|mision|cumplida|fallida):\s*/i,''));if(e.id.startsWith('m_'))gainXp((RULES.levels||{}).clue||1);else if(e.id.startsWith('q_')&&e.id.endsWith('_ok'))gainXp((RULES.levels||{}).quest||2);}}
+  else if(e.type==='clue'){if(!G.clues[e.id]){G.clues[e.id]=e.text||e.id;if(!G.clueDay)G.clueDay={};G.clueDay[e.id]=G.day||0;if(e.id.startsWith('v_')||e.id.startsWith('c_')){}else G.msgs.push((e.id.startsWith('m_')?'Misterio descubierto: ':e.id.startsWith('r_')?'Marca: ':e.id.startsWith('q_')&&!e.id.endsWith('_ok')&&!e.id.endsWith('_fail')?'Nueva misión: ':e.id.endsWith('_ok')?'Misión cumplida: ':e.id.endsWith('_fail')?'Misión fallida: ':'Nueva pista: ')+(e.text||e.id).replace(/^(misión|mision|cumplida|fallida):\s*/i,''));if(e.id.startsWith('c_')&&clsOf(e.id.slice(2)))applyClass(clsOf(e.id.slice(2)));if(e.id.startsWith('m_'))gainXp((RULES.levels||{}).clue||1);else if(e.id.startsWith('q_')&&e.id.endsWith('_ok'))gainXp((RULES.levels||{}).quest||2);}}
   else if(e.type==='learn'){const s=spellByName(norm(e.name));if(s&&!G.spells.includes(s.id)){G.spells.push(s.id);G.msgs.push('Aprendes un hechizo: '+s.name+'.');}}
   else if(e.type==='take'){const nm=norm(e.name);let k=G.inv.findIndex(i=>norm(i.name)===nm);if(k<0)k=G.inv.findIndex(i=>norm(i.name).includes(nm)||nm.includes(norm(i.name)));if(k>=0){G.msgs.push('Entregas: '+G.inv[k].name+'.');G.inv.splice(k,1);}}
   else if(e.type==='item'){
@@ -2186,7 +2210,7 @@ function renderPlay(){
     if(!G.combat)h+=cdHTML()+pzHTML(n);
     if(lockOn(n)&&!G.combat)h+=lockHTML(n);
     if(n.corpse&&!G.combat)h+=G.looted.has('n'+G.node)?'<div class="note">Ya registraste el cuerpo.</div>':'<button class="act alt" onclick="lootCorpse()">🔍 Registrar el cuerpo ('+n.corpse.n+'d6)</button>';
-    if(!G.combat)h+=diaryHTML();
+    if(!G.combat)h+=moveHTML()+diaryHTML();
     if(G.pickOpen>0&&!G.combat)h+=pickHTML();
     else if(!G.combat&&!(lockOn(n)&&G.lockRes))n.choices.forEach((c,i)=>{
       const ok=canTake(c);let why='';if(!ok&&n.choices.some((d,j)=>j!==i&&d.label===c.label&&canTake(d)))return;
