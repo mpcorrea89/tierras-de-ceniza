@@ -93,10 +93,10 @@ def start_state(rules):
     for sk in rules.get("skills", []):
         if sk.get("weapon"):
             s["item"].add(norm(sk["weapon"]))
-    for b in rules.get("bonds", []):            # cada vínculo es una pista posible al inicio
+    for b in (rules.get("bonds", []) if rules.get("bondsAtCreation", True) else []):  # cada vínculo es una pista posible al inicio
         s["clue"].add("v_" + b["id"])
     mg = rules.get("magic") or {}
-    for sp in mg.get("spells", []):
+    for sp in (mg.get("spells", []) if mg.get("atCreation", True) else []):
         if not sp.get("hidden"):
             s["spell"].add(norm(sp["name"]))
     return s
@@ -554,9 +554,18 @@ def validate(book, rules, stem=None):
                 return True
         return False
 
+    stat_ids = {x["id"] for x in rules.get("stats", [])}
     for n in nodes.values():
         for c in n["choices"]:
             for r in c["req"]:
+                if r.get("time"):                      # etapa 1: la hora llega sola
+                    continue
+                if r.get("aff"):
+                    if not any(e.get("type") == "afin" and e["who"] == r["aff"] for m in nodes.values() for e in m["effects"]):
+                        err.append(f"§{n['id']} → §{c['to']}: pide la confianza de «{r['raw']}», pero ningún @afinidad la cambia")
+                    continue
+                if r.get("stat") and r["stat"] in stat_ids:
+                    continue
                 if r["not"]:
                     continue
                 kind = "clue" if r.get("clue") else "spell" if r.get("spell") else "item"

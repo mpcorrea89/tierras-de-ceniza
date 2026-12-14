@@ -49,12 +49,25 @@ import argparse, json, re, sys, unicodedata
 
 GOTO = re.compile(r",?\s*\b(?:ve|pasa|vuelve|regresa)\s+(?:al|a)\s+(?:la\s+sección\s+)?(\d+)\s*\.?", re.I)
 COND = re.compile(r"^Si\s+(no\s+)?(tienes|conoces|sabes)\s+(?:el\s+hechizo\s+|la\s+pista\s+|el\s+|la\s+|los\s+|las\s+|un\s+|una\s+)?([^,]+),\s*", re.I)
+COND_T = re.compile(r"^Si\s+(no\s+)?es\s+de\s+(noche|d[ií]a|ma[ñn]ana|tarde),\s*", re.I)          # etapa 1: según la hora
+COND_A = re.compile(r"^Si\s+([A-ZÁÉÍÓÚÑ][a-záéíóúñ]+)\s+(no\s+)?(te sigue|te escucha|te tolera|desconf[ií]a de ti),\s*")  # afinidad
+AFF_LV = {"te sigue": 3, "te escucha": 2, "te tolera": 1, "desconfia de ti": 0}
 
 
 def norm(s):
     s = unicodedata.normalize("NFD", str(s).lower())
     s = "".join(c for c in s if unicodedata.category(c) != "Mn")
     return re.sub(r"\s+", " ", s).strip()
+
+
+def ev_of(s):
+    E = {}
+    for x in re.split(r"[|\s]+", str(s)):
+        i = x.find("=")
+        if i > 0:
+            k, v = norm(x[:i]), x[i + 1:].strip()
+            E[k] = int(v) if re.fullmatch(r"\d+", v) else norm(v)
+    return E
 
 
 def kv(s):
@@ -193,6 +206,25 @@ def parse_directive(n, d, book):
         book["recipes"].append(rc)
     elif cmd == "mood":                          # v5.5: emoción para la música
         n["mood"] = rest.strip().lower()
+    elif cmd == "zona":                          # etapa 1: zona de la isla (cruzarla gasta un tramo del día)
+        n["zone"] = norm(rest)
+    elif cmd == "tiempo":
+        m = re.match(r"^([+-]?\d+)", rest)
+        n["effects"].append({"type": "tiempo", "n": int(m.group(1))} if m else {"type": "tiempo", "to": norm(rest)})
+    elif cmd == "evento":
+        n.setdefault("events", []).append(ev_of(rest))
+    elif cmd == "afinidad":
+        m = re.match(r"^(.+?)\s+([+-]\d+)\s*$", rest)
+        if m:
+            n["effects"].append({"type": "afin", "who": norm(m.group(1)), "n": int(m.group(2))})
+        else:
+            book["warnings"].append(f"@afinidad mal formado en §{n['id']}")
+    elif cmd == "rasgo":
+        m = re.match(r"^(\S+)\s+([+-]\d+)\s*$", rest)
+        if m:
+            n["effects"].append({"type": "rasgo", "stat": norm(m.group(1)), "n": int(m.group(2))})
+        else:
+            book["warnings"].append(f"@rasgo mal formado en §{n['id']}")
     elif cmd == "station":
         n["station"] = rest.lower()
     elif cmd == "clue":
@@ -242,6 +274,14 @@ def parse_book(text):
         if cur is None and m:
             book["fondos"] = m.group(1)
             continue
+        m = re.match(r"^@reloj\s+(.+)$", line, re.I)
+        if cur is None and m:
+            book["clock"] = ev_of(m.group(1))
+            continue
+        m = re.match(r"^@evento\s+(.+)$", line, re.I)
+        if cur is None and m:
+            book.setdefault("events", []).append(ev_of(m.group(1)))
+            continue
         if cur is None or line == "":
             continue
         if line[0] == "@":
@@ -256,14 +296,23 @@ def parse_book(text):
                 pay = int(pm.group(1))
                 label = re.sub(r"\s+", " ", label.replace(pm.group(0), "")).strip()
             req = []
-            cm = COND.match(label)
-            if cm:
+            cm, tm, am = COND.match(label), COND_T.match(label), COND_A.match(label)
+            if tm:
+                req.append({"time": norm(tm.group(2)), "raw": "de " + tm.group(2).lower(), "not": bool(tm.group(1))})
+                label = label[tm.end():]
+            elif am:
+                req.append({"aff": norm(am.group(1)), "lvl": AFF_LV[norm(am.group(3))], "raw": am.group(1) + " " + am.group(3), "not": bool(am.group(2))})
+                label = label[am.end():]
+            elif cm:
                 r = {"item": norm(cm.group(3)), "raw": cm.group(3).strip(), "not": bool(cm.group(1))}
                 kw = cm.group(2).lower()
                 if kw == "conoces":
                     r["spell"] = True
                 if kw == "sabes":
                     r["clue"] = True
+                sm = kw == "tienes" and re.fullmatch(r"([a-z]+)\s+(\d+)", r["item"])
+                if sm:
+                    r["stat"], r["min"] = sm.group(1), int(sm.group(2))
                 req.append(r)
                 label = label[cm.end():]
             label = re.sub(r"[\s,.;]+$", "", label)
@@ -289,6 +338,12 @@ def node_edges(book):
                 for k in ("win", "lose", "flee"):
                     if k in blk:
                         E.append({"from": n["id"], "to": blk[k], "kind": k})
+        for ev in n.get("events", []):
+            if ev.get("ir") is not None:
+                E.append({"from": n["id"], "to": ev["ir"], "kind": "evento"})
+    for ev in book.get("events", []):
+        if ev.get("ir") is not None and book.get("start") is not None:
+            E.append({"from": book["start"], "to": ev["ir"], "kind": "evento"})
     return E
 
 

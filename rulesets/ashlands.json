@@ -9,22 +9,37 @@
   {
    "id": "fuerza",
    "name": "Fuerza",
-   "desc": "+1 de daño cada 2 puntos"
+   "desc": "+1 de daño cada 3 puntos; abre, carga y rompe"
   },
   {
    "id": "destreza",
    "name": "Destreza",
-   "desc": "Se suma al ataque y a las pruebas de agilidad"
+   "desc": "Se suma al ataque, la huida y las pruebas de agilidad · 8: los peligros de agilidad no te tocan"
   },
   {
    "id": "aguante",
    "name": "Aguante",
-   "desc": "Vida máxima = 10 + 2 × Aguante"
+   "desc": "Vida máxima = 10 + 2 × Aguante · 4: los peligros te hieren 1 menos"
   },
   {
    "id": "suerte",
    "name": "Suerte",
-   "desc": "Se suma a las pruebas de fortuna"
+   "desc": "Se suma a las pruebas de fortuna y a lo que encuentras en los cuerpos"
+  },
+  {
+   "id": "inteligencia",
+   "name": "Inteligencia",
+   "desc": "Lees, recuerdas y deduces: abre opciones de estudio y de libros"
+  },
+  {
+   "id": "carisma",
+   "name": "Carisma",
+   "desc": "La gente te escucha · 4: regateas 1 moneda · 6: ganas confianza más rápido · 8: perdonan antes"
+  },
+  {
+   "id": "temple",
+   "name": "Temple",
+   "desc": "Calma y voluntad · 6: cada hechizo te cuesta 1 de vida menos"
   }
  ],
  "hp": {
@@ -145,7 +160,7 @@
  ],
  "creation": {
   "base": 1,
-  "pool": 14,
+  "pool": 18,
   "max": 8,
   "mode": "pointbuy"
  },

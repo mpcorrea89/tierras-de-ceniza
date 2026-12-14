@@ -1,0 +1,46 @@
+# Prueba de reloj
+@ruleset ashlands
+@reloj dia=0 fase=mañana
+@evento noches=2 gente=2 fase=noche ir=9
+
+§ 1
+@zona choza
+@place Choza
+@safe
+@npc Orsa
+@afinidad Orsa +3
+Orsa te mira. {noche|Afuera es de noche.} {dia|Entra luz por la puerta.}
+Sal al bosque, ve al 2.
+Si es de noche, mira las estrellas, ve al 3.
+Si Orsa te escucha, pídele consejo, ve al 4.
+Si tienes Carisma 6, convéncela, ve al 4.
+Compra pan {pay:3}, ve al 1.
+
+§ 2
+@zona bosque
+@place Bosque
+@npc Sorba
+@evento dia=3 ir=5
+@rasgo temple +1
+Árboles. Vuelve a la choza, ve al 1.
+
+§ 3
+@place Estrellas
+@tiempo +1
+Pasa el rato. Vuelve, ve al 1.
+
+§ 4
+@place Consejo
+@afinidad Orsa -9
+Si Orsa desconfía de ti, ella calla, ve al 1.
+Vuelve, ve al 1.
+
+§ 5
+@place Tarde
+@end win
+Llegaste tarde.
+
+§ 9
+@place Noche de las luces
+@end win
+Se apagó la luz blanca.

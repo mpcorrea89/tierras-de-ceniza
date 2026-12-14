@@ -376,6 +376,10 @@ ENEMIES.ahogado_de_la_cala=ENEMIES.ahogado_de_la_cala||ENEMIES.marinero_herido;
 function norm(s){return String(s).toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/\s+/g,' ').trim();}
 const GOTO=/,?\s*\b(?:ve|pasa|vuelve|regresa)\s+(?:al|a)\s+(?:la\s+sección\s+)?(\d+)\s*\.?/i;
 const COND=/^Si\s+(no\s+)?(tienes|conoces|sabes)\s+(?:el\s+hechizo\s+|la\s+pista\s+|el\s+|la\s+|los\s+|las\s+|un\s+|una\s+)?([^,]+),\s*/i;
+const COND_T=/^Si\s+(no\s+)?es\s+de\s+(noche|d[ií]a|ma[ñn]ana|tarde),\s*/i;   /* etapa 1: opción según la hora */
+const COND_A=/^Si\s+([A-ZÁÉÍÓÚÑ][a-záéíóúñ]+)\s+(no\s+)?(te sigue|te escucha|te tolera|desconf[ií]a de ti),\s*/;   /* afinidad con un personaje */
+const AFF_LV={'te sigue':3,'te escucha':2,'te tolera':1,'desconfia de ti':0};
+function evOf(s){const E={};String(s).split(/[|\s]+/).forEach(x=>{const i=x.indexOf('=');if(i>0){const k=norm(x.slice(0,i)),v=x.slice(i+1).trim();E[k]=/^\d+$/.test(v)?+v:norm(v);}});return E;}
 function kvOf(s){const o={};(s.match(/\b(win|lose|flee)=(\d+)/g)||[]).forEach(x=>{const p=x.split('=');o[p[0]]=+p[1];});const lm=s.match(/\bloot=(\d+)d(\d+)/i);if(lm)o.loot={n:+lm[1],s:+lm[2]};const am=s.match(/\badv=([^|]+)/i);if(am)o.adv=norm(am[1]);return o;}
 function parseDirective(n,d,book){
   const sp=d.indexOf(' ');const cmd=(sp<0?d:d.slice(0,sp)).toLowerCase();const rest=sp<0?'':d.slice(sp+1).trim();
@@ -418,6 +422,11 @@ function parseDirective(n,d,book){
     const rh=p[0].slice(eq+1).trim(),j=rh.indexOf(' '),Rc={sec:n.id,ing,out:{type:j<0?rh:rh.slice(0,j),name:j<0?'':rh.slice(j+1).trim()}};
     p.slice(1).forEach(x=>{const i=x.indexOf('=');if(i>0){const k=norm(x.slice(0,i)),v=x.slice(i+1).trim();Rc[k]=/^\d+$/.test(v)?+v:v;}});book.recipes.push(Rc);}
   else if(cmd==='mood')n.mood=rest.trim().toLowerCase();
+  else if(cmd==='zona')n.zone=norm(rest);
+  else if(cmd==='tiempo'){const m=rest.match(/^([+-]?\d+)/);n.effects.push(m?{type:'tiempo',n:parseInt(m[1],10)}:{type:'tiempo',to:norm(rest)});}
+  else if(cmd==='evento')(n.events=n.events||[]).push(evOf(rest));
+  else if(cmd==='afinidad'){const m=rest.match(/^(.+?)\s+([+-]\d+)\s*$/);if(m)n.effects.push({type:'afin',who:norm(m[1]),n:parseInt(m[2],10)});else book.warnings.push('@afinidad mal formado en §'+n.id);}
+  else if(cmd==='rasgo'){const m=rest.match(/^(\S+)\s+([+-]\d+)\s*$/);if(m)n.effects.push({type:'rasgo',stat:norm(m[1]),n:parseInt(m[2],10)});else book.warnings.push('@rasgo mal formado en §'+n.id);}
   else if(cmd==='end')n.end=rest.toLowerCase().startsWith('win')?'win':'dead';
   else book.warnings.push('Directiva desconocida en §'+n.id+': @'+cmd);
 }
@@ -433,6 +442,8 @@ function parseBook(text){
     }
     if(!cur&&(m=line.match(/^@ruleset\s+(\S+)/i))){book.ruleset=m[1];continue;}
     if(!cur&&(m=line.match(/^@fondos\s+(\S+)/i))){book.fondos=m[1];continue;}
+    if(!cur&&(m=line.match(/^@reloj\s+(.+)$/i))){book.clock=evOf(m[1]);continue;}
+    if(!cur&&(m=line.match(/^@evento\s+(.+)$/i))){(book.events=book.events||[]).push(evOf(m[1]));continue;}
     if(!cur||line==='')continue;
     if(line[0]==='@'){parseDirective(cur,line.slice(1).trim(),book);continue;}
     const g=line.match(GOTO);
@@ -440,8 +451,11 @@ function parseBook(text){
       let label=line.replace(GOTO,'').trim();let pay=0;
       const pm=label.match(/\{pay:(\d+)\}/i);
       if(pm){pay=+pm[1];label=label.replace(pm[0],'').replace(/\s+/g,' ').trim();}
-      const req=[];const cm=label.match(COND);
-      if(cm){const r={item:norm(cm[3]),raw:cm[3].trim(),not:!!cm[1]};const kw=cm[2].toLowerCase();if(kw==='conoces')r.spell=true;if(kw==='sabes')r.clue=true;req.push(r);label=label.slice(cm[0].length);}
+      const req=[];const cm=label.match(COND),tm=label.match(COND_T),am=label.match(COND_A);
+      if(tm){req.push({time:norm(tm[2]),raw:'de '+tm[2].toLowerCase(),not:!!tm[1]});label=label.slice(tm[0].length);}
+      else if(am){req.push({aff:norm(am[1]),lvl:AFF_LV[norm(am[3])],raw:am[1]+' '+am[3],not:!!am[2]});label=label.slice(am[0].length);}
+      else if(cm){const r={item:norm(cm[3]),raw:cm[3].trim(),not:!!cm[1]};const kw=cm[2].toLowerCase();if(kw==='conoces')r.spell=true;if(kw==='sabes')r.clue=true;
+        const sm=kw==='tienes'&&r.item.match(/^([a-z]+)\s+(\d+)$/);if(sm){r.stat=sm[1];r.min=+sm[2];}req.push(r);label=label.slice(cm[0].length);}
       label=label.replace(/[\s,.;]+$/,'');label=label.charAt(0).toUpperCase()+label.slice(1);if(!label)label='Continuar';
       cur.choices.push({to:+g[1],label,pay,req});continue;
     }
@@ -454,7 +468,9 @@ function nodeEdges(b){
   Object.values(b.nodes).forEach(n=>{
     n.choices.forEach(c=>E.push({from:n.id,to:c.to,kind:'choice',c}));
     ['combat','test','lock','levers','sequence','cipher','treasure','countdown','trial','deduce','disarm','craft','dice'].forEach(key=>{const blk=n[key];if(blk)['win','lose','flee'].forEach(k=>{if(blk[k]!=null)E.push({from:n.id,to:blk[k],kind:k});});});
+    (n.events||[]).forEach(ev=>{if(ev.ir!=null)E.push({from:n.id,to:ev.ir,kind:'evento'});});
   });
+  (b.events||[]).forEach(ev=>{if(ev.ir!=null&&b.start!=null)E.push({from:b.start,to:ev.ir,kind:'evento'});});
   return E;
 }
 function validateBook(b){
@@ -510,22 +526,60 @@ function newGame(char){
   const maxHp=hpFor(char.stats);
   G={char,hist:[],stats:{...char.stats},hp:maxHp,maxHp,gold:RULES.startGold||0,
      inv:[...(sk?[{type:'weapon',name:sk.weapon,skill:sk.id,dmg:sk.dmg,atk:sk.atk,equipped:true}]:[]),...(RULES.startItems||[]).map(i=>({...i}))],
-     spells:[...(char.spells||[])],heals:new Set(),visited:new Set(),killed:new Set(),looted:new Set(),clues:{},applied:new Set(),node:null,msgs:[],combat:null,testRes:null,ended:null,healN:0,cp:null,rev:false,relee:false,mode:char.mode||'pulso',diff:char.diff||'Normal',rescues:0,guide:null,poison:0};
+     spells:[...(char.spells||[])],heals:new Set(),visited:new Set(),killed:new Set(),looted:new Set(),clues:{},applied:new Set(),node:null,msgs:[],combat:null,testRes:null,ended:null,healN:0,cp:null,rev:false,relee:false,mode:char.mode||'pulso',diff:char.diff||'Normal',rescues:0,guide:null,poison:0,
+     day:clk0().day,phase:clk0().phase,nights:0,met:new Set(),aff:{},evDone:new Set(),dayUse:{},zone:null};
   if(char.bond&&RULES.bonds){const b=RULES.bonds.find(x=>x.id===char.bond);if(b)G.clues['v_'+b.id]=b.desc;}
   try{localStorage.removeItem(bkey()+':cp');}catch(e){}
   lastRoll=null;shownNode=null;enterNode(book.start);
 }
 function tx(s){
   if(!G)return s;const g=G.char.gender;
+  s=s.replace(/\{(noche|dia|día|manana|mañana|tarde)\|([^{}]*)\}/gi,(m,k,t)=>isPhase(norm(k))?t:'');
   return s.replace(/\{nombre\}/gi,G.char.name).replace(/\{([^{}|:]*)\|([^{}|:]*)(?:\|([^{}|:]*))?\}/g,(m,a,b,c)=>g==='f'?b:(g==='n'&&c!==undefined?c:a)).replace(/\{(si|no):([\w]+)\|([^{}]*)\}/g,(m,k,id,txt)=>(!!G.clues[id]===(k==='si'))?txt+' ':'').replace(/\s+$/,'');
 }
+/* ===== Reloj, afinidad y rasgos (etapa 1) ===== */
+const PHASES=['mañana','tarde','noche'];
+function clk0(){const c=book.clock||{};const f=c.fase!=null?PHASES.map(norm).indexOf(norm(c.fase)):0;return {day:c.dia||0,phase:f<0?0:f};}
+function isTimed(){if(book._timed==null)book._timed=!!(book.clock||(book.events&&book.events.length)||Object.values(book.nodes).some(n=>n.zone||(n.events&&n.events.length)||n.effects.some(e=>e.type==='tiempo')));return book._timed;}
+function isPhase(k){const p=G.phase||0;if(k==='noche')return p===2;if(k==='dia')return p<2;if(k==='manana')return p===0;if(k==='tarde')return p===1;return false;}
+function clockTxt(){return 'Día '+((G.day||0)+1)+' · '+PHASES[G.phase||0];}
+function evHolds(ev){
+  if(ev.dia!=null&&(G.day||0)<ev.dia)return false;
+  if(ev.fase!=null&&!isPhase(norm(ev.fase)))return false;
+  if(ev.noches!=null&&(G.nights||0)<ev.noches)return false;
+  if(ev.gente!=null&&(G.met?G.met.size:0)<ev.gente)return false;
+  if(ev.pista!=null&&!G.clues[ev.pista])return false;
+  if(ev.sin!=null&&G.clues[ev.sin])return false;
+  return true;}
+/* eventos globales: se disparan una sola vez, al pasar el tiempo */
+function globalEvent(){if(!book.events||!G.evDone)return null;for(let i=0;i<book.events.length;i++){const ev=book.events[i];if(G.evDone.has('g'+i)||ev.ir==null||!book.nodes[ev.ir])continue;if(evHolds(ev)){G.evDone.add('g'+i);return ev.ir;}}return null;}
+function stepTime(quiet){const p=G.phase||0;
+  if(p===2){G.phase=0;G.day=(G.day||0)+1;G.nights=(G.nights||0)+1;G.dayUse={};if(!quiet)G.msgs.push('Amanece. '+clockTxt()+'.');}
+  else{G.phase=p+1;if(!quiet)G.msgs.push(G.phase===2?'Cae la noche.':'Avanza el día: ahora es la tarde.');}
+  return globalEvent();}
+function advance(n,quiet){let to=null;for(let i=0;i<n&&to==null;i++)to=stepTime(quiet);return to;}
+function advanceTo(ph){const t=PHASES.map(norm).indexOf(norm(ph));if(t<0)return null;let to=null,g=0;while((G.phase||0)!==t&&to==null&&g++<3)to=stepTime();return to;}
+const AFF_NAMES=['desconfía de ti','te tolera','te escucha','te sigue'];
+function affLvl(who){const v=(G.aff||{})[who]||0;return v<=-2?0:v<=2?1:v<=5?2:3;}
+function affAdd(who,d){if(!G.aff)G.aff={};const before=affLvl(who),car=stv('carisma');
+  if(d>0&&car>=6)d+=1;if(d<0&&car>=8)d=Math.min(-1,d+1);
+  G.aff[who]=(G.aff[who]||0)+d;const after=affLvl(who),nm=who.charAt(0).toUpperCase()+who.slice(1);
+  if(after!==before)G.msgs.push(nm+' ahora '+AFF_NAMES[after]+'.');}
+const payOf=c=>(c.pay>=2&&stv('carisma')>=4)?c.pay-1:c.pay;   /* Carisma 4: regateas una moneda */
+function canWait(n){return isTimed()&&n&&n.safe&&!G.combat&&!G.ended&&!n.test;}
+function waitNight(){const n=book.nodes[G.node];if(!canWait(n)||(G.phase||0)===2)return;G.msgs=[];const to=advanceTo('noche');if(to!=null){const k=G.msgs.slice();enterNode(to);G.msgs=k.concat(G.msgs);render();return;}saveAuto();render();}
+function sleepNight(){const n=book.nodes[G.node];if(!canWait(n)||(G.phase||0)!==2)return;G.msgs=[];
+  const h=Math.max(1,Math.ceil(G.maxHp/2)),b=G.hp;G.hp=Math.min(G.maxHp,G.hp+h);G.poison=0;
+  G.msgs.push('Duermes. '+(G.hp>b?'Recuperas '+(G.hp-b)+' de vida.':'Despiertas entero.'));
+  const to=stepTime();if(to!=null){const k=G.msgs.slice();enterNode(to);G.msgs=k.concat(G.msgs);render();return;}saveAuto();render();}
 const has=name=>G.inv.some(i=>{const a=norm(i.name);return a.includes(name)||name.includes(a);});
 const spellDef=id=>RULES.magic&&RULES.magic.spells.find(s=>s.id===id);
 const spellByName=n=>RULES.magic&&(RULES.magic.spells.find(s=>norm(s.name)===n)||RULES.magic.spells.find(s=>norm(s.name).includes(n)||n.includes(norm(s.name))));
 const knows=n=>{const s=spellByName(n);return !!s&&G.spells.includes(s.id);};
-const holds=r=>r.clue?!!G.clues[r.item]:r.spell?knows(r.item):has(r.item);
-const spellCost=c=>c.req.reduce((a,r)=>{const s=(r.spell&&!r.not)?spellByName(r.item):null;return a+(s?s.cost:0);},0);
-const canTake=c=>G.gold>=c.pay&&G.hp>spellCost(c)&&c.req.every(r=>holds(r)!==r.not);
+const holds=r=>r.time?isPhase(r.time):r.aff?(r.lvl===0?affLvl(r.aff)===0:affLvl(r.aff)>=r.lvl):(r.stat&&RULES.stats.some(x=>x.id===r.stat))?stv(r.stat)>=r.min:r.clue?!!G.clues[r.item]:r.spell?knows(r.item):has(r.item);
+const costOf=s=>stv('temple')>=6?Math.max(1,s.cost-1):s.cost;   /* Temple 6: la magia te pide menos sangre */
+const spellCost=c=>c.req.reduce((a,r)=>{const s=(r.spell&&!r.not)?spellByName(r.item):null;return a+(s?costOf(s):0);},0);
+const canTake=c=>G.gold>=payOf(c)&&G.hp>spellCost(c)&&c.req.every(r=>holds(r)!==r.not);
 const pv=(s,cb)=>{const v=G.stats[s]||0;return(cb&&cb.statHalf)?Math.ceil(v/2)+1:v;};
 const weapon=()=>G.inv.find(i=>i.type==='weapon'&&i.equipped)||{name:'Puños',skill:'',dmg:1,atk:(RULES.combat&&RULES.combat.unarmedAtk!=null)?RULES.combat.unarmedAtk:-1};
 const armorDef=()=>Math.max(0,...G.inv.filter(i=>i.type==='armor').map(i=>i.def||0))+(typeof buffN==='function'?buffN('defensa'):0);
@@ -726,13 +780,18 @@ function applyEffect(e){
   else if(e.type==='hazard'){
     if(e.avoid&&G.clues[norm(e.avoid)]){G.msgs.push(e.know||e.ok||'Sabías lo que había aquí y lo evitas.');return;}
     const st=RULES.stats.find(s=>s.id===e.stat),nm=st?st.name:e.stat,val=stv(e.stat),tg=e.target-(relato()?3:0);
+    if(e.stat==='destreza'&&val>=8){G.msgs.push('Peligro · '+nm+': tus pies lo resuelven sin pensar. '+(e.ok||''));return;}
     const r=rollDie()+rollDie(),tot=r+val;
     if(tot>=tg){G.msgs.push('Peligro · '+nm+': '+r+' '+fmt(val)+' = '+tot+' contra '+tg+'. Lo superas. '+(e.ok||''));return;}
-    let d=e.dmg;if(G.hp<=Math.ceil(G.maxHp*0.3))d=Math.min(d,1);if(relato())d=Math.floor(d/2);d=Math.max(0,Math.min(d,G.hp-1));
+    let d=e.dmg;if(stv('aguante')>=4&&d>1)d-=1;if(G.hp<=Math.ceil(G.maxHp*0.3))d=Math.min(d,1);if(relato())d=Math.floor(d/2);d=Math.max(0,Math.min(d,G.hp-1));
     G.hp-=d;if(e.poison)G.poison=relato()?3:99;
     G.msgs.push('Peligro · '+nm+': '+r+' '+fmt(val)+' = '+tot+' contra '+tg+'. Fallas. '+(e.fail||'')+(d?' (−'+d+' de vida)':'')+(e.poison?' Estás envenenado.':''));
     if(d)fxHurt(d);
   }
+  else if(e.type==='tiempo'){if(!isTimed())return;const to=e.n!=null?advance(Math.max(0,e.n)):advanceTo(e.to);if(to!=null)G.evTo=to;}
+  else if(e.type==='afin')affAdd(e.who,e.n);
+  else if(e.type==='rasgo'){const st=RULES.stats.find(x=>x.id===e.stat);if(!st)return;const mx=(RULES.creation&&RULES.creation.cap)||10,b=G.stats[e.stat]||0;G.stats[e.stat]=Math.max(0,Math.min(mx,b+e.n));const d=G.stats[e.stat]-b;if(!d)return;
+    G.msgs.push(st.name+(d>0?' sube':' baja')+' a '+G.stats[e.stat]+'.');if(RULES.hp&&RULES.hp.stat===e.stat){const m=hpFor(G.stats);G.hp=Math.max(1,G.hp+(m-G.maxHp));G.maxHp=m;}}
   else if(e.type==='gold'){G.gold=Math.max(0,Math.min(RULES.goldMax||1e9,G.gold+e.n));G.msgs.push((e.n>=0?'Ganas ':'Pierdes ')+Math.abs(e.n)+' monedas.');}
   else if(e.type==='eat'){const k=G.inv.findIndex(i=>i.type==='food');
     if(k>=0){G.inv.splice(k,1);G.msgs.push('Comes una ración.');}
@@ -752,9 +811,14 @@ function applyEffect(e){
 const cpList=()=>RULES.checkpoints||(RULES.checkpoint!=null?[RULES.checkpoint]:[]);
 function enterNode(id){
   const n=book.nodes[id];if(!n){G.msgs=['La sección '+id+' no existe en este libro.'];render();return;}
-  G.rev=G.visited.has(id);G.relee=false;G.magicOpen=false;G.node=id;G.visited.add(id);mapSel=null;warnTo=null;if((RULES.noReturn||[]).includes(id))G.hist=[];G.msgs=[];G.combat=null;G.testRes=null;G.lockRes=null;G.lockTried=[];G.codeLeft=null;if(G.buff){if(G.buff.unit==='rondas')G.buff=null;else tickBuff('secciones');}
+  if(isTimed()&&G.phase!=null){
+    if(n.zone){const pz=G.zone;G.zone=n.zone;if(pz&&pz!==n.zone&&!G.evJump){G.msgs=[];const to=advance(1);G.carry=G.msgs;if(to!=null&&to!==id){G.evJump=true;enterNode(to);G.evJump=false;return;}}}
+    if(n.events&&!G.evJump){for(const ev of n.events){if(ev.ir!=null&&ev.ir!==id&&book.nodes[ev.ir]&&evHolds(ev)){G.evJump=true;enterNode(ev.ir);G.evJump=false;return;}}}}
+  if(n.npc){if(!G.met)G.met=new Set();G.met.add(norm(n.npc));}
+  G.rev=G.visited.has(id);G.relee=false;G.magicOpen=false;G.node=id;G.visited.add(id);mapSel=null;warnTo=null;if((RULES.noReturn||[]).includes(id))G.hist=[];G.msgs=[];if(G.carry){G.msgs=G.carry;G.carry=null;}G.combat=null;G.testRes=null;G.lockRes=null;G.lockTried=[];G.codeLeft=null;if(G.buff){if(G.buff.unit==='rondas')G.buff=null;else tickBuff('secciones');}
   if(G.poison>0){if(n.safe){G.poison=0;G.msgs.push('Aquí el veneno cede y el cuerpo vuelve a ser tuyo.');}else{const d=G.hp>1?1:0;if(d){G.hp-=1;fxHurt(1);}G.msgs.push('El veneno te quema por dentro'+(d?': −1 de vida.':'.'));if(G.poison<99&&--G.poison===0)G.msgs.push('El veneno por fin se agota.');}}
-  if(!G.applied.has(id)||n.repeat){G.applied.add(id);n.effects.forEach(applyEffect);}
+  G.evTo=null;if(!G.applied.has(id)||n.repeat){G.applied.add(id);n.effects.forEach(applyEffect);}
+  if(G.evTo!=null&&G.evTo!==id){const to=G.evTo,keep=G.msgs.slice();G.evTo=null;if(book.nodes[to].zone)G.zone=book.nodes[to].zone;enterNode(to);G.msgs=keep.concat(G.msgs);render();return;}
   {const cdTo=(typeof cdEnter==='function')?cdEnter(id):null;if(cdTo!=null){const keep=G.msgs.slice();enterNode(cdTo);G.msgs=keep.concat(G.msgs);render();return;}}
   if(n.combat&&(G.killed.has(id)||(G.epi&&(G.slain||{})[n.combat.name]))&&n.combat.win!=null){const w=n.combat.win;G.msgs=[];return enterNode(w);}
   if(n.combat)G.combat=mkCombat(n.combat);
@@ -764,7 +828,7 @@ function enterNode(id){
   saveAuto();render();
 }
 function go(i){const n=book.nodes[G.node];const c=n.choices[i];if(!c||!canTake(c)||busy)return;const sc=spellCost(c);if((RULES.noReturn||[]).includes(c.to)&&warnTo!==c.to){warnTo=c.to;toast('⚠ Más allá no hay vuelta atrás. Pulsa de nuevo para continuar.');return;}warnTo=null;
-  G.gold-=c.pay;G.hp-=sc;if(G.hist[G.hist.length-1]===c.to)G.hist.pop();else G.hist.push(G.node);enterNode(c.to);if(sc){G.msgs.unshift('Lanzas un hechizo: −'+sc+' de vida.');render();}}
+  G.gold-=payOf(c);G.hp-=sc;if(G.hist[G.hist.length-1]===c.to)G.hist.pop();else G.hist.push(G.node);enterNode(c.to);if(sc){G.msgs.unshift('Lanzas un hechizo: −'+sc+' de vida.');render();}}
 const needIt=s=>s&&s.needs?G.inv.find(i=>norm(i.name)===norm(s.needs.item)&&(i.qty||1)>=(s.needs.n||1)):null;
 const needOff=s=>!!(s&&s.needs)&&!needIt(s);
 const pcOff=(s,c)=>!!(s&&s.perCombat&&c&&((c.cast||{})[s.id]||0)>=s.perCombat);
@@ -772,7 +836,7 @@ const needTxt=s=>s&&s.needs?' · '+(s.needs.n||1)+' '+s.needs.item:'';
 async function castSpell(id){
   const s=spellDef(id);if(!s||busy||!G.spells.includes(id)||G.ended)return;
   const c=G.combat;
-  if(G.hp<=s.cost){G.msgs=['Te falta vida para lanzar '+s.name+'.'];render();return;}
+  if(G.hp<=costOf(s)){G.msgs=['Te falta vida para lanzar '+s.name+'.'];render();return;}
   if(needOff(s)){G.msgs=['Te falta '+s.needs.item+' para lanzar '+s.name+'.'];render();return;}
   if(pcOff(s,c)){G.msgs=[s.name+' ya no sirve en este combate.'];render();return;}
   if(s.kind==='heal'){
@@ -780,11 +844,11 @@ async function castSpell(id){
     if(G.heals.has(G.node)){G.msgs=['Ya has sanado en este lugar.'];render();return;}
     if(s.maxGame&&G.healN>=s.maxGame){G.msgs=['Tu aliento ya no da para más: '+s.name+' no puede repetirse más veces.'];render();return;}
     G.healN++;
-    G.hp=Math.min(G.maxHp,G.hp-s.cost+s.power);G.heals.add(G.node);G.msgs=['Lanzas '+s.name+': recuperas '+s.power+' (coste '+s.cost+').'];
+    G.hp=Math.min(G.maxHp,G.hp-costOf(s)+s.power);G.heals.add(G.node);G.msgs=['Lanzas '+s.name+': recuperas '+s.power+' (coste '+costOf(s)+').'];
   }else if(s.kind==='buff'){
     const inC=c&&!c.done;
     if(!inC&&s.combatOnly){G.msgs=[s.name+' solo sirve en combate.'];render();return;}
-    G.hp-=s.cost;const nm=s.stat==='defensa'?'Defensa':(RULES.stats.find(x=>x.id===s.stat)||{name:s.stat}).name;
+    G.hp-=costOf(s);const nm=s.stat==='defensa'?'Defensa':(RULES.stats.find(x=>x.id===s.stat)||{name:s.stat}).name;
     G.buff={id:s.id,stat:s.stat,n:s.n,turns:s.turns,left:s.turns+1,unit:inC?'rondas':'secciones',label:nm+' +'+s.n};
     if(inC)c.log.push('Lanzas '+s.name+': '+nm+' +'+s.n+' durante '+s.turns+' rondas.');else G.msgs=['Lanzas '+s.name+': '+nm+' +'+s.n+' durante '+s.turns+' secciones.'];
   }else if(s.kind==='strike'||s.kind==='ward'){
@@ -794,13 +858,13 @@ async function castSpell(id){
     if(s.needs){const ni=needIt(s),q=s.needs.n||1;if((ni.qty||1)>q)ni.qty-=q;else G.inv.splice(G.inv.indexOf(ni),1);}
     c.cast=c.cast||{};c.cast[s.id]=(c.cast[s.id]||0)+1;
     if(s.kind==='strike')c.strikes=(c.strikes||0)+1;
-    G.hp-=s.cost;
+    G.hp-=costOf(s);
     if(s.kind==='strike'){c.hp=Math.max(0,c.hp-s.power);c.log.push('Lanzas '+s.name+': '+c.name+' pierde '+s.power+'.');if(c.hp<=0)c.done='win';}
     else{c.ward=true;c.log.push('Lanzas '+s.name+': el próximo golpe no te alcanzará.');}
     G.msgs=[];
   }else if(s.id==='llama'){
     if(c&&!c.done){G.msgs=['No puedes concentrarte en pleno combate.'];render();return;}
-    G.hp-=s.cost;G.guide=G.node;G.msgs=['La llama se inclina hacia las salidas que aún no conoces 🔥 (coste '+s.cost+').'];
+    G.hp-=costOf(s);G.guide=G.node;G.msgs=['La llama se inclina hacia las salidas que aún no conoces 🔥 (coste '+costOf(s)+').'];
   }else{G.msgs=[s.name+' se usa cuando el texto lo permite.'];}
   if(c&&!c.done&&G.mode!=='relato'&&['strike','ward','buff'].includes(s.kind)){
     render();busy=true;
@@ -875,7 +939,7 @@ async function doLoot(key,lt,label){
   try{
     const r=await rollGroups(label,[{name:'Tú',n:lt.n}]);const vals=r[0],sum=vals.reduce((a,b)=>a+b,0);
     G.looted.add(key);
-    if(lt.n===1&&vals[0]===1){G.hp=Math.max(0,G.hp-1);G.msgs=['Estaba trampeado: pierdes 1 de vida.'];}
+    if(lt.n===1&&vals[0]===1){if(G.hp>1){G.hp-=1;G.msgs=['Estaba trampeado: pierdes 1 de vida.'];}else G.msgs=['Estaba trampeado: la aguja te roza la manga y no llega a la piel.'];}  /* la trampa nunca mata (etapa 0) */
     else{const bonus=Math.floor((G.stats.suerte||0)/4),gold=sum+bonus;G.gold=Math.min(RULES.goldMax||1e9,G.gold+gold);G.msgs=['Encuentras '+gold+' monedas'+(bonus?' (+'+bonus+' por tu suerte)':'')+'.'];}
   }finally{busy=false;}
   if(G.hp<=0){G.ended='dead';}
@@ -1708,12 +1772,31 @@ if(typeof BATTLEBG!=='undefined')document.documentElement.style.setProperty('--b
 function shortText(n){const j=n.text.join(' ');const m=j.match(/^.{20,170}?[.!?»](?=\s|$)/);return m?m[0]+' …':(j.length>170?j.slice(0,170)+'…':j);}
 function allMysteries(){const s=new Set();Object.values(book.nodes).forEach(n=>n.effects.forEach(e=>{if(e.type==='clue'&&e.id.startsWith('m_'))s.add(e.id);}));return [...s];}
 const bkey=()=>'metalibro:'+(book.title||'libro');
-function snapObj(){const o={};for(const k in G){const v=G[k];o[k]=v instanceof Set?{__set:[...v]}:(k==='cp'?null:v);}o.combat=G.combat;o.v=1;o.book=book.title;return o;}
+/* Guardado con versión (etapa 0). Nunca borrar una migración: cada una lleva una partida de vN a vN+1. */
+const SAVE_VERSION=2;
+const MIGRATIONS={
+  1:g=>{ /* v1 → v2: reloj, afinidades y personas conocidas */
+    if(g.day==null)g.day=0;if(g.phase==null)g.phase=1;if(g.nights==null)g.nights=0;
+    if(!g.met)g.met=new Set();if(!g.aff)g.aff={};if(!g.evDone)g.evDone=new Set();if(!g.dayUse)g.dayUse={};
+    if(g.stats){['inteligencia','carisma','temple'].forEach(k=>{if(g.stats[k]==null)g.stats[k]=RULES.creation?RULES.creation.base||1:1;});}
+    return g;}
+};
+function migrateSave(g){let v=g.v||1;
+  if(v>SAVE_VERSION)throw new Error('Esta partida es de una versión más nueva del juego. Actualiza el juego para abrirla.');
+  while(v<SAVE_VERSION){const f=MIGRATIONS[v];if(!f)throw new Error('No sé abrir partidas de la versión '+v+'.');g=f(g)||g;v++;}
+  g.v=SAVE_VERSION;
+  if(g.node!=null&&!book.nodes[g.node]){g.node=book.start;g.moved=true;}  /* sección quitada del libro: vuelve al comienzo */
+  return g;}
+function snapObj(){const o={};for(const k in G){const v=G[k];o[k]=v instanceof Set?{__set:[...v]}:(k==='cp'?null:v);}o.combat=G.combat;o.v=SAVE_VERSION;o.book=book.title;return o;}
 function snap(){return JSON.stringify(snapObj());}
-function unsnap(s){const o=typeof s==='string'?JSON.parse(s):s;if(o.book!==book.title)throw new Error('Esta partida es de otro libro: «'+o.book+'».');const g={};for(const k in o){const v=o[k];g[k]=(v&&v.__set)?new Set(v.__set):v;}if(!g.hist)g.hist=[];if(g.mode==='dados')g.mode='pulso';if(!g.diff)g.diff='Normal';g.cp=G&&G.cp||null;return g;}
-function saveAuto(){try{if(G&&!G.ended)localStorage.setItem(bkey()+':save',snap());if(G&&G.cp)localStorage.setItem(bkey()+':cp',G.cp);}catch(e){}}
-function hasSave(){try{return !!localStorage.getItem(bkey()+':save');}catch(e){return false;}}
-function loadAuto(){try{const g=unsnap(localStorage.getItem(bkey()+':save'));g.cp=localStorage.getItem(bkey()+':cp');G=g;shownNode=null;render();}catch(e){alert('No se pudo cargar: '+e.message);}}
+function unsnap(s){const o=typeof s==='string'?JSON.parse(s):s;if(o.book!==book.title)throw new Error('Esta partida es de otro libro: «'+o.book+'».');const g={};for(const k in o){const v=o[k];g[k]=(v&&v.__set)?new Set(v.__set):v;}if(!g.hist)g.hist=[];if(g.mode==='dados')g.mode='pulso';if(!g.diff)g.diff='Normal';g.cp=G&&G.cp||null;return migrateSave(g);}
+function saveAuto(){try{if(G&&!G.ended){const k=bkey()+':save',prev=localStorage.getItem(k),cur=snap();if(prev&&prev!==cur)localStorage.setItem(k+'.bak',prev);localStorage.setItem(k,cur);}if(G&&G.cp)localStorage.setItem(bkey()+':cp',G.cp);}catch(e){}}
+function hasSave(){try{return !!(localStorage.getItem(bkey()+':save')||localStorage.getItem(bkey()+':save.bak'));}catch(e){return false;}}
+function loadAuto(){const k=bkey()+':save';let g=null,err=null;
+  for(const kk of [k,k+'.bak']){try{const raw=localStorage.getItem(kk);if(!raw)continue;g=unsnap(raw);if(kk!==k)toast('La partida guardada estaba dañada; abrí la copia anterior.');break;}catch(e){err=err||e;if(/más nueva/.test(e.message))break;}}
+  if(!g){alert('No se pudo cargar: '+(err?err.message:'no hay partida.'));return;}
+  try{g.cp=localStorage.getItem(bkey()+':cp');}catch(e){}if(g.moved){delete g.moved;toast('El libro cambió desde que guardaste: sigues desde el comienzo, con todo lo que llevabas.');}
+  G=g;shownNode=null;render();}
 function importSave(){try{const g=unsnap($('#svin').value);G=g;shownNode=null;sheet=null;render();}catch(e){$('#svmsg').textContent='Partida no válida. '+e.message;}}
 function toCheckpoint(){try{const cp=G.cp,at=G.cpAt;const g=unsnap(cp);g.cp=cp;g.cpAt=g.cpAt||at;g.hp=g.maxHp;g.ended=null;G=g;shownNode=null;render();}catch(e){}}
 function endingIds(){return Object.values(book.nodes).filter(n=>n.end==='win').map(n=>n.id);}
@@ -1877,7 +1960,7 @@ function epiHTML(id){const en=(RULES.endings||{})[id];if(!en)return '';const rs=
   return '<div class="epi"><b>'+esc(en.title)+'</b><i>'+esc(en.epitaph)+'</i>'+(rs.length?'<small>Lo que pesó: '+rs.map(k=>esc(String(G.clues[k]).replace(/\.$/,''))).join(' · ')+'</small>':'')+'</div>';}
 function renderPlay(){
   const n=book.nodes[G.node];let bw='';
-  $('#top').innerHTML='<div class="pl"><span>'+esc(n.place||('§'+n.id))+'</span><small>❤ '+G.hp+'/'+G.maxHp+(G.poison?' <span class="psn">☠'+(G.poison<99?G.poison:'')+'</span>':'')+' · 🪙 '+G.gold+' · §'+n.id+'</small></div>'+bar(G.hp,G.maxHp,G.prevHp);
+  $('#top').innerHTML='<div class="pl"><span>'+esc(n.place||('§'+n.id))+'</span><small>❤ '+G.hp+'/'+G.maxHp+(G.poison?' <span class="psn">☠'+(G.poison<99?G.poison:'')+'</span>':'')+' · 🪙 '+G.gold+(isTimed()?' · '+(G.phase===2?'☾':'☀')+' '+clockTxt():'')+' · §'+n.id+'</small></div>'+bar(G.hp,G.maxHp,G.prevHp);
   $('#top').classList.toggle('poisoned',!!G.poison);$('#top').classList.toggle('low',G.hp<=Math.ceil(G.maxHp*0.3)&&!G.ended);
   const nimg=n.npc&&ENEMIES_SRC(n.npc);let h='<div class="page"><h2>'+esc(n.place||'§'+n.id)+'</h2>'+(nimg?'<div class="npc"><img src="'+nimg+'"><small>'+esc(n.npc)+'</small></div>':'')+(G.rev&&!G.relee&&!n.combat&&!n.test&&!n.end?'<p>'+esc(tx(shortText(n)))+'</p><button class="link" onclick="G.relee=true;render()">📖 Releer</button>':n.text.map(p=>'<p>'+esc(tx(p))+'</p>').join(''));
   G.msgs.forEach(m=>h+='<div class="note">'+esc(m)+'</div>');
@@ -1893,12 +1976,12 @@ function renderPlay(){
         '<div class="bside p">'+(pim?'<div class="fig"><img class="bimg'+(ph?' hit':'')+(c.done==='lose'?' dead':'')+'" src="'+pim+'"></div>':'')+'<div class="bcard"><b>'+esc(G.char.name)+'</b><small>'+esc(weapon().name)+(c.ward?' · 🛡 velo':'')+(G.mode!=='relato'?' · Aliento '+c.al:'')+(buffLabel()?' · '+buffLabel():'')+'</small>'+bar(G.hp,G.maxHp,G.prevHp)+'<small>'+G.hp+' / '+G.maxHp+'</small></div></div></div>';if(c.log.length)h+='<div class="enemy"><div class="log">'+c.log.slice(-6).map(logLine).join('')+'</div></div>';
       if(!c.done){
         const sp=RULES.magic?G.spells.map(spellDef).filter(s=>s&&(s.kind==='strike'||s.kind==='ward')&&(!s.vs||s.vs.includes(c.name))):[];
-        const spOff=s=>G.hp<=s.cost||needOff(s)||pcOff(s,c)||(s.kind==='strike'&&RULES.magic.strikesPerCombat&&(c.strikes||0)>=RULES.magic.strikesPerCombat);
+        const spOff=s=>G.hp<=costOf(s)||needOff(s)||pcOff(s,c)||(s.kind==='strike'&&RULES.magic.strikesPerCombat&&(c.strikes||0)>=RULES.magic.strikesPerCombat);
         bw+='<div class="bmenu">'+atkBtn(c,w)+
         '<button class="bm" '+(sp.length?'':'disabled')+' onclick="G.magicOpen=!G.magicOpen;render()">✨ Magia<small>'+(sp.length?(G.magicOpen?'cerrar':'hechizos'):'sin hechizos útiles')+'</small></button>'+
         '<button class="bm" '+(n.combat.flee!=null?'':'disabled')+' onclick="flee()">🏃 Huir<small>'+(n.combat.flee!=null?(G.mode==='relato'?'sin riesgo':'tirada'):'no hay escapatoria')+'</small></button>'+
         aimBtn(c)+'<button class="bm" onclick="openSheet(\'mochila\')">🎒 Mochila<small>'+G.inv.length+' objetos</small></button></div>';
-        if(G.magicOpen&&sp.length)h+='<div class="bsub">'+sp.map(s=>'<button class="act alt" '+(spOff(s)?'disabled':'')+' onclick="G.magicOpen=false;castSpell(\''+s.id+'\')">✨ '+esc(s.name)+' (−'+s.cost+' vida'+esc(needTxt(s))+')</button>').join('')+'</div>';
+        if(G.magicOpen&&sp.length)h+='<div class="bsub">'+sp.map(s=>'<button class="act alt" '+(spOff(s)?'disabled':'')+' onclick="G.magicOpen=false;castSpell(\''+s.id+'\')">✨ '+esc(s.name)+' (−'+costOf(s)+' vida'+esc(needTxt(s))+')</button>').join('')+'</div>';
       }else{
         if(c.done==='win'&&n.combat.loot){h+=G.looted.has('c'+G.node)?'<div class="note">Ya registraste el cadáver.</div>':'<button class="act alt" onclick="lootCombat()">🔍 Registrar el cadáver ('+n.combat.loot.n+'d6)</button>';}
         bw+='<button class="act" onclick="afterCombat()">'+(c.done==='win'?'Victoria · continuar':'Has caído… continuar')+'</button>';
@@ -1918,18 +2001,22 @@ function renderPlay(){
     if(n.corpse&&!G.combat)h+=G.looted.has('n'+G.node)?'<div class="note">Ya registraste el cuerpo.</div>':'<button class="act alt" onclick="lootCorpse()">🔍 Registrar el cuerpo ('+n.corpse.n+'d6)</button>';
     if(!G.combat&&!(lockOn(n)&&G.lockRes))n.choices.forEach((c,i)=>{
       const ok=canTake(c);let why='';if(!ok&&n.choices.some((d,j)=>j!==i&&d.label===c.label&&canTake(d)))return;
-      if(!ok){if(G.gold<c.pay)why='Necesitas '+c.pay+' monedas';else if(G.hp<=spellCost(c))why='Vida insuficiente para el hechizo';else why='Requiere: '+c.req.map(r=>(r.not?'no ':'')+(r.clue?'saber la pista ':r.spell?'conocer ':'tener ')+(r.raw||r.item)).join(', ');}
-      else if(c.pay)why='Cuesta '+c.pay+' monedas';else if(spellCost(c))why='Hechizo: −'+spellCost(c)+' de vida';
+      if(!ok){if(G.gold<payOf(c))why='Necesitas '+payOf(c)+' monedas';else if(G.hp<=spellCost(c))why='Vida insuficiente para el hechizo';else why='Requiere: '+c.req.map(reqTxt).join(', ');}
+      else if(c.pay)why='Cuesta '+payOf(c)+' monedas'+(payOf(c)<c.pay?' (regateaste una)':'');else if(spellCost(c))why='Hechizo: −'+spellCost(c)+' de vida';
       h+='<button class="choice'+(ok&&G.visited.has(c.to)?' seen':'')+'" '+(ok?'':'disabled')+' onclick="go('+i+')">'+(ok?(G.visited.has(c.to)?'✓ ':(G.guide===G.node?'🔥 ':'')):'🔒 ')+esc(tx(c.label))+(why?'<small>'+esc(why)+'</small>':'')+'</button>';
     });
   }
   if(!G.combat&&!G.ended&&n.station){(RULES.recipes||[]).forEach((r,k)=>{if(r.station!==n.station)return;const have=matQty(r);h+='<button class="act alt" '+(have>=r.n?'':'disabled')+' onclick="prepare('+k+')">🔥 Preparar '+esc(r.out.name)+'<small style="display:block;font-size:12px">'+(r.label||r.n+' raíces')+' · tienes '+have+'</small></button>';});
     if(cmbOn())cmbList().forEach((r,k)=>{if(!r.donde||norm(r.donde)!==norm(n.station)||!cmbKnown(k))return;const p=cmbFind(k);h+='<button class="act alt" '+(p?'':'disabled')+' onclick="cmbPrep('+k+')">🔥 Preparar '+esc(r.out.name)+'<small style="display:block;font-size:12px">'+esc(cmbRecipeTxt(r))+'</small></button>';});}
+  if(canWait(n)){if((G.phase||0)<2)h+='<button class="act alt" onclick="waitNight()">☾ Esperar a que caiga la noche</button>';else h+='<button class="act alt" onclick="sleepNight()">☾ Dormir hasta la mañana<small style="display:block;font-size:12px">recuperas la mitad de tu vida</small></button>';}
   h+='</div>';
   $('#story').innerHTML=h;
   if(shownNode!==G.node){$('#story').scrollTop=0;shownNode=G.node;}
   const bwe=$('#bw');bwe.innerHTML=bw;bwe.style.display=bw?'block':'none';$('#mapwrap').style.display=bw?'none':'';G.prevHp=G.hp;{const bb=$('#bback');if(bb)bb.disabled=!canBack();}
 }
+function reqTxt(r){if(r.time)return (r.not?'que no sea ':'que sea ')+r.raw;if(r.aff){const nm=r.aff.charAt(0).toUpperCase()+r.aff.slice(1);return (r.not?'que ':'que ')+nm+(r.not?' no ':' ')+AFF_NAMES[r.lvl];}
+  if(r.stat&&RULES.stats.some(x=>x.id===r.stat)){const st=RULES.stats.find(x=>x.id===r.stat);return st.name+' '+r.min;}
+  return (r.not?'no ':'')+(r.clue?'saber la pista ':r.spell?'conocer ':'tener ')+(r.raw||r.item);}
 function openSheet(s){sheet=s;renderSheet();}
 function closeSheet(){sheet=null;renderSheet();}
 function renderSheet(){
@@ -1944,7 +2031,7 @@ function renderSheet(){
       (G.char.skill?'<div class="srow"><span>Arma afín</span><b>'+esc(RULES.skills.find(s=>s.id===G.char.skill).name)+'</b></div>':'')+
       '<div class="srow"><span>Arma en mano</span><b>'+esc(w.name)+(RULES.affinity&&G.char.skill?' ('+(w.skill===G.char.skill?fmt(RULES.affinity.match)+' afín':fmt(RULES.affinity.mismatch)+' no afín')+')':'')+'</b></div>'+
       '<div class="srow"><span>Armadura</span><b>'+armorDef()+'</b></div>'+
-      (RULES.magic?'<h3 style="margin-top:12px">HECHIZOS</h3>'+(G.spells.length?G.spells.map(spellDef).map(s=>'<div class="item"><div>'+esc(s.name)+'<small>'+esc(s.desc||'')+' · coste '+s.cost+'</small></div>'+((s.kind==='heal'||s.id==='llama')?'<button class="mini" onclick="castSpell(\''+s.id+'\');closeSheet()">Lanzar</button>':'')+'</div>').join(''):'<p>No conoces hechizos.</p>'):'')+
+      (RULES.magic?'<h3 style="margin-top:12px">HECHIZOS</h3>'+(G.spells.length?G.spells.map(spellDef).map(s=>'<div class="item"><div>'+esc(s.name)+'<small>'+esc(s.desc||'')+' · coste '+costOf(s)+'</small></div>'+((s.kind==='heal'||s.id==='llama')?'<button class="mini" onclick="castSpell(\''+s.id+'\');closeSheet()">Lanzar</button>':'')+'</div>').join(''):'<p>No conoces hechizos.</p>'):'')+
       (RULES.plea?'<div class="item"><div>'+esc(RULES.plea.name)+'<small>'+esc(RULES.plea.desc)+'</small></div><button class="mini" '+((G.pleas||0)>=RULES.plea.uses||(G.combat&&!G.combat.done)||G.ended?'disabled':'')+' onclick="plea()">'+((G.pleas||0)>=RULES.plea.uses?'Usado':'Rogar')+'</button></div>':'')+
       '<div class="srow"><span>Música</span><span><button class="mini '+(MUS.on?'on':'')+'" onclick="musToggle()">'+(MUS.on?'Encendida':'Apagada')+'</button> <button class="mini" onclick="musVol(-.1)">−</button> <b style="display:inline-block;min-width:34px;text-align:center">'+Math.round(MUS.vol*10)+'</b> <button class="mini" onclick="musVol(.1)">+</button></span></div>'+
       '<div class="srow"><span>Solo ambiente<small style="display:block;color:#a89874;font-size:12px">viento y mar, sin melodía</small></span><button class="mini '+(MUS.amb?'on':'')+'" onclick="musAmbOnly()">'+(MUS.amb?'Sí':'No')+'</button></div>'+
