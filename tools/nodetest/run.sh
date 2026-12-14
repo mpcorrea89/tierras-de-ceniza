@@ -18,3 +18,10 @@ ML_ENGINE=../../dist/engine_labs.js node examinar.js
 ML_ENGINE=../../dist/engine_labs.js node palancas.js
 ML_ENGINE=../../dist/engine_labs.js node acertijos.js
 ML_ENGINE=../../dist/engine_labs.js node laminas.js
+# Tierras de Ceniza: reloj, afinidad, primera zona y simulación del libro
+ML_ENGINE=../../dist/engine_labs.js node etapa1.js | tail -1
+ML_ENGINE=../../dist/engine_labs.js node etapa2.js | tail -1
+ML_ENGINE=../../dist/engine_labs.js node parity.js etapa1.txt etapa2.txt ../../books/cenizas.txt
+(cd ../.. && python3 tools/build.py cenizas >/dev/null && python3 -c "
+import re;h=open('dist/index.html',encoding='utf-8').read();open('dist/engine_cenizas.js','w',encoding='utf-8').write(max(re.findall(r'<script>(.*?)</script>',h,re.S),key=len))")
+ML_ENGINE=../../dist/engine_cenizas.js node cenizas_sim.js 300 1 | sed -n '1,3p'

@@ -1,0 +1,84 @@
+# Prueba de la primera zona: @decide, @cuenta, @learn elige, @vidamax, eventos por días y zona
+@ruleset ashlands
+@reloj dia=0 fase=mañana
+@evento pista=v_isla dias=2 fase=noche ir=20
+@evento pista=luz dias=1 fase=noche zona=turbera sin=gema ir=21
+
+§ 1
+@zona turbera
+@place Choza
+@safe
+@npc Orsa
+Elige, ve al 2.
+Pelea con el perro, ve al 30.
+Ve a la zanja, ve al 10.
+
+§ 2
+@zona turbera
+@place Choza
+@cuenta corazon +1
+@afinidad Orsa +3
+@clue v_isla | La isla es tuya.
+Despídete, ve al 3.
+
+§ 3
+@decide
+@zona turbera
+@place Choza
+Si Orsa desconfía de ti, despídete, ve al 5.
+Si no tienes corazon 1, despídete, ve al 5.
+Si tienes Inteligencia 4, despídete, ve al 4.
+Despídete, ve al 6.
+
+§ 4
+@zona turbera
+@place Choza
+@clue s_don | Talento.
+Vuelve, ve al 1.
+
+§ 5
+@zona turbera
+@place Choza
+@clue s_deudor | Deuda.
+Vuelve, ve al 1.
+
+§ 6
+@zona turbera
+@place Choza
+@clue s_guarda | Guarda.
+Vuelve, ve al 1.
+
+§ 10
+@zona turbera
+@place Zanja
+@evento sin=luz ir=11
+@learn elige 2
+@vidamax -2
+@clue gema | La gema.
+Vuelve, ve al 1.
+
+§ 11
+@zona turbera
+@place Zanja cerrada
+Vuelve, ve al 1.
+
+§ 20
+@place Noche de luces
+@clue luz | Luz roja.
+Vuelve, ve al 1.
+
+§ 21
+@zona turbera
+@place Hollin
+Vuelve, ve al 1.
+
+§ 30
+@zona turbera
+@place Choza
+@combat Perro | 3 | 6 | 2 | win=1 | lose=31
+Pelea.
+
+§ 31
+@zona bosque
+@place Oscuridad
+Despiertas, ve al 1.

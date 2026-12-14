@@ -237,7 +237,18 @@ def parse_directive(n, d, book):
     elif cmd == "scene":                         # ilustración de la sección (la usa la lupa de «examinar»)
         n["scene"] = rest.strip()
     elif cmd == "learn":
-        n["effects"].append({"type": "learn", "name": rest})
+        m = re.match(r"^elige\s+(\d+)", rest, re.I)
+        n["effects"].append({"type": "pick", "n": int(m.group(1))} if m else {"type": "learn", "name": rest})
+    elif cmd == "decide":                        # sección invisible: toma la primera opción posible
+        n["auto"] = True
+    elif cmd == "cuenta":
+        m = re.match(r"^(\S+)\s+([+-]\d+)\s*$", rest)
+        if m:
+            n["effects"].append({"type": "cuenta", "id": norm(m.group(1)), "n": int(m.group(2))})
+        else:
+            book["warnings"].append(f"@cuenta mal formado en §{n['id']}")
+    elif cmd == "vidamax":
+        n["effects"].append({"type": "maxhp", "n": int(rest)})
     elif cmd == "corpse":
         m = re.search(r"(\d+)d(\d+)", rest, re.I)
         n["corpse"] = {"n": int(m.group(1)) if m else 1, "s": int(m.group(2)) if m else 6}

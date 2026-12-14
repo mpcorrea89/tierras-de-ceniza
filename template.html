@@ -409,7 +409,10 @@ function parseDirective(n,d,book){
   else if(cmd==='take')n.effects.push({type:'take',name:rest});
   else if(cmd==='npc')n.npc=rest;
   else if(cmd==='scene')n.scene=rest.trim();
-  else if(cmd==='learn')n.effects.push({type:'learn',name:rest});
+  else if(cmd==='learn'){const m=rest.match(/^elige\s+(\d+)/i);n.effects.push(m?{type:'pick',n:+m[1]}:{type:'learn',name:rest});}
+  else if(cmd==='decide')n.auto=true;   /* sección invisible: toma la primera opción posible */
+  else if(cmd==='cuenta'){const m=rest.match(/^(\S+)\s+([+-]\d+)\s*$/);if(m)n.effects.push({type:'cuenta',id:norm(m[1]),n:parseInt(m[2],10)});else book.warnings.push('@cuenta mal formado en §'+n.id);}
+  else if(cmd==='vidamax')n.effects.push({type:'maxhp',n:parseInt(rest,10)});
   else if(cmd==='corpse'){const m=rest.match(/(\d+)d(\d+)/i);n.corpse={n:m?+m[1]:1,s:m?+m[2]:6};}
   else if(cmd==='lock'){const p=rest.split('|').map(x=>x.trim());const L={name:p[0]||'Cerradura'};p.slice(1).forEach(x=>{const i=x.indexOf('=');if(i>0){const k=x.slice(0,i).trim(),v=x.slice(i+1).trim();L[k]=(k!=='code'&&/^\d+$/.test(v))?+v:v;}});n.lock=L;}
   else if(cmd==='levers'||cmd==='lever'){const p=rest.split('|').map(x=>x.trim()),S={name:p[0]};p.slice(1).forEach(x=>{const i=x.indexOf('=');if(i>0){const k=norm(x.slice(0,i)),v=x.slice(i+1).trim();S[k]=/^\d+$/.test(v)?+v:v;}});
@@ -518,7 +521,7 @@ function randStats(){const cr=RULES.creation;
   if(!draft.skill&&RULES.skills&&RULES.skills.length)draft.skill=RULES.skills[Math.floor(Math.random()*RULES.skills.length)].id;render();}
 function startGame(){
   const hasSk=RULES.skills&&RULES.skills.length;
-  if(poolLeft()!==0||(RULES.genders&&!draft.gender)||(hasSk&&!draft.skill)||(RULES.magic&&draft.spells.length!==RULES.magic.pick)||(RULES.bonds&&!draft.bond))return;
+  if(poolLeft()!==0||(RULES.genders&&!draft.gender)||(hasSk&&!draft.skill)||(RULES.magic&&RULES.magic.atCreation!==false&&draft.spells.length!==RULES.magic.pick)||(RULES.bonds&&RULES.bondsAtCreation!==false&&!draft.bond))return;
   newGame({name:(draft.name||'').trim()||'Viajero',stats:{...draft.stats},gender:draft.gender,skill:hasSk?draft.skill:null,spells:[...draft.spells],bond:draft.bond||null,mode:draft.mode||'dados'});
 }
 function newGame(char){
@@ -548,11 +551,13 @@ function evHolds(ev){
   if(ev.fase!=null&&!isPhase(norm(ev.fase)))return false;
   if(ev.noches!=null&&(G.nights||0)<ev.noches)return false;
   if(ev.gente!=null&&(G.met?G.met.size:0)<ev.gente)return false;
+  if(ev.zona!=null&&G.zone!==ev.zona)return false;
   if(ev.pista!=null&&!G.clues[ev.pista])return false;
+  if(ev.dias!=null&&(ev.pista==null||((G.day||0)-((G.clueDay||{})[ev.pista]||0))<ev.dias))return false;
   if(ev.sin!=null&&G.clues[ev.sin])return false;
   return true;}
 /* eventos globales: se disparan una sola vez, al pasar el tiempo */
-function globalEvent(){if(!book.events||!G.evDone)return null;for(let i=0;i<book.events.length;i++){const ev=book.events[i];if(G.evDone.has('g'+i)||ev.ir==null||!book.nodes[ev.ir])continue;if(evHolds(ev)){G.evDone.add('g'+i);return ev.ir;}}return null;}
+function globalEvent(){if(!book.events||!G.evDone)return null;for(let i=0;i<book.events.length;i++){const ev=book.events[i];if(G.evDone.has('g'+i)||ev.ir==null||!book.nodes[ev.ir]||G.visited.has(ev.ir))continue;if(evHolds(ev)){G.evDone.add('g'+i);return ev.ir;}}return null;}
 function stepTime(quiet){const p=G.phase||0;
   if(p===2){G.phase=0;G.day=(G.day||0)+1;G.nights=(G.nights||0)+1;G.dayUse={};if(!quiet)G.msgs.push('Amanece. '+clockTxt()+'.');}
   else{G.phase=p+1;if(!quiet)G.msgs.push(G.phase===2?'Cae la noche.':'Avanza el día: ahora es la tarde.');}
@@ -576,7 +581,7 @@ const has=name=>G.inv.some(i=>{const a=norm(i.name);return a.includes(name)||nam
 const spellDef=id=>RULES.magic&&RULES.magic.spells.find(s=>s.id===id);
 const spellByName=n=>RULES.magic&&(RULES.magic.spells.find(s=>norm(s.name)===n)||RULES.magic.spells.find(s=>norm(s.name).includes(n)||n.includes(norm(s.name))));
 const knows=n=>{const s=spellByName(n);return !!s&&G.spells.includes(s.id);};
-const holds=r=>r.time?isPhase(r.time):r.aff?(r.lvl===0?affLvl(r.aff)===0:affLvl(r.aff)>=r.lvl):(r.stat&&RULES.stats.some(x=>x.id===r.stat))?stv(r.stat)>=r.min:r.clue?!!G.clues[r.item]:r.spell?knows(r.item):has(r.item);
+const holds=r=>r.time?isPhase(r.time):r.aff?(r.lvl===0?affLvl(r.aff)===0:affLvl(r.aff)>=r.lvl):(r.stat&&RULES.stats.some(x=>x.id===r.stat))?stv(r.stat)>=r.min:(r.stat&&r.min!=null)?((G.cnt||{})[r.stat]||0)>=r.min:r.clue?!!G.clues[r.item]:r.spell?knows(r.item):has(r.item);
 const costOf=s=>stv('temple')>=6?Math.max(1,s.cost-1):s.cost;   /* Temple 6: la magia te pide menos sangre */
 const spellCost=c=>c.req.reduce((a,r)=>{const s=(r.spell&&!r.not)?spellByName(r.item):null;return a+(s?costOf(s):0);},0);
 const canTake=c=>G.gold>=payOf(c)&&G.hp>spellCost(c)&&c.req.every(r=>holds(r)!==r.not);
@@ -790,13 +795,16 @@ function applyEffect(e){
   }
   else if(e.type==='tiempo'){if(!isTimed())return;const to=e.n!=null?advance(Math.max(0,e.n)):advanceTo(e.to);if(to!=null)G.evTo=to;}
   else if(e.type==='afin')affAdd(e.who,e.n);
+  else if(e.type==='cuenta'){if(!G.cnt)G.cnt={};G.cnt[e.id]=(G.cnt[e.id]||0)+e.n;}
+  else if(e.type==='pick'){const left=RULES.magic?RULES.magic.spells.filter(x=>!x.hidden&&!G.spells.includes(x.id)).length:0;G.pickOpen=Math.min(e.n,left);if(G.pickOpen)G.msgs.push('Elige '+G.pickOpen+' hechizo'+(G.pickOpen>1?'s':'')+'.');}
+  else if(e.type==='maxhp'){G.maxHp=Math.max(4,G.maxHp+e.n);G.maxDelta=(G.maxDelta||0)+e.n;G.hp=Math.max(1,Math.min(G.hp,G.maxHp));G.msgs.push(e.n<0?'Tu vida máxima baja a '+G.maxHp+', y no volverá.':'Tu vida máxima sube a '+G.maxHp+'.');}
   else if(e.type==='rasgo'){const st=RULES.stats.find(x=>x.id===e.stat);if(!st)return;const mx=(RULES.creation&&RULES.creation.cap)||10,b=G.stats[e.stat]||0;G.stats[e.stat]=Math.max(0,Math.min(mx,b+e.n));const d=G.stats[e.stat]-b;if(!d)return;
-    G.msgs.push(st.name+(d>0?' sube':' baja')+' a '+G.stats[e.stat]+'.');if(RULES.hp&&RULES.hp.stat===e.stat){const m=hpFor(G.stats);G.hp=Math.max(1,G.hp+(m-G.maxHp));G.maxHp=m;}}
+    G.msgs.push(st.name+(d>0?' sube':' baja')+' a '+G.stats[e.stat]+'.');if(RULES.hp&&RULES.hp.stat===e.stat){const m=hpFor(G.stats)+(G.maxDelta||0);G.hp=Math.max(1,G.hp+(m-G.maxHp));G.maxHp=m;}}
   else if(e.type==='gold'){G.gold=Math.max(0,Math.min(RULES.goldMax||1e9,G.gold+e.n));G.msgs.push((e.n>=0?'Ganas ':'Pierdes ')+Math.abs(e.n)+' monedas.');}
   else if(e.type==='eat'){const k=G.inv.findIndex(i=>i.type==='food');
     if(k>=0){G.inv.splice(k,1);G.msgs.push('Comes una ración.');}
     else{const pen=(RULES.meal&&RULES.meal.penalty)||3;G.hp=Math.max(0,G.hp-pen);G.msgs.push('No tienes comida: pierdes '+pen+' de vida.');}}
-  else if(e.type==='clue'){if(!G.clues[e.id]){G.clues[e.id]=e.text||e.id;if(e.id.startsWith('v_')){}else G.msgs.push((e.id.startsWith('m_')?'Misterio descubierto: ':e.id.startsWith('r_')?'Marca: ':e.id.startsWith('q_')&&!e.id.endsWith('_ok')&&!e.id.endsWith('_fail')?'Nueva misión: ':e.id.endsWith('_ok')?'Misión cumplida: ':e.id.endsWith('_fail')?'Misión fallida: ':'Nueva pista: ')+(e.text||e.id).replace(/^(misión|mision|cumplida|fallida):\s*/i,''));}}
+  else if(e.type==='clue'){if(!G.clues[e.id]){G.clues[e.id]=e.text||e.id;if(!G.clueDay)G.clueDay={};G.clueDay[e.id]=G.day||0;if(e.id.startsWith('v_')){}else G.msgs.push((e.id.startsWith('m_')?'Misterio descubierto: ':e.id.startsWith('r_')?'Marca: ':e.id.startsWith('q_')&&!e.id.endsWith('_ok')&&!e.id.endsWith('_fail')?'Nueva misión: ':e.id.endsWith('_ok')?'Misión cumplida: ':e.id.endsWith('_fail')?'Misión fallida: ':'Nueva pista: ')+(e.text||e.id).replace(/^(misión|mision|cumplida|fallida):\s*/i,''));}}
   else if(e.type==='learn'){const s=spellByName(norm(e.name));if(s&&!G.spells.includes(s.id)){G.spells.push(s.id);G.msgs.push('Aprendes un hechizo: '+s.name+'.');}}
   else if(e.type==='take'){const nm=norm(e.name);let k=G.inv.findIndex(i=>norm(i.name)===nm);if(k<0)k=G.inv.findIndex(i=>norm(i.name).includes(nm)||nm.includes(norm(i.name)));if(k>=0){G.msgs.push('Entregas: '+G.inv[k].name+'.');G.inv.splice(k,1);}}
   else if(e.type==='item'){
@@ -820,6 +828,7 @@ function enterNode(id){
   G.evTo=null;if(!G.applied.has(id)||n.repeat){G.applied.add(id);n.effects.forEach(applyEffect);}
   if(G.evTo!=null&&G.evTo!==id){const to=G.evTo,keep=G.msgs.slice();G.evTo=null;if(book.nodes[to].zone)G.zone=book.nodes[to].zone;enterNode(to);G.msgs=keep.concat(G.msgs);render();return;}
   {const cdTo=(typeof cdEnter==='function')?cdEnter(id):null;if(cdTo!=null){const keep=G.msgs.slice();enterNode(cdTo);G.msgs=keep.concat(G.msgs);render();return;}}
+  if(n.auto){const c=n.choices.find(c=>canTake(c));if(c&&c.to!==id){const keep=G.msgs.slice();enterNode(c.to);G.msgs=keep.concat(G.msgs);render();return;}}
   if(n.combat&&(G.killed.has(id)||(G.epi&&(G.slain||{})[n.combat.name]))&&n.combat.win!=null){const w=n.combat.win;G.msgs=[];return enterNode(w);}
   if(n.combat)G.combat=mkCombat(n.combat);
   if(n.end)G.ended=n.end;else if(G.hp<=0){if(rescue())G.msgs.push('Esto es lo que habría pasado: caes. Pero una visión de Ember te sostiene y despiertas con fuerzas (modo relato).');else G.ended='dead';}
@@ -950,7 +959,8 @@ const lootCorpse=()=>doLoot('n'+G.node,book.nodes[G.node].corpse,'Registras el c
 function afterCombat(){
   const n=book.nodes[G.node],c=G.combat;
   if(c.done==='win'){G.killed.add(G.node);G.slain=G.slain||{};G.slain[n.combat.name]=1;return enterNode(n.combat.win);}
-  if(n.combat.lose!=null)return enterNode(n.combat.lose);
+  if(n.combat.lose!=null){const t=book.nodes[n.combat.lose];if(G.hp<=0&&t&&!t.end)G.hp=1;  /* perder sin final de muerte: quedas tendido, no muerto */
+    return enterNode(n.combat.lose);}
   G.ended='dead';render();
 }
 async function fishGame(t){const sv=stv(t.stat),win=650+45*sv;
@@ -1943,9 +1953,9 @@ function renderCreate(){
   (hasSk?'<div class="card"><b>Arma afín</b>'+(R.affinity?'<small>Con tu arma afín atacas con '+fmt(R.affinity.match)+'; con cualquier otro tipo de arma, '+fmt(R.affinity.mismatch)+'.</small>':'')+'<div class="skills">'+
   R.skills.map(k=>'<button class="skill '+(draft.skill===k.id?'on':'')+'" onclick="pickSkill(\''+k.id+'\')"><span>'+(k.icon||'')+'</span><b>'+esc(k.weapon)+'</b><small>Daño '+k.dmg+' · Parada: '+esc(k.guard||'—')+'</small></button>').join('')+'</div>'+wpnCard()+'</div>':'')+
   '<div class="card"><b>Modo de juego</b><small>La misma historia, tres formas de vivirla. Puedes cambiarlo fuera de combate desde la Ficha.</small><div class="modes">'+MODES.map(m=>'<button class="skill '+((draft.mode||'pulso')===m[0]?'on':'')+'" onclick="pickMode(\''+m[0]+'\')"><b>'+m[1]+'</b><small>'+m[2]+'</small></button>').join('')+'</div>'+((draft.mode||'pulso')!=='relato'?'<b style="display:block;margin-top:10px">Dificultad</b><div class="skills" style="grid-template-columns:repeat(3,1fr)">'+['Fácil','Normal','Difícil'].map(x=>'<button class="skill '+((draft.diff||'Normal')===x?'on':'')+'" onclick="pickDiff(\''+x+'\')"><b>'+x+'</b></button>').join('')+'</div><small>Equivalente en Pulso y Táctico: elegir la mecánica no cambia el desafío.</small>':'')+'</div>'+
-  (R.bonds?'<div class="card"><b>Tu vínculo</b><small>Cómo conociste a la farera Orsa Venn. Cambia lo que te dice la historia.</small><div class="skills" style="grid-template-columns:1fr">'+R.bonds.map(b=>'<button class="skill '+(draft.bond===b.id?'on':'')+'" onclick="pickBond(\''+b.id+'\')"><b>'+esc(b.label)+'</b><small>'+esc(b.desc)+'</small></button>').join('')+'</div></div>':'')+
-  (R.magic?'<div class="card"><div class="row between"><b>Hechizos</b><span class="pill">'+draft.spells.length+' / '+R.magic.pick+'</span></div><small>Cada lanzamiento cuesta vida. Elige con cuidado.</small>'+R.magic.spells.filter(s=>!s.hidden).map(s=>'<div class="item"><div>'+esc(s.name)+'<small>'+esc(s.desc||'')+' · coste '+s.cost+'</small></div><button class="mini '+(draft.spells.includes(s.id)?'on':'')+'" onclick="toggleSpell(\''+s.id+'\')">'+(draft.spells.includes(s.id)?'Elegido':'Elegir')+'</button></div>').join('')+'</div>':'')+
-  '<button class="primary" '+(left===0&&(!R.genders||draft.gender)&&(!hasSk||draft.skill)&&(!R.magic||draft.spells.length===R.magic.pick)&&(!R.bonds||draft.bond)?'':'disabled')+' onclick="startGame()">COMENZAR AVENTURA</button>'+
+  (R.bonds&&R.bondsAtCreation!==false?'<div class="card"><b>Tu vínculo</b><small>Cómo conociste a la farera Orsa Venn. Cambia lo que te dice la historia.</small><div class="skills" style="grid-template-columns:1fr">'+R.bonds.map(b=>'<button class="skill '+(draft.bond===b.id?'on':'')+'" onclick="pickBond(\''+b.id+'\')"><b>'+esc(b.label)+'</b><small>'+esc(b.desc)+'</small></button>').join('')+'</div></div>':'')+
+  (R.magic&&R.magic.atCreation!==false?'<div class="card"><div class="row between"><b>Hechizos</b><span class="pill">'+draft.spells.length+' / '+R.magic.pick+'</span></div><small>Cada lanzamiento cuesta vida. Elige con cuidado.</small>'+R.magic.spells.filter(s=>!s.hidden).map(s=>'<div class="item"><div>'+esc(s.name)+'<small>'+esc(s.desc||'')+' · coste '+s.cost+'</small></div><button class="mini '+(draft.spells.includes(s.id)?'on':'')+'" onclick="toggleSpell(\''+s.id+'\')">'+(draft.spells.includes(s.id)?'Elegido':'Elegir')+'</button></div>').join('')+'</div>':'')+
+  '<button class="primary" '+(left===0&&(!R.genders||draft.gender)&&(!hasSk||draft.skill)&&(!R.magic||R.magic.atCreation===false||draft.spells.length===R.magic.pick)&&(!R.bonds||R.bondsAtCreation===false||draft.bond)?'':'disabled')+' onclick="startGame()">COMENZAR AVENTURA</button>'+
   (hasSave()?'<button class="primary" style="background:#3a5a2a" onclick="loadAuto()">▶ CONTINUAR PARTIDA</button>':'')+'<button class="link" onclick="openSheet(\'libro\')">📜 Libro e importación</button></div>';
 }
 function endExtra(id){let h='';const e=RULES.epilogue,q=RULES.sequel;if(G.ended!=='win')return h;
@@ -1999,7 +2009,8 @@ function renderPlay(){
     if(!G.combat)h+=cdHTML()+pzHTML(n);
     if(lockOn(n)&&!G.combat)h+=lockHTML(n);
     if(n.corpse&&!G.combat)h+=G.looted.has('n'+G.node)?'<div class="note">Ya registraste el cuerpo.</div>':'<button class="act alt" onclick="lootCorpse()">🔍 Registrar el cuerpo ('+n.corpse.n+'d6)</button>';
-    if(!G.combat&&!(lockOn(n)&&G.lockRes))n.choices.forEach((c,i)=>{
+    if(G.pickOpen>0&&!G.combat)h+=pickHTML();
+    else if(!G.combat&&!(lockOn(n)&&G.lockRes))n.choices.forEach((c,i)=>{
       const ok=canTake(c);let why='';if(!ok&&n.choices.some((d,j)=>j!==i&&d.label===c.label&&canTake(d)))return;
       if(!ok){if(G.gold<payOf(c))why='Necesitas '+payOf(c)+' monedas';else if(G.hp<=spellCost(c))why='Vida insuficiente para el hechizo';else why='Requiere: '+c.req.map(reqTxt).join(', ');}
       else if(c.pay)why='Cuesta '+payOf(c)+' monedas'+(payOf(c)<c.pay?' (regateaste una)':'');else if(spellCost(c))why='Hechizo: −'+spellCost(c)+' de vida';
@@ -2014,8 +2025,12 @@ function renderPlay(){
   if(shownNode!==G.node){$('#story').scrollTop=0;shownNode=G.node;}
   const bwe=$('#bw');bwe.innerHTML=bw;bwe.style.display=bw?'block':'none';$('#mapwrap').style.display=bw?'none':'';G.prevHp=G.hp;{const bb=$('#bback');if(bb)bb.disabled=!canBack();}
 }
+function pickHTML(){const L=RULES.magic.spells.filter(x=>!x.hidden&&!G.spells.includes(x.id));
+  return '<div class="card"><div class="row between"><b>Elige tus hechizos</b><span class="pill">te quedan '+G.pickOpen+'</span></div><small>Cada lanzamiento cuesta vida. Lo que elijas te acompañará el resto del viaje.</small>'+L.map(x=>'<div class="item"><div>'+esc(x.name)+'<small>'+esc(x.desc||'')+' · coste '+costOf(x)+'</small></div><button class="mini" onclick="pickSpell(\''+x.id+'\')">Elegir</button></div>').join('')+'</div>';}
+function pickSpell(id){if(!(G.pickOpen>0)||G.spells.includes(id))return;const x=spellDef(id);if(!x||x.hidden)return;G.spells.push(id);G.pickOpen--;G.msgs=['Aprendes '+x.name+'.'];saveAuto();render();}
+function pickAuto(){while(G.pickOpen>0){const L=RULES.magic.spells.filter(x=>!x.hidden&&!G.spells.includes(x.id));if(!L.length){G.pickOpen=0;break;}pickSpell(L[Math.floor(Math.random()*L.length)].id);}}
 function reqTxt(r){if(r.time)return (r.not?'que no sea ':'que sea ')+r.raw;if(r.aff){const nm=r.aff.charAt(0).toUpperCase()+r.aff.slice(1);return (r.not?'que ':'que ')+nm+(r.not?' no ':' ')+AFF_NAMES[r.lvl];}
-  if(r.stat&&RULES.stats.some(x=>x.id===r.stat)){const st=RULES.stats.find(x=>x.id===r.stat);return st.name+' '+r.min;}
+  if(r.stat&&RULES.stats.some(x=>x.id===r.stat)){const st=RULES.stats.find(x=>x.id===r.stat);return (r.not?'no tener ':'')+st.name+' '+r.min;}
   return (r.not?'no ':'')+(r.clue?'saber la pista ':r.spell?'conocer ':'tener ')+(r.raw||r.item);}
 function openSheet(s){sheet=s;renderSheet();}
 function closeSheet(){sheet=null;renderSheet();}
@@ -2156,7 +2171,7 @@ function fitAll(){
 /* ===== Navegación: atrás y movimiento por el mapa ===== */
 let mapSel=null,warnTo=null;
 function backIdx(){if(!G||!G.hist)return -1;for(let i=G.hist.length-1;i>=0;i--){const nn=book.nodes[G.hist[i]];if(nn&&safeNode(nn)&&G.hist[i]!==G.node)return i;}return -1;}
-function canBack(){if(!G||G.ended||busy)return false;if(G.combat&&!G.combat.done)return false;const n=book.nodes[G.node];if(n&&n.test&&!G.testRes)return false;if(lockOn(n)&&G.lockRes)return false;return backIdx()>=0;}
+function canBack(){if(!G||G.ended||busy||G.pickOpen>0)return false;if(G.combat&&!G.combat.done)return false;const n=book.nodes[G.node];if(n&&n.test&&!G.testRes)return false;if(lockOn(n)&&G.lockRes)return false;return backIdx()>=0;}
 function goBack(){if(!canBack()){toast(G&&G.combat&&!G.combat.done?'No puedes retroceder en pleno combate.':'No hay camino de vuelta desde aquí.');return;}
   const i=backIdx(),id=G.hist[i];G.hist.length=i;closeMap();enterNode(id);G.msgs.unshift('Vuelves a '+(book.nodes[id].place||'§'+id)+'.');render();}
 function navInfo(){const r={fwd:new Map(),lock:new Map(),back:null};if(!G||G.ended||(G.combat&&!G.combat.done)||!LAY)return r;
