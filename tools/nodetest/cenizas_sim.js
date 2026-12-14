@@ -22,7 +22,7 @@ function newChar(i){
   const sp=R('JSON.stringify(RULES.magic&&RULES.magic.atCreation!==false?RULES.magic.spells.filter(s=>!s.hidden).map(s=>s.id):[])');
   const spells=JSON.parse(sp).sort(()=>rnd()-.5).slice(0,R('RULES.magic&&RULES.magic.atCreation!==false?RULES.magic.pick:0'));
   const bonds=JSON.parse(R('JSON.stringify(RULES.bonds&&RULES.bondsAtCreation!==false?RULES.bonds.map(b=>b.id):[])'));
-  const ch={name:'Bot',gender:rnd()<.5?'f':'m',stats:st,skill:R('JSON.stringify(RULES.skills?RULES.skills.map(s=>s.id):[])')&&JSON.parse(R('JSON.stringify(RULES.skills?RULES.skills.map(s=>s.id):[])'))[Math.floor(rnd()*3)]||null,spells,bond:bonds.length?bonds[Math.floor(rnd()*bonds.length)]:null,mode,diff:'Normal'};
+  const ch={name:'Bot',gender:rnd()<.5?'f':'m',stats:st,skill:R('RULES.weaponAtCreation!==false')&&R('JSON.stringify(RULES.skills?RULES.skills.map(s=>s.id):[])')&&JSON.parse(R('JSON.stringify(RULES.skills?RULES.skills.map(s=>s.id):[])'))[Math.floor(rnd()*3)]||null,spells,bond:bonds.length?bonds[Math.floor(rnd()*bonds.length)]:null,mode,diff:'Normal'};
   ctx.__c=ch;R('newGame(__c)');out.chars[arch+'/'+mode]=(out.chars[arch+'/'+mode]||0)+1;return arch+'/'+mode;}
 // combate rápido: modelo simple por rondas (la calibración fina la hace tools/balance_check.py)
 function quickCombat(){const c=R('JSON.stringify({n:G.combat.name,s:G.combat.skill,hp:G.combat.hp,d:G.combat.dmg,adv:hasAdv(G.combat),mode:G.mode})');const C=JSON.parse(c);

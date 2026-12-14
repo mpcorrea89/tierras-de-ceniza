@@ -9,7 +9,7 @@
 @mood inquietud
 @place Bosque Quemado
 @zona bosque
-Abres los ojos y hay ceniza en ellos. La parpadeas, la escupes, y la boca se te llena de un gusto a hoguera vieja. Estás tendid{o|a} de espaldas en una capa gris que te llega a las rodillas cuando te sientas, blanda como harina, tibia por debajo. Arriba, los árboles son troncos negros sin una hoja, y entre ellos el cielo tiene el color de un plato sucio. Tu ropa no es de aquí: lo sabes sin saber de dónde es. En la mano aprietas un arma que no recuerdas haber cogido, y en el bolsillo hay un mendrugo de pan. De todo lo demás solo te queda una cosa, y la dices en voz baja para no perderla: tu nombre. {nombre}. Lo último que recuerdas es una página. Una línea leída en voz alta. Después, esto. {si:v_palabra_ceniza|La palabra que guardaste, ceniza, se te queda pegada al paladar: aquí todo es eso.}{si:v_palabra_pagina|La palabra que guardaste, página, te zumba todavía en los oídos, como una hoja que alguien acaba de pasar.}{si:v_palabra_sangre|La palabra que guardaste, sangre, te late en las sienes con cada golpe del corazón.}A lo lejos, detrás de los troncos, algo respira con un compás lento: es el mar, o algo que se le parece.
+Abres los ojos y hay ceniza en ellos. La parpadeas, la escupes, y la boca se te llena de un gusto a hoguera vieja. Estás tendid{o|a} de espaldas en una capa gris que te llega a las rodillas cuando te sientas, blanda como harina, tibia por debajo. Arriba, los árboles son troncos negros sin una hoja, y entre ellos el cielo tiene el color de un plato sucio. Tu ropa no es de aquí: lo sabes sin saber de dónde es. Tienes las manos vacías, abiertas sobre la ceniza, y los bolsillos también: ni un arma, ni pan, ni una moneda. De todo lo demás solo te queda una cosa, y la dices en voz baja para no perderla: tu nombre. {nombre}. Lo último que recuerdas es una página. Una línea leída en voz alta. Después, esto. {si:v_palabra_ceniza|La palabra que guardaste, ceniza, se te queda pegada al paladar: aquí todo es eso.}{si:v_palabra_pagina|La palabra que guardaste, página, te zumba todavía en los oídos, como una hoja que alguien acaba de pasar.}{si:v_palabra_sangre|La palabra que guardaste, sangre, te late en las sienes con cada golpe del corazón.}A lo lejos, detrás de los troncos, algo respira con un compás lento: es el mar, o algo que se le parece.
 Trepa al árbol quemado más alto para ver dónde estás, ve al 140.
 Escarba donde algo brilla bajo la ceniza, ve al 141.
 Baja hacia el ruido del mar, ve al 122.
@@ -61,7 +61,7 @@ Si tienes Inteligencia 4, mira el charco con atención antes de beber, ve al 146
 @zona bosque
 @hazard aguante 9 | dmg=1 | poison=1 | fail=A los tres tragos notas el regusto: aceite, hierro, algo podrido debajo. Ya es tarde. Un frío te baja por la garganta y se te queda en el estómago, enroscado. | ok=El agua sabe a aceite y a hierro. Escupes el tercer trago y tu cuerpo, terco, se queda con lo bueno.
 Bebes con las dos manos, como un animal. El agua está helada y espesa. Cuando levantas la cara, en la superficie del charco queda flotando una película con los colores del arcoíris, como la que deja el aceite en una sartén.
-Sigue adelante, ve al 123.
+Sigue adelante, ve al 124.
 
 § 145
 @mood calma
@@ -69,7 +69,7 @@ Sigue adelante, ve al 123.
 @zona bosque
 @item material Raíz pálida
 Te arrodillas junto a la raíz y la aprietas con las dos manos, como quien ordeña. Sale poca agua, pero sale limpia, con un gusto a tierra y a algo dulce, casi a manzana. Tardas tanto que te duelen los dedos, y cuando por fin se seca ya no tienes la boca de cartón. La raíz es blanca por dentro, blanca como un hueso. Arrancas el trozo que se partió: algo que da agua limpia en un sitio como este vale la pena llevarlo.
-Sigue adelante, ve al 123.
+Sigue adelante, ve al 124.
 
 § 146
 @mood misterio
@@ -78,30 +78,38 @@ Sigue adelante, ve al 123.
 @clue agua_negra | El agua negra de la isla brilla como aceite: envenena a quien la bebe.
 @item material Raíz pálida
 No bebes todavía. Te agachas y miras. El charco no refleja el cielo: lo traga. En la orilla, la ceniza húmeda tiene un borde tornasolado, como el aceite, y en el fondo hay algo pálido que no se mueve, un pájaro, o lo que queda de uno. Nada que haya bebido de aquí se fue volando. Te apartas, exprimes la raíz blanca que gotea a un lado, y bebes poco pero limpio. Guardas el trozo que se partió. Ya sabes una cosa de esta isla: lo que brilla, envenena.
-Sigue adelante, ve al 123.
+Sigue adelante, ve al 124.
 
 § 123
 @mood peligro
 @place Bosque Quemado
 @zona bosque
-Lo hueles antes de oírlo: un olor a pelo quemado. Luego lo oyes: un jadeo corto, entre los troncos, a tu izquierda. Y luego lo ves. Es un perro, o fue un perro. Está hecho de la misma ceniza que el suelo, apelmazada sobre unos huesos largos, y por las grietas del lomo le asoma un resplandor como de brasa. No tiene ojos. Tiene nariz, y la nariz te ha encontrado. Levanta el hocico y husmea el aire, despacio, siguiendo el olor de algo que llevas dentro: tu sangre.
-Aprieta el arma y espéralo de frente, ve al 147.
+No has dado veinte pasos fuera del claro cuando lo hueles: pelo quemado. Luego lo oyes, detrás de ti, junto al muerto: un jadeo corto y un hocico que escarba. Algo ha venido por el olor del cadáver. Te das la vuelta y lo ves. Es un perro, o fue un perro. Está hecho de la misma ceniza que el suelo, apelmazada sobre unos huesos largos, y por las grietas del lomo le asoma un resplandor como de brasa. No tiene ojos. Tiene nariz, y la nariz deja al muerto y te encuentra a ti. Levanta el hocico y husmea el aire, despacio, siguiendo el olor de algo que llevas dentro: tu sangre.
+Planta los pies y espéralo de frente con lo que tengas en la mano, ve al 147.
+Si no tienes Hacha corta, arranca del suelo una rama quemada y espéralo con ella, ve al 197.
 Corre entre los troncos antes de que se decida, ve al 149.
 Quédate quiet{o|a} entre dos troncos y no respires, ve al 151.
-
 § 147
 @mood peligro
 @place Bosque Quemado
 @zona bosque
-@combat Perro de ceniza | 4 | 8 | 3 | win=148 | lose=126 | flee=150 | adv=Provisión
-El perro no ladra. Se te viene encima en silencio, bajo, y lo único que suena es la ceniza que levanta. Cuando lo tienes cerca ves que la brasa de su lomo late más rápido. {si:agua_negra|Te acuerdas del charco: lo que brilla aquí, quema. No le dejes tocarte las heridas.} Si llevas pan, puedes tirárselo: los perros de cualquier mundo tienen hambre.
+@combat Perro de ceniza | 4 | 8 | 3 | win=148 | lose=126 | flee=150 | adv=Pan del viajero
+El perro no ladra. Se te viene encima en silencio, bajo, y lo único que suena es la ceniza que levanta. Cuando lo tienes cerca ves que la brasa de su lomo late más rápido. {si:agua_negra|Te acuerdas del charco: lo que brilla aquí, quema. No le dejes tocarte las heridas.} Si llevas el pan del muerto, puedes tirárselo: los perros de cualquier mundo tienen hambre.
+
+§ 197
+@mood peligro
+@place Bosque Quemado
+@zona bosque
+@item weapon Rama quemada | maza | 2
+Tiras de una rama caída y sale de la ceniza con un crujido, negra y dura como un hueso. Pesa poco y no corta, pero es más larga que tus brazos. La agarras con las dos manos. El perro ya viene.
+Espéralo con la rama, ve al 147.
 
 § 148
 @mood alivio
 @place Bosque Quemado
 @zona bosque
 El último golpe le parte el lomo y la brasa de dentro se apaga con un chasquido, como una vela que alguien pellizca. El perro se deshace. No cae: se deshace, y donde estaba queda un montón de ceniza un poco más oscuro que el resto, que el viento empieza a repartir. Te tiemblan las manos. Te das cuenta de que no sabías si sabías pelear. Ahora sabes que sí. Lo que no sabes es dónde aprendiste.
-Sigue el sendero que el perro dejó abierto, ve al 124.
+Sigue el sendero que el perro dejó abierto, ve al 125.
 
 § 149
 @mood peligro
@@ -116,14 +124,14 @@ Corres. La ceniza te come los pies hasta el tobillo y cada paso es un ruido. Det
 @zona bosque
 @clue r_mordida | Un perro de ceniza te mordió en el bosque, el día que llegaste.
 @hazard aguante 8 | dmg=2 | poison=1 | fail=Los dientes se te clavan en la pantorrilla. No sangra mucho. Lo que entra por la herida es peor que la sangre que sale: un calor sucio que sube por la pierna. | ok=Los dientes se cierran en tu bota y no en tu carne. Patadas, gritos, y el perro suelta.
-Tropiezas con una raíz y el perro está encima antes de que toques el suelo. Huele a carbón mojado. Le das con lo que tienes, con el codo, con el arma, con la rodilla, y al fin la cosa se deshace entre tus manos en un polvo caliente.
-Levántate y sigue, cojeando, ve al 124.
+Tropiezas con una raíz y el perro está encima antes de que toques el suelo. Huele a carbón mojado. Le das con lo que tienes, con el codo, con lo que llevas en la mano, con la rodilla, y al fin la cosa se deshace entre tus manos en un polvo caliente.
+Levántate y sigue, cojeando, ve al 125.
 
 § 151
 @mood peligro
 @place Bosque Quemado
 @zona bosque
-@test temple 7 win=124 lose=147
+@test temple 7 win=125 lose=147
 Te pegas a la corteza entre dos troncos y dejas de respirar. El perro avanza, husmeando. Pasa a un paso de ti. Sientes el calor de su lomo en la cara, como el de una estufa. Se detiene. Levanta la cabeza. Tu corazón golpea tan fuerte que estás segur{o|a} de que lo oye. Lo único que tienes que hacer es no moverte. Lo único.
 
 § 124
@@ -144,7 +152,7 @@ Entiérralo en la ceniza antes de irte, ve al 155.
 @item food Pan del viajero
 @gold +3
 Le desatas la bolsa. Dentro hay un pan envuelto en un paño, tres monedas de cobre con el mismo faro grabado y nada más: ni cartas, ni nombre. Coges también el hacha. Pesa bien en la mano. Cuando te enderezas, el muerto se ha inclinado un poco hacia el lado, como si quisiera ver adónde vas con sus cosas. Es la ceniza, que se ha movido. Es la ceniza.
-Sigue el sendero, ve al 125.
+Sigue el sendero, ve al 123.
 
 § 153
 @mood inquietud
@@ -152,7 +160,7 @@ Sigue el sendero, ve al 125.
 @zona bosque
 @item weapon Hacha corta | hacha | 3
 Coges solo el hacha. Lo demás se lo dejas, que para algo es suyo. El mango está gastado justo donde se apoya el pulgar: alguien lo usó mucho tiempo, y lo usó bien. No sabes quién era este hombre, pero sabes que cortaba leña. Es más de lo que sabes de ti.
-Sigue el sendero, ve al 125.
+Sigue el sendero, ve al 123.
 
 § 154
 @mood misterio
@@ -168,9 +176,9 @@ Vuelve a mirar el claro, ve al 124.
 @zona bosque
 @clue r_compasion | Ayudaste a quien no podía pagarlo.
 @cuenta corazon +1
-Cavas con las manos y con el hacha. La ceniza es fácil; lo difícil es lo que hay debajo, raíces y tierra dura. Te lleva tanto tiempo que la luz cambia. Lo tumbas, le cruzas las manos quemadas sobre el pecho y lo cubres. No sabes ninguna oración. Dices su nombre, que no sabes, y el tuyo, que sí. Cuando te levantas, el bosque está más callado, como si te hubiera estado mirando.
+Cavas con las manos y con el mango del hacha que tenía al lado. La ceniza es fácil; lo difícil es lo que hay debajo, raíces y tierra dura. Te lleva tanto tiempo que la luz cambia. Lo tumbas, le cruzas las manos quemadas sobre el pecho y lo cubres. No sabes ninguna oración. Dices su nombre, que no sabes, y el tuyo, que sí. Cuando te levantas, el bosque está más callado, como si te hubiera estado mirando.
 Coge el hacha y sigue el sendero, ve al 153.
-Sigue el sendero sin coger nada, ve al 125.
+Sigue el sendero sin coger nada, ve al 123.
 
 § 125
 @mood inquietud

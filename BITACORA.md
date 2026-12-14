@@ -208,3 +208,10 @@ Formato: fecha · quién · qué se hizo · archivos · pendiente.
 - Viaje: animación en lienzo, provisional hasta las ilustraciones: las letras giran hacia un remolino de brasa, caes entre troncos quemados con ceniza subiendo, golpe, «Despiertas.». Con movimiento reducido, solo un fundido.
 - Corregido: la dificultad elegida al crear no llegaba a la partida.
 - El validador da por entregadas las pistas de la portada. Prueba nueva `tools/nodetest/portada.js`.
+
+## 14-12 · Sin arma al empezar
+
+- La ficha ya no pide arma (`weaponAtCreation: false` en el ruleset): solo nombre, género y atributos. Sin oro ni comida al inicio (`startGold` 0, `startItems` vacío); el oro de una partida baja unos 10.
+- §121: despiertas con las manos y los bolsillos vacíos. El claro del muerto (§124) va antes del perro: el perro llega por el olor del cadáver (§123). Peleas con el hacha corta, con una rama quemada (§197, nueva) o con las manos. La ventaja contra el perro es el pan del muerto.
+- Motor: la primera arma que recoges se empuña sola. `newGame` no da arma inicial cuando el ruleset lo apaga.
+- Simulación 2×500: sin errores ni atascos. Hollin y el Mastín matan más que antes (las armas de clase llegan con la biblioteca): queda para la etapa de equilibrio.

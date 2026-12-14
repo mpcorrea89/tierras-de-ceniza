@@ -47,7 +47,7 @@
   "stat": "aguante",
   "perStat": 2
  },
- "startGold": 10,
+ "startGold": 0,
  "inventoryLimit": 16,
  "food": {
   "heal": 4
@@ -171,12 +171,7 @@
   "dmgDiv": 2,
   "statHalf": true
  },
- "startItems": [
-  {
-   "type": "food",
-   "name": "Provisión"
-  }
- ],
+ "startItems": [],
  "magic": {
   "pick": 3,
   "spells": [
@@ -557,7 +552,8 @@
   188,
   193,
   194,
-  196
+  196,
+  197
  ],
  "portada": {
   "serie": "Crónicas de las Tierras de Ceniza",
@@ -573,5 +569,6 @@
    "página",
    "sangre"
   ]
- }
+ },
+ "weaponAtCreation": false
 }

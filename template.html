@@ -562,13 +562,14 @@ function randStats(){const cr=RULES.creation;
   RULES.stats.forEach(x=>draft.stats[x.id]=cr.base);let l=poolLeft(),guard=999;
   while(l>0&&guard--){const s=RULES.stats[Math.floor(Math.random()*RULES.stats.length)].id;if(draft.stats[s]<cr.max){draft.stats[s]++;l--;}}
   if(!draft.skill&&RULES.skills&&RULES.skills.length)draft.skill=RULES.skills[Math.floor(Math.random()*RULES.skills.length)].id;render();}
+function skAtStart(){return !!(RULES.skills&&RULES.skills.length&&RULES.weaponAtCreation!==false);}
 function startGame(){
-  const hasSk=RULES.skills&&RULES.skills.length;
+  const hasSk=skAtStart();
   if(poolLeft()!==0||(RULES.genders&&!draft.gender)||(hasSk&&!draft.skill)||(RULES.magic&&RULES.magic.atCreation!==false&&draft.spells.length!==RULES.magic.pick)||(RULES.bonds&&RULES.bondsAtCreation!==false&&!draft.bond))return;
   newGame({name:(draft.name||'').trim()||'Viajero',stats:{...draft.stats},gender:draft.gender,skill:hasSk?draft.skill:null,spells:[...draft.spells],bond:draft.bond||null,mode:draft.mode||'dados',diff:draft.diff||'Normal'});
 }
 function newGame(char){
-  const sk=char.skill?RULES.skills.find(s=>s.id===char.skill):null;
+  const sk=(char.skill&&RULES.weaponAtCreation!==false)?RULES.skills.find(s=>s.id===char.skill):null;  /* sin arma inicial: se encuentra jugando */
   const maxHp=hpFor(char.stats);
   G={char,hist:[],stats:{...char.stats},hp:maxHp,maxHp,gold:RULES.startGold||0,
      inv:[...(sk?[{type:'weapon',name:sk.weapon,skill:sk.id,dmg:sk.dmg,atk:sk.atk,equipped:true}]:[]),...(RULES.startItems||[]).map(i=>({...i}))],
@@ -856,7 +857,7 @@ function applyEffect(e){
     if(!invEx(e.item)&&invUsed()>=RULES.inventoryLimit){G.msgs.push('Tu mochila está llena: no puedes llevar '+e.item.name+'.');return;}
     if(!['food','material','potion'].includes(e.item.type)&&G.inv.some(i=>i.name===e.item.name))return;
     if(e.item.type==='weapon'&&RULES.weaponSlots&&G.inv.filter(i=>i.type==='weapon').length>=RULES.weaponSlots){G.msgs.push('Solo puedes llevar '+RULES.weaponSlots+' armas: no recoges '+e.item.name+'.');return;}
-    const it={...e.item};if(it.type==='weapon')it.equipped=false;G.inv.push(it);G.msgs.push('Obtienes: '+it.name+'.');
+    const it={...e.item};let emp=false;if(it.type==='weapon'){emp=!G.inv.some(x=>x.type==='weapon'&&x.equipped);it.equipped=emp;}G.inv.push(it);G.msgs.push('Obtienes: '+it.name+(emp?'. La empuñas: es tu primera arma.':'.'));
   }
 }
 const cpList=()=>RULES.checkpoints||(RULES.checkpoint!=null?[RULES.checkpoint]:[]);
@@ -2006,8 +2007,8 @@ function portWord(k,w){if(PORT.replay){PORT.replay=false;portGo('index');return;
   setTimeout(()=>portalAnim(portFinish),fastMo()?50:900);}
 function portFinish(){startGame();if(G&&PORT.word){G.clues['v_palabra_'+PORT.word]='La palabra que leíste para entrar en el libro fue «'+PORT.wordTxt+'».';saveAuto();render();}
   PORT={step:'cover',n:0,word:null,timer:null,replay:false,running:false};}
-function portFichaOk(){const R=RULES,hasSk=R.skills&&R.skills.length;return poolLeft()===0&&(!R.genders||draft.gender)&&(!hasSk||draft.skill);}
-function portToInvoke(){if(!portFichaOk()){toast('Te faltan puntos por repartir, un género o un arma.');return;}PORT.replay=false;PORT.word=null;PORT.n=0;portGo('invoke');}
+function portFichaOk(){const R=RULES,hasSk=skAtStart();return poolLeft()===0&&(!R.genders||draft.gender)&&(!hasSk||draft.skill);}
+function portToInvoke(){if(!portFichaOk()){toast('Te faltan puntos por repartir o elegir un género.');return;}PORT.replay=false;PORT.word=null;PORT.n=0;portGo('invoke');}
 function renderPortada(){const P=RULES.portada,st=$('#story');let h='';
   const head='<p class="phead">'+esc(P.serie||'')+'</p>';
   if(PORT.step==='cover'){
@@ -2090,7 +2091,7 @@ function render(){
 function wpnCard(){const k=(RULES.skills||[]).find(s=>s.id===draft.skill);if(!k||!k.pros)return '<p class="wnote">Toca un arma para ver sus ventajas y desventajas.</p>';
   return '<div class="wcard"><b>'+(k.icon||'')+' '+esc(k.weapon)+'</b><ul class="pro">'+k.pros.map(x=>'<li>'+esc(x)+'</li>').join('')+'</ul><ul class="con">'+(k.cons||[]).map(x=>'<li>'+esc(x)+'</li>').join('')+'</ul></div>';}
 function createBody(){
-  const R=RULES,cr=R.creation||{mode:'pointbuy'},left=poolLeft(),hasSk=R.skills&&R.skills.length,pb=cr.mode==='pointbuy';
+  const R=RULES,cr=R.creation||{mode:'pointbuy'},left=poolLeft(),hasSk=skAtStart(),pb=cr.mode==='pointbuy';
   return '<label class="fld">Nombre<input id="cname" value="'+esc(draft.name)+'" maxlength="24" oninput="draft.name=this.value" placeholder="Nombre…"></label>'+
   (R.genders?'<div class="card"><b>Género</b><small>Adapta cómo te habla la historia.</small><div class="skills" style="grid-template-columns:repeat(3,1fr)">'+R.genders.map(g=>'<button class="skill '+(draft.gender===g.id?'on':'')+'" onclick="pickGender(\''+g.id+'\')"><b>'+esc(g.label)+'</b></button>').join('')+'</div></div>':'')+
   '<div class="card"><div class="row between"><b>Atributos</b><span class="pill">'+(pb?left+' puntos':'tirada')+'</span></div>'+
@@ -2103,7 +2104,7 @@ function createBody(){
 }
 function modeCard(){const R=RULES;return '<div class="card"><b>Modo de juego</b><small>La misma historia, tres formas de vivirla. Puedes cambiarlo fuera de combate desde la Ficha.</small><div class="modes">'+MODES.map(m=>'<button class="skill '+((draft.mode||'pulso')===m[0]?'on':'')+'" onclick="pickMode(\''+m[0]+'\')"><b>'+m[1]+'</b><small>'+m[2]+'</small></button>').join('')+'</div>'+((draft.mode||'pulso')!=='relato'?'<b style="display:block;margin-top:10px">Dificultad</b><div class="skills" style="grid-template-columns:repeat(3,1fr)">'+['Fácil','Normal','Difícil'].map(x=>'<button class="skill '+((draft.diff||'Normal')===x?'on':'')+'" onclick="pickDiff(\''+x+'\')"><b>'+x+'</b></button>').join('')+'</div><small>Equivalente en Pulso y Táctico: elegir la mecánica no cambia el desafío.</small>':'')+'</div>';}
 function renderCreate(){
-  const R=RULES,cr=R.creation||{mode:'pointbuy'},left=poolLeft(),hasSk=R.skills&&R.skills.length,pb=cr.mode==='pointbuy';
+  const R=RULES,cr=R.creation||{mode:'pointbuy'},left=poolLeft(),hasSk=skAtStart(),pb=cr.mode==='pointbuy';
   $('#story').innerHTML='<div class="create"><h1>'+esc(book.title)+'</h1><p class="sub">Forja a tu personaje · '+esc(R.name||R.id)+'</p><button class="link" style="margin:0 auto 12px" onclick="introOn=true;introP=0;render()">Ver la introducción</button>'+
   createBody()+modeCard()+
   '<button class="primary" '+(left===0&&(!R.genders||draft.gender)&&(!hasSk||draft.skill)&&(!R.magic||R.magic.atCreation===false||draft.spells.length===R.magic.pick)&&(!R.bonds||R.bondsAtCreation===false||draft.bond)?'':'disabled')+' onclick="startGame()">COMENZAR AVENTURA</button>'+
