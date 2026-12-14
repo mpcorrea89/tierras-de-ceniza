@@ -40,6 +40,7 @@ Formato de entrada (texto plano):
   "Si sabes la pista id, ...ve al N."  -> opción condicionada por una pista
   @end win|dead
   @ruleset id                -> (antes de la primera sección) ruleset que usa el libro
+  @fondos carpeta            -> (antes de la primera sección) fondos de las mecánicas en assets/fondos/carpeta/
   Texto narrativo libre.
   "Si tienes la llave de bronce, abre la puerta, ve al 12."   -> opción condicional
   "Ofrece monedas {pay:10}, ve al 6."                          -> opción con coste
@@ -236,6 +237,10 @@ def parse_book(text):
         m = re.match(r"^@ruleset\s+(\S+)", line, re.I)
         if cur is None and m:
             book["ruleset"] = m.group(1)
+            continue
+        m = re.match(r"^@fondos\s+(\S+)", line, re.I)
+        if cur is None and m:
+            book["fondos"] = m.group(1)
             continue
         if cur is None or line == "":
             continue

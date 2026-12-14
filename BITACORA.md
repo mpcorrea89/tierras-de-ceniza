@@ -184,3 +184,9 @@ Formato: fecha · quién · qué se hizo · archivos · pendiente.
 - Marcelo pidió comparar cada mecánica con su gemela en los juegos mejor valorados y basarnos en ellas, como con la ganzúa de Skyrim. Tabla en `motor/referentes_mecanicas.md`.
 - Cambios: secuencia como Ocarina (notas, la pista enseña y tú repites); descifrar con glifos como Chants of Sennaar (`tipo=glifos`, `letras=`); mapa como Red Dead 2 (boceto y niebla); contrarreloj como Majora (avisos `mitad=` y `final=`); pistas como Layton (monedas de pista, súper pista); juicio como Ace Attorney (◀ ▶, insistir, solo mienten las frases con prueba); deducción como Golden Idol (palabras que se ganan con pistas); trampa como BG3 (`herramienta=`, `gasta=si`); forja como Kingdom Come 2 y pesca como Stardew; dados como el Farkle de Kingdom Come (`juego=suma` deja el anterior).
 - Validador, laboratorios lab54 a lab63 y `acertijos.js` actualizados. Pruebas: `run.sh` todo bien; paridad JS/Python sin diferencias. Sin probar en el teléfono.
+
+## 14-12 · Láminas para todas las mecánicas
+- Marcelo pidió mejorar la gráfica de todas las mecánicas. Cada una abre ahora con una lámina dibujada en tinta y pergamino (SVG dentro del motor, 15 en total: cerradura, candado, mesa de combinar, examinar, palancas, secuencia, disco y glifos, mapa, contrarreloj, pistas, juicio, deducción, trampa, forja, pesca y taberna), en tarjeta propia; en las ventanas de Pulso va una franja.
+- Dados dibujados con sus puntos, mapa con íconos de cada señal, piezas de la secuencia como losas. El menú de laboratorios muestra la lámina de cada uno.
+- `@fondos carpeta` (lectores JS y Python, validador, `build.py`): si existen `assets/fondos/carpeta/*.webp`, reemplazan a las láminas. Prueba nueva `tools/nodetest/laminas.js` en `run.sh`.
+- Sin navegador en la sesión: las láminas se revisaron con un rasterizador propio; falta verlas en el teléfono.

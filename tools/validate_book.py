@@ -180,6 +180,12 @@ def validate(book, rules, stem=None):
             st0[k] |= lg[k]
         info.append(f"secuela: hereda {len(lg['clue'])} pistas y {len(lg['item'])} objetos del libro anterior")
 
+    if book.get("fondos"):
+        fd = ROOT / "assets/fondos" / book["fondos"]
+        if not fd.is_dir():
+            warn.append(f"@fondos {book['fondos']}: no existe assets/fondos/{book['fondos']}/; el motor usará las láminas dibujadas")
+        else:
+            info.append(f"fondos: {len([p for p in fd.iterdir() if p.suffix.lower() in ('.webp','.png','.jpg','.jpeg')])} imágenes en assets/fondos/{book['fondos']}/")
     for w in book["warnings"]:
         err.append(w)
 

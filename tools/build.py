@@ -26,6 +26,9 @@ t = t.replace("/*__ENEMIES__*/", "const ENEMIES = " + json.dumps(ens) + ";")
 _mime = {".webp": "image/webp", ".png": "image/png", ".jpg": "image/jpeg", ".jpeg": "image/jpeg"}
 scn = {_ud.normalize("NFD", p.stem.lower()).encode("ascii", "ignore").decode(): f"data:{_mime[p.suffix.lower()]};base64," + base64.b64encode(p.read_bytes()).decode() for p in sorted((root / "assets/scenes").glob("*")) if p.suffix.lower() in _mime} if (root / "assets/scenes").exists() else {}
 t = t.replace("/*__SCENES__*/", "const SCENES = " + json.dumps(scn) + ";")
+fdir = root / "assets/fondos"
+fnd = {_ud.normalize("NFD", d.name.lower()).encode("ascii", "ignore").decode(): {p.stem.lower(): f"data:{_mime[p.suffix.lower()]};base64," + base64.b64encode(p.read_bytes()).decode() for p in sorted(d.glob("*")) if p.suffix.lower() in _mime} for d in sorted(fdir.iterdir()) if d.is_dir()} if fdir.exists() else {}
+t = t.replace("/*__FONDOS__*/", "const FONDOS = " + json.dumps(fnd) + ";")
 t = t.replace("/*__RULESETS__*/", "const RULESETS = " + json.dumps(rules, ensure_ascii=False, indent=1) + ";")
 t = t.replace("/*__BOOK__*/", "const BOOKS = " + json.dumps(books, ensure_ascii=False) + ";\nconst SAMPLE_BOOK = BOOKS." + (sys.argv[1] if len(sys.argv)>1 else "castelmar") + ";")
 out = root / os.environ.get("ML_OUT", "dist/index.html")

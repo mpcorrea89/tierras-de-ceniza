@@ -20,6 +20,8 @@ Cada mecánica que se ve en pantalla (cerradura, candado, mesa de trabajo, muro 
 - Sin texto escrito, sin letras, sin números dibujados (el motor los pone).
 - Contraste medio: el motor oscurece o ilumina encima; un fondo muy cargado tapa los controles.
 - Archivo: `assets/fondos/<libro>/<mecanica>.webp`, 1024 px de alto como mínimo, webp calidad 75.
+- **Cómo lo usa el motor (desde el 14-12):** el libro declara `@fondos <libro>` antes de la primera sección y `tools/build.py` mete las imágenes de esa carpeta en el juego. Cada imagen encabeza su mecánica como una lámina ancha (recorte 8:3 del centro; en las ventanas de Pulso y en el contrarreloj, una franja de 5:1). Por eso lo importante va en la franja horizontal del medio. Si falta una imagen, el motor muestra su lámina dibujada en tinta y pergamino.
+- Nombres de archivo: `cerradura`, `candado`, `mesa`, `examinar`, `palancas`, `secuencia`, `pergamino`, `mapa`, `contrarreloj`, `pistas`, `juicio`, `deduccion`, `trampa`, `forja`, `pesca`, `taberna`.
 
 ## Paso 3 · Plantillas por mecánica
 
@@ -74,7 +76,7 @@ Zona libre: el centro, donde el motor pone a los sospechosos y las pistas.
 Zona libre: el centro, donde va el mecanismo que se desarma.
 > {ESTILO}. {COLOR}. El interior abierto de una trampa de {MATERIALES} de {EPOCA}: resortes, dientes y cuerdas tensas alrededor de un hueco central vacío. Luz de una sola fuente. Sin {PROHIBIDO}.
 
-### Forja o pesca · `oficio.webp`
+### Forja o pesca · `forja.webp` y `pesca.webp`
 Zona libre: la franja de abajo, donde va la barra de ritmo.
 > {ESTILO}. {COLOR}. {Una fragua con yunque y fuego / un muelle con aguas oscuras} propio de {EPOCA}, de {MATERIALES}. Movimiento en el fuego o en el agua. Sin {PROHIBIDO}.
 
