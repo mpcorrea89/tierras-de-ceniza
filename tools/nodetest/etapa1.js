@@ -38,7 +38,7 @@ ok(JSON.parse(R(`localStorage.getItem(${JSON.stringify(k)})`)).v===2,'la partida
 R('enterNode(1)');ok(!!R(`localStorage.getItem(${JSON.stringify(k+'.bak')})`),'existe copia .bak de la anterior');
 R(`localStorage.setItem(${JSON.stringify(k)},'{roto')`);R('G=null');R('loadAuto()');ok(R('G&&G.node')===4,'partida dañada: abre la copia anterior (§'+R('G&&G.node')+')');
 const v1=JSON.parse(R(`localStorage.getItem(${JSON.stringify(k+'.bak')})`));v1.v=1;['day','phase','nights','met','aff','evDone','dayUse','zone'].forEach(x=>delete v1[x]);delete v1.stats.temple;
-ok(R(`(g=>g.day===0&&g.phase===1&&g.met instanceof Set&&g.stats.temple===1&&g.v===2)(unsnap(${JSON.stringify(JSON.stringify(v1))}))`),'partida v1 migra a v2 con valores por defecto');
+ok(R(`(g=>g.day===0&&g.phase===1&&g.met instanceof Set&&g.stats.temple===RULES.creation.base&&g.v===2)(unsnap(${JSON.stringify(JSON.stringify(v1))}))`),'partida v1 migra a v2 con valores por defecto');
 const v9=Object.assign({},v1,{v:9});let msg='';try{R(`unsnap(${JSON.stringify(JSON.stringify(v9))})`);}catch(e){msg=e.message;}
 ok(/más nueva/.test(msg),'partida de versión más nueva se rechaza con aviso');
 const gone=Object.assign({},v1,{node:777});ok(R(`unsnap(${JSON.stringify(JSON.stringify(gone))}).node`)===1,'sección que ya no existe: vuelve al comienzo');

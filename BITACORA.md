@@ -215,3 +215,13 @@ Formato: fecha · quién · qué se hizo · archivos · pendiente.
 - §121: despiertas con las manos y los bolsillos vacíos. El claro del muerto (§124) va antes del perro: el perro llega por el olor del cadáver (§123). Peleas con el hacha corta, con una rama quemada (§197, nueva) o con las manos. La ventaja contra el perro es el pan del muerto.
 - Motor: la primera arma que recoges se empuña sola. `newGame` no da arma inicial cuando el ruleset lo apaga.
 - Simulación 2×500: sin errores ni atascos. Hollin y el Mastín matan más que antes (las armas de clase llegan con la biblioteca): queda para la etapa de equilibrio.
+
+## 14-12 · Atributos fijos en 4, experiencia y niveles
+
+- La ficha pide solo nombre y género: los siete atributos empiezan en 4 (`creation.mode: fixed`), sin tirada ni reparto. Vida 18, Aliento 4.
+- El combate se centra en 4 (`combat.center`): `dS()` desplaza los atributos en las fórmulas calibradas para 6, así que un personaje nuevo pelea como antes pelaba uno promedio.
+- Experiencia: prueba o peligro superado +1, combate ganado +2 (Hollin +5), pista de misterio nueva +1, misión cumplida +2. Niveles a 5/12/21/32/45: cada uno da +2 de vida máxima y un punto.
+- El punto se reparte al dormir, en «El diario de la noche», bajo el texto de la sección. Tope 10 por atributo. Aguante también sube la vida.
+- Pendiente para la biblioteca: la clase suma +2 a sus dos atributos clave y permite mover hasta 3 puntos una vez.
+- Simulación 2×500: sin errores ni atascos. Nivel mediano 4 al terminar y 5 en finales de victoria, con media isla escrita; el resto de la isla debería llevarlo a 6. Muertes: Mastín ~50, Hollin ~45 de 500.
+- Pruebas nuevas: `tools/nodetest/niveles.js`.

@@ -16,18 +16,18 @@ function newChar(i){
   const mode=['relato','pulso','tactico'][i%3],arch=['fuerza','destreza','equilibrado','carisma','temple'][Math.floor(i/3)%5];
   R('draft=newDraft()');
   const ids=JSON.parse(statIds),cr=R('JSON.stringify(RULES.creation)');const C=JSON.parse(cr);
-  const st={};ids.forEach(k=>st[k]=C.base);let left=C.pool;
+  const st={};ids.forEach(k=>st[k]=C.base);let left=C.mode==='fixed'?0:C.pool;
   const pref={fuerza:['fuerza','aguante','destreza'],destreza:['destreza','aguante','suerte'],equilibrado:ids,carisma:['carisma','inteligencia','aguante'],temple:['temple','inteligencia','aguante']}[arch];
   while(left>0){const k=(rnd()<.6?pref:ids)[Math.floor(rnd()*(rnd()<.6?pref.length:ids.length))];if(st[k]<C.max){st[k]++;left--;}}
   const sp=R('JSON.stringify(RULES.magic&&RULES.magic.atCreation!==false?RULES.magic.spells.filter(s=>!s.hidden).map(s=>s.id):[])');
   const spells=JSON.parse(sp).sort(()=>rnd()-.5).slice(0,R('RULES.magic&&RULES.magic.atCreation!==false?RULES.magic.pick:0'));
   const bonds=JSON.parse(R('JSON.stringify(RULES.bonds&&RULES.bondsAtCreation!==false?RULES.bonds.map(b=>b.id):[])'));
   const ch={name:'Bot',gender:rnd()<.5?'f':'m',stats:st,skill:R('RULES.weaponAtCreation!==false')&&R('JSON.stringify(RULES.skills?RULES.skills.map(s=>s.id):[])')&&JSON.parse(R('JSON.stringify(RULES.skills?RULES.skills.map(s=>s.id):[])'))[Math.floor(rnd()*3)]||null,spells,bond:bonds.length?bonds[Math.floor(rnd()*bonds.length)]:null,mode,diff:'Normal'};
-  ctx.__c=ch;R('newGame(__c)');out.chars[arch+'/'+mode]=(out.chars[arch+'/'+mode]||0)+1;return arch+'/'+mode;}
+  ctx.__c=ch;R('newGame(__c)');out.chars[arch+'/'+mode]=(out.chars[arch+'/'+mode]||0)+1;ctx.__pref=pref;return arch+'/'+mode;}
 // combate rápido: modelo simple por rondas (la calibración fina la hace tools/balance_check.py)
 function quickCombat(){const c=R('JSON.stringify({n:G.combat.name,s:G.combat.skill,hp:G.combat.hp,d:G.combat.dmg,adv:hasAdv(G.combat),mode:G.mode})');const C=JSON.parse(c);
   if(C.mode==='relato'){R('resRelato(G.combat)');return 'win';}
-  const des=R('stv("destreza")'),fu=R('stv("fuerza")'),w=R('weapon().dmg'),arm=R('armorDef()');let eh=C.hp,ph=R('G.hp'),r=0;
+  const des=R('typeof dS==="function"?dS("destreza"):stv("destreza")'),fu=R('typeof dS==="function"?dS("fuerza"):stv("fuerza")'),w=R('weapon().dmg'),arm=R('armorDef()');let eh=C.hp,ph=R('G.hp'),r=0;
   const pHit=Math.max(.3,Math.min(.9,.6+.05*(des-C.s)+(C.adv?.1:0))),eHit=Math.max(.25,Math.min(.85,.5+.05*(C.s-des)));
   while(eh>0&&ph>0&&r++<40){if(rnd()<pHit)eh-=Math.max(1,w-1+1+Math.floor(rnd()*3)+Math.floor(fu/3));if(eh<=0)break;if(rnd()<eHit)ph-=Math.max(1,C.d+1+Math.floor(rnd()*3)-2-arm);}
   ctx.__ph=Math.max(0,ph);R('G.hp=__ph');const res=eh<=0?'win':'lose';R('G.combat.done='+JSON.stringify(res));
@@ -37,10 +37,11 @@ async function play(i){
   while(steps++<CAP){
     const st=JSON.parse(R('JSON.stringify({node:G.node,ended:G.ended,cb:!!(G.combat&&!G.combat.done),cbd:!!(G.combat&&G.combat.done),test:!!(book.nodes[G.node].test&&!G.testRes),tres:!!G.testRes,corpse:!!(book.nodes[G.node].corpse&&!G.looted.has("n"+G.node)),wait:typeof canWait==="function"&&canWait(book.nodes[G.node]),ph:G.phase,pick:!!G.pickOpen})'));
     out.seen.add(st.node);
-    if(st.ended){const vis=JSON.parse(R('JSON.stringify([...G.visited])'));vis.forEach(v=>out.seen.add(v));KEY.forEach(k=>{if(vis.includes(k))out.key[k]=(out.key[k]||0)+1;});if(vis.includes(133))out.nightDay.push(R('G.clueDay&&G.clueDay.m_luz_roja!=null?G.clueDay.m_luz_roja:-1'));const k=st.node+':'+st.ended;out.endings[k]=(out.endings[k]||0)+1;if(st.ended==='dead')out.deaths[st.node]=(out.deaths[st.node]||0)+1;
+    if(st.ended){(out.lv=out.lv||[]).push(R('G.lvl||1'));if(st.ended==='win')(out.lvWin=out.lvWin||[]).push(R('G.lvl||1'));(out.xp=out.xp||[]).push(R('G.xp||0'));const vis=JSON.parse(R('JSON.stringify([...G.visited])'));vis.forEach(v=>out.seen.add(v));KEY.forEach(k=>{if(vis.includes(k))out.key[k]=(out.key[k]||0)+1;});if(vis.includes(133))out.nightDay.push(R('G.clueDay&&G.clueDay.m_luz_roja!=null?G.clueDay.m_luz_roja:-1'));const k=st.node+':'+st.ended;out.endings[k]=(out.endings[k]||0)+1;if(st.ended==='dead')out.deaths[st.node]=(out.deaths[st.node]||0)+1;
       out.days.push(R('G.day||0'));out.gold.push(R('G.gold'));out.hpEnd.push(R('G.hp'));
       const a=JSON.parse(R('JSON.stringify(G.aff||{})'));for(const p in a)(out.aff[p]=out.aff[p]||[]).push(a[p]);out.spells+=R('G.spells.length');return;}
     if(st.pick){R('pickAuto()');continue;}
+    if(R('typeof canSpend==="function"&&canSpend()')){const p=ctx.__pref;ctx.__k=rnd()<.7?p[Math.floor(rnd()*p.length)]:'aguante';R('(function(){const mx=RULES.levels.max||10;let k=__k;if(G.stats[k]>=mx)k=RULES.stats.map(x=>x.id).find(i=>G.stats[i]<mx);if(k)spendPt(k);else{G.pts=0;G.diaryOpen=false;}})()');out.spent=(out.spent||0)+1;continue;}
     if(st.cb){quickCombat();if(R('G.combat.done==="win"&&book.nodes[G.node].combat.loot&&!G.looted.has("c"+G.node)')&&rnd()<.7)await R('lootCombat()');R('afterCombat()');continue;}
     if(st.cbd){R('afterCombat()');continue;}
     if(st.test){await R('doTest()');R('afterTest()');continue;}
@@ -71,6 +72,7 @@ async function play(i){
   console.log('Finales de victoria nunca alcanzados:',win.filter(w=>!Object.keys(out.endings).some(k=>k.startsWith(w+':'))).join(', ')||'ninguno');
   console.log('Muertes por sección:',out.deaths);
   console.log('Combates (victorias/derrotas, vida media al terminar):',Object.fromEntries(Object.entries(out.combats).map(([k,v])=>[k,v.w+'/'+v.l+' · '+(v.hp/Math.max(1,v.w+v.l)).toFixed(1)])));
+  if(out.lv){const c={};out.lv.forEach(l=>c[l]=(c[l]||0)+1);console.log('Nivel al terminar:',JSON.stringify(c),'· mediano',med(out.lv),'· en finales de victoria',med(out.lvWin||[0]),'· experiencia mediana',med(out.xp),'· puntos repartidos',out.spent||0);}
   console.log('Al final · día mediano',med(out.days),'· monedas medianas',med(out.gold),'(máx '+Math.max(0,...out.gold)+') · vida mediana',med(out.hpEnd),'· hechizos medios',(out.spells/Math.max(1,out.days.length)).toFixed(1));
   console.log('Confianza al final (mediana):',Object.fromEntries(Object.entries(out.aff).map(([k,v])=>[k,med(v)])));
   console.log('Escenas clave (partidas que pasaron):',out.key);

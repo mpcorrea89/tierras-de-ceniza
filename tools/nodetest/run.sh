@@ -26,3 +26,4 @@ ML_ENGINE=../../dist/engine_labs.js node parity.js etapa1.txt etapa2.txt ../../b
 import re;h=open('dist/index.html',encoding='utf-8').read();open('dist/engine_cenizas.js','w',encoding='utf-8').write(max(re.findall(r'<script>(.*?)</script>',h,re.S),key=len))")
 ML_ENGINE=../../dist/engine_cenizas.js node cenizas_sim.js 300 1 | sed -n '1,3p'
 ML_ENGINE=../../dist/engine_cenizas.js node portada.js
+ML_ENGINE=../../dist/engine_cenizas.js node niveles.js

@@ -375,6 +375,11 @@ button.ixr:active{background:rgba(142,43,28,.1)}.ixr.blank span{color:#9a845e;fo
 @keyframes inkrun{to{transform:translateY(26px) scaleY(1.8);filter:blur(2px);opacity:0;color:#2a1d10}}
 #portal{position:fixed;inset:0;width:100vw;height:100vh;z-index:9999;background:#000}
 @media (prefers-reduced-motion:reduce){.pcover,.bpage,.pword,.pclasp{animation:none!important;transition:none!important}}
+
+.diary{margin:12px 0 4px;padding:10px 12px;border:1px solid var(--line);border-left:4px solid var(--gold);border-radius:6px;background:#f4eacd}
+.diary b{display:block;font-family:Cinzel,serif;font-size:15px;color:var(--red)}.diary small{display:block;font-size:14px;color:#5a4428;margin:2px 0 6px}
+.dgrid{display:grid;grid-template-columns:1fr 1fr;gap:6px}.dgrid button{min-height:48px;background:#fbf3dc;border:1px solid #b89a66;border-radius:6px;color:var(--ink);font-size:16px}
+.dgrid button small{display:block;font-size:12px;margin:0;color:#6a5232}.dgrid button[disabled]{opacity:.45}
 </style>
 </head>
 <body>
@@ -545,7 +550,7 @@ function dfaces(){return (RULES.dice&&RULES.dice.faces)||6;}
 function rollDie(){return dmin()+Math.floor(Math.random()*dfaces());}
 function faceOf(v){return (dfaces()===6&&dmin()===1)?FACES[v]:'<b>'+v+'</b>';}
 function rollStat(x){const r=x.roll||{base:0,dice:1};let s=r.base||0;for(let i=0;i<(r.dice||1);i++)s+=rollDie();return s;}
-function newDraft(){const s={};const cr=RULES.creation||{mode:'pointbuy',base:1};RULES.stats.forEach(x=>{s[x.id]=cr.mode==='roll'?rollStat(x):cr.base;});return {name:'',gender:null,stats:s,skill:null,spells:[],bond:null,mode:'pulso',diff:'Normal'};}
+function newDraft(){const s={};const cr=RULES.creation||{mode:'pointbuy',base:1};RULES.stats.forEach(x=>{s[x.id]=cr.mode==='roll'?rollStat(x):(cr.fixed&&cr.fixed[x.id]!=null?cr.fixed[x.id]:cr.base);});return {name:'',gender:null,stats:s,skill:null,spells:[],bond:null,mode:'pulso',diff:'Normal'};}
 function poolLeft(){const cr=RULES.creation||{};if(cr.mode!=='pointbuy')return 0;return cr.pool-RULES.stats.reduce((a,x)=>a+draft.stats[x.id]-cr.base,0);}
 function hpFor(s){const h=RULES.hp;if(h.fromStat)return s[h.fromStat];return h.base+h.perStat*s[h.stat];}
 function affOf(w){return (RULES.affinity&&G&&G.char.skill)?(w.skill===G.char.skill?RULES.affinity.match:RULES.affinity.mismatch):0;}
@@ -557,7 +562,7 @@ function pickMode(id){draft.mode=id;render();}
 function setMode(id){if(!G)return;if(G.combat&&!G.combat.done){toast('No puedes cambiar de modo en pleno combate.');return;}G.mode=id;G.char.mode=id;saveAuto();render();}
 function pickBond(id){draft.bond=id;render();}
 function toggleSpell(id){const i=draft.spells.indexOf(id);if(i>=0)draft.spells.splice(i,1);else if(draft.spells.length<RULES.magic.pick)draft.spells.push(id);render();}
-function randStats(){const cr=RULES.creation;
+function randStats(){const cr=RULES.creation;if(cr.mode==='fixed')return;
   if(cr.mode==='roll'){RULES.stats.forEach(x=>draft.stats[x.id]=rollStat(x));render();return;}
   RULES.stats.forEach(x=>draft.stats[x.id]=cr.base);let l=poolLeft(),guard=999;
   while(l>0&&guard--){const s=RULES.stats[Math.floor(Math.random()*RULES.stats.length)].id;if(draft.stats[s]<cr.max){draft.stats[s]++;l--;}}
@@ -617,9 +622,27 @@ function affAdd(who,d){if(!G.aff)G.aff={};const before=affLvl(who),car=stv('cari
 const payOf=c=>(c.pay>=2&&stv('carisma')>=4)?c.pay-1:c.pay;   /* Carisma 4: regateas una moneda */
 function canWait(n){return isTimed()&&n&&n.safe&&!G.combat&&!G.ended&&!n.test;}
 function waitNight(){const n=book.nodes[G.node];if(!canWait(n)||(G.phase||0)===2)return;G.msgs=[];const to=advanceTo('noche');if(to!=null){const k=G.msgs.slice();enterNode(to);G.msgs=k.concat(G.msgs);render();return;}saveAuto();render();}
+
+/* ===== Experiencia y niveles (ruleset.levels) =====
+   Pruebas y peligros superados, peleas ganadas y misterios o misiones nuevas dan experiencia.
+   Cada nivel: más vida máxima y un punto de atributo que se reparte al dormir, en el diario. */
+function lvOnR(){return !!(RULES.levels&&RULES.levels.at);}
+function lvNext(){const a=RULES.levels.at,l=G.lvl||1;return a[l-1];}
+function gainXp(n,why){if(!lvOnR()||!G||!n)return;G.xp=(G.xp||0)+n;if(!G.lvl)G.lvl=1;
+  const L=RULES.levels;let up=0;while(lvNext()!=null&&G.xp>=lvNext()){G.lvl++;up++;G.maxHp+=L.hp||0;G.hp+=L.hp||0;G.pts=(G.pts||0)+(L.points||1);}
+  if(up)G.msgs.push('Subes al nivel '+G.lvl+': +'+((L.hp||0)*up)+' de vida máxima y '+(up*(L.points||1)>1?up*(L.points||1)+' puntos':'un punto')+' de atributo, que repartirás cuando duermas a salvo.');}
+function xpCombat(name){const b=(RULES.levels&&RULES.levels.boss)||{};return b[name]!=null?b[name]:((RULES.levels&&RULES.levels.combat)||2);}
+function canSpend(){return lvOnR()&&G&&(G.pts||0)>0&&G.diaryOpen&&!(G.combat&&!G.combat.done)&&!G.ended;}
+function spendPt(id){if(!canSpend())return;const st=RULES.stats.find(x=>x.id===id),mx=RULES.levels.max||10;if(!st||G.stats[id]>=mx)return;
+  G.stats[id]++;G.pts--;if(RULES.hp&&RULES.hp.stat===id){G.maxHp+=RULES.hp.perStat;G.hp+=RULES.hp.perStat;}
+  G.msgs.push('Escribes en tu diario lo que el día te enseñó: '+st.name+' sube a '+G.stats[id]+'.');if(!G.pts)G.diaryOpen=false;saveAuto();render();}
+function lvTxt(){if(!lvOnR())return '';const nx=lvNext();return 'Nivel '+(G.lvl||1)+' · experiencia '+(G.xp||0)+(nx!=null?' / '+nx:' (máximo)');}
+function diaryHTML(){if(!canSpend())return '';const mx=RULES.levels.max||10;
+  return '<div class="diary"><b>📓 El diario de la noche</b><small>Te '+(G.pts>1?'quedan '+G.pts+' puntos':'queda un punto')+'. Elige qué te enseñó la isla.</small><div class="dgrid">'+
+   RULES.stats.map(x=>'<button '+(G.stats[x.id]>=mx?'disabled':'')+' onclick="spendPt(\''+x.id+'\')">'+esc(x.name)+'<small>'+G.stats[x.id]+' → '+(G.stats[x.id]+1)+'</small></button>').join('')+'</div></div>';}
 function sleepNight(){const n=book.nodes[G.node];if(!canWait(n)||(G.phase||0)!==2)return;G.msgs=[];
   const h=Math.max(1,Math.ceil(G.maxHp/2)),b=G.hp;G.hp=Math.min(G.maxHp,G.hp+h);G.poison=0;
-  G.msgs.push('Duermes. '+(G.hp>b?'Recuperas '+(G.hp-b)+' de vida.':'Despiertas entero.'));
+  G.msgs.push('Duermes. '+(G.hp>b?'Recuperas '+(G.hp-b)+' de vida.':'Despiertas entero.'));if((G.pts||0)>0){G.diaryOpen=true;G.msgs.push('Antes de dormir abres el diario: tienes '+(G.pts>1?G.pts+' puntos':'un punto')+' para repartir.');}
   const to=stepTime();if(to!=null){const k=G.msgs.slice();enterNode(to);G.msgs=k.concat(G.msgs);render();return;}saveAuto();render();}
 const has=name=>G.inv.some(i=>{const a=norm(i.name);return a.includes(name)||name.includes(a);});
 const spellDef=id=>RULES.magic&&RULES.magic.spells.find(s=>s.id===id);
@@ -650,24 +673,26 @@ const buffLabel=()=>G.buff&&G.buff.left>0?'▲ '+G.buff.label+' ('+Math.min(G.bu
 async function enemyRound(c){if(G.mode==='tactico')await eneTac(c);else await enePulso(c);if(c.hp<=0)c.done='win';else await afterHit(c);c.r++;tickBuff('rondas');}
 const d_=n=>1+Math.floor(Math.random()*n);
 const zz=ms=>new Promise(r=>setTimeout(r,ms));
-const wBase=w=>Math.max(0,(w.dmg||1)-1)+(wkind(w)==='daga'?Math.min(2,Math.floor(S('destreza')/3)):0);
-const loadX=()=>Math.max(0,armorDef()*2+WK[wkind(weapon())].wt-S('fuerza'));
+const cen=()=>{const c=RULES.combat||{};return c.center!=null?c.center:6;};
+const dS=k=>S(k)+6-cen();   /* atributo visto por las fórmulas de combate, pensadas para 6 */
+const wBase=w=>Math.max(0,(w.dmg||1)-1)+(wkind(w)==='daga'?Math.min(2,Math.floor(dS('destreza')/3)):0);
+const loadX=()=>Math.max(0,armorDef()*2+WK[wkind(weapon())].wt-dS('fuerza'));
 const alMax=()=>3+Math.floor(S('aguante')/3)+diffOf().al;
 function mkCombat(nc){const t=(RULES.enemies||{})[nc.name],D=diffOf();let sk=nc.skill,hp=nc.hp,dmg=nc.dmg,arm=0,hv=0;
   if(t){sk=t.sk+(nc.skill-t.bsk);hp=t.hp+(nc.hp-t.bhp);dmg=t.dmg+(nc.dmg-t.bdmg);arm=t.arm||0;hv=t.heavy||0;}
   sk+=D.sk;hp=Math.max(1,Math.round(hp*D.hp));
   return {name:nc.name,skill:sk,hp,maxHp:hp,dmg:Math.max(1,dmg),arm,hv,par:Math.max(1,sk-4),log:[],done:null,r:1,al:alMax(),adv:false,dying:false};}
-function zA(c,ph){const z=Math.max(14,diffOf().z+3*(S('destreza')-6)-3*(c.skill-5)+3*affOf(weapon()));return ph===1?z:Math.max(6,Math.round(z*.55+1.5*(S('suerte')-5)));}
-function zP(c,ph,tired){let z=Math.max(14,diffOf().z+10+2*(S('fuerza')-6)-3*(c.skill-5));z=Math.max(8,Math.round(z*WK[wkind(weapon())].pm*(tired?.7:1)));return ph===1?z:Math.max(6,Math.round(z*.55));}
+function zA(c,ph){const z=Math.max(14,diffOf().z+3*(dS('destreza')-6)-3*(c.skill-5)+3*affOf(weapon()));return ph===1?z:Math.max(6,Math.round(z*.55+1.5*(dS('suerte')-5)));}
+function zP(c,ph,tired){let z=Math.max(14,diffOf().z+10+2*(dS('fuerza')-6)-3*(c.skill-5));z=Math.max(8,Math.round(z*WK[wkind(weapon())].pm*(tired?.7:1)));return ph===1?z:Math.max(6,Math.round(z*.55));}
 const perOf=c=>diffOf().p*1000/(c.skill<=5?.92:c.skill>=7?1.08:1)*(fastMo()?1.4:1);
 const fastMo=()=>!!(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches);
-const dodgeBonus=()=>Math.floor((S('destreza')-5)/2)-armorDef()-Math.floor(loadX()/2);
+const dodgeBonus=()=>Math.floor((dS('destreza')-5)/2)-armorDef()-Math.floor(loadX()/2);
 const dodgeT=c=>8+(c.skill-5);
 const dodgeOk=(c,a,b)=>a+b>=5&&a+b+dodgeBonus()>=dodgeT(c);
 function dodgePct(c){let n=0;for(let a=1;a<=6;a++)for(let b=1;b<=6;b++)if(dodgeOk(c,a,b))n++;return Math.round(n/.36);}
-const tB=()=>Math.ceil(S('destreza')/2)+affOf(weapon());
+const tB=()=>Math.ceil(dS('destreza')/2)+affOf(weapon());
 const tDef=c=>2*c.skill-1;
-const tPDef=()=>10+Math.floor((S('destreza')-5)/2)+armorDef();
+const tPDef=()=>10+Math.floor((dS('destreza')-5)/2)+armorDef();
 function tChance(c,adv){const p=Math.min(.95,Math.max(.05,(21-(tDef(c)-tB()))/20));return adv?1-(1-p)*(1-p):p;}
 function hasAdv(c){const a=book.nodes[G.node].combat&&book.nodes[G.node].combat.adv;return !!a&&(!!G.clues[a]||G.inv.some(i=>norm(i.name).includes(norm(a))));}
 /* overlay */
@@ -752,7 +777,7 @@ async function afterHit(c){if(G.hp>0)return true;
   c.done='lose';return false;}
 /* PULSO */
 async function atkPulso(c){const w=weapon();ov('<div class="ot">⚔ '+esc(w.name)+'</div><div class="od"></div>');
-  const [die]=await rollOv('Fuerza',[3]);const b=wBase(w)+die+Math.floor(S('fuerza')/3);
+  const [die]=await rollOv('Fuerza',[3]);const b=wBase(w)+die+Math.floor(dS('fuerza')/3);
   const ok=await dial([zA(c,1),zA(c,2)],perOf(c),'Precisión · fuerza base '+b,['Flojo ×0,75','Certero','¡Crítico ×1,5!']);const q=['Flojo','Certero','Crítico'][ok],m=[.75,1,1.5][ok];
   if(ok<2&&c.par>0&&await eDial(c)){c.par--;const d2=ok===1?Math.max(1,Math.round(b*.5)-c.arm):0;c.hp=Math.max(0,c.hp-d2);
     c.log.push('R'+c.r+' · '+c.name+' para tu golpe ('+q+'): '+(d2?'solo pasan '+d2+' de daño.':'no le haces nada.'));if(d2)floatNum('.bside.e','−'+d2,'#e8c26a');else floatNum('.bside.e','🛡','#ffb4a0');ovClose();return;}
@@ -768,7 +793,7 @@ async function enePulso(c){const heavy=c.hv&&c.r%c.hv===0,w=weapon(),canP=WK[wki
       if(ok===1){c.log.push('🛡 Paras el golpe de '+c.name+': 0 de daño.');floatNum('.bside.p','🛡 0','#bfe3a8');ovClose();return;}
       if(ok===2){const go=await ask('¡Parada perfecta!',[{id:'c',t:'⚡ Contraatacar',s:'ventana de 0,8 s'}],800);let r;
         if(go==='c'){const [cd]=await rollOv('Contraataque',[3]);const hit=await dial([Math.max(12,Math.round(zA(c,1)*.8))],perOf(c),'⚡ Contraataque',['Fallas','¡Aciertas!']);
-          r=Math.max(1,Math.round((wBase(w)+cd+Math.floor(S('fuerza')/3))*(hit?1.25:.4))-c.arm);c.log.push('🛡 Parada perfecta + ⚡ contraataque '+(hit?'acertado':'fallado')+': '+r+' de daño.');}
+          r=Math.max(1,Math.round((wBase(w)+cd+Math.floor(dS('fuerza')/3))*(hit?1.25:.4))-c.arm);c.log.push('🛡 Parada perfecta + ⚡ contraataque '+(hit?'acertado':'fallado')+': '+r+' de daño.');}
         else{const [rd]=await rollOv('Réplica',[3]);r=Math.max(1,Math.round((wBase(w)+rd)*.75)-c.arm);c.log.push('🛡 Parada perfecta: 0 de daño y réplica de '+r+'.');}
         c.hp=Math.max(0,c.hp-r);floatNum('.bside.e','−'+r,'#e8c26a');ovClose();return;}}
     else if(ch==='d'){const [a,b]=await rollOv('Esquiva 2d6',[6,6]);if(dodgeOk(c,a,b)){c.log.push('💨 Esquivas el golpe ('+a+'+'+b+(dodgeBonus()>=0?'+':'')+dodgeBonus()+' ≥ '+dodgeT(c)+').');ovClose();return;}
@@ -779,7 +804,7 @@ async function enePulso(c){const heavy=c.hv&&c.r%c.hv===0,w=weapon(),canP=WK[wki
 async function atkTac(c){const w=weapon(),adv=c.adv;c.adv=false;ov('<div class="ot">⚔ '+esc(w.name)+' · '+Math.round(tChance(c,adv)*100)+'% de acierto'+(adv?' (ventaja)':'')+'</div><div class="od"></div>');
   const rs=await rollOv(adv?'2d20, te quedas el mejor':'d20',adv?[20,20]:[20]);const n=Math.max(...rs),tot=n+tB(),crit=n===20,fumble=n===1,hit=crit||(!fumble&&tot>=tDef(c));
   if(!hit){c.log.push('R'+c.r+' · '+(fumble?'Pifia (1)':'Fallas ('+n+' + '+tB()+' = '+tot+' contra Defensa '+tDef(c)+')')+'.');ovClose();return;}
-  const [die]=await rollOv('Daño 1d3',[3]);const b=wBase(w)+die+Math.floor(S('fuerza')/3),dmg=crit?Math.round(b*1.5):Math.max(1,b-c.arm);
+  const [die]=await rollOv('Daño 1d3',[3]);const b=wBase(w)+die+Math.floor(dS('fuerza')/3),dmg=crit?Math.round(b*1.5):Math.max(1,b-c.arm);
   c.hp=Math.max(0,c.hp-dmg);c.log.push('R'+c.r+' · '+(crit?'¡CRÍTICO (20)! ':'Aciertas ('+n+' + '+tB()+' = '+tot+' vs '+tDef(c)+'). ')+dmg+' de daño.');floatNum('.bside.e','−'+dmg,'#e8c26a');ovClose();}
 async function eneTac(c){const heavy=c.hv&&c.r%c.hv===0;ov('<div class="ot">'+esc(c.name)+' ataca</div><div class="od"></div>');
   const [n]=await rollOv('d20 de '+esc(c.name),[20]);const bonus=c.skill-2,tot=n+bonus,def=tPDef(),hit=heavy||n===20||(n!==1&&tot>=def);
@@ -806,7 +831,7 @@ async function attack(){const c=G&&G.combat;if(!c||c.done||busy)return;busy=true
   render();}
 function aim(){const c=G&&G.combat;if(!c||c.done||busy||c.adv||c.al<1)return;c.al--;c.adv=true;c.log.push('🎯 Apuntas: ventaja en tu próximo ataque (Aliento '+c.al+').');render();}
 async function flee(){const n=book.nodes[G.node],c=G.combat;if(busy||!c||c.done||n.combat.flee==null)return;busy=true;let ok=false;
-  try{ov('<div class="ot">🏃 Huida</div><div class="od"></div>');const des=S('destreza');
+  try{ov('<div class="ot">🏃 Huida</div><div class="od"></div>');const des=dS('destreza');
     if(G.mode==='relato')ok=true;
     else if(G.mode==='tactico'){const [x]=await rollOv('d20 + Destreza '+des,[20]);ok=x+des>=9+2*(c.skill-5);}
     else{const [a,b]=await rollOv('2d6 + Destreza '+des,[6,6]);ok=a+b+des-Math.floor(loadX()/2)>=10+(c.skill-5);}
@@ -829,9 +854,9 @@ function applyEffect(e){
   else if(e.type==='hazard'){
     if(e.avoid&&G.clues[norm(e.avoid)]){G.msgs.push(e.know||e.ok||'Sabías lo que había aquí y lo evitas.');return;}
     const st=RULES.stats.find(s=>s.id===e.stat),nm=st?st.name:e.stat,val=stv(e.stat),tg=e.target-(relato()?3:0);
-    if(e.stat==='destreza'&&val>=8){G.msgs.push('Peligro · '+nm+': tus pies lo resuelven sin pensar. '+(e.ok||''));return;}
+    if(e.stat==='destreza'&&val>=8){G.msgs.push('Peligro · '+nm+': tus pies lo resuelven sin pensar. '+(e.ok||''));gainXp((RULES.levels||{}).test||1);return;}
     const r=rollDie()+rollDie(),tot=r+val;
-    if(tot>=tg){G.msgs.push('Peligro · '+nm+': '+r+' '+fmt(val)+' = '+tot+' contra '+tg+'. Lo superas. '+(e.ok||''));return;}
+    if(tot>=tg){G.msgs.push('Peligro · '+nm+': '+r+' '+fmt(val)+' = '+tot+' contra '+tg+'. Lo superas. '+(e.ok||''));gainXp((RULES.levels||{}).test||1);return;}
     let d=e.dmg;if(stv('aguante')>=4&&d>1)d-=1;if(G.hp<=Math.ceil(G.maxHp*0.3))d=Math.min(d,1);if(relato())d=Math.floor(d/2);d=Math.max(0,Math.min(d,G.hp-1));
     G.hp-=d;if(e.poison)G.poison=relato()?3:99;
     G.msgs.push('Peligro · '+nm+': '+r+' '+fmt(val)+' = '+tot+' contra '+tg+'. Fallas. '+(e.fail||'')+(d?' (−'+d+' de vida)':'')+(e.poison?' Estás envenenado.':''));
@@ -848,7 +873,7 @@ function applyEffect(e){
   else if(e.type==='eat'){const k=G.inv.findIndex(i=>i.type==='food');
     if(k>=0){G.inv.splice(k,1);G.msgs.push('Comes una ración.');}
     else{const pen=(RULES.meal&&RULES.meal.penalty)||3;G.hp=Math.max(0,G.hp-pen);G.msgs.push('No tienes comida: pierdes '+pen+' de vida.');}}
-  else if(e.type==='clue'){if(!G.clues[e.id]){G.clues[e.id]=e.text||e.id;if(!G.clueDay)G.clueDay={};G.clueDay[e.id]=G.day||0;if(e.id.startsWith('v_')){}else G.msgs.push((e.id.startsWith('m_')?'Misterio descubierto: ':e.id.startsWith('r_')?'Marca: ':e.id.startsWith('q_')&&!e.id.endsWith('_ok')&&!e.id.endsWith('_fail')?'Nueva misión: ':e.id.endsWith('_ok')?'Misión cumplida: ':e.id.endsWith('_fail')?'Misión fallida: ':'Nueva pista: ')+(e.text||e.id).replace(/^(misión|mision|cumplida|fallida):\s*/i,''));}}
+  else if(e.type==='clue'){if(!G.clues[e.id]){G.clues[e.id]=e.text||e.id;if(!G.clueDay)G.clueDay={};G.clueDay[e.id]=G.day||0;if(e.id.startsWith('v_')){}else G.msgs.push((e.id.startsWith('m_')?'Misterio descubierto: ':e.id.startsWith('r_')?'Marca: ':e.id.startsWith('q_')&&!e.id.endsWith('_ok')&&!e.id.endsWith('_fail')?'Nueva misión: ':e.id.endsWith('_ok')?'Misión cumplida: ':e.id.endsWith('_fail')?'Misión fallida: ':'Nueva pista: ')+(e.text||e.id).replace(/^(misión|mision|cumplida|fallida):\s*/i,''));if(e.id.startsWith('m_'))gainXp((RULES.levels||{}).clue||1);else if(e.id.startsWith('q_')&&e.id.endsWith('_ok'))gainXp((RULES.levels||{}).quest||2);}}
   else if(e.type==='learn'){const s=spellByName(norm(e.name));if(s&&!G.spells.includes(s.id)){G.spells.push(s.id);G.msgs.push('Aprendes un hechizo: '+s.name+'.');}}
   else if(e.type==='take'){const nm=norm(e.name);let k=G.inv.findIndex(i=>norm(i.name)===nm);if(k<0)k=G.inv.findIndex(i=>norm(i.name).includes(nm)||nm.includes(norm(i.name)));if(k>=0){G.msgs.push('Entregas: '+G.inv[k].name+'.');G.inv.splice(k,1);}}
   else if(e.type==='item'){
@@ -1002,7 +1027,7 @@ const lootCombat=()=>doLoot('c'+G.node,book.nodes[G.node].combat.loot,'Registras
 const lootCorpse=()=>doLoot('n'+G.node,book.nodes[G.node].corpse,'Registras el cuerpo');
 function afterCombat(){
   const n=book.nodes[G.node],c=G.combat;
-  if(c.done==='win'){G.killed.add(G.node);G.slain=G.slain||{};G.slain[n.combat.name]=1;return enterNode(n.combat.win);}
+  if(c.done==='win'){G.killed.add(G.node);G.slain=G.slain||{};G.slain[n.combat.name]=1;enterNode(n.combat.win);gainXp(xpCombat(n.combat.name));saveAuto();render();return;}
   if(n.combat.lose!=null){const t=book.nodes[n.combat.lose];if(G.hp<=0&&t&&!t.end)G.hp=1;  /* perder sin final de muerte: quedas tendido, no muerto */
     return enterNode(n.combat.lose);}
   G.ended='dead';render();
@@ -1819,7 +1844,7 @@ function lockHTML(n){
   if(L.force!=null)h+=b('force','💪 Forzar (2d6 '+fmt(stv('fuerza'))+' ≥ '+L.force+')',true,'Si fallas, te hieres');
   return h;
 }
-function afterTest(){const t=book.nodes[G.node].test,r=G.testRes;enterNode(r.ok?t.win:t.lose);if(r.fish&&r.perfect){applyEffect({type:'item',item:{type:'food',name:'Pescado fresco'}});saveAuto();render();}}
+function afterTest(){const t=book.nodes[G.node].test,r=G.testRes;enterNode(r.ok?t.win:t.lose);if(r.ok){gainXp((RULES.levels||{}).test||1);saveAuto();render();}if(r.fish&&r.perfect){applyEffect({type:'item',item:{type:'food',name:'Pescado fresco'}});saveAuto();render();}}
 
 if(typeof BAGBG!=='undefined')document.documentElement.style.setProperty('--bagbg','url('+BAGBG+')');
 if(typeof BATTLEBG!=='undefined')document.documentElement.style.setProperty('--bbg','url('+BATTLEBG+')');
@@ -2094,9 +2119,9 @@ function createBody(){
   const R=RULES,cr=R.creation||{mode:'pointbuy'},left=poolLeft(),hasSk=skAtStart(),pb=cr.mode==='pointbuy';
   return '<label class="fld">Nombre<input id="cname" value="'+esc(draft.name)+'" maxlength="24" oninput="draft.name=this.value" placeholder="Nombre…"></label>'+
   (R.genders?'<div class="card"><b>Género</b><small>Adapta cómo te habla la historia.</small><div class="skills" style="grid-template-columns:repeat(3,1fr)">'+R.genders.map(g=>'<button class="skill '+(draft.gender===g.id?'on':'')+'" onclick="pickGender(\''+g.id+'\')"><b>'+esc(g.label)+'</b></button>').join('')+'</div></div>':'')+
-  '<div class="card"><div class="row between"><b>Atributos</b><span class="pill">'+(pb?left+' puntos':'tirada')+'</span></div>'+
+  '<div class="card"><div class="row between"><b>Atributos</b><span class="pill">'+(pb?left+' puntos':cr.mode==='fixed'?'fijos':'tirada')+'</span>'+(cr.mode==='fixed'?'<small>Todos empiezan igual. Crecen con lo que haces: cada nivel te da un punto que repartes al dormir.</small>':'')+'</div>'+
   R.stats.map(s=>'<div class="stat"><div><b>'+esc(s.name)+'</b><small>'+esc(s.desc||'')+'</small></div><div class="stepper">'+(pb?'<button onclick="adj(\''+s.id+'\',-1)">−</button>':'')+'<span>'+draft.stats[s.id]+'</span>'+(pb?'<button onclick="adj(\''+s.id+'\',1)">+</button>':'')+'</div></div>').join('')+
-  '<div class="derived">Vida: <b>'+hpFor(draft.stats)+'</b> · Oro inicial: <b>'+(R.startGold||0)+'</b></div><button class="ghost" onclick="randStats()">🎲 '+(pb?'Repartir al azar':'Tirar de nuevo')+'</button></div>'+
+  '<div class="derived">Vida: <b>'+hpFor(draft.stats)+'</b> · Oro inicial: <b>'+(R.startGold||0)+'</b></div>'+(cr.mode==='fixed'?'':'<button class="ghost" onclick="randStats()">🎲 '+(pb?'Repartir al azar':'Tirar de nuevo')+'</button>')+'</div>'+
   (hasSk?'<div class="card"><b>Arma afín</b>'+(R.affinity?'<small>Con tu arma afín atacas con '+fmt(R.affinity.match)+'; con cualquier otro tipo de arma, '+fmt(R.affinity.mismatch)+'.</small>':'')+'<div class="skills">'+
   R.skills.map(k=>'<button class="skill '+(draft.skill===k.id?'on':'')+'" onclick="pickSkill(\''+k.id+'\')"><span>'+(k.icon||'')+'</span><b>'+esc(k.weapon)+'</b><small>Daño '+k.dmg+' · Parada: '+esc(k.guard||'—')+'</small></button>').join('')+'</div>'+wpnCard()+'</div>':'')+
   (R.bonds&&R.bondsAtCreation!==false?'<div class="card"><b>Tu vínculo</b><small>Cómo conociste a la farera Orsa Venn. Cambia lo que te dice la historia.</small><div class="skills" style="grid-template-columns:1fr">'+R.bonds.map(b=>'<button class="skill '+(draft.bond===b.id?'on':'')+'" onclick="pickBond(\''+b.id+'\')"><b>'+esc(b.label)+'</b><small>'+esc(b.desc)+'</small></button>').join('')+'</div></div>':'')+
@@ -2161,6 +2186,7 @@ function renderPlay(){
     if(!G.combat)h+=cdHTML()+pzHTML(n);
     if(lockOn(n)&&!G.combat)h+=lockHTML(n);
     if(n.corpse&&!G.combat)h+=G.looted.has('n'+G.node)?'<div class="note">Ya registraste el cuerpo.</div>':'<button class="act alt" onclick="lootCorpse()">🔍 Registrar el cuerpo ('+n.corpse.n+'d6)</button>';
+    if(!G.combat)h+=diaryHTML();
     if(G.pickOpen>0&&!G.combat)h+=pickHTML();
     else if(!G.combat&&!(lockOn(n)&&G.lockRes))n.choices.forEach((c,i)=>{
       const ok=canTake(c);let why='';if(!ok&&n.choices.some((d,j)=>j!==i&&d.label===c.label&&canTake(d)))return;
@@ -2194,7 +2220,7 @@ function renderSheet(){
     else{const w=weapon();h+='<h3>'+esc(G.char.name.toUpperCase())+'</h3>'+
       RULES.stats.map(s=>'<div class="srow"><span>'+s.name+'</span><b>'+G.stats[s.id]+'</b></div>').join('')+
       (RULES.genders&&G.char.gender?'<div class="srow"><span>Género</span><b>'+esc((RULES.genders.find(g=>g.id===G.char.gender)||{}).label||'')+'</b></div>':'')+
-      '<div class="srow"><span>Vida</span><b>'+G.hp+' / '+G.maxHp+'</b></div>'+(G.poison?'<div class="srow"><span>Estado</span><b class="psn">☠ Envenenado</b></div>':'')+(buffLabel()?'<div class="srow"><span>Bendición</span><b>'+buffLabel()+'</b></div>':'')+'<div class="srow"><span>Oro</span><b>'+G.gold+'</b></div>'+
+      (lvOnR()?'<div class="srow"><span>Nivel</span><b>'+(G.lvl||1)+' · exp. '+(G.xp||0)+(lvNext()!=null?' / '+lvNext():'')+((G.pts||0)>0?' · '+G.pts+' por repartir':'')+'</b></div>':'')+'<div class="srow"><span>Vida</span><b>'+G.hp+' / '+G.maxHp+'</b></div>'+(G.poison?'<div class="srow"><span>Estado</span><b class="psn">☠ Envenenado</b></div>':'')+(buffLabel()?'<div class="srow"><span>Bendición</span><b>'+buffLabel()+'</b></div>':'')+'<div class="srow"><span>Oro</span><b>'+G.gold+'</b></div>'+
       (G.char.skill?'<div class="srow"><span>Arma afín</span><b>'+esc(RULES.skills.find(s=>s.id===G.char.skill).name)+'</b></div>':'')+
       '<div class="srow"><span>Arma en mano</span><b>'+esc(w.name)+(RULES.affinity&&G.char.skill?' ('+(w.skill===G.char.skill?fmt(RULES.affinity.match)+' afín':fmt(RULES.affinity.mismatch)+' no afín')+')':'')+'</b></div>'+
       '<div class="srow"><span>Armadura</span><b>'+armorDef()+'</b></div>'+
