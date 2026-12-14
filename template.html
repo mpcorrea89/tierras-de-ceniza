@@ -1804,7 +1804,7 @@ function saveAuto(){try{if(G&&!G.ended){const k=bkey()+':save',prev=localStorage
 function hasSave(){try{return !!(localStorage.getItem(bkey()+':save')||localStorage.getItem(bkey()+':save.bak'));}catch(e){return false;}}
 function loadAuto(){const k=bkey()+':save';let g=null,err=null;
   for(const kk of [k,k+'.bak']){try{const raw=localStorage.getItem(kk);if(!raw)continue;g=unsnap(raw);if(kk!==k)toast('La partida guardada estaba dañada; abrí la copia anterior.');break;}catch(e){err=err||e;if(/más nueva/.test(e.message))break;}}
-  if(!g){alert('No se pudo cargar: '+(err?err.message:'no hay partida.'));return;}
+  if(!g){toast('No se pudo cargar: '+(err?err.message:'no hay partida.'));return;}
   try{g.cp=localStorage.getItem(bkey()+':cp');}catch(e){}if(g.moved){delete g.moved;toast('El libro cambió desde que guardaste: sigues desde el comienzo, con todo lo que llevabas.');}
   G=g;shownNode=null;render();}
 function importSave(){try{const g=unsnap($('#svin').value);G=g;shownNode=null;sheet=null;render();}catch(e){$('#svmsg').textContent='Partida no válida. '+e.message;}}
