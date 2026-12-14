@@ -1,14 +1,14 @@
 # ESTADO — Motor libro → librojuego
 
 Lee solo este archivo al empezar una sesión. Abre otros archivos solo si el paso del día los necesita.
-Última actualización: 2026-12-13 · Claude (primer módulo: cerraduras)
+Última actualización: 2026-12-14 · Claude (precuela: etapas 0, 1 y primera zona)
 
 ## Meta (palabras del autor, 13-12)
 Pulir el motor para convertir libros en librojuegos con todas las mecánicas imaginables. Al convertir un libro, se deciden las mecánicas que se aplican según su historia.
 Catálogo: `motor/catalogo_mecanicas.md`. Cada mecánica es un módulo opcional, apagado por defecto. Tierras de Ceniza es el banco de pruebas, no la meta.
 
 ## Qué hay en el repositorio
-- **Juego:** "El último faro", **v5.7** (base v5.5 + Rada, misterio y biblioteca): `books/cenizas.txt`, 124 secciones. Jugable en `dist_ultima/MetaLibro_cenizas_v5_7.html`.
+- **Juego:** "El último faro", precuela en construcción (rama `claude/precuela-jugable-eni6cy`): `books/cenizas.txt`, 196 secciones. Apertura nueva (§121–§199), reloj de días, confianza y gema. Simulación: `tools/nodetest/cenizas_sim.js`. La v5.7 anterior sigue en `dist_ultima/MetaLibro_cenizas_v5_7.html`.
 - **Libro 2 (prólogo):** `books/bruma.txt`, "Las islas de la bruma" (§201+).
 - **Motor MetaLibro:** `template.html` + `tools/build.py`. Modos Relato, Pulso y Táctico; guardado con versión y respaldo.
 - **Validación:** `tools/validate_book.py --all` (enlaces, callejones, requisitos imposibles, rutas a finales; hoy 0 errores), `tools/test_engine.py` (paridad parser JS/Python), `tools/balance_check.py`, `tools/bot_partidas.py` (bot que juega partidas completas).

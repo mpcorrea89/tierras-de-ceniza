@@ -55,6 +55,8 @@ def providers(book, rules):
                 p["item"].add(norm(e["item"]["name"]))
             elif t == "learn":
                 p["spell"].add(norm(e["name"]))
+            elif t == "pick":                    # @learn elige N: cualquier hechizo visible
+                p["spell"] |= {norm(x["name"]) for x in (rules.get("magic") or {}).get("spells", []) if not x.get("hidden")}
             elif t == "take":
                 p["take"].add(norm(e["name"]))
             elif t == "gold" and e["n"] > 0:
@@ -93,10 +95,12 @@ def start_state(rules):
     for sk in rules.get("skills", []):
         if sk.get("weapon"):
             s["item"].add(norm(sk["weapon"]))
-    for b in rules.get("bonds", []):            # cada vínculo es una pista posible al inicio
+    for b in (rules.get("bonds", []) if rules.get("bondsAtCreation", True) else []):  # cada vínculo es una pista posible al inicio
         s["clue"].add("v_" + b["id"])
+    for w in (rules.get("portada") or {}).get("palabras", []):  # la palabra que el lector guarda al abrir el libro
+        s["clue"].add("v_palabra_" + norm(w).replace(" ", "_"))
     mg = rules.get("magic") or {}
-    for sp in mg.get("spells", []):
+    for sp in (mg.get("spells", []) if mg.get("atCreation", True) else []):
         if not sp.get("hidden"):
             s["spell"].add(norm(sp["name"]))
     return s
@@ -554,9 +558,22 @@ def validate(book, rules, stem=None):
                 return True
         return False
 
+    stat_ids = {x["id"] for x in rules.get("stats", [])}
     for n in nodes.values():
         for c in n["choices"]:
             for r in c["req"]:
+                if r.get("time"):                      # etapa 1: la hora llega sola
+                    continue
+                if r.get("aff"):
+                    if not any(e.get("type") == "afin" and e["who"] == r["aff"] for m in nodes.values() for e in m["effects"]):
+                        err.append(f"§{n['id']} → §{c['to']}: pide la confianza de «{r['raw']}», pero ningún @afinidad la cambia")
+                    continue
+                if r.get("stat") and r["stat"] in stat_ids:
+                    continue
+                if r.get("stat") and r.get("min") is not None:   # contador de @cuenta
+                    if not any(e.get("type") == "cuenta" and e["id"] == r["stat"] and e["n"] > 0 for m in nodes.values() for e in m["effects"]):
+                        err.append(f"§{n['id']} → §{c['to']}: pide «{r['raw']}», pero ningún @cuenta lo suma")
+                    continue
                 if r["not"]:
                     continue
                 kind = "clue" if r.get("clue") else "spell" if r.get("spell") else "item"
@@ -590,8 +607,9 @@ def validate(book, rules, stem=None):
         no_ret.add(start)
     after_nr = set().union(*[reach(adj, x) for x in no_ret]) if no_ret else set()
     one_way = []
+    prologue = set(rules.get("prologue", []))   # escenas lineales a propósito (apertura, secuelas de una prueba)
     for u in sorted(seen):
-        if u in ends or u in after_nr:
+        if u in ends or u in after_nr or u in prologue:
             continue
         for v in adj[u]:
             if v in ends or v not in ids or nodes[v].get("combat") or nodes[u].get("combat") or nodes[u].get("test") or nodes[u].get("lock") or nodes[u].get("levers") or any(nodes[u].get(k) for k in PZKEYS):
@@ -602,6 +620,21 @@ def validate(book, rules, stem=None):
                 one_way.append((u, v))
     for u, v in one_way:
         warn.append(f"§{u} → §{v} ({nodes[v]['place']}): no hay camino de vuelta y no está marcado en noReturn")
+
+    # 6b. @decide: la última opción tiene que valer siempre, o el lector queda atascado
+    for n in nodes.values():
+        if n.get("auto"):
+            ch = n.get("choices", [])
+            if not ch:
+                err.append(f"§{n['id']} es @decide y no tiene opciones")
+            elif ch[-1].get("req"):
+                err.append(f"§{n['id']} es @decide y su última opción tiene condición")
+
+    # 6c. una opción que empieza por «Si …» y no trae condición casi siempre es una coma que falta
+    for n in nodes.values():
+        for c in n.get("choices", []):
+            if (c.get("label") or "").startswith("Si ") and not c.get("req"):
+                warn.append(f"§{n['id']} opción «{c['label'][:50]}» parece condicional pero no se entendió la condición")
 
     # 7. finales
     for e in sorted(ends):

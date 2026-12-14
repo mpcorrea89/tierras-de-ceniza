@@ -1,0 +1,28 @@
+// Portada: el libro que se abre, el índice, el modo, la ficha, la invocación y la palabra guardada.
+const {R,sets}=require('./harness.js');let fails=0;
+const ok=(c,m)=>{console.log((c?'  ✓ ':'  ✗ ')+m);if(!c)fails++;};
+const last=()=>String(sets.filter(x=>typeof x==='string'&&x.startsWith('<div class="port">')).pop()||'');
+ok(R('portOn()'),'el ruleset trae portada');
+R('G=null;draft=newDraft();render()');ok(last().includes('pcover')&&last().includes('El último faro'),'sin partida se ve la tapa cerrada');
+R("portGo('index')");ok(last().includes('Nuevo libro')&&last().includes('Finales vistos')&&!last().includes('>Continuar<'),'el índice sin partida guardada no ofrece Continuar');
+R("portGo('ends')");ok(/0 de \d+/.test(last())&&last().includes('página en blanco'),'finales vistos: todos en blanco al principio');
+R("portGo('help')");ok(last().includes('La batalla'),'cómo se juega usa las páginas de ayuda');
+R("portGo('mode')");R("pickMode('tactico')");R("pickDiff('Difícil')");ok(last().includes('Cómo quieres leer')&&last().includes('pmode on'),'se elige el modo de juego en una página del libro');
+R("portGo('ficha')");ok(!R('portFichaOk()'),'la ficha vacía no deja pasar');
+R("portToInvoke()");ok(R('PORT.step')==='ficha','sin ficha completa no se lee la invocación');
+R("draft.name='Lía';draft.gender='f';randStats();draft.skill=RULES.skills[0].id;render()");ok(R('portFichaOk()'),'ficha completa');
+R("portToInvoke()");ok(R('PORT.step')==='invoke','pasa a la invocación');
+R("portTap()");ok(R('PORT.n')<5,'la primera vez no se puede saltar la primera línea');
+const first=R('portLines()[0].length');for(let i=0;i<first;i++)R('portTick()');R('portTap()');
+ok(R('PORT.n>=portText().length'),'después de la primera línea, un toque completa el texto');
+const h=last();ok((h.match(/class="pword/g)||[]).length===3,'tres palabras arden en la página');
+ok(R("localStorage.getItem('ml:inv')")==='1','queda marcado que ya leíste la invocación');
+R("portWord('sangre','sangre')");ok(R('PORT.word')==='sangre','se guarda la palabra elegida');
+R('portFinish()');
+ok(R('G&&G.node')===121,'empieza la historia en §121');
+ok(R('G.mode')==='tactico'&&R('G.diff')==='Difícil','el modo y la dificultad elegidos llegan a la partida');
+ok(!!R('G.clues.v_palabra_sangre'),'la palabra queda en el diario');
+ok(R('tx(book.nodes[121].text.join(" "))').includes('sangre, te late'),'§121 recuerda la palabra');
+ok(R("PORT.step")==='cover','la portada vuelve a la tapa para la próxima vez');
+R('saveAuto();G=null;draft=newDraft();PORT.step="index";render()');ok(last().includes('>Continuar<')&&last().includes('Ver la invocación'),'con partida guardada: Continuar y Ver la invocación');
+console.log(fails?fails+' fallos':'todo bien');process.exit(fails?1:0);

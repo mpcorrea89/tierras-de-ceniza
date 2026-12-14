@@ -190,3 +190,45 @@ Formato: fecha · quién · qué se hizo · archivos · pendiente.
 - Dados dibujados con sus puntos, mapa con íconos de cada señal, piezas de la secuencia como losas. El menú de laboratorios muestra la lámina de cada uno.
 - `@fondos carpeta` (lectores JS y Python, validador, `build.py`): si existen `assets/fondos/carpeta/*.webp`, reemplazan a las láminas. Prueba nueva `tools/nodetest/laminas.js` en `run.sh`.
 - Sin navegador en la sesión: las láminas se revisaron con un rasterizador propio; falta verlas en el teléfono.
+
+## 14-12 · Precuela jugable: etapas 0 y 1 y la primera zona
+- Marcelo pidió desarrollar la precuela entera para que sea jugable, al nivel de Sorcery! y Lone Wolf pero con más mecánicas, con movimiento libre por la isla zona por zona, y simular, arreglar y volver a simular hasta que salga limpio.
+- Etapa 0: guardado v2 con migraciones, copia `.bak` y rechazo de partidas más nuevas; la trampa del botín ya no mata.
+- Etapa 1: reloj de días y fases (`@reloj`, `@tiempo`, `@zona`, cruzar de zona gasta un tramo), eventos por noches, días desde una pista, gente conocida y zona (`@evento`), confianza por personaje (`@afinidad`, «Si Orsa te escucha»), Inteligencia, Carisma y Temple con umbrales, esperar y dormir en lugares seguros.
+- Motor nuevo para la apertura: `@decide` (sección invisible que toma la primera opción posible), `@cuenta` (contadores como corazón y don), `@learn elige N` (elegir hechizos en la historia), `@vidamax`, y perder un combate cuyo destino no es un final te deja con 1 de vida en vez de muerto. Todo en los dos lectores, con paridad comprobada.
+- Libro: la apertura reemplaza al tutorial de Sorba (§110–§114). Despiertas en el bosque sin lazos (§121–§126), Orsa te rescata y te enseña cuatro días (§127–§132, §159–§182), la isla se abre con el faro cerrado y Orsa aún viva (§184, §185), la noche de las dos luces (§133–§134), la gema en la raíz hueca con sus caminos (confiada, fría, rota o dejada: §135–§137, §183, §186, §198, §199) y Hollin de noche (§138–§139, §189–§196). Aprendiz o deudor se gana; se quitó Sangre de Orsa. Magia y vínculo ya no se eligen al crear el personaje.
+- Validador: `@decide` sin opción final libre es error; avisa de opciones «Si …» sin condición entendida; `prologue` en el ruleset para escenas lineales a propósito.
+- Simulación (`tools/nodetest/cenizas_sim.js`): 3 rondas. Ronda 1: §135 siempre iba al agujero vacío (faltaba texto en las opciones de `@decide`), perder contra el perro de la apertura mataba, casi todos salían deudores (umbral de Orsa muy alto). Ronda 2: partidas largas sin final; se comprobó que toda sección llega a algún final. Ronda 3 (2 semillas × 500): sin errores ni atascos.
+- Pendiente: probar en el teléfono (no había navegador en la sesión); finales 36–39 no llegan a la barcaza; combates fáciles demasiado fáciles en Táctico (`balance_check.py`).
+
+## 14-12 · La portada es un libro que se abre
+
+- Con `portada` en el ruleset (solo Ceniza), el menú de crear personaje se cambia por un libro: tapa gris con broche de brasa, índice (Continuar, Nuevo libro, Finales vistos, Cómo se juega, Ver la invocación, Ajustes y partidas), página «Cómo quieres leer» (modo y dificultad) y ficha.
+- Invocación: cuatro versos que se escriben letra a letra; la primera vez la primera línea no se salta. Brillan tres palabras (ceniza, página, sangre); la que tocas se guarda como pista `v_palabra_*` y §121 la recuerda.
+- Viaje: animación en lienzo, provisional hasta las ilustraciones: las letras giran hacia un remolino de brasa, caes entre troncos quemados con ceniza subiendo, golpe, «Despiertas.». Con movimiento reducido, solo un fundido.
+- Corregido: la dificultad elegida al crear no llegaba a la partida.
+- El validador da por entregadas las pistas de la portada. Prueba nueva `tools/nodetest/portada.js`.
+
+## 14-12 · Sin arma al empezar
+
+- La ficha ya no pide arma (`weaponAtCreation: false` en el ruleset): solo nombre, género y atributos. Sin oro ni comida al inicio (`startGold` 0, `startItems` vacío); el oro de una partida baja unos 10.
+- §121: despiertas con las manos y los bolsillos vacíos. El claro del muerto (§124) va antes del perro: el perro llega por el olor del cadáver (§123). Peleas con el hacha corta, con una rama quemada (§197, nueva) o con las manos. La ventaja contra el perro es el pan del muerto.
+- Motor: la primera arma que recoges se empuña sola. `newGame` no da arma inicial cuando el ruleset lo apaga.
+- Simulación 2×500: sin errores ni atascos. Hollin y el Mastín matan más que antes (las armas de clase llegan con la biblioteca): queda para la etapa de equilibrio.
+
+## 14-12 · Atributos fijos en 4, experiencia y niveles
+
+- La ficha pide solo nombre y género: los siete atributos empiezan en 4 (`creation.mode: fixed`), sin tirada ni reparto. Vida 18, Aliento 4.
+- El combate se centra en 4 (`combat.center`): `dS()` desplaza los atributos en las fórmulas calibradas para 6, así que un personaje nuevo pelea como antes pelaba uno promedio.
+- Experiencia: prueba o peligro superado +1, combate ganado +2 (Hollin +5), pista de misterio nueva +1, misión cumplida +2. Niveles a 5/12/21/32/45: cada uno da +2 de vida máxima y un punto.
+- El punto se reparte al dormir, en «El diario de la noche», bajo el texto de la sección. Tope 10 por atributo. Aguante también sube la vida.
+- Pendiente para la biblioteca: la clase suma +2 a sus dos atributos clave y permite mover hasta 3 puntos una vez.
+- Simulación 2×500: sin errores ni atascos. Nivel mediano 4 al terminar y 5 en finales de victoria, con media isla escrita; el resto de la isla debería llevarlo a 6. Muertes: Mastín ~50, Hollin ~45 de 500.
+- Pruebas nuevas: `tools/nodetest/niveles.js`.
+
+## 14-12 · La clase se elige en la biblioteca
+
+- Nueva mesa de los tubos (§329): cuatro tubos con noticias de las órdenes del continente (§330–§333; cada uno gasta un tramo y da una memoria) y un cajón con cuatro discos de cobre (§334). Tomar un disco (§335–§338) da la pista `c_guerrero`, `c_arquero`, `c_asesino` o `c_mago` y la clase, una sola vez.
+- Motor: `ruleset.classes` con los dos atributos que pesan. La clase suma +2 a cada uno (`classBonus`, sin pasar del tope) y abre un cambio único de hasta 3 puntos (`classMove`): panel «El sello de tu orden», con «Así me quedo» para cerrarlo. La ficha muestra la clase junto al nivel.
+- Falta: el rango extra por la preparación de cada clase, la mesa de estudio del mago y los otros dos caminos a la biblioteca.
+- Pruebas: `tools/nodetest/clase.js` (17). Simulación 500: sin errores ni atascos.

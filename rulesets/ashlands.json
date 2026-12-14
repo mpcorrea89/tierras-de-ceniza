@@ -9,22 +9,37 @@
   {
    "id": "fuerza",
    "name": "Fuerza",
-   "desc": "+1 de daño cada 2 puntos"
+   "desc": "+1 de daño cada 3 puntos; abre, carga y rompe"
   },
   {
    "id": "destreza",
    "name": "Destreza",
-   "desc": "Se suma al ataque y a las pruebas de agilidad"
+   "desc": "Se suma al ataque, la huida y las pruebas de agilidad · 8: los peligros de agilidad no te tocan"
   },
   {
    "id": "aguante",
    "name": "Aguante",
-   "desc": "Vida máxima = 10 + 2 × Aguante"
+   "desc": "Vida máxima = 10 + 2 × Aguante · 4: los peligros te hieren 1 menos"
   },
   {
    "id": "suerte",
    "name": "Suerte",
-   "desc": "Se suma a las pruebas de fortuna"
+   "desc": "Se suma a las pruebas de fortuna y a lo que encuentras en los cuerpos"
+  },
+  {
+   "id": "inteligencia",
+   "name": "Inteligencia",
+   "desc": "Lees, recuerdas y deduces: abre opciones de estudio y de libros"
+  },
+  {
+   "id": "carisma",
+   "name": "Carisma",
+   "desc": "La gente te escucha · 4: regateas 1 moneda · 6: ganas confianza más rápido · 8: perdonan antes"
+  },
+  {
+   "id": "temple",
+   "name": "Temple",
+   "desc": "Calma y voluntad · 6: cada hechizo te cuesta 1 de vida menos"
   }
  ],
  "hp": {
@@ -32,7 +47,7 @@
   "stat": "aguante",
   "perStat": 2
  },
- "startGold": 10,
+ "startGold": 0,
  "inventoryLimit": 16,
  "food": {
   "heal": 4
@@ -144,35 +159,19 @@
   }
  ],
  "creation": {
-  "base": 1,
-  "pool": 14,
-  "max": 8,
-  "mode": "pointbuy"
+  "mode": "fixed",
+  "base": 4,
+  "max": 8
  },
  "combat": {
   "type": "opposed",
   "playerStat": "destreza",
   "dmgStat": "fuerza",
   "dmgDiv": 2,
-  "statHalf": true
+  "statHalf": true,
+  "center": 4
  },
- "startItems": [
-  {
-   "type": "food",
-   "name": "Provisión"
-  },
-  {
-   "type": "special",
-   "name": "Linterna",
-   "desc": "Ilumina los lugares oscuros"
-  },
-  {
-   "type": "potion",
-   "name": "Tisana de raíz",
-   "cure": "veneno",
-   "heal": 2
-  }
- ],
+ "startItems": [],
  "magic": {
   "pick": 3,
   "spells": [
@@ -275,7 +274,8 @@
     "desc": "Gasta 1 Resina de ámbar: aprietas la resina sobre la llama y la doblas. 6 de daño, sin tirada."
    }
   ],
-  "strikesPerCombat": 2
+  "strikesPerCombat": 2,
+  "atCreation": false
  },
  "genders": [
   {
@@ -292,11 +292,6 @@
    "id": "discipulo",
    "label": "Discípulo de Orsa",
    "desc": "Orsa te enseñó a leer el fuego."
-  },
-  {
-   "id": "hijo",
-   "label": "Sangre de Orsa",
-   "desc": "Orsa Venn es de tu sangre."
   },
   {
    "id": "deudor",
@@ -493,5 +488,146 @@
   ],
   "book": "bruma",
   "label": "Seguir en la barcaza · Libro 2 (prólogo)"
- }
+ },
+ "bondsAtCreation": false,
+ "prologue": [
+  121,
+  122,
+  123,
+  124,
+  125,
+  126,
+  127,
+  128,
+  129,
+  130,
+  131,
+  132,
+  133,
+  134,
+  140,
+  141,
+  142,
+  143,
+  144,
+  145,
+  146,
+  147,
+  148,
+  149,
+  150,
+  151,
+  152,
+  153,
+  154,
+  155,
+  156,
+  157,
+  158,
+  159,
+  160,
+  161,
+  162,
+  163,
+  164,
+  165,
+  166,
+  167,
+  168,
+  169,
+  170,
+  171,
+  172,
+  173,
+  174,
+  175,
+  176,
+  177,
+  178,
+  179,
+  180,
+  181,
+  182,
+  187,
+  188,
+  193,
+  194,
+  196,
+  197
+ ],
+ "portada": {
+  "serie": "Crónicas de las Tierras de Ceniza",
+  "titulo": "El último faro",
+  "invocacion": [
+   "Ceniza que cubres lo que fue,",
+   "abre la página al que te lee.",
+   "Lo que olvide, guárdalo tú;",
+   "lo que pague, lo pago en sangre."
+  ],
+  "palabras": [
+   "ceniza",
+   "página",
+   "sangre"
+  ]
+ },
+ "weaponAtCreation": false,
+ "levels": {
+  "at": [
+   5,
+   12,
+   21,
+   32,
+   45
+  ],
+  "hp": 2,
+  "points": 1,
+  "max": 10,
+  "test": 1,
+  "combat": 2,
+  "clue": 1,
+  "quest": 2,
+  "boss": {
+   "Hollin": 5
+  }
+ },
+ "classes": [
+  {
+   "id": "guerrero",
+   "name": "Guerrero",
+   "orden": "los Juramentados",
+   "keys": [
+    "fuerza",
+    "aguante"
+   ]
+  },
+  {
+   "id": "arquero",
+   "name": "Arquero",
+   "orden": "la aldea de los Sauces Hondos",
+   "keys": [
+    "destreza",
+    "inteligencia"
+   ]
+  },
+  {
+   "id": "asesino",
+   "name": "Asesino",
+   "orden": "la Cofradía del Silencio",
+   "keys": [
+    "destreza",
+    "suerte"
+   ]
+  },
+  {
+   "id": "mago",
+   "name": "Mago",
+   "orden": "la Escuela de la Lente",
+   "keys": [
+    "inteligencia",
+    "temple"
+   ]
+  }
+ ],
+ "classBonus": 2,
+ "classMove": 3
 }
