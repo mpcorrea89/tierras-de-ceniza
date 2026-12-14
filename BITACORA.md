@@ -190,3 +190,12 @@ Formato: fecha · quién · qué se hizo · archivos · pendiente.
 - Dados dibujados con sus puntos, mapa con íconos de cada señal, piezas de la secuencia como losas. El menú de laboratorios muestra la lámina de cada uno.
 - `@fondos carpeta` (lectores JS y Python, validador, `build.py`): si existen `assets/fondos/carpeta/*.webp`, reemplazan a las láminas. Prueba nueva `tools/nodetest/laminas.js` en `run.sh`.
 - Sin navegador en la sesión: las láminas se revisaron con un rasterizador propio; falta verlas en el teléfono.
+
+## 14-12 · Claude · Fuera las ilustraciones, prompts para Gemini
+- Marcelo pidió eliminar las ilustraciones actuales y todo lo que las nombra, y dejar un documento con prompts para hacerlas después con Gemini, cuando la historia y las secciones estén cerradas.
+- Quitadas 84 imágenes (`assets/enemies` 21, `items` 38, `tiles` 12, `tokens` 2, `battle` 3, `heroes` 4, `spells` 4) y 16 dibujos SVG hechos a mano en `template.html` (4 retratos y 12 objetos, más el alias del ahogado de la cala). Queda `assets/scenes/lab_celda.webp` (laboratorio del motor). El historial de git guarda todo.
+- El motor ya tenía respaldo para todo: sin retrato no muestra imagen, el mapa dibuja hexágonos y la ficha como rombo. El libro pesa ~545 KB en vez de ~2 MB.
+- Otros libros de prueba (laboratorio, castelmar, bruma) usaban algunas casillas e iconos; ahora muestran el respaldo.
+- Nuevo `assets/LEEME.md` con nombres, carpetas y tamaños. Prompts en el Claude Doc «Tierras de Ceniza: prompts de ilustraciones para Gemini».
+- Pruebas: `build.py cenizas` bien, `validate_book.py --all` sin errores, `run.sh` todo bien, las 124 secciones se abren en los tres modos. Sin probar en el teléfono.
+- Pendiente: Marcelo decide si junta el cambio; quedan sin tocar el arte de la Arena (`tools/arena/art`) y las versiones viejas en `dist_ultima`.
