@@ -275,3 +275,7 @@ Formato: fecha · quién · qué se hizo · archivos · pendiente.
 - `books/cenizas.txt`: 26 lugares con coordenadas iniciales (sacadas del mapa de hexágonos; el autor debe moverlas para que calcen con su isla) y 23 salas dentro.
 - Portada: el universo ahora es de letras flotando (las de la invocación y el título), con algunas que brillan.
 - Prueba nueva `tools/nodetest/mapa_tinta.js`; `test_engine.py` compara @lugar entre JS y Python.
+
+## 2026-12-15 · Claude (libro OMNI BOOK animado)
+- Video de Gemini (fondo verde) recortado: `assets/omnibook/libro.webm` (VP9 con transparencia, 388×400, bucle de 9 s con fundido, 410 KB), `libro.webp` (cuadro fijo, 37 KB, para Safari/iPhone y «reducir movimiento») y `zumbido.ogg` (sonido del video, 59 KB, suena al tocar el libro si la música está encendida).
+- `tools/build.py` los incrusta como `OMNI`; si no están, vuelve el cubo dibujado con código.
