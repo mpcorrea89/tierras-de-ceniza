@@ -3,8 +3,8 @@ const {R,sets}=require('./harness.js');let fails=0;
 const ok=(c,m)=>{console.log((c?'  ✓ ':'  ✗ ')+m);if(!c)fails++;};
 const last=()=>String(sets.filter(x=>typeof x==='string'&&x.startsWith('<div class="port">')).pop()||'');
 ok(R('portOn()'),'el ruleset trae portada');
-R('G=null;draft=newDraft();render()');ok(last().includes('pcover')&&last().includes('El último faro'),'sin partida se ve la tapa cerrada');
-R("portGo('index')");ok(last().includes('Nuevo libro')&&last().includes('Finales vistos')&&!last().includes('>Continuar<'),'el índice sin partida guardada no ofrece Continuar');
+R('G=null;draft=newDraft();render()');ok(last().includes('ocube')&&last().includes('OMNI'),'sin partida se ve el cubo de Omni Book en el universo');
+R("portGo('index')");ok(last().includes('El último faro')&&['Nuevo','Cargar','Finales vistos','Cómo se juega','Opciones'].every(w=>last().includes('>'+w+'<'))&&!last().includes('>Continuar<'),'el libro abierto: título y menú sin Continuar');
 R("portGo('ends')");ok(/0 de \d+/.test(last())&&last().includes('página en blanco'),'finales vistos: todos en blanco al principio');
 R("portGo('help')");ok(last().includes('La batalla'),'cómo se juega usa las páginas de ayuda');
 R("portGo('mode')");R("pickMode('tactico')");R("pickDiff('Difícil')");ok(last().includes('Cómo quieres leer')&&last().includes('pmode on'),'se elige el modo de juego en una página del libro');
@@ -24,5 +24,5 @@ ok(R('G.mode')==='tactico'&&R('G.diff')==='Difícil','el modo y la dificultad el
 ok(!!R('G.clues.v_palabra_sangre'),'la palabra queda en el diario');
 ok(R('tx(book.nodes[121].text.join(" "))').includes('sangre, te late'),'§121 recuerda la palabra');
 ok(R("PORT.step")==='cover','la portada vuelve a la tapa para la próxima vez');
-R('saveAuto();G=null;draft=newDraft();PORT.step="index";render()');ok(last().includes('>Continuar<')&&last().includes('Ver la invocación'),'con partida guardada: Continuar y Ver la invocación');
+R('saveAuto();G=null;draft=newDraft();PORT.step="index";render()');ok(last().includes('>Continuar<'),'con partida guardada: Continuar');R("portGo('ends')");ok(last().includes('Volver a leer la invocación'),'la invocación se vuelve a leer desde Finales vistos');R("portGo('load')");ok(last().includes('Última partida'),'Cargar muestra la última partida');
 console.log(fails?fails+' fallos':'todo bien');process.exit(fails?1:0);

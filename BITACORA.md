@@ -258,3 +258,11 @@ Formato: fecha · quién · qué se hizo · archivos · pendiente.
 - Todas las mecánicas siguen: @scene sigue funcionando (la lupa y las palancas usan fondo liso). Prueba nueva `tools/nodetest/sin_imagenes.js` (15 laboratorios × 2 modos sin `<img>`).
 - Guardado vuelve a versión 2 (la v3 de Nemotron solo añadía campos sin uso). `test_engine.py` actualizado al comportamiento de Duet: sección quitada → vuelve al comienzo; copia .bak avisa con un toast.
 - dist/index.html pasa de 2,16 MB a ~0,5 MB.
+
+## 2026-12-15 · Claude (intro Omni Book)
+- Marca: **Omni Book** (motor que genera historias); Tierras de Ceniza es el primer libro. Título de la página: «Omni Book · Tierras de Ceniza».
+- Portada según los dibujos del autor: universo (estrellas y nebulosa en canvas) → cubo-libro OMNI BOOK con uróboro flotando → al tocarlo crece → libro abierto: título a la izquierda, menú a la derecha (en teléfono una página arriba y otra abajo).
+- Menú: Continuar (si hay partida), Nuevo, Cargar (nuevo: última partida y ranuras), Finales vistos (desde aquí se vuelve a leer la invocación), Cómo se juega, Opciones.
+- Nuevo → modo → ficha → invocación (palabras que arden) → agujero negro que se traga las letras y al lector → caída → «Despiertas».
+- Ranuras de guardado ahora por libro (`bkey()+':slot:N'`).
+- Todo con código, sin imágenes; con «reducir movimiento» no hay animación.
