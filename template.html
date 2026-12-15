@@ -420,7 +420,10 @@ body.porting #story{overflow-x:hidden}
 .obstage.open .obpg{animation:obtxt .7s ease-out .15s both}
 @keyframes obtxt{from{opacity:0}to{opacity:1}}
 .obstage{--stw:min(1100px,100vw);--cx:.505;position:relative;width:var(--stw);aspect-ratio:1240/720;margin-left:calc(50% - var(--stw)*var(--cx));transition:width 4.2s cubic-bezier(.45,0,.2,1) .4s,margin-left 4.2s cubic-bezier(.45,0,.2,1) .4s}
-.obstage.playing,.obstage.fallopen,.obstage.open{--cx:.45;--stw:min(118vw,190vh,1400px)}
+.obstage.playing,.obstage.fallopen,.obstage.open{--cx:.45;--stw:min(110vw,150vh,1400px)}
+/* portada e índice del libro: sin barras de desplazamiento; el libro siempre cabe */
+body.porting.obscene #story{overflow:hidden}
+body.porting.obscene{overflow:hidden}
 .obstage>img,.obstage>video{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;pointer-events:none;transition:opacity .45s ease}
 .obstage .obopen,.obstage .obopenimg{opacity:0}.obstage.playing .obopen{opacity:1}.obstage.playing .obimg,.obstage.playing .obvid{opacity:0}
 .obstage.fallopen .obopenimg{opacity:1;transition:opacity .9s}.obstage.fallopen .obimg{opacity:0;transition:opacity .9s}
@@ -451,6 +454,7 @@ body.porting #story{overflow-x:hidden}
 @media (max-width:640px){
  .obstage{--stw:183vw}
  .obstage.playing,.obstage.fallopen{--stw:112vw}
+ .obstage{transition:width 1.6s cubic-bezier(.45,0,.2,1) .25s,margin-left 1.6s cubic-bezier(.45,0,.2,1) .25s}
  .obstage.open{--stw:285vw;margin-left:calc(50vw - 12px - var(--stw)*.6465);transition:none}
  .obstage.open .obl{visibility:hidden}
  .obttl{display:block;text-align:center;margin:0 0 6px}.obttl .ptitle{color:#f1e2b8;font-size:26px;margin:2px 0 0}.obttl .phead{color:#cbb98f}
@@ -2286,7 +2290,7 @@ function omniOpened(){clearTimeout(omniT);if(PORT.step!=='cover')return;const st
   const s2=document.querySelector('.obstage.open');if(!r0||!s2||!s2.animate||fastMo())return;const r1=s2.getBoundingClientRect();if(!r1.width)return;
   const sc=r0.width/r1.width,dx=(r0.x+r0.width/2)-(r1.x+r1.width/2),dy=(r0.y+r0.height/2)-(r1.y+r1.height/2);
   if(Math.abs(sc-1)<.01&&Math.abs(dx)<1&&Math.abs(dy)<1)return;
-  s2.style.transformOrigin='50% 50%';s2.animate([{transform:'translate('+dx+'px,'+dy+'px) scale('+sc+')'},{transform:'none'}],{duration:Math.abs(sc-1)>.05?1100:600,easing:'cubic-bezier(.3,.7,.2,1)'});}
+  const big=Math.abs(sc-1)>.05;s2.style.transformOrigin='50% 50%';s2.animate([{transform:'translate('+dx+'px,'+dy+'px) scale('+sc+')'},{transform:'none'}],{duration:big?1300:600,delay:big?700:0,fill:'backwards',easing:'cubic-bezier(.45,0,.2,1)'});}
 function omniSound(src){try{if(!src||!MUS.on)return;const a=new Audio(src);a.volume=Math.min(1,.9*(MUS.vol!=null?MUS.vol:1));a.play().catch(()=>{});}catch(e){}}
 function omniCube(b){if(!b)return;b.className='ocube';b.innerHTML='<span class="t"></span><span class="s"></span><span class="f"><span>OMNI</span>'+OURO+'<span>BOOK</span></span>';}
 function omniHum(){try{const OM=typeof OMNI!=='undefined'?OMNI:{};if(!OM.snd||!MUS.on)return;const a=new Audio(OM.snd);a.volume=Math.min(1,.9*(MUS.vol!=null?MUS.vol:1));a.play().catch(()=>{});}catch(e){}}
@@ -2657,6 +2661,7 @@ function render(){
   $('#top').style.display=$('#mapwrap').style.display=$('#tabs').style.display=$('#tray').style.display=creating?'none':'';
   if(creating)$('#bw').style.display='none';
   document.body.classList.toggle('porting',creating&&portOn());
+  document.body.classList.toggle('obscene',creating&&portOn()&&(PORT.step==='cover'||PORT.step==='index')&&typeof OMNI!=='undefined'&&!!OMNI.openImg);
   {const ink=!creating&&inkActive();document.body.classList.toggle('inkmode',ink);
    if(ink&&INKV.shown!==G.node){INKV.shown=G.node;INKV.page=true;INKV.sel=null;INKV.pan={x:0,y:0};}
    document.body.classList.toggle('pageopen',ink&&INKV.page);
