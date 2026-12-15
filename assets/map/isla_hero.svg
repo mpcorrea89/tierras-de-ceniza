@@ -1,0 +1,883 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" 
+     viewBox="0 0 1400 1800" preserveAspectRatio="xMidYMid meet"
+     id="islaHeroMap">
+  <!-- ===== TIERRAS DE CENIZA — MAPA HERO (SORCERY! STYLE) ===== -->
+  <!-- El mapa que el jugador SOSTIENE EN LAS MANOS -->
+  <!-- Pergamino real, tinta que corre, ceniza que susurra, bordes quemados -->
+  <!-- Animación: se despliega como la portada del libro -->
+
+  <defs>
+    <!-- ===== TEXTURAS DE PAPEL REAL ===== -->
+    <filter id="paperFiber" x="-20%" y="-20%" width="140%" height="140%">
+      <feTurbulence type="fractalNoise" baseFrequency="0.015" numOctaves="5" stitchTiles="stitch" result="fiber"/>
+      <feColorMatrix in="fiber" type="saturate" values="0"/>
+      <feBlend in="SourceGraphic" in2="fiber" mode="multiply"/>
+    </filter>
+    
+    <filter id="inkBleed" x="-30%" y="-30%" width="160%" height="160%">
+      <feTurbulence type="fractalNoise" baseFrequency="0.008" numOctaves="4" result="bleed"/>
+      <feDisplacementMap in="SourceGraphic" in2="bleed" scale="1.2" xChannelSelector="R" yChannelSelector="G"/>
+      <feGaussianBlur stdDeviation="0.4"/>
+    </filter>
+    
+    <filter id="inkSpread" x="-20%" y="-20%" width="140%" height="140%">
+      <feMorphology operator="dilate" radius="0.5"/>
+      <feGaussianBlur stdDeviation="0.3"/>
+      <feBlend in="SourceGraphic" mode="multiply"/>
+    </filter>
+    
+    <filter id="ashTexture" x="-20%" y="-20%" width="140%" height="140%">
+      <feTurbulence type="fractalNoise" baseFrequency="0.025" numOctaves="6" result="ash"/>
+      <feColorMatrix in="ash" type="saturate" values="0"/>
+      <feComponentTransfer>
+        <feFuncA type="table" tableValues="0 0.15 0.3 0.5 0.7 0.85 1"/>
+      </feComponentTransfer>
+      <feBlend in="SourceGraphic" in2="ash" mode="overlay"/>
+    </filter>
+    
+    <filter id="burntEdges" x="-10%" y="-10%" width="120%" height="120%">
+      <feRadialGradient cx="0.5" cy="0.5" r="0.7" result="vignette">
+        <stop offset="0%" stop-color="transparent"/>
+        <stop offset="60%" stop-color="transparent"/>
+        <stop offset="85%" stop-color="#3a2a1a44"/>
+        <stop offset="100%" stop-color="#1a120a88"/>
+      </feRadialGradient>
+      <feBlend in="SourceGraphic" in2="vignette" mode="multiply"/>
+    </filter>
+    
+    <filter id="wetInk" x="-15%" y="-15%" width="130%" height="130%">
+      <feTurbulence type="fractalNoise" baseFrequency="0.02" numOctaves="3" result="drip"/>
+      <feDisplacementMap in="SourceGraphic" in2="drip" scale="0.8" xChannelSelector="R" yChannelSelector="G"/>
+      <feGaussianBlur stdDeviation="0.2"/>
+    </filter>
+    
+    <filter id="textPressure" x="-10%" y="-10%" width="120%" height="120%">
+      <feTurbulence type="fractalNoise" baseFrequency="0.03" numOctaves="2" result="press"/>
+      <feMorphology in="press" operator="erode" radius="0.3"/>
+      <feDisplacementMap in="SourceGraphic" in2="press" scale="0.6" xChannelSelector="R" yChannelSelector="G"/>
+    </filter>
+
+    <!-- Gradientes de pergamino envejecido -->
+    <linearGradient id="parchmentBase" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#fdf6e8"/>
+      <stop offset="25%" stop-color="#f5ebe0"/>
+      <stop offset="50%" stop-color="#ede3d4"/>
+      <stop offset="75%" stop-color="#e4d8c4"/>
+      <stop offset="100%" stop-color="#dbc9b0"/>
+    </linearGradient>
+    
+    <radialGradient id="centerWear" cx="50%" cy="50%" r="60%">
+      <stop offset="0%" stop-color="transparent"/>
+      <stop offset="40%" stop-color="transparent"/>
+      <stop offset="70%" stop-color="#dbc9b044"/>
+      <stop offset="100%" stop-color="#a8987466"/>
+    </radialGradient>
+    
+    <radialGradient id="burntCorners" cx="0%" cy="0%" r="100%">
+      <stop offset="0%" stop-color="#3a2a1a"/>
+      <stop offset="30%" stop-color="#5a3a1a88"/>
+      <stop offset="60%" stop-color="transparent"/>
+    </radialGradient>
+    
+    <radialGradient id="burntCornerTR" cx="100%" cy="0%" r="100%">
+      <stop offset="0%" stop-color="#3a2a1a"/>
+      <stop offset="30%" stop-color="#5a3a1a88"/>
+      <stop offset="60%" stop-color="transparent"/>
+    </radialGradient>
+    
+    <radialGradient id="burntCornerBL" cx="0%" cy="100%" r="100%">
+      <stop offset="0%" stop-color="#3a2a1a"/>
+      <stop offset="30%" stop-color="#5a3a1a88"/>
+      <stop offset="60%" stop-color="transparent"/>
+    </radialGradient>
+    
+    <radialGradient id="burntCornerBR" cx="100%" cy="100%" r="100%">
+      <stop offset="0%" stop-color="#3a2a1a"/>
+      <stop offset="30%" stop-color="#5a3a1a88"/>
+      <stop offset="60%" stop-color="transparent"/>
+    </radialGradient>
+
+    <!-- Tintas -->
+    <linearGradient id="inkSoot" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#1a120a"/>
+      <stop offset="50%" stop-color="#2a1d10"/>
+      <stop offset="100%" stop-color="#3a2a1a"/>
+    </linearGradient>
+    
+    <linearGradient id="inkBlood" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#5a1a10"/>
+      <stop offset="50%" stop-color="#8e2b1c"/>
+      <stop offset="100%" stop-color="#a8381f"/>
+    </linearGradient>
+    
+    <linearGradient id="inkAsh" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#4a3a2a"/>
+      <stop offset="50%" stop-color="#5a4a3a"/>
+      <stop offset="100%" stop-color="#6b5a4a"/>
+    </linearGradient>
+    
+    <linearGradient id="inkGold" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#c8a24a"/>
+      <stop offset="50%" stop-color="#b8903a"/>
+      <stop offset="100%" stop-color="#a87a2a"/>
+    </linearGradient>
+    
+    <linearGradient id="inkRust" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#8b4a2a"/>
+      <stop offset="50%" stop-color="#a85a3a"/>
+      <stop offset="100%" stop-color="#c86a4a"/>
+    </linearGradient>
+
+    <!-- Patrones sutiles -->
+    <pattern id="paperGrain" x="0" y="0" width="200" height="200" patternUnits="userSpaceOnUse">
+      <image xlink:href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.05' numOctaves='3'/%3E%3C/filter%3E%3Crect width='200' height='200' filter='url(%23n)' opacity='0.03'/%3E%3C/svg%3E" width="200" height="200"/>
+    </pattern>
+    
+    <pattern id="ashScatter" x="0" y="0" width="100" height="100" patternUnits="userSpaceOnUse">
+      <circle cx="20" cy="15" r="0.8" fill="#3a2a1a" opacity="0.3"/>
+      <circle cx="70" cy="80" r="0.5" fill="#3a2a1a" opacity="0.2"/>
+      <circle cx="40" cy="45" r="1" fill="#3a2a1a" opacity="0.15"/>
+      <circle cx="90" cy="20" r="0.6" fill="#3a2a1a" opacity="0.25"/>
+      <circle cx="10" cy="90" r="0.7" fill="#3a2a1a" opacity="0.2"/>
+    </pattern>
+
+    <!-- Flechas para rutas -->
+    <marker id="routeArrow" markerWidth="10" markerHeight="7" refX="9" refY="3.5" orient="auto">
+      <path d="M0,0 L10,3.5 L0,7 Z" fill="url(#inkSoot)" opacity="0.8"/>
+    </marker>
+    <marker id="routeArrowGold" markerWidth="10" markerHeight="7" refX="9" refY="3.5" orient="auto">
+      <path d="M0,0 L10,3.5 L0,7 Z" fill="url(#inkGold)" opacity="0.9"/>
+    </marker>
+
+    <!-- Sombras suaves -->
+    <filter id="softShadow" x="-50%" y="-50%" width="200%" height="200%">
+      <feDropShadow dx="2" dy="2" stdDeviation="3" flood-color="#1a120a" flood-opacity="0.4"/>
+    </filter>
+    
+    <filter id="glowEmber" x="-50%" y="-50%" width="200%" height="200%">
+      <feGaussianBlur stdDeviation="4" result="blur"/>
+      <feFlood flood-color="#c8a24a" flood-opacity="0.6" result="glow"/>
+      <feComposite in="glow" in2="blur" operator="in"/>
+      <feMerge>
+        <feMergeNode in="blur"/>
+        <feMergeNode in="SourceGraphic"/>
+      </feMerge>
+    </filter>
+
+    <!-- Animaciones CSS -->
+    <style><![CDATA[
+      @keyframes unfold {
+        0% { transform: rotateY(90deg) scale(0.95); opacity: 0; }
+        60% { transform: rotateY(-10deg) scale(1.02); opacity: 1; }
+        100% { transform: rotateY(0deg) scale(1); opacity: 1; }
+      }
+      @keyframes inkSeep {
+        0%, 100% { opacity: 0.6; }
+        50% { opacity: 1; }
+      }
+      @keyframes ashDrift {
+        0% { transform: translateY(0) rotate(0deg); opacity: 0.3; }
+        100% { transform: translateY(-200px) rotate(360deg); opacity: 0; }
+      }
+      @keyframes pulseGlow {
+        0%, 100% { opacity: 0.4; }
+        50% { opacity: 0.8; }
+      }
+      @keyframes parchmentBreath {
+        0%, 100% { transform: scale(1); }
+        50% { transform: scale(1.001); }
+      }
+      
+      .map-container { animation: unfold 1.2s cubic-bezier(0.16, 1, 0.3, 1) forwards, parchmentBreath 8s ease-in-out infinite; }
+      .ink-line { filter: url(#inkBleed) url(#inkSpread); }
+      .ink-text { filter: url(#inkBleed) url(#textPressure); }
+      .blood-text { filter: url(#inkBleed) url(#wetInk); }
+      .ash-particle { animation: ashDrift 15s linear infinite; }
+      .ember-glow { animation: pulseGlow 3s ease-in-out infinite; filter: url(#glowEmber); }
+      .parchment-base { filter: url(#paperFiber) url(#burntEdges); }
+      .ash-layer { fill: url(#ashScatter); opacity: 0.4; }
+      
+      .section-marker { cursor: pointer; transition: transform 0.2s, filter 0.2s; }
+      .section-marker:hover { transform: scale(1.3); filter: url(#glowEmber); }
+      .section-marker:active { transform: scale(0.9); }
+      
+      .route-path { transition: stroke-dashoffset 1.5s ease-out; }
+      .route-path.drawn { stroke-dashoffset: 0; }
+      
+      .margin-note { animation: inkSeep 4s ease-in-out infinite; }
+      .ash-drift { animation: ashDrift 20s linear infinite; }
+      
+      @media (prefers-reduced-motion: reduce) {
+        *, *::before, *::after { animation: none !important; transition: none !important; }
+      }
+    ]]></style>
+  </defs>
+
+  <!-- ===== CONTENEDOR PRINCIPAL CON ANIMACIÓN ===== -->
+  <g class="map-container" transform="translate(0, 0)">
+    
+    <!-- ===== CAPA 0: FONDO PERGAMINO BASE ===== -->
+    <rect x="0" y="0" width="1400" height="1800" class="parchment-base" fill="url(#parchmentBase)"/>
+    <rect x="0" y="0" width="1400" height="1800" fill="url(#centerWear)"/>
+    <rect x="0" y="0" width="1400" height="1800" fill="url(#paperGrain)"/>
+    
+    <!-- Esquinas quemadas -->
+    <rect x="0" y="0" width="1400" height="1800" fill="url(#burntCorners)"/>
+    <rect x="0" y="0" width="1400" height="1800" fill="url(#burntCornerTR)" transform="scale(-1,1) translate(-1400,0)"/>
+    <rect x="0" y="0" width="1400" height="1800" fill="url(#burntCornerBL)" transform="scale(1,-1) translate(0,-1800)"/>
+    <rect x="0" y="0" width="1400" height="1800" fill="url(#burntCornerBR)" transform="scale(-1,-1) translate(-1400,-1800)"/>
+    
+    <!-- Borde quemado irregular -->
+    <path d="M0,0 L1400,0 L1400,1800 L0,1800 Z M30,30 L1370,30 L1370,1770 L30,1770 Z" 
+          fill="none" stroke="url(#inkSoot)" stroke-width="60" stroke-linecap="round" 
+          filter="url(#inkBleed)" opacity="0.5"/>
+
+    <!-- ===== CAPA 1: CENIZA QUE FLOTA (animada) ===== -->
+    <g class="ash-drift" fill="#3a2a1a" opacity="0.15">
+      <!-- Partículas de ceniza derivando -->
+      <circle cx="180" cy="1600" r="1.2" class="ash-particle" style="animation-delay: 0s; animation-duration: 18s;"/>
+      <circle cx="420" cy="1600" r="0.8" class="ash-particle" style="animation-delay: 2s; animation-duration: 22s;"/>
+      <circle cx="750" cy="1600" r="1" class="ash-particle" style="animation-delay: 4s; animation-duration: 20s;"/>
+      <circle cx="1100" cy="1600" r="0.9" class="ash-particle" style="animation-delay: 6s; animation-duration: 24s;"/>
+      <circle cx="300" cy="1600" r="1.1" class="ash-particle" style="animation-delay: 8s; animation-duration: 19s;"/>
+      <circle cx="900" cy="1600" r="0.7" class="ash-particle" style="animation-delay: 10s; animation-duration: 21s;"/>
+      <circle cx="600" cy="1600" r="1.3" class="ash-particle" style="animation-delay: 12s; animation-duration: 17s;"/>
+      <circle cx="1200" cy="1600" r="0.6" class="ash-particle" style="animation-delay: 14s; animation-duration: 23s;"/>
+    </g>
+
+    <!-- Capa de ceniza estática dispersa -->
+    <rect x="0" y="0" width="1400" height="1800" class="ash-layer"/>
+
+    <!-- ===== CAPA 2: MAR DE CENIZA (sur) ===== -->
+    <g id="ash-sea" filter="url(#inkBleed)">
+      <path d="M-50,1100 Q350,1000 700,1150 Q1050,1300 1450,1100 L1450,1800 L-50,1800 Z" 
+            fill="#1a1410" opacity="0.12"/>
+      <path d="M-50,1120 Q350,1020 700,1170 Q1050,1320 1450,1120" 
+            fill="none" stroke="url(#inkAsh)" stroke-width="2" opacity="0.3" stroke-dasharray="20,15"/>
+      <path d="M-50,1140 Q350,1040 700,1190 Q1050,1340 1450,1140" 
+            fill="none" stroke="url(#inkAsh)" stroke-width="1" opacity="0.2" stroke-dasharray="15,20"/>
+    </g>
+
+    <!-- ===== CAPA 3: ZONAS (con textura de grabado) ===== -->
+    <g id="zones-layer">
+      <!-- BOSQUE QUEMADO -->
+      <path id="zone-forest" class="zone-shape ink-line"
+        d="M80,80 Q180,40 350,60 Q500,100 550,250 Q500,400 400,500 Q200,480 60,300 Q40,100 80,80 Z"
+        fill="url(#forestPattern)" stroke="url(#inkSoot)" stroke-width="1.5" opacity="0.6"
+        data-zone="bosque" data-sections="1,3,5,202,204,205,206"/>
+      
+      <!-- TURBERA DE SORBA -->
+      <path id="zone-marsh" class="zone-shape ink-line"
+        d="M200,400 Q300,350 450,370 Q520,450 540,600 Q450,700 300,750 Q150,700 80,550 Q120,420 200,400 Z"
+        fill="url(#marshPattern)" stroke="url(#inkSoot)" stroke-width="1.5" opacity="0.6"
+        data-zone="turbera" data-sections="67,127,129,135,133,134,187"/>
+      
+      <!-- RADA -->
+      <path id="zone-rada" class="zone-shape ink-line"
+        d="M550,380 Q700,340 850,360 Q960,450 980,600 Q900,680 750,720 Q600,700 550,550 Z"
+        fill="#c9b896" opacity="0.35" stroke="url(#inkSoot)" stroke-width="1.2" opacity="0.5"
+        data-zone="rada" data-sections="46,56,71,208,209"/>
+      
+      <!-- COSTA -->
+      <path id="zone-coast" class="zone-shape ink-line"
+        d="M850,360 Q1000,300 1200,350 Q1250,500 1200,700 Q1000,780 800,840 Q700,760 650,650 Z"
+        fill="url(#coastPattern)" opacity="0.4" stroke="url(#inkSoot)" stroke-width="1.2" opacity="0.5"
+        data-zone="costa" data-sections="4,6,7,52,56"/>
+      
+      <!-- ACANTILADO / FARO -->
+      <path id="zone-cliff" class="zone-shape ink-line"
+        d="M950,180 Q1100,120 1250,180 Q1300,300 1200,400 Q1000,380 850,340 Q750,280 700,200 Q850,100 950,180 Z"
+        fill="url(#ruinsPattern)" stroke="url(#inkSoot)" stroke-width="1.5" opacity="0.6"
+        data-zone="faro" data-sections="8,10,12,13,15,30,31"/>
+      
+      <!-- CUEVA / BAJO RAÍCES -->
+      <ellipse id="zone-cave" class="zone-shape ink-line" 
+        cx="480" cy="550" rx="100" ry="60"
+        fill="none" stroke="url(#inkGold)" stroke-width="2" stroke-dasharray="10,8" opacity="0.7"
+        data-zone="cueva" data-sections="51,320" style="filter: url(#glowEmber);"/>
+      
+      <!-- MAR DE CENIZA SUR -->
+      <path id="ash-sea" 
+        d="M-50,1100 Q350,1000 700,1150 Q1050,1300 1450,1100 L1450,1800 L-50,1800 Z"
+        fill="#1a1410" opacity="0.1" stroke="url(#inkAsh)" stroke-width="1" stroke-dasharray="20,20" opacity="0.3"/>
+
+      <!-- Etiquetas de zona manuscritas -->
+      <text x="280" y="180" class="ink-text" font-family="'IM Fell English', Georgia, serif" font-size="22" fill="url(#inkSoot)" font-weight="bold" style="letter-spacing: 0.08em;">BOSQUE QUEMADO</text>
+      <text x="350" y="500" class="ink-text" font-family="'IM Fell English', Georgia, serif" font-size="22" fill="url(#inkSoot)" font-weight="bold" style="letter-spacing: 0.08em;">TURBERA DE SORBA</text>
+      <text x="720" y="480" class="ink-text" font-family="'IM Fell English', Georgia, serif" font-size="22" fill="url(#inkSoot)" font-weight="bold" style="letter-spacing: 0.08em;">RADA DE LA ISLA</text>
+      <text x="1020" y="580" class="ink-text" font-family="'IM Fell English', Georgia, serif" font-size="22" fill="url(#inkSoot)" font-weight="bold" style="letter-spacing: 0.08em;">COSTA Y ACANTILADO</text>
+      <text x="1050" y="180" class="blood-text" font-family="'IM Fell English', Georgia, serif" font-size="26" fill="url(#inkBlood)" font-weight="bold" style="letter-spacing: 0.1em;">EL FARO</text>
+      <text x="480" y="550" class="ink-text" font-family="'IM Fell English', Georgia, serif" font-size="18" fill="url(#inkAsh)" font-weight="bold" style="letter-spacing: 0.05em; font-style: italic;">BAJO LAS RAÍCES</text>
+      <text x="700" y="1400" class="ink-text" font-family="'IM Fell English', Georgia, serif" font-size="16" fill="url(#inkAsh)" opacity="0.4" style="font-style: italic;">MAR DE CENIZA</text>
+    </g>
+
+    <!-- ===== CAPA 4: RUTAS GRABADAS A BURIL ===== -->
+    <g id="routes-layer" fill="none" filter="url(#inkBleed)">
+      <!-- Rutas principales -->
+      <path class="route-path ink-line" id="route-forest-marsh" 
+        d="M180,140 Q280,260 300,400" 
+        stroke="url(#inkSoot)" stroke-width="2.5" stroke-dasharray="8,4"
+        stroke-dashoffset="300" marker-end="url(#routeArrow)"/>
+      
+      <path class="route-path ink-line" id="route-marsh-rada" 
+        d="M500,520 Q580,500 620,460" 
+        stroke="url(#inkSoot)" stroke-width="2.5" stroke-dasharray="8,4"
+        stroke-dashoffset="250" marker-end="url(#routeArrow)"/>
+      
+      <path class="route-path ink-line" id="route-rada-coast" 
+        d="M850,480 Q920,420 960,380" 
+        stroke="url(#inkSoot)" stroke-width="2.5" stroke-dasharray="8,4"
+        stroke-dashoffset="200" marker-end="url(#routeArrow)"/>
+      
+      <!-- Escaleras al faro -->
+      <path class="route-path ink-line" id="route-stairs" 
+        d="M980,320 Q1000,260 1020,220" 
+        stroke="url(#inkSoot)" stroke-width="3" stroke-dasharray="12,6"
+        stroke-dashoffset="180" marker-end="url(#routeArrow)"/>
+      
+      <!-- Ruta faro interno -->
+      <path class="route-path ink-line" id="route-faro-internal" 
+        d="M1000,220 L1060,240 L1100,200" 
+        stroke="url(#inkGold)" stroke-width="2" stroke-dasharray="6,3"
+        stroke-dashoffset="150" marker-end="url(#routeArrowGold)"/>
+      
+      <!-- Rutas secundarias -->
+      <path class="route-path ink-line" 
+        d="M300,580 Q280,590 260,640" 
+        stroke="url(#inkSoot)" stroke-width="1.5" stroke-dasharray="8,8"
+        stroke-dashoffset="100" marker-end="url(#routeArrow)"/>
+      
+      <path class="route-path ink-line" 
+        d="M680,480 Q640,440 600,420" 
+        stroke="url(#inkSoot)" stroke-width="1.5" stroke-dasharray="8,8"
+        stroke-dashoffset="100" marker-end="url(#routeArrow)"/>
+      
+      <path class="route-path ink-line" 
+        d="M800,560 Q840,600 860,660" 
+        stroke="url(#inkSoot)" stroke-width="1.5" stroke-dasharray="8,8"
+        stroke-dashoffset="100" marker-end="url(#routeArrow)"/>
+      
+      <!-- CONEXIONES SECRETAS (oro viejo, apenas visibles) -->
+      <path class="route-path ink-line" id="secret-roots" 
+        d="M480,550 Q550,480 700,360" 
+        stroke="url(#inkGold)" stroke-width="1.5" stroke-dasharray="8,12" opacity="0.4"
+        stroke-dashoffset="100" marker-end="url(#routeArrowGold)"/>
+      
+      <path class="route-path ink-line" id="secret-tunnel" 
+        d="M480,550 Q580,620 800,680" 
+        stroke="url(#inkGold)" stroke-width="1.5" stroke-dasharray="8,12" opacity="0.3"
+        stroke-dashoffset="100" marker-end="url(#routeArrowGold)"/>
+      
+      <!-- Faro interno: Puerta → Pedestal → Linterna -->
+      <path class="route-path ink-line" 
+        d="M1000,220 L1060,240 L1100,200" 
+        stroke="url(#inkGold)" stroke-width="2" stroke-dasharray="6,3"
+        stroke-dashoffset="150" marker-end="url(#routeArrowGold)"/>
+    </g>
+
+    <!-- ===== CAPA 5: LUGARES CLAVE (MARCADORES MANUSCRITOS) ===== -->
+    <g id="landmarks-layer">
+      <!-- ===== ZONA: BOSQUE ===== -->
+      <g class="section-marker" data-section="1" transform="translate(180,140)" title="§1 Bosque Quemado - Inicio">
+        <circle r="16" fill="url(#parchmentBase)" stroke="url(#inkSoot)" stroke-width="2" filter="url(#softShadow)"/>
+        <text x="0" y="5" text-anchor="middle" font-size="12" fill="url(#inkSoot)" font-family="'IM Fell English', Georgia, serif">🔥</text>
+        <text x="0" y="36" text-anchor="middle" font-size="11" fill="url(#inkSoot)" font-family="Cinzel,serif" font-weight="bold">BOSQUE</text>
+        <text x="0" y="50" text-anchor="middle" font-size="9" fill="url(#inkAsh)" font-family="Cinzel,serif">§1 · Inicio</text>
+      </g>
+      
+      <g class="section-marker" data-section="3" transform="translate(220,260)" title="§3 Interior del Bosque">
+        <circle r="13" fill="url(#parchmentBase)" stroke="url(#inkSoot)" stroke-width="1.5"/>
+        <text x="0" y="4" text-anchor="middle" font-size="10" fill="url(#inkSoot)">🌲</text>
+        <text x="0" y="30" text-anchor="middle" font-size="9" fill="url(#inkSoot)" font-family="Cinzel,serif">Interior</text>
+        <text x="0" y="42" text-anchor="middle" font-size="8" fill="url(#inkAsh)">§3</text>
+      </g>
+      
+      <g class="section-marker" data-section="5" transform="translate(120,200)" title="§5 Mirador de Ceniza">
+        <circle r="13" fill="url(#parchmentBase)" stroke="url(#inkSoot)" stroke-width="1.5"/>
+        <text x="0" y="4" text-anchor="middle" font-size="10" fill="url(#inkSoot)">👁️</text>
+        <text x="0" y="30" text-anchor="middle" font-size="9" fill="url(#inkSoot)" font-family="Cinzel,serif">Mirador</text>
+        <text x="0" y="42" text-anchor="middle" font-size="8" fill="url(#inkAsh)">§5</text>
+      </g>
+      
+      <g class="section-marker" data-section="4" transform="translate(400,180)" title="§4 Acantilado">
+        <circle r="13" fill="url(#parchmentBase)" stroke="url(#inkSoot)" stroke-width="1.5"/>
+        <text x="0" y="4" text-anchor="middle" font-size="10" fill="url(#inkSoot)">🏔️</text>
+        <text x="0" y="30" text-anchor="middle" font-size="9" fill="url(#inkSoot)" font-family="Cinzel,serif">Acantilado</text>
+        <text x="0" y="42" text-anchor="middle" font-size="8" fill="url(#inkAsh)">§4</text>
+      </g>
+      
+      <g class="section-marker" data-section="7" transform="translate(100,280)" title="§7 Barco Encallado">
+        <circle r="11" fill="url(#parchmentBase)" stroke="url(#inkSoot)" stroke-width="1.5"/>
+        <text x="0" y="4" text-anchor="middle" font-size="9" fill="url(#inkSoot)">⛵</text>
+        <text x="0" y="26" text-anchor="middle" font-size="8" fill="url(#inkSoot)" font-family="Cinzel,serif">Barco</text>
+        <text x="0" y="38" text-anchor="middle" font-size="7" fill="url(#inkAsh)">§7</text>
+      </g>
+      
+      <g class="section-marker" data-section="202" transform="translate(380,220)" title="§202 Bosque (puente)">
+        <circle r="10" fill="url(#parchmentBase)" stroke="url(#inkSoot)" stroke-width="1.5" stroke-dasharray="3,3"/>
+        <text x="0" y="4" text-anchor="middle" font-size="8" fill="url(#inkAsh)">🌲</text>
+        <text x="0" y="22" text-anchor="middle" font-size="7" fill="url(#inkAsh)">§202</text>
+      </g>
+      
+      <g class="section-marker" data-section="204" transform="translate(420,200)" title="§204 Acantilado (bosque)">
+        <circle r="10" fill="url(#parchmentBase)" stroke="url(#inkSoot)" stroke-width="1.5" stroke-dasharray="3,3"/>
+        <text x="0" y="4" text-anchor="middle" font-size="8" fill="url(#inkAsh)">🏔️</text>
+        <text x="0" y="22" text-anchor="middle" font-size="7" fill="url(#inkAsh)">§204</text>
+      </g>
+      
+      <g class="section-marker" data-section="205" transform="translate(140,220)" title="§205 Mirador (bosque)">
+        <circle r="10" fill="url(#parchmentBase)" stroke="url(#inkSoot)" stroke-width="1.5" stroke-dasharray="3,3"/>
+        <text x="0" y="4" text-anchor="middle" font-size="8" fill="url(#inkAsh)">👁️</text>
+        <text x="0" y="22" text-anchor="middle" font-size="7" fill="url(#inkAsh)">§205</text>
+      </g>
+      
+      <g class="section-marker" data-section="206" transform="translate(240,280)" title="§206 Interior (bosque)">
+        <circle r="10" fill="url(#parchmentBase)" stroke="url(#inkSoot)" stroke-width="1.5" stroke-dasharray="3,3"/>
+        <text x="0" y="4" text-anchor="middle" font-size="8" fill="url(#inkAsh)">🌲</text>
+        <text x="0" y="22" text-anchor="middle" font-size="7" fill="url(#inkAsh)">§206</text>
+      </g>
+
+      <!-- ===== ZONA: TURBERA ===== -->
+      <g class="section-marker major" data-section="67" transform="translate(260,580)" title="§67/127 Choza de Sorba - Safe, Station, NPCs">
+        <circle r="22" fill="url(#parchmentBase)" stroke="url(#inkGold)" stroke-width="3" filter="url(#softShadow) url(#glowEmber)"/>
+        <text x="0" y="6" text-anchor="middle" font-size="14" fill="url(#inkGold)">🏠</text>
+        <text x="0" y="48" text-anchor="middle" font-size="13" fill="url(#inkSoot)" font-family="Cinzel,serif" font-weight="bold">CHOZA SORBA</text>
+        <text x="0" y="66" text-anchor="middle" font-size="9" fill="url(#inkAsh)">§67 · @safe @station</text>
+        <text x="0" y="78" text-anchor="middle" font-size="8" fill="url(#inkBlood)">Orsa · Sorba</text>
+      </g>
+      
+      <g class="section-marker" data-section="129" transform="translate(340,500)" title="§129 La Zanja">
+        <ellipse rx="16" ry="10" fill="url(#parchmentBase)" stroke="url(#inkSoot)" stroke-width="1.5" filter="url(#softShadow)"/>
+        <text x="0" y="5" text-anchor="middle" font-size="10" fill="url(#inkSoot)">⛰️</text>
+        <text x="0" y="28" text-anchor="middle" font-size="9" fill="url(#inkSoot)" font-family="Cinzel,serif">La Zanja</text>
+        <text x="0" y="40" text-anchor="middle" font-size="8" fill="url(#inkAsh)">§129 · Raíz hueca</text>
+      </g>
+      
+      <g class="section-marker" data-section="135" transform="translate(380,540)" title="§135/136 Raíz Hueca / Gema">
+        <circle r="13" fill="url(#parchmentBase)" stroke="url(#inkGold)" stroke-width="2.5" filter="url(#softShadow) url(#glowEmber)"/>
+        <text x="0" y="5" text-anchor="middle" font-size="11" fill="url(#inkGold)">💎</text>
+        <text x="0" y="30" text-anchor="middle" font-size="9" fill="url(#inkSoot)" font-family="Cinzel,serif">Raíz Hueca</text>
+        <text x="0" y="42" text-anchor="middle" font-size="8" fill="url(#inkBlood)">§135/136 Gema</text>
+      </g>
+      
+      <g class="section-marker" data-section="187" transform="translate(200,620)" title="§187 Noche en la Choza">
+        <circle r="12" fill="url(#parchmentBase)" stroke="url(#inkBlood)" stroke-width="2" filter="url(#softShadow)"/>
+        <text x="0" y="5" text-anchor="middle" font-size="10" fill="url(#inkBlood)">🌙</text>
+        <text x="0" y="28" text-anchor="middle" font-size="8" fill="url(#inkSoot)" font-family="Cinzel,serif">Noche Orsa</text>
+        <text x="0" y="40" text-anchor="middle" font-size="7" fill="url(#inkAsh)">§187</text>
+      </g>
+      
+      <g class="section-marker" data-section="133" transform="translate(300,660)" title="§133 La Noche de las Dos Luces">
+        <circle r="14" fill="url(#parchmentBase)" stroke="url(#inkGold)" stroke-width="2.5" filter="url(#softShadow) url(#glowEmber)"/>
+        <text x="0" y="5" text-anchor="middle" font-size="11" fill="url(#inkGold)">🔥⚪</text>
+        <text x="0" y="32" text-anchor="middle" font-size="9" fill="url(#inkSoot)" font-family="Cinzel,serif">Dos Luces</text>
+        <text x="0" y="44" text-anchor="middle" font-size="8" fill="url(#inkAsh)">§133 Evento</text>
+      </g>
+      
+      <g class="section-marker" data-section="134" transform="translate(260,700)" title="§134 Amanecer - Misión Orsa">
+        <circle r="11" fill="url(#parchmentBase)" stroke="url(#inkSoot)" stroke-width="1.5" stroke-dasharray="3,3"/>
+        <text x="0" y="4" text-anchor="middle" font-size="9" fill="url(#inkAsh)">🌅</text>
+        <text x="0" y="24" text-anchor="middle" font-size="8" fill="url(#inkAsh)" font-family="Cinzel,serif">Amanecer</text>
+        <text x="0" y="36" text-anchor="middle" font-size="7" fill="url(#inkAsh)">§134 Misión</text>
+      </g>
+
+      <!-- ===== ZONA: RADA ===== -->
+      <g class="section-marker major" data-section="46" transform="translate(620,420)" title="§46 Refugio del Contrabandista - Safe, Station, NPC">
+        <circle r="18" fill="url(#parchmentBase)" stroke="url(#inkSoot)" stroke-width="2.5" filter="url(#softShadow)"/>
+        <text x="0" y="6" text-anchor="middle" font-size="12" fill="url(#inkSoot)">🕯️</text>
+        <text x="0" y="38" text-anchor="middle" font-size="12" fill="url(#inkSoot)" font-family="Cinzel,serif" font-weight="bold">REFUGIO</text>
+        <text x="0" y="54" text-anchor="middle" font-size="9" fill="url(#inkAsh)">§46 · @safe @station</text>
+        <text x="0" y="66" text-anchor="middle" font-size="8" fill="url(#inkSoot)">Contrabandista</text>
+      </g>
+      
+      <g class="section-marker" data-section="56" transform="translate(780,500)" title="§56 Muelle Roto">
+        <circle r="13" fill="url(#parchmentBase)" stroke="url(#inkSoot)" stroke-width="1.5" filter="url(#softShadow)"/>
+        <text x="0" y="5" text-anchor="middle" font-size="11" fill="url(#inkSoot)">⚓</text>
+        <text x="0" y="30" text-anchor="middle" font-size="9" fill="url(#inkSoot)" font-family="Cinzel,serif">Muelle</text>
+        <text x="0" y="42" text-anchor="middle" font-size="8" fill="url(#inkAsh)">§56</text>
+      </g>
+      
+      <g class="section-marker major" data-section="71" transform="translate(860,600)" title="§71/72 Cala de la Barcaza">
+        <ellipse rx="18" ry="12" fill="url(#parchmentBase)" stroke="url(#inkGold)" stroke-width="2.5" filter="url(#softShadow) url(#glowEmber)"/>
+        <text x="0" y="6" text-anchor="middle" font-size="13" fill="url(#inkGold)">🚤</text>
+        <text x="0" y="42" text-anchor="middle" font-size="11" fill="url(#inkSoot)" font-family="Cinzel,serif" font-weight="bold">CALA BARCaza</text>
+        <text x="0" y="56" text-anchor="middle" font-size="8" fill="url(#inkAsh)">§71 · Brea → §72</text>
+      </g>
+      
+      <g class="section-marker" data-section="208" transform="translate(900,440)" title="§208 Base del Faro">
+        <circle r="13" fill="url(#parchmentBase)" stroke="url(#inkSoot)" stroke-width="1.5" filter="url(#softShadow)"/>
+        <text x="0" y="5" text-anchor="middle" font-size="10" fill="url(#inkSoot)">🗼</text>
+        <text x="0" y="30" text-anchor="middle" font-size="9" fill="url(#inkSoot)" font-family="Cinzel,serif">Base Faro</text>
+        <text x="0" y="42" text-anchor="middle" font-size="8" fill="url(#inkAsh)">§208</text>
+      </g>
+      
+      <g class="section-marker" data-section="209" transform="translate(750,550)" title="§209 Barco Hundido (Rada)">
+        <circle r="11" fill="url(#parchmentBase)" stroke="url(#inkSoot)" stroke-width="1.5" stroke-dasharray="3,3"/>
+        <text x="0" y="4" text-anchor="middle" font-size="9" fill="url(#inkAsh)">🚢</text>
+        <text x="0" y="22" text-anchor="middle" font-size="7" fill="url(#inkAsh)">§209</text>
+      </g>
+
+      <!-- ===== ZONA: COSTA / ACANTILADO ===== -->
+      <g class="section-marker" data-section="7" transform="translate(1000,360)" title="§7 Restos del Barco">
+        <circle r="11" fill="url(#parchmentBase)" stroke="url(#inkSoot)" stroke-width="1.5" filter="url(#softShadow)"/>
+        <text x="0" y="4" text-anchor="middle" font-size="9" fill="url(#inkSoot)">🚢</text>
+        <text x="0" y="24" text-anchor="middle" font-size="8" fill="url(#inkSoot)" font-family="Cinzel,serif">Naufragio</text>
+        <text x="0" y="36" text-anchor="middle" font-size="7" fill="url(#inkAsh)">§7</text>
+      </g>
+      
+      <g class="section-marker" data-section="52" transform="translate(1050,320)" title="§52 Rocas de la Orilla">
+        <circle r="10" fill="url(#parchmentBase)" stroke="url(#inkSoot)" stroke-width="1.5" stroke-dasharray="3,3"/>
+        <text x="0" y="4" text-anchor="middle" font-size="8" fill="url(#inkAsh)">🪨</text>
+        <text x="0" y="20" text-anchor="middle" font-size="7" fill="url(#inkAsh)">§52</text>
+      </g>
+      
+      <g class="section-marker" data-section="54" transform="translate(1080,300)" title="§54 Pesca Exitosa">
+        <circle r="10" fill="url(#parchmentBase)" stroke="url(#inkGold)" stroke-width="1.5" stroke-dasharray="3,3"/>
+        <text x="0" y="4" text-anchor="middle" font-size="8" fill="url(#inkGold)">🐟</text>
+        <text x="0" y="20" text-anchor="middle" font-size="7" fill="url(#inkAsh)">§54</text>
+      </g>
+
+      <!-- ===== ZONA: FARO (INTERIOR) ===== -->
+      <g class="section-marker major" data-section="8" transform="translate(1000,220)" title="§8/210 Puerta del Faro - Cerrada">
+        <circle r="18" fill="url(#parchmentBase)" stroke="url(#inkBlood)" stroke-width="3" filter="url(#softShadow) url(#glowEmber)"/>
+        <text x="0" y="6" text-anchor="middle" font-size="13" fill="url(#inkBlood)">🚪</text>
+        <text x="0" y="40" text-anchor="middle" font-size="12" fill="url(#inkSoot)" font-family="Cinzel,serif" font-weight="bold">PUERTA FARO</text>
+        <text x="0" y="56" text-anchor="middle" font-size="9" fill="url(#inkAsh)">§8 · Cerrada</text>
+      </g>
+      
+      <g class="section-marker" data-section="10" transform="translate(940,280)" title="§10 Cimientos - Lodo Negro">
+        <circle r="13" fill="url(#parchmentBase)" stroke="url(#inkSoot)" stroke-width="2" filter="url(#softShadow)"/>
+        <text x="0" y="5" text-anchor="middle" font-size="10" fill="url(#inkSoot)">🕳️</text>
+        <text x="0" y="30" text-anchor="middle" font-size="9" fill="url(#inkSoot)" font-family="Cinzel,serif">Cimientos</text>
+        <text x="0" y="42" text-anchor="middle" font-size="8" fill="url(#inkAsh)">§10 · Lodo</text>
+      </g>
+      
+      <g class="section-marker" data-section="13" transform="translate(1000,280)" title="§13 Escalera de Caracol">
+        <rect x="-10" y="-10" width="20" height="20" fill="url(#parchmentBase)" stroke="url(#inkSoot)" stroke-width="1.5" rx="3" filter="url(#softShadow)"/>
+        <text x="0" y="5" text-anchor="middle" font-size="10" fill="url(#inkSoot)">🪜</text>
+        <text x="0" y="30" text-anchor="middle" font-size="8" fill="url(#inkSoot)" font-family="Cinzel,serif">Escalera</text>
+        <text x="0" y="42" text-anchor="middle" font-size="7" fill="url(#inkAsh)">§13</text>
+      </g>
+      
+      <g class="section-marker" data-section="15" transform="translate(1060,240)" title="§15 Sala del Pedestal - Medallón">
+        <circle r="15" fill="url(#parchmentBase)" stroke="url(#inkGold)" stroke-width="2.5" filter="url(#softShadow) url(#glowEmber)"/>
+        <text x="0" y="6" text-anchor="middle" font-size="11" fill="url(#inkGold)">⛲</text>
+        <text x="0" y="36" text-anchor="middle" font-size="10" fill="url(#inkSoot)" font-family="Cinzel,serif" font-weight="bold">PEDESTAL</text>
+        <text x="0" y="48" text-anchor="middle" font-size="8" fill="url(#inkAsh)">§15 · Medallón</text>
+      </g>
+      
+      <g class="section-marker" data-section="16" transform="translate(1020,300)" title="§16 Armario - Llave">
+        <circle r="10" fill="url(#parchmentBase)" stroke="url(#inkSoot)" stroke-width="1.5" stroke-dasharray="3,3"/>
+        <text x="0" y="4" text-anchor="middle" font-size="8" fill="url(#inkAsh)">🔑</text>
+        <text x="0" y="22" text-anchor="middle" font-size="7" fill="url(#inkAsh)">§16</text>
+      </g>
+      
+      <g class="section-marker" data-section="20" transform="translate(1080,300)" title="§20 Cámara del Mecanismo - Palanca Orsa">
+        <circle r="12" fill="url(#parchmentBase)" stroke="url(#inkGold)" stroke-width="2" stroke-dasharray="3,3"/>
+        <text x="0" y="4" text-anchor="middle" font-size="9" fill="url(#inkGold)">⚙️</text>
+        <text x="0" y="26" text-anchor="middle" font-size="8" fill="url(#inkSoot)" font-family="Cinzel,serif">Mecanismo</text>
+        <text x="0" y="38" text-anchor="middle" font-size="7" fill="url(#inkAsh)">§20</text>
+      </g>
+      
+      <g class="section-marker" data-section="22" transform="translate(1100,320)" title="§22 Palanca de Orsa - Diario">
+        <circle r="11" fill="url(#parchmentBase)" stroke="url(#inkBlood)" stroke-width="1.5" stroke-dasharray="3,3"/>
+        <text x="0" y="4" text-anchor="middle" font-size="9" fill="url(#inkBlood)">📖</text>
+        <text x="0" y="24" text-anchor="middle" font-size="8" fill="url(#inkSoot)" font-family="Cinzel,serif">Diario</text>
+        <text x="0" y="36" text-anchor="middle" font-size="7" fill="url(#inkAsh)">§22</text>
+      </g>
+      
+      <g class="section-marker" data-section="21" transform="translate(1000,320)" title="§21 Sombra de Ceniza - Combate">
+        <circle r="12" fill="url(#parchmentBase)" stroke="url(#inkBlood)" stroke-width="2" filter="url(#softShadow)"/>
+        <text x="0" y="4" text-anchor="middle" font-size="10" fill="url(#inkBlood)">⚔️</text>
+        <text x="0" y="28" text-anchor="middle" font-size="8" fill="url(#inkSoot)" font-family="Cinzel,serif">Sombra</text>
+        <text x="0" y="40" text-anchor="middle" font-size="7" fill="url(#inkAsh)">§21</text>
+      </g>
+      
+      <g class="section-marker" data-section="27" transform="translate(980,340)" title="§27 Bodega - Carroñero">
+        <circle r="12" fill="url(#parchmentBase)" stroke="url(#inkBlood)" stroke-width="2" filter="url(#softShadow)"/>
+        <text x="0" y="4" text-anchor="middle" font-size="10" fill="url(#inkBlood)">💀</text>
+        <text x="0" y="28" text-anchor="middle" font-size="8" fill="url(#inkSoot)" font-family="Cinzel,serif">Carroñero</text>
+        <text x="0" y="40" text-anchor="middle" font-size="7" fill="url(#inkAsh)">§27</text>
+      </g>
+      
+      <g class="section-marker major" data-section="30" transform="translate(960,200)" title="§30 Balcón - Mastín">
+        <circle r="14" fill="url(#parchmentBase)" stroke="url(#inkBlood)" stroke-width="2.5" filter="url(#softShadow) url(#glowEmber)"/>
+        <text x="0" y="5" text-anchor="middle" font-size="11" fill="url(#inkBlood)">🐕</text>
+        <text x="0" y="32" text-anchor="middle" font-size="9" fill="url(#inkSoot)" font-family="Cinzel,serif">MASTÍN</text>
+        <text x="0" y="44" text-anchor="middle" font-size="8" fill="url(#inkAsh)">§30</text>
+      </g>
+      
+      <g class="section-marker major" data-section="31" transform="translate(1100,200)" title="§31 Linterna Apagada - EMBER - FINAL">
+        <circle r="20" fill="url(#parchmentBase)" stroke="url(#inkGold)" stroke-width="3" filter="url(#softShadow) url(#glowEmber)"/>
+        <text x="0" y="7" text-anchor="middle" font-size="15" fill="url(#inkGold)">🔥</text>
+        <text x="0" y="42" text-anchor="middle" font-size="12" fill="url(#inkSoot)" font-family="Cinzel,serif" font-weight="bold">LINTERNA</text>
+        <text x="0" y="58" text-anchor="middle" font-size="9" fill="url(#inkBlood)">§31 · EMBER · FINAL</text>
+      </g>
+      
+      <g class="section-marker" data-section="33" transform="translate(1120,240)" title="§33 Hollin - Combate Final">
+        <circle r="13" fill="url(#parchmentBase)" stroke="url(#inkBlood)" stroke-width="2.5" filter="url(#softShadow)"/>
+        <text x="0" y="5" text-anchor="middle" font-size="10" fill="url(#inkBlood)">👤</text>
+        <text x="0" y="30" text-anchor="middle" font-size="8" fill="url(#inkSoot)" font-family="Cinzel,serif">Hollin</text>
+        <text x="0" y="42" text-anchor="middle" font-size="7" fill="url(#inkAsh)">§33</text>
+      </g>
+      
+      <g class="section-marker" data-section="35" transform="translate(1100,260)" title="§35 Decisión Final - 4 Finales">
+        <circle r="12" fill="url(#parchmentBase)" stroke="url(#inkGold)" stroke-width="2" stroke-dasharray="4,4" filter="url(#glowEmber)"/>
+        <text x="0" y="5" text-anchor="middle" font-size="10" fill="url(#inkGold)">⚖️</text>
+        <text x="0" y="28" text-anchor="middle" font-size="8" fill="url(#inkSoot)" font-family="Cinzel,serif">DECISIÓN</text>
+        <text x="0" y="40" text-anchor="middle" font-size="7" fill="url(#inkAsh)">§35</text>
+      </g>
+      
+      <g class="section-marker major" data-section="51" transform="translate(420,520)" title="§51 Bajo las Raíces - Orsa Viva">
+        <circle r="16" fill="#1a120a" stroke="url(#inkGold)" stroke-width="2.5" stroke-dasharray="6,4" filter="url(#softShadow) url(#glowEmber)"/>
+        <text x="0" y="6" text-anchor="middle" font-size="12" fill="url(#inkGold)">🔗</text>
+        <text x="0" y="34" text-anchor="middle" font-size="10" fill="url(#inkGold)" font-family="Cinzel,serif">ORSA</text>
+        <text x="0" y="46" text-anchor="middle" font-size="8" fill="url(#inkBlood)">§51 · Viva</text>
+      </g>
+
+      <!-- ===== PUNTOS DE INTERÉS ADICIONALES ===== -->
+      <g class="section-marker" data-section="58" transform="translate(780,580)" title="§58 Pesca en Muelle - Botella">
+        <circle r="9" fill="url(#parchmentBase)" stroke="url(#inkGold)" stroke-width="1.5" stroke-dasharray="3,3"/>
+        <text x="0" y="4" text-anchor="middle" font-size="8" fill="url(#inkGold)">🍾</text>
+        <text x="0" y="20" text-anchor="middle" font-size="7" fill="url(#inkAsh)">§58</text>
+      </g>
+      
+      <g class="section-marker" data-section="73" transform="translate(1000,360)" title="§73 Marinero Ahogado - Voz Cenizas">
+        <circle r="9" fill="url(#parchmentBase)" stroke="url(#inkBlood)" stroke-width="1.5" stroke-dasharray="3,3"/>
+        <text x="0" y="4" text-anchor="middle" font-size="8" fill="url(#inkBlood)">💀</text>
+        <text x="0" y="20" text-anchor="middle" font-size="7" fill="url(#inkAsh)">§73</text>
+      </g>
+      
+      <g class="section-marker" data-section="74" transform="translate(940,440)" title="§74 Lodo Negro - Voz Cenizas">
+        <circle r="9" fill="url(#parchmentBase)" stroke="url(#inkBlood)" stroke-width="1.5" stroke-dasharray="3,3"/>
+        <text x="0" y="4" text-anchor="middle" font-size="8" fill="url(#inkBlood)">🕳️</text>
+        <text x="0" y="20" text-anchor="middle" font-size="7" fill="url(#inkAsh)">§74</text>
+      </g>
+      
+      <g class="section-marker" data-section="75" transform="translate(900,400)" title="§75 Sótano - Voz Cenizas">
+        <circle r="9" fill="url(#parchmentBase)" stroke="url(#inkBlood)" stroke-width="1.5" stroke-dasharray="3,3"/>
+        <text x="0" y="4" text-anchor="middle" font-size="8" fill="url(#inkBlood)">🕳️</text>
+        <text x="0" y="20" text-anchor="middle" font-size="7" fill="url(#inkAsh)">§75</text>
+      </g>
+    </g>
+
+    <!-- ===== CAPA 6: NOTAS EN LOS MÁRGENES (NARRATIVA) ===== -->
+    <g id="margin-notes" class="margin-note" font-family="'IM Fell English', Georgia, serif" font-size="9" fill="url(#inkSoot)" opacity="0.7" style="font-style: italic;">
+      <!-- Esquina superior izquierda -->
+      <text x="40" y="220" transform="rotate(-5, 40, 220)" text-anchor="start">
+        <tspan x="40" y="220">"Aquí no hay</tspan>
+        <tspan x="40" y="235">norte. Solo</tspan>
+        <tspan x="40" y="250">ceniza y</tspan>
+        <tspan x="40" y="265">recuerdos."</tspan>
+      </text>
+      
+      <!-- Esquina superior derecha -->
+      <text x="1280" y="220" transform="rotate(5, 1280, 220)" text-anchor="end">
+        <tspan x="1280" y="220">El faro no</tspan>
+        <tspan x="1280" y="235">guía barcos.</tspan>
+        <tspan x="1280" y="250">Guarda deudas."</tspan>
+      </text>
+      
+      <!-- Margen izquierdo, zona bosque -->
+      <text x="30" y="400" transform="rotate(-90, 30, 400)" text-anchor="start" font-size="8" fill="url(#inkAsh)">
+        <tspan x="30" y="400">§1 → §3 → §5</tspan>
+        <tspan x="30" y="415">→ §4 → §7</tspan>
+      </text>
+      
+      <!-- Margen derecho, zona faro -->
+      <text x="1370" y="400" transform="rotate(90, 1370, 400)" text-anchor="end" font-size="8" fill="url(#inkAsh)">
+        <tspan x="1370" y="400">§8 → §10 → §13</tspan>
+        <tspan x="1370" y="415">→ §15 → §31</tspan>
+      </text>
+      
+      <!-- Margen inferior, zona turbera -->
+      <text x="300" y="1720" text-anchor="middle" font-size="9" fill="url(#inkBlood)">
+        <tspan x="300" y="1720">Aquí Orsa</tspan>
+        <tspan x="300" y="1735">dejó su fuego.</tspan>
+      </text>
+      
+      <!-- Nota cerca de la cueva -->
+      <text x="480" y="480" text-anchor="middle" font-size="8" fill="url(#inkGold)" opacity="0.8" transform="rotate(-15, 480, 480)">
+        <tspan x="480" y="480">Bajo las raíces</tspan>
+        <tspan x="480" y="495">todo conecta.</tspan>
+      </text>
+      
+      <!-- Advertencia de Hollin -->
+      <text x="1100" y="350" text-anchor="end" font-size="8" fill="url(#inkBlood)" opacity="0.7" transform="rotate(10, 1100, 350)">
+        <tspan x="1100" y="350">Hollin vigila.</tspan>
+        <tspan x="1100" y="365">No robes el</tspan>
+        <tspan x="1100" y="380">fuego ajeno.</tspan>
+      </text>
+      
+      <!-- Nota de Sorba -->
+      <text x="180" y="620" text-anchor="start" font-size="8" fill="url(#inkSoot)" opacity="0.6" transform="rotate(-8, 180, 620)">
+        <tspan x="180" y="620">La farera siempre</tspan>
+        <tspan x="180" y="635">pagaba. Tres lunas</tspan>
+        <tspan x="180" y="650">sin bajar.</tspan>
+      </text>
+      
+      <!-- Rumor contrabandista -->
+      <text x="700" y="380" text-anchor="middle" font-size="8" fill="url(#inkAsh)" opacity="0.6" transform="rotate(3, 700, 380)">
+        <tspan x="700" y="380">Hay una barcaza</tspan>
+        <tspan x="700" y="395">en la cala.</tspan>
+        <tspan x="700" y="410">Nadie la probó.</tspan>
+      </text>
+      
+      <!-- Advertencia ceniza -->
+      <text x="200" y="300" text-anchor="middle" font-size="8" fill="url(#inkAsh)" opacity="0.5" transform="rotate(-3, 200, 300)">
+        <tspan x="200" y="300">Lo que brilla</tspan>
+        <tspan x="200" y="315">envenena.</tspan>
+      </text>
+    </g>
+
+    <!-- ===== CAPA 7: RUNES DE ORSA (esquina superior izquierda) ===== -->
+    <g id="orsa-runes" transform="translate(60, 100)" fill="url(#inkGold)" opacity="0.6" filter="url(#inkBleed)">
+      <text x="0" y="0" font-family="'IM Fell English', Georgia, serif" font-size="14" text-anchor="middle">ᛟ</text>
+      <text x="0" y="25" font-family="'IM Fell English', Georgia, serif" font-size="12">ᚠ</text>
+      <text x="0" y="45" font-family="'IM Fell English', Georgia, serif" font-size="10">ᚱ</text>
+      <text x="0" y="60" font-family="'IM Fell English', Georgia, serif" font-size="9">ᛋ</text>
+      <text x="0" y="72" font-family="'IM Fell English', Georgia, serif" font-size="8">ᚨ</text>
+      <text x="0" y="82" font-family="'IM Fell English', Georgia, serif" font-size="7">ᛝ</text>
+      <text x="0" y="90" font-family="'IM Fell English', Georgia, serif" font-size="7" fill="url(#inkBlood)">ᛟᚠᚱᛋᚨᛝ</text>
+    </g>
+
+    <!-- ===== CAPA 8: SELLO DE HOLLIN (esquina superior derecha) ===== -->
+    <g id="hollin-seal" transform="translate(1300, 100)" fill="url(#inkBlood)" opacity="0.5" filter="url(#inkBleed)">
+      <circle cx="20" cy="20" r="22" stroke="url(#inkBlood)" stroke-width="2" fill="none"/>
+      <text x="20" y="18" text-anchor="middle" font-family="'IM Fell English', Georgia, serif" font-size="10">H</text>
+      <text x="20" y="32" text-anchor="middle" font-family="'IM Fell English', Georgia, serif" font-size="8">HOLLIN</text>
+      <text x="20" y="42" text-anchor="middle" font-family="'IM Fell English', Georgia, serif" font-size="7">CUSTOS</text>
+      <text x="20" y="50" text-anchor="middle" font-family="'IM Fell English', Georgia, serif" font-size="7">IGNIS</text>
+    </g>
+
+    <!-- ===== CAPA 9: TÍTULO Y ESCALA ===== -->
+    <g transform="translate(700, 1720)" text-anchor="middle" filter="url(#inkBleed)">
+      <text x="0" y="0" font-family="Cinzel,serif" font-size="28" fill="url(#inkSoot)" font-weight="bold">TIERRAS DE CENIZA</text>
+      <text x="0" y="30" font-family="'IM Fell English', Georgia, serif" font-size="16" fill="url(#inkAsh)" font-style="italic" letter-spacing="0.1em">La Isla · Mapa de la Precursora</text>
+      <text x="0" y="55" font-family="'IM Fell English', Georgia, serif" font-size="11" fill="url(#inkBlood)" opacity="0.8">"La ceniza cubre lo que fue. Abre la página al que te lee."</text>
+    </g>
+
+    <!-- ===== BRÚJULA QUE NO SEÑALA NORTE ===== -->
+    <g id="compass" transform="translate(1100, 200)" opacity="0.6" filter="url(#inkBleed)">
+      <circle cx="0" cy="0" r="30" fill="url(#parchmentBase)" stroke="url(#inkSoot)" stroke-width="1.5"/>
+      <line x1="0" y1="-28" x2="0" y2="-18" stroke="url(#inkSoot)" stroke-width="1.5" stroke-linecap="round"/>
+      <line x1="0" y1="18" x2="0" y2="28" stroke="url(#inkSoot)" stroke-width="1.5" stroke-linecap="round"/>
+      <line x1="-28" y1="0" x2="-18" y2="0" stroke="url(#inkSoot)" stroke-width="1.5" stroke-linecap="round"/>
+      <line x1="18" y1="0" x2="28" y2="0" stroke="url(#inkSoot)" stroke-width="1.5" stroke-linecap="round"/>
+      <text x="0" y="-36" text-anchor="middle" font-family="Cinzel,serif" font-size="9" fill="url(#inkSoot)">N</text>
+      <text x="0" y="40" text-anchor="middle" font-family="Cinzel,serif" font-size="9" fill="url(#inkSoot)">S</text>
+      <text x="-36" y="4" text-anchor="middle" font-family="Cinzel,serif" font-size="9" fill="url(#inkSoot)">O</text>
+      <text x="36" y="4" text-anchor="middle" font-family="Cinzel,serif" font-size="9" fill="url(#inkSoot)">E</text>
+      <text x="0" y="55" text-anchor="middle" font-family="'IM Fell English', Georgia, serif" font-size="8" fill="url(#inkBlood)" font-style="italic">La brújula no señala norte.\nSeñala lo que perdiste.</text>
+    </g>
+
+    <!-- ===== ESCALA GRÁFICA ===== -->
+    <g id="scale-bar" transform="translate(100, 1700)" filter="url(#inkBleed)">
+      <line class="scale-bar" x1="0" y1="0" x2="200" y2="0" stroke="url(#inkSoot)" stroke-width="3" stroke-linecap="round"/>
+      <line class="scale-bar" x1="0" y1="-5" x2="0" y2="5" stroke="url(#inkSoot)" stroke-width="2"/>
+      <line class="scale-bar" x1="100" y1="-5" x2="100" y2="5" stroke="url(#inkSoot)" stroke-width="2"/>
+      <line class="scale-bar" x1="200" y1="-5" x2="200" y2="5" stroke="url(#inkSoot)" stroke-width="2"/>
+      <text x="0" y="15" text-anchor="start" font-size="9" fill="url(#inkSoot)" font-family="Cinzel,serif">0</text>
+      <text x="100" y="15" text-anchor="middle" font-size="9" fill="url(#inkSoot)" font-family="Cinzel,serif">100 m</text>
+      <text x="200" y="15" text-anchor="end" font-size="9" fill="url(#inkSoot)" font-family="Cinzel,serif">200 m</text>
+      <text x="100" y="30" text-anchor="middle" font-size="8" fill="url(#inkAsh)" font-family="'IM Fell English', Georgia, serif" font-style="italic">Escala 1:1000 · Isla real ≈ 2 km</text>
+    </g>
+
+    <!-- ===== CUADRO DE FIRMA ===== -->
+    <g transform="translate(1100, 1620)" filter="url(#inkBleed)">
+      <rect x="0" y="0" width="280" height="70" fill="url(#parchmentBase)" stroke="url(#inkSoot)" stroke-width="1.5" rx="4"/>
+      <text x="140" y="20" text-anchor="middle" font-family="Cinzel,serif" font-size="10" fill="url(#inkSoot)">Cartografiado por la Precursora</text>
+      <text x="140" y="38" text-anchor="middle" font-family="'IM Fell English', Georgia, serif" font-size="9" fill="url(#inkAsh)">"La ceniza cubre lo que fue.</text>
+      <text x="140" y="52" text-anchor="middle" font-family="'IM Fell English', Georgia, serif" font-size="9" fill="url(#inkAsh)">Abre la página al que te lee."</text>
+      <text x="140" y="66" text-anchor="middle" font-family="Cinzel,serif" font-size="9" fill="url(#inkBlood)">Lo que olvide, guárdalo tú;</text>
+      <text x="140" y="80" text-anchor="middle" font-family="Cinzel,serif" font-size="9" fill="url(#inkBlood)">lo que pague, lo pago en sangre."</text>
+    </g>
+  </g>
+
+  <!-- ===== SCRIPT: ANIMACIÓN DE RUTAS + INTERACTIVIDAD ===== -->
+  <script><![CDATA[
+    // ===== ANIMACIÓN DE RUTAS (se dibujan al cargar) =====
+    document.addEventListener('DOMContentLoaded', function() {
+      const routes = document.querySelectorAll('.route-path');
+      routes.forEach((route, i) => {
+        const length = route.getTotalLength();
+        route.style.strokeDasharray = length + ' ' + length;
+        route.style.strokeDashoffset = length;
+        route.getBoundingClientRect(); // force reflow
+        route.style.transition = 'stroke-dashoffset 2s cubic-bezier(0.4, 0, 0.2, 1)';
+        route.style.strokeDashoffset = '0';
+        route.classList.add('drawn');
+      });
+
+      // ===== INTERACTIVIDAD: CLICK EN SECCIONES =====
+      const markers = document.querySelectorAll('.section-marker');
+      markers.forEach(marker => {
+        marker.style.cursor = 'pointer';
+        marker.addEventListener('click', function(e) {
+          e.stopPropagation();
+          const section = this.dataset.section;
+          if (section && window.parent && window.parent.postMessage) {
+            window.parent.postMessage({type: 'gotoSection', section: parseInt(section)}, '*');
+          }
+          // Feedback visual
+          this.style.transform = 'scale(0.9)';
+          setTimeout(() => this.style.transform = '', 150);
+        });
+
+        // Tooltip hover
+        marker.addEventListener('mouseenter', function() {
+          this.style.filter = 'url(#glowEmber)';
+        });
+        marker.addEventListener('mouseleave', function() {
+          this.style.filter = '';
+        });
+      });
+
+      // ===== ANIMACIÓN DE CENIZA CONTINUA =====
+      const ashParticles = document.querySelectorAll('.ash-particle');
+      ashParticles.forEach((p, i) => {
+        // Reiniciar animación cuando sale de pantalla
+        p.addEventListener('animationiteration', function() {
+          this.style.animationDelay = '0s';
+        });
+      });
+
+      // ===== BRILLO DE EMBERS EN MARCADORES IMPORTANTES =====
+      const majorMarkers = document.querySelectorAll('.section-marker.major');
+      majorMarkers.forEach(m => {
+        m.classList.add('ember-glow');
+      });
+
+      console.log('🗺️ Mapa Hero cargado - Tierras de Ceniza');
+    });
+
+    // ===== API PARA EL JUEGO PRINCIPAL =====
+    window.MapHeroAPI = {
+      highlightSection: function(sectionNum) {
+        const marker = document.querySelector(`.section-marker[data-section="${sectionNum}"]`);
+        if (marker) {
+          marker.style.filter = 'url(#glowEmber)';
+          marker.style.transform = 'scale(1.2)';
+          setTimeout(() => {
+            marker.style.filter = '';
+            marker.style.transform = '';
+          }, 3000);
+        }
+      },
+      
+      drawRouteTo: function(sectionNum) {
+        const route = document.getElementById(`route-to-${sectionNum}`);
+        if (route) {
+          route.style.strokeDashoffset = '0';
+          route.classList.add('drawn');
+        }
+      },
+      
+      showMarginNote: function(text, x, y) {
+        // Para notas dinámicas del juego
+        console.log('Margin note:', text, x, y);
+      }
+    };
+  ]]></script>
+</svg>

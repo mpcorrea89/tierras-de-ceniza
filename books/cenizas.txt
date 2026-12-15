@@ -3,13 +3,13 @@
 @reloj dia=0 fase=tarde
 @evento pista=v_isla dias=3 gente=5 fase=noche ir=133
 @evento pista=v_isla dias=6 fase=noche ir=133
-@evento pista=m_luz_roja dias=1 fase=noche zona=turbera sin=gema_tomada ir=138
+@evento pista=m_luz_roja dias=0 fase=noche zona=turbera sin=gema_tomada sin=m_luz_roja ir=138
 
 § 121
 @mood inquietud
 @place Bosque Quemado
 @zona bosque
-Abres los ojos y hay ceniza en ellos. La parpadeas, la escupes, y la boca se te llena de un gusto a hoguera vieja. Estás tendid{o|a} de espaldas en una capa gris que te llega a las rodillas cuando te sientas, blanda como harina, tibia por debajo. Arriba, los árboles son troncos negros sin una hoja, y entre ellos el cielo tiene el color de un plato sucio. Tu ropa no es de aquí: lo sabes sin saber de dónde es. Tienes las manos vacías, abiertas sobre la ceniza, y los bolsillos también: ni un arma, ni pan, ni una moneda. De todo lo demás solo te queda una cosa, y la dices en voz baja para no perderla: tu nombre. {nombre}. Lo último que recuerdas es una página. Una línea leída en voz alta. Después, esto. {si:v_palabra_ceniza|La palabra que guardaste, ceniza, se te queda pegada al paladar: aquí todo es eso.}{si:v_palabra_pagina|La palabra que guardaste, página, te zumba todavía en los oídos, como una hoja que alguien acaba de pasar.}{si:v_palabra_sangre|La palabra que guardaste, sangre, te late en las sienes con cada golpe del corazón.}A lo lejos, detrás de los troncos, algo respira con un compás lento: es el mar, o algo que se le parece.
+Abres los ojos y hay ceniza en ellos. La parpadeas, la escupes, y la boca se te llena de un gusto a hoguera vieja. Estás tendido/a de espaldas en una capa gris que te llega a las rodillas cuando te sientas, blanda como harina, tibia por debajo. Arriba, los árboles son troncos negros sin una hoja, y entre ellos el cielo tiene el color de un plato sucio. Tu ropa no es de aquí: lo sabes sin saber de dónde es. Tienes las manos vacías, abiertas sobre la ceniza, y los bolsillos también: ni un arma, ni pan, ni una moneda. De todo lo demás solo te queda una cosa, y la dices en voz baja para no perderla: tu nombre. {nombre}. Lo último que recuerdas es una página. Una línea leída en voz alta. Después, esto. {si:v_palabra_ceniza|La palabra que guardaste, ceniza, se te queda pegada al paladar: aquí todo es eso.}{si:v_palabra_pagina|La palabra que guardaste, página, te zumba todavía en los oídos, como una hoja que alguien acaba de pasar.}{si:v_palabra_sangre|La palabra que guardaste, sangre, te late en las sienes con cada golpe del corazón.}A lo lejos, detrás de los troncos, algo respira con un compás lento: es el mar, o algo que se le parece.
 Trepa al árbol quemado más alto para ver dónde estás, ve al 140.
 Escarba donde algo brilla bajo la ceniza, ve al 141.
 Baja hacia el ruido del mar, ve al 122.
@@ -18,7 +18,7 @@ Baja hacia el ruido del mar, ve al 122.
 @mood inquietud
 @place Bosque Quemado
 @zona bosque
-@hazard destreza 7 | dmg=1 | fail=Una rama se parte bajo tu peso y bajas dos brazas de golpe, abrazad{o|a} al tronco. Te arden las palmas. | ok=Subes de rama en rama sin mirar abajo. La corteza se te deshace en los dedos, pero aguanta.
+@hazard destreza 7 | dmg=1 | fail=Una rama se parte bajo tu peso y bajas dos brazas de golpe, abrazado/a al tronco. Te arden las palmas. | ok=Subes de rama en rama sin mirar abajo. La corteza se te deshace en los dedos, pero aguanta.
 @clue vista_isla | Desde lo alto del árbol viste la isla entera: el faro al norte, el humo de una choza al sur.
 Desde arriba la isla cabe en una mirada, y es pequeña. Al norte, un faro negro y torcido se levanta sobre un acantilado, con todas las ventanas vacías. Al este, el mar no es azul ni verde: es gris, y se mueve como ceniza revuelta. Al sur, entre los troncos, sube una columna de humo delgada y recta, de las que solo hace una chimenea. Alguien vive ahí. Te quedas un rato mirando el faro. No sabes por qué, pero tienes la sensación de que él también te está mirando a ti.
 Baja del árbol y camina hacia el mar, ve al 122.
@@ -88,7 +88,7 @@ No has dado veinte pasos fuera del claro cuando lo hueles: pelo quemado. Luego l
 Planta los pies y espéralo de frente con lo que tengas en la mano, ve al 147.
 Si no tienes Hacha corta, arranca del suelo una rama quemada y espéralo con ella, ve al 197.
 Corre entre los troncos antes de que se decida, ve al 149.
-Quédate quiet{o|a} entre dos troncos y no respires, ve al 151.
+Quédate quieto/a entre dos troncos y no respires, ve al 151.
 § 147
 @mood peligro
 @place Bosque Quemado
@@ -132,7 +132,7 @@ Levántate y sigue, cojeando, ve al 125.
 @place Bosque Quemado
 @zona bosque
 @test temple 7 win=125 lose=147
-Te pegas a la corteza entre dos troncos y dejas de respirar. El perro avanza, husmeando. Pasa a un paso de ti. Sientes el calor de su lomo en la cara, como el de una estufa. Se detiene. Levanta la cabeza. Tu corazón golpea tan fuerte que estás segur{o|a} de que lo oye. Lo único que tienes que hacer es no moverte. Lo único.
+Te pegas a la corteza entre dos troncos y dejas de respirar. El perro avanza, husmeando. Pasa a un paso de ti. Sientes el calor de su lomo en la cara, como el de una estufa. Se detiene. Levanta la cabeza. Tu corazón golpea tan fuerte que estás seguro/a de que lo oye. Lo único que tienes que hacer es no moverte. Lo único.
 
 § 124
 @mood misterio
@@ -175,7 +175,7 @@ Vuelve a mirar el claro, ve al 124.
 @place Bosque Quemado
 @zona bosque
 @clue r_compasion | Ayudaste a quien no podía pagarlo.
-@cuenta corazon +1
+@cuenta corazón +1
 Cavas con las manos y con el mango del hacha que tenía al lado. La ceniza es fácil; lo difícil es lo que hay debajo, raíces y tierra dura. Te lleva tanto tiempo que la luz cambia. Lo tumbas, le cruzas las manos quemadas sobre el pecho y lo cubres. No sabes ninguna oración. Dices su nombre, que no sabes, y el tuyo, que sí. Cuando te levantas, el bosque está más callado, como si te hubiera estado mirando.
 Coge el hacha y sigue el sendero, ve al 153.
 Sigue el sendero sin coger nada, ve al 123.
@@ -279,7 +279,7 @@ Orsa deja la lámpara apagada en el suelo y se desenvuelve las manos despacio. T
 @zona turbera
 @npc Orsa Venn
 @afinidad Orsa +1
-@cuenta corazon +1
+@cuenta corazón +1
 @clue r_escucha | Dijiste que un fuego que cobra vida es para quien no puede calentarse solo.
 Orsa te mira como si hubieras dicho una mentira muy bonita y estuviera decidiendo si te la cree. «Eso dicen todos al principio», murmura. Pero se vuelve a envolver las manos más despacio que antes. Sorba, desde la olla, chasquea la lengua: «Ya. Y luego vienen a pedirme raíces para la tos de tanto calentar a otros.»
 Deja que Orsa te diga qué hará contigo, ve al 128.
@@ -364,15 +364,31 @@ Vuelve con ella a la choza cuando cae la noche, ve al 187.
 @zona turbera
 @npc Orsa Venn
 @tiempo noche
-Esa noche Orsa duerme en el banco junto al fuego, sentada, con la espalda contra la pared y la lámpara apagada en el regazo, como si en cualquier momento fuera a tener que levantarse. Sorba ronca en la otra punta. Tú no duermes. Debajo del chal de Orsa asoma algo atado a una cuerda: una llave de hierro. Y en el suelo, junto a su bota, un cuaderno de tapas de cuero cerrado con una cinta. Nadie te ve. La isla entera duerme.
+Esa noche Orsa duerme en el banco junto al fuego, sentada, con la espalda contra la pared y la lámpara apagada en el regazo, como si en cualquier momento fuera a tener que levantarse. Sorba ronca en la otra punta. Tú no duermes. Debajo del chal de Orsa asoma algo atado a una cuerda: una llave de hierro. Y en el suelo, junto a su bota, un cuaderno de tapas de cuero cerrado con una cinta. Nadie te ve. La isla entera duerme. Por la ventana, el faro alumbra con su luz blanca de siempre.
 Cierra los ojos y duerme tú también, ve al 130.
 Abre el cuaderno sin hacer ruido, y mira la llave de cerca, ve al 188.
+Permanece despierto y vigila el faro, ve al 187b.
+
+§ 187b
+@mood revelacion
+@place Choza de Sorba
+@zona turbera
+@test temple 6 win=187c lose=130
+Te quedas junto a la ventana, con la linterna apagada, observando el faro. La noche está quieta. La luz blanca parpadea una vez. Dos. Y se apaga. Un latido después, en la ventana más alta, prende una luz del color de una brasa. No parpadea. Espera.
+
+§ 187c
+@mood revelacion
+@place Choza de Sorba
+@zona turbera
+@clue m_luz_roja | La noche que se apagó la luz blanca del faro, prendió en la ventana más alta una luz del color de una brasa.
+La tablilla de Orsa, en tu bolsillo, se ha puesto tibia. Abajo, en los cimientos, por la grieta donde nadie entra, pasan dos luces pequeñas, una detrás de otra, y se hunden en la roca. Una tararea. La otra no.
+Cierra los ojos y duerme, ve al 130.
 
 § 188
 @mood pena
 @place Choza de Sorba
 @zona turbera
-@cuenta corazon -5
+@cuenta corazón -5
 @afinidad Orsa -2
 @clue r_codicia | Registraste las cosas de quien te salvó la vida mientras dormía.
 @clue m_cuaderno_olas | El cuaderno de Orsa cuenta olas, noches y una luz: anota a qué hora llega cada marea a los cimientos del faro.
@@ -386,7 +402,7 @@ Deja todo como estaba y acuéstate, ve al 130.
 @zona turbera
 @npc Sorba
 @tiempo mañana
-A la mañana siguiente, Sorba tira de una cuerda y un espantajo de turba y trapos se endereza al otro lado del patio, con un palo atado a cada brazo. Lo mueve desde lejos, riéndose. {si:r_codicia|Orsa no te mira al darte los buenos días. Se los da al fuego.} «Pégale», dice Orsa. «Y cuando te pegue él, para el golpe. Lo que vive en el faro no espera a que estés list{o|a}.»
+A la mañana siguiente, Sorba tira de una cuerda y un espantajo de turba y trapos se endereza al otro lado del patio, con un palo atado a cada brazo. Lo mueve desde lejos, riéndose. {si:r_codicia|Orsa no te mira al darte los buenos días. Se los da al fuego.} «Pégale», dice Orsa. «Y cuando te pegue él, para el golpe. Lo que vive en el faro no espera a que estés listo/a.»
 Pelea contra el espantajo, ve al 170.
 «Ya sé pelear.» Sáltate la lección, ve al 131.
 
@@ -492,10 +508,10 @@ Espera a que Orsa termine de prepararse, ve al 178.
 @decide
 @place Choza de Sorba
 @zona turbera
-Si Orsa desconfía de ti, despídete, ve al 181.
-Si no tienes corazon 1, despídete, ve al 181.
 Si tienes Inteligencia 4, despídete, ve al 179.
 Si tienes don 3, despídete, ve al 179.
+Si no tienes corazón 1, despídete, ve al 181.
+Si Orsa desconfía de ti, despídete, ve al 181.
 Despídete, ve al 180.
 
 § 179
@@ -537,8 +553,8 @@ Sal a la puerta de la choza: la isla es tuya, ve al 182.
 @npc Sorba
 La isla es pequeña y no tiene prisa. Desde la puerta de Sorba se ve todo lo que importa: el sendero que sube al bosque quemado, la bajada hacia la rada donde vive la gente, el humo del fogón de alguien, y arriba, sobre el acantilado, el faro. De día está apagado, negro. De noche, dice Sorba, alumbra con una luz blanca y fría, «como siempre, como cuando yo era niña». Nadie te espera en ninguna parte. Puedes ir donde quieras, quedarte en la choza a dormir, conocer a la gente. Los días van a pasar igual, contigo o sin ti. «Conoce a la gente», dice Sorba sin mirarte. «Aquí, si no te conoce nadie, el día que te mueras nadie te va a echar de menos.»
 Quédate en la choza de Sorba, ve al 67.
-Sube por el sendero del bosque quemado, ve al 2.
-Baja a la rada, donde vive la gente, ve al 302.
+Sube por el sendero del bosque quemado, ve al 200.
+Baja a la rada, donde vive la gente, ve al 201.
 
 § 133
 @mood revelacion
@@ -554,8 +570,9 @@ Espera al amanecer sin dormir, ve al 134.
 @npc Sorba
 @tiempo mañana
 @clue q_orsa | Misión: averiguar qué le pasó a Orsa Venn, que te salvó la vida y no volvió del faro.
+@clue m_tararea | La que tarareaba era Orsa; la silenciosa, Hollin.
 Al amanecer bajas a la choza de Sorba sin haberlo decidido. Ella está en la puerta, con la tablilla de las cuentas en la mano, mirando la hilera de Orsa, la más larga. «La farera no vino a pagar», dice. «Siempre pagaba. Cada tres días, aunque lloviera ceniza.» Pasa el pulgar por la última muesca y no hace otra. Detrás de ti suenan unos pasos cortos: es Tesa, la niña de la rada, con los tres chalecos puestos y la cara blanca. «Anoche vi dos luces bajar al cimiento», dice. «Una tarareaba. La otra no.» Sorba cuelga la tablilla en su clavo. «No hay prisa», dice, sin que nadie le haya preguntado. «La gente no se muere de un día para otro. Se muere de muchos días seguidos.»
-Sube hacia el faro por el bosque quemado, ve al 1.
+Sube hacia el faro por el bosque quemado, ve al 200.
 Quédate en la choza y piensa qué hacer, ve al 67.
 
 § 135
@@ -631,7 +648,7 @@ Vuelve a la choza de Sorba, ve al 67.
 @zona turbera
 @npc Hollin
 @clue h_visto | Hollin, el hombre del faro, vino a buscarte de noche a la choza de Sorba.
-Esa noche alguien llama a la puerta de Sorba con los nudillos, tres veces, despacio. Sorba no se levanta: te mira a ti. Abres. En la puerta hay un hombre alto y flaco, con la cara tiznada de hollín hasta las cejas y un farol ahumado en la mano, de los que dan más humo que luz. Huele a grasa vieja. «Tú eres {el|la} que cuidó la farera», dice. No es una pregunta. «Te dejó algo. Lo sé porque ella no dejaba nada a nadie, y a ti te miraba las manos.» Tiene los ojos rojos, de no dormir. «Esa brasa no es tuya.»
+Esa noche alguien llama a la puerta de Sorba con los nudillos, tres veces, despacio. Sorba no se levanta: te mira a ti. Abres. En la puerta hay un hombre alto y flaco, con la cara tiznada de hollín hasta las cejas y un farol ahumado en la mano, de los que dan más humo que luz. Huele a grasa vieja. «Tú eres el/la que cuidó la farera», dice. No es una pregunta. «Te dejó algo. Lo sé porque ella no dejaba nada a nadie, y a ti te miraba las manos.» Tiene los ojos rojos, de no dormir. «Esa brasa no es tuya.»
 Si tienes Carisma 5, convéncelo con calma de que Orsa no te dejó nada, ve al 189.
 Dile la verdad: que Orsa te cuidó, te enseñó y se fue, ve al 190.
 Ciérrale la puerta en la cara, ve al 191.
@@ -724,8 +741,8 @@ Quédate junto al fuego, ve al 67.
 @place El faro, cerrado
 @zona playa
 De cerca, el faro es más grande de lo que parecía desde el bosque, y más viejo. La puerta de hierro está cerrada por dentro, con una viga: lo sabes porque la oyes crujir cuando apoyas el hombro. La grieta de los cimientos está ahí, con su lodo negro, pero de dentro sale un aire tibio que huele a aceite de lámpara, y oyes, muy arriba, unos pasos lentos subiendo una escalera. Orsa está ahí. Atendiendo su luz. «Si un día no bajo, no subas», te dijo. Todavía baja: Sorba dice que cada tres días baja a pagar. No es asunto tuyo. Todavía.
-Vuelve a los escalones de la rada, ve al 302.
-Sube por el sendero al acantilado, ve al 4.
+Vuelve a los escalones de la rada, ve al 203.
+Sube por el sendero al acantilado, ve al 204.
 Vuelve a la choza de Sorba, ve al 67.
 
 § 185
@@ -831,7 +848,7 @@ Vuelve a los restos del barco, ve al 7.
 @mood inquietud
 @place Puerta del Faro
 @hp -1
-Te lanzas contra la puerta con el hombro. El hierro no cede, pero dentro algo grande golpea la otra cara, un solo golpe seco, como respuesta. La plancha vibra contra tu clavícula. Por el borde se cuela un aire que huele a grasa vieja y a carne podrida. Te duele el hombro y te tiemblan las piernas, agotad{o|a} por el esfuerzo. Esperas el segundo golpe. No llega. Lo que hay ahí dentro ya sabe que has venido.
+Te lanzas contra la puerta con el hombro. El hierro no cede, pero dentro algo grande golpea la otra cara, un solo golpe seco, como respuesta. La plancha vibra contra tu clavícula. Por el borde se cuela un aire que huele a grasa vieja y a carne podrida. Te duele el hombro y te tiemblan las piernas, agotado/a por el esfuerzo. Esperas el segundo golpe. No llega. Lo que hay ahí dentro ya sabe que has venido.
 Retroceder hacia la base, ve al 6.
 Intentar buscar una grieta en el cimiento, ve al 10.
 
@@ -1111,7 +1128,7 @@ Usas la Llave de Orsa para soltar las cadenas de brasa. Ember se libera con un r
 @terrain faro
 @end win
 @clue v_fin_faro | Esta noche ya elegiste por el faro.
-Te colocas en el centro del pedestal y cierras los ojos. El calor de la brasa te entra en los pulmones, quemando y sanando a la vez. Te conviertes en {el|la} nuev{o|a} farer{o|a}. El faro brilla con una intensidad nueva y dolorosa: es una luz que nace de tu propia carne. {si:r_fuego|El fuego de Orsa te reconoce y no pelea.} Cuando abres los ojos, en tus muñecas hay marcas de unas cadenas que nunca llevaste. Son las de Orsa. {si:v_discipulo|Ella te enseñó a leer el fuego; tú aprendes ahora lo que cuesta.}{si:v_deudor|Le debías una respuesta, y esta es la que le das.}{si:q_barcaza_ok|Desde el balcón ves la barcaza en la cala y cuentas las olas hasta el horizonte. Aún no es tu hora de zarpar.}
+Te colocas en el centro del pedestal y cierras los ojos. El calor de la brasa te entra en los pulmones, quemando y sanando a la vez. Te conviertes en el/la nuevo/a farero/a. El faro brilla con una intensidad nueva y dolorosa: es una luz que nace de tu propia carne. {si:r_fuego|El fuego de Orsa te reconoce y no pelea.} Cuando abres los ojos, en tus muñecas hay marcas de unas cadenas que nunca llevaste. Son las de Orsa. {si:v_discipulo|Ella te enseñó a leer el fuego; tú aprendes ahora lo que cuesta.}{si:v_deudor|Le debías una respuesta, y esta es la que le das.}{si:q_barcaza_ok|Desde el balcón ves la barcaza en la cala y cuentas las olas hasta el horizonte. Aún no es tu hora de zarpar.}
 
 § 39
 @zona faro
@@ -1193,12 +1210,12 @@ Vuelve a los cimientos, ve al 10.
 @safe
 @station fuego
 La cueva huele a grasa de animal. Un hombre flaco, envuelto en una capa de saco, vigila su mercancía extendida sobre una lona. Tiene una linterna tapada con un paño, de modo que la luz apenas sale, y un cuenco de barro con brasas para calentarse las manos. Te mira de arriba abajo y luego mira tu bolsa. Espera un trato.
-Compra una Poción de calor, {pay:5}, ve al 47.
-Compra una Capa gruesa de ceniza, {pay:8}, ve al 48.
+Compra una Poción de calor, {pay:4}, ve al 47.
+Compra una Capa gruesa de ceniza, {pay:5}, ve al 48.
 Compra Cecina, {pay:2}, ve al 49.
 Escucha sus rumores, {pay:3}, ve al 50.
 Vuelve al sendero, ve al 2.
-Compra resina de ámbar, {pay:6}, ve al 92.
+Compra resina de ámbar, {pay:12}, ve al 92.
 Si no sabes la pista huesos_jugado, juega a los huesos de ceniza, {pay:2}, ve al 93.
 Si tienes Pescado fresco, véndele un pescado, ve al 96.
 
@@ -1416,11 +1433,11 @@ Vuelve al camino, ve al 3.
 @safe
 @station fuego
 La choza es un montículo de turba con una ventana tapada con un trapo. Dentro, manojos de raíces pálidas cuelgan secándose de las vigas y una tablilla llena de muescas cuelga de un clavo. Sorba no levanta la vista del mortero. «Tú no eres de aquí», dice. «Pero preguntas como los de aquí: no el precio, sino cuánto debes.» Hay un fuego bajo en el hogar y huele a tierra mojada. En la mesa, una tisana humea. {si:m_luz_roja|En la tablilla, la hilera más larga de muescas se corta en seco. «La farera», dice Sorba, sin que preguntes. «Ella siempre pagaba.»}{no:m_luz_roja|En la tablilla, la hilera más larga de muescas es la de la farera, y sigue creciendo: una muesca cada tres días.}
-Compra una tisana de raíz, {pay:4}, ve al 68.
+Compra una tisana de raíz, {pay:2}, ve al 68.
 Compra dos raíces pálidas, {pay:3}, ve al 69.
-Compra brea, {pay:4}, ve al 70.
+Compra brea, {pay:2}, ve al 70.
 Vuelve al sendero, ve al 2.
-Compra sal negra, {pay:3}, ve al 91.
+Compra sal negra, {pay:6}, ve al 91.
 Sube por el bosque quemado hacia el faro, ve al 1.
 Baja a la rada, donde vive la gente, ve al 302.
 Si sabes la pista raiz_hueca, sal a la zanja de atrás y cuenta los pasos hasta la raíz vieja, ve al 135.
@@ -1533,7 +1550,7 @@ Si sabes la pista orsa_viva, desvíate a las raíces antes de salir, ve al 320.
 La barcaza cabecea donde la dejaste, con el remo cruzado. De noche la cala es más pequeña, y la bruma empieza a diez brazadas de la roca, quieta como una pared. Detrás, arriba, el faro. {si:r_brasa_libre|Su ventana está negra. La única luz de la isla la llevas tú, colgada del cinto, y late.}{no:r_brasa_libre|En su ventana más alta prende otra vez la luz color brasa. No parpadea. Esta vez no te espera a ti.} Sueltas el cabo de la roca.
 Si tienes Brasa de Ember, cuelga la linterna en la proa y rema, ve al 82.
 Si sabes la pista r_compasion, espera al marinero de la bodega, ve al 81.
-Si no tienes Brasa de Ember, rema sol{o|a} hacia la bruma, ve al 80.
+Si no tienes Brasa de Ember, rema solo/a hacia la bruma, ve al 80.
 
 § 79
 @zona faro
@@ -1848,7 +1865,7 @@ Acércate a la garita del muelle, ve al 303.
 @terrain costa
 @npc Tesa la niña
 @clue r_guia_tesa | Tesa te mostró los escalones firmes entre el acantilado y los cimientos del faro.
-Sentada en un peldaño tallado en la roca viva, una niña de nueve o diez años envuelta en tres chalecos de lana superpuestos ordena caracolas grises en fila. Es Tesa; conoce cada hueco de la isla porque cabe donde los adultos se atascan. Al verte pasar, levanta un dedo manchado de tiza y señala las piedras del camino. «No vayas por la puerta grande del faro, que el hombre de hollín la trancó con una viga por dentro», te dice con voz clara. «Por el costado de los cimientos hay una grieta con barro negro, y si subes por la escalera redonda de adentro, pisa pegadit{o|a} a la pared, nunca al medio.»
+Sentada en un peldaño tallado en la roca viva, una niña de nueve o diez años envuelta en tres chalecos de lana superpuestos ordena caracolas grises en fila. Es Tesa; conoce cada hueco de la isla porque cabe donde los adultos se atascan. Al verte pasar, levanta un dedo manchado de tiza y señala las piedras del camino. «No vayas por la puerta grande del faro, que el hombre de hollín la trancó con una viga por dentro», te dice con voz clara. «Por el costado de los cimientos hay una grieta con barro negro, y si subes por la escalera redonda de adentro, pisa pegadito/a a la pared, nunca al medio.»
 {si:diario_orsa|Al oírte nombrar el cuaderno de Orsa y su última entrada bajo las raíces, Tesa deja caer las caracolas en su bolsillo y saca una botellita vacía de vidrio limpio. «Todavía respira», te susurra al oído, poniéndose de puntillas. «Cada dos noches meto este frasco con agua de lluvia por el tubo de desagüe que da detrás de las raíces. Ella me toca los dedos desde abajo para darme las gracias, pero hoy tenía la mano helada. Baja pronto por el pasillo de azulejos antes de que se duerma del todo.»}
 Guíate por sus indicaciones hasta los cimientos del faro, ve al 10.
 Sube por el sendero hacia el acantilado, ve al 4.
@@ -2071,3 +2088,116 @@ Vuelve a la mesa de los tubos, ve al 329.
 @clue v_sello_tomado | Tomaste el disco de una orden en la biblioteca.
 Cuelgas el disco del ojo de vidrio de tu cuello. Por un instante las letras de los anaqueles se ordenan solas y las lees todas a la vez, sin entender ninguna. Luego se quedan quietas. Lo que leíste en esta isla ya no se te va a olvidar tan fácil. Desde ahora, si alguien te pregunta qué eres, ya tienes una respuesta.
 Vuelve a la mesa de los tubos, ve al 329.
+
+§ 200
+@mood calma
+@place Turbera de Sorba
+@zona turbera
+@npc Sorba
+El sendero hacia el bosque quemado se abre ante ti. La ceniza cruje bajo tus botas y el faro, allá arriba, parece observarte. Tres días de aprendizaje pesan en la mochila: raíces, fuego, salto, palabras de Orsa. Sorba te mira desde la puerta sin decir adiós. La tablilla de su cuenta cuelga quieta en el clavo.
+Coge aire y sube al bosque, ve al 1.
+Quédate un día más en la choza, ve al 67.
+
+§ 201
+@mood calma
+@place Rada de la Isla
+@zona rada
+Bajas por el sendero que serpentea entre los troncos calcinados. El aire huele a sal y a algas secas. A tus pies, la rada se extiende entre cascos hundidos y muelles rotos: el refugio del contrabandista, la cala de la barcaza, la base del faro. Gente que sobrevive, cada cual con su silencio.
+Entra en el refugio del contrabandista, ve al 46.
+Camina hacia la base del faro, ve al 6.
+Explora la cala de la barcaza, ve al 71.
+
+§ 202
+@mood revelacion
+@place Bosque Quemado
+@zona bosque
+@clue v_nativo | Eres de esta isla: conoces sus raíces y sus peligros.
+El bosque te recibe con el mismo silencio de siempre. Pero ahora ves lo que antes no veías: la pálida entre las raíces, el brillo del lodo, el rastro de quien pasó antes. La ceniza no ha cambiado. Tus ojos sí.
+Avanza hacia el acantilado, ve al 4.
+Adéntrate en la espesura, ve al 3.
+Vuelve a la turbera, ve al 200.
+
+§ 203
+@mood misterio
+@place Escalones de la Rada
+@zona rada
+Los peldaños tallados en la roca bajan hacia el mar, resbaladizos de ceniza y humedad. Alguien los usó anoche: hay huellas frescas que se pierden en la bruma. Arriba, el faro duerme su luz blanca. Abajo, la rada espera.
+Baja a la rada, ve al 201.
+Sube de vuelta a la turbera, ve al 200.
+
+§ 204
+@mood inquietud
+@place Acantilado
+@zona bosque
+@hazard destreza 8 | dmg=1 | fail=El terrón cede bajo tu bota y caes de costado contra la roca. El codo te arde. | ok=Pisas donde la ceniza aún aguanta y te agarras a una raíz seca. Detrás de ti, el borde se desmorona sin ruido.
+El viento sabe a hierro y a sal. El borde se deshace en terrones bajo tus botas y las piedras caen largo rato antes de golpear la base del faro. Abajo, el mar de ceniza rompe contra las rocas con un compás fijo, como un pulso que se niega a parar.
+Si tienes Caña improvisada del marinero, baja a las rocas, ve al 52.
+Desciende por la ladera hacia la base, ve al 6.
+Baja por los peldaños tallados en la roca, ve al 203.
+Vuelve al bosque quemado, ve al 202.
+
+§ 205
+@mood calma
+@place Mirador de Ceniza
+@zona bosque
+@item material Raíz pálida
+Aquí no sopla nada. La ceniza ha caído en capas finas y parejas sobre las piedras planas, como las hojas de un libro. Nadie las ha pisado. Desde esta altura el faro se ve entero: las ventanas vacías, negras, todas vueltas hacia ti. Abajo, entre las rocas, un casco de barco encallado enseña las costillas. {si:v_nativo|En un hueco entre las piedras crece una raíz pálida, y la arrancas.} La ventana más alta también está negra. La luz que viste desde el camino ya no está. O no quiere que la veas desde aquí.
+Explora los restos de un barco encallado, ve al 7.
+Regresa al interior del bosque, ve al 202.
+
+§ 206
+@mood inquietud
+@place Interior del Bosque
+@zona bosque
+@corpse 1d6
+@item material Raíz pálida
+@item material Raíz pálida
+Cada rama seca que pisas suena como un hueso al partirse. Aquí no corre el viento y el ruido llega lejos. Huele a azufre, a cerilla recién apagada. Algo se movía entre los troncos; giras la linterna y solo hay ceniza amontonada, quieta. {si:v_nativo|Bajo el tronco caído reconoces dos raíces pálidas y las arrancas.} Por detrás, entre los troncos, llega un olor que no es de incendio. Es humo de turba, de hogar. En esta isla alguien tiene un fuego encendido y no lo esconde.
+Junto a un tronco caído yace un viajero muerto, con la bolsa de cuero aún atada al cinto y las botas puestas.
+Si conoces Voz de las cenizas, interroga al viajero muerto, ve al 66.
+Busca un paso hacia el mirador, ve al 205.
+Sigue el olor a humo de turba, ve al 200.
+
+§ 207
+@mood calma
+@place Sendero Oculto
+@zona bosque
+@item material Raíz pálida
+Una raíz quemada te cierra el paso a la altura de la rodilla. La saltas y la ceniza se te cuela en la bota. El sendero apenas se distingue: dos hileras de troncos y una nieve gris que nadie ha pisado. Entre las raíces, algo tapado con un paño deja escapar un hilo de luz amarilla. Alguien escondió ahí una linterna, o la dejó para que la encontraras. Huele a humo de turba, no a madera quemada: es el humo de Sorba, la raicera, que vive más abajo. {si:v_nativo|Entre las raíces reconoces la pálida, la que saca el veneno del cuerpo, y arrancas una.} El paño que tapa la luz está limpio. En esta isla nada sigue limpio más de un día.
+Sigue el humo de turba hasta la choza de Sorba, ve al 67.
+Sigue el resplandor hasta el refugio, ve al 46.
+Sigue el sendero oculto, ve al 206.
+Vuelve al interior del bosque, ve al 202.
+
+§ 208
+@mood inquietud
+@place Base del Faro
+@zona rada
+@item armor Capote de marinero | 1
+Entre los cascos hundidos, el hierro oxidado asoma como dientes. El frío te entumece los dedos y apenas agarras la linterna. De un mástil roto cuelga un capote de marinero, duro de sal pero entero, y te lo echas por los hombros. Pesa y huele a pescado viejo. Entonces lo oyes: algo se arrastra sobre la piedra, despacio, entre los cascos. Te quedas quieto, con la mano cerrada sobre la linterna.
+Sube de nuevo al acantilado, ve al 204.
+Avanza hacia la puerta principal, ve al 8.
+
+§ 209
+@mood misterio
+@place Restos del Barco
+@zona rada
+@item special Medallón de latón | Una llama extinguida grabada.
+@clue medallon | El medallón lleva la marca de una llama extinguida.
+@corpse 1d6
+Tu mano busca apoyo en la nieve de ceniza y encuentra algo liso y frío. Es un medallón de latón con una llama grabada, apagada. Las yemas de los dedos te hormiguean al tocarlo. Lo guardas antes de decidir si deberías.
+Entre las tablas rotas yace un marinero ahogado, con la ropa dura de sal y las botas sin atar.
+Si conoces Voz de las cenizas, interroga al marinero ahogado, ve al 73.
+Si tienes Caña improvisada del marinero, camina hasta el muelle, ve al 56.
+Sigue el golpe de martillo entre los cascos volcados de la playa, ve al 301.
+Procede hacia la entrada principal del faro, ve al 8.
+Sube de nuevo al mirador, ve al 205.
+
+§ 210
+@mood inquietud
+@place Puerta del Faro
+@zona rada
+La puerta es una plancha de hierro comida por el óxido, más alta que tres hombres. Apoyas la palma para probarla y el metal está helado y te quema la piel. La cerradura no está atascada solo por el óxido: algo más la mantiene cerrada, por dentro. Huele a humedad. Pegas la oreja al hierro. Al otro lado, algo deja de moverse.
+Intenta forzar la puerta con la fuerza de tus hombros, ve al 9.
+Busca una entrada alternativa en los cimientos, ve al 10.
+Vuelve a los restos del barco, ve al 209.

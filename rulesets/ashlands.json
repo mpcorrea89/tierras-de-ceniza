@@ -47,12 +47,28 @@
   "stat": "aguante",
   "perStat": 2
  },
- "startGold": 0,
- "inventoryLimit": 16,
- "food": {
+"startGold": 10,
+  "inventoryLimit": 16,
+  "food": {
   "heal": 4
- },
- "affinity": {
+  },
+"startItems": [
+    {
+      "type": "food",
+      "name": "Provisión"
+    }
+  ],
+  "travel": {
+    "foodPerDay": 1,
+    "fatiguePerDay": 5,
+    "maxFatigue": 100,
+    "fatigueEffect": "Cada 25 de fatiga: -1 a todas las pruebas. A 100: no puedes moverte hasta descansar.",
+    "restFatigueRecovery": 30,
+    "restFoodCost": 1,
+    "mountSpeedBonus": 2,
+    "mountFatigueReduction": 0.5
+  },
+  "affinity": {
   "match": 2,
   "mismatch": -2
  },
@@ -158,11 +174,12 @@
    ]
   }
  ],
- "creation": {
-  "mode": "fixed",
-  "base": 4,
+"creation": {
+  "mode": "pointbuy",
+  "base": 1,
+  "pool": 14,
   "max": 8
- },
+},
  "combat": {
   "type": "opposed",
   "playerStat": "destreza",
@@ -247,20 +264,20 @@
      "Hollin"
     ]
    },
-   {
-    "id": "cerco",
-    "name": "Cerco de sal",
-    "kind": "ward",
-    "cost": 0,
-    "hidden": true,
-    "needs": {
-     "item": "Sal negra",
-     "n": 1
+{
+     "id": "cerco",
+     "name": "Cerco de sal",
+     "kind": "ward",
+     "cost": 0,
+     "hidden": true,
+     "needs": {
+      "item": "Sal negra",
+      "n": 2
+     },
+     "perCombat": 1,
+     "desc": "Gasta 2 Sal negra: trazas un arco que anula el próximo golpe recibido. No cuesta vida. Una vez por combate."
     },
-    "perCombat": 1,
-    "desc": "Gasta 1 Sal negra: trazas un arco que anula el próximo golpe recibido. No cuesta vida. Una vez por combate."
-   },
-   {
+{
     "id": "ascua",
     "name": "Ascua viva",
     "kind": "strike",
@@ -268,9 +285,11 @@
     "power": 6,
     "hidden": true,
     "needs": {
-     "item": "Resina de ámbar",
-     "n": 1
+      "item": "Resina de ámbar",
+      "n": 1
     },
+    "perCombat": 1,
+    "maxGame": 3,
     "desc": "Gasta 1 Resina de ámbar: aprietas la resina sobre la llama y la doblas. 6 de daño, sin tirada."
    }
   ],
@@ -587,7 +606,9 @@
   "clue": 1,
   "quest": 2,
   "boss": {
-   "Hollin": 5
+   "Hollin": 3,
+   "Mastín de ceniza": 2,
+   "Carroñero de casco": 1
   }
  },
  "classes": [
