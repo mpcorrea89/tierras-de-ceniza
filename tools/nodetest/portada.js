@@ -3,7 +3,7 @@ const {R,sets}=require('./harness.js');let fails=0;
 const ok=(c,m)=>{console.log((c?'  ✓ ':'  ✗ ')+m);if(!c)fails++;};
 const last=()=>String(sets.filter(x=>typeof x==='string'&&x.startsWith('<div class="port">')).pop()||'');
 ok(R('portOn()'),'el ruleset trae portada');
-R('G=null;draft=newDraft();render()');ok(last().includes('ocube')&&(last().includes('OMNI')||last().includes('obimg')),'sin partida se ve el libro de Omni Book en el universo');
+R('G=null;draft=newDraft();render()');ok((last().includes('ocube')&&last().includes('OMNI'))||last().includes('obstage'),'sin partida se ve el libro de Omni Book en el universo');
 R("portGo('index')");ok(last().includes('El último faro')&&['Nuevo','Cargar','Finales vistos','Cómo se juega','Opciones'].every(w=>last().includes('>'+w+'<'))&&!last().includes('>Continuar<'),'el libro abierto: título y menú sin Continuar');
 R("portGo('ends')");ok(/0 de \d+/.test(last())&&last().includes('página en blanco'),'finales vistos: todos en blanco al principio');
 R("portGo('help')");ok(last().includes('La batalla'),'cómo se juega usa las páginas de ayuda');

@@ -279,3 +279,9 @@ Formato: fecha · quién · qué se hizo · archivos · pendiente.
 ## 2026-12-15 · Claude (libro OMNI BOOK animado)
 - Video de Gemini (fondo verde) recortado: `assets/omnibook/libro.webm` (VP9 con transparencia, 388×400, bucle de 9 s con fundido, 410 KB), `libro.webp` (cuadro fijo, 37 KB, para Safari/iPhone y «reducir movimiento») y `zumbido.ogg` (sonido del video, 59 KB, suena al tocar el libro si la música está encendida).
 - `tools/build.py` los incrusta como `OMNI`; si no están, vuelve el cubo dibujado con código.
+
+## 2026-12-15 · Claude (intro completa con los videos de Gemini)
+- `assets/omnibook/`: `libro.webm` (libro cerrado flotando, bucle), `abrir.webm` (se abre, 5,4 s), `libro.webp` y `abierto.webp` (cuadros fijos), `abrir.ogg` (sonido de apertura), `fondo.webp` (galaxia de fondo, 44 KB). Los dos videos usan el mismo encuadre (1120×720 del original), así que el libro no salta al pasar de uno a otro.
+- Portada: galaxia de Gemini detrás (gira y respira muy lento) + vía láctea de letras encima, alineada con la galaxia; libro cerrado animado; al tocarlo suena y se abre; al terminar, el menú aparece escrito en las páginas en blanco (izquierda: Omni Book y título; derecha: el menú). En teléfono la cámara se acerca a la página derecha y el título va arriba.
+- Sin video (Safari/iPhone, «reducir movimiento»): imagen fija que flota y late, y al tocar se funde con el libro abierto. Si un visor bloquea las imágenes, vuelve el libro dibujado con código.
+- dist/index.html ≈ 2,3 MB.

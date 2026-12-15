@@ -30,7 +30,8 @@ fdir = root / "assets/fondos"
 fnd = {_ud.normalize("NFD", d.name.lower()).encode("ascii", "ignore").decode(): {p.stem.lower(): f"data:{_mime[p.suffix.lower()]};base64," + base64.b64encode(p.read_bytes()).decode() for p in sorted(d.glob("*")) if p.suffix.lower() in _mime} for d in sorted(fdir.iterdir()) if d.is_dir()} if fdir.exists() else {}
 t = t.replace("/*__FONDOS__*/", "const FONDOS = " + json.dumps(fnd) + ";")
 om = {}
-for k, fn, mime in [("vid", "libro.webm", "video/webm"), ("img", "libro.webp", "image/webp"), ("snd", "zumbido.ogg", "audio/ogg")]:
+for k, fn, mime in [("vid", "libro.webm", "video/webm"), ("img", "libro.webp", "image/webp"), ("snd", "zumbido.ogg", "audio/ogg"),
+                    ("open", "abrir.webm", "video/webm"), ("openImg", "abierto.webp", "image/webp"), ("openSnd", "abrir.ogg", "audio/ogg"), ("bg", "fondo.webp", "image/webp")]:
     pth = root / "assets/omnibook" / fn
     if pth.exists():
         om[k] = "data:" + mime + ";base64," + base64.b64encode(pth.read_bytes()).decode()

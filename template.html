@@ -403,8 +403,45 @@ body.porting #omnisky{display:block}body.porting #app{background:transparent}bod
 .ocube .f .ouro{width:72px;height:72px;color:#e8b04a;filter:drop-shadow(0 0 8px rgba(255,140,50,.6))}
 .ocube.open{animation:none;transform:scale(3.4);opacity:0}
 .ocube.obook{width:min(66vw,340px);height:auto;aspect-ratio:388/400;filter:drop-shadow(0 0 28px rgba(255,170,70,.35)) drop-shadow(0 0 60px rgba(140,90,255,.25))}
-.ocube.obook.hasvid{animation:none}
+.ocube.obook.vidok{animation:none}
+.obook::after{content:'';position:absolute;left:30%;top:28%;width:40%;height:40%;border-radius:50%;pointer-events:none;mix-blend-mode:screen;
+ background:radial-gradient(circle,rgba(255,190,90,.55) 0%,rgba(255,140,40,.25) 40%,rgba(0,0,0,0) 70%);animation:opulse 2.6s ease-in-out infinite}
+.obook.vidok::after{display:none}
+@keyframes opulse{0%,100%{opacity:.25;transform:scale(.9)}50%{opacity:1;transform:scale(1.08)}}
+.obook .odust{position:absolute;width:4px;height:4px;border-radius:50%;background:#ffd98a;box-shadow:0 0 6px 2px rgba(255,190,90,.8);opacity:0;pointer-events:none;animation:odust 3.2s ease-out infinite}
+.obook.vidok .odust{display:none}
+@keyframes odust{0%{opacity:0;transform:translate(0,0) scale(.6)}15%{opacity:1}100%{opacity:0;transform:translate(var(--dx),-90px) scale(.2)}}
+@media (prefers-reduced-motion:reduce){.obook::after,.obook .odust{animation:none;display:none}}
 .obook .obimg,.obook .obvid{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;pointer-events:none}
+body.porting #story{overflow-x:hidden}
+.ocwrap>.obstage,#story>.obstage{align-self:flex-start;flex:none}
+.obstage{--stw:min(1000px,94vw);position:relative;width:var(--stw);aspect-ratio:1120/720;margin-left:calc(50% - var(--stw)/2);transition:width 4.6s cubic-bezier(.4,0,.2,1),margin-left 4.6s cubic-bezier(.4,0,.2,1)}
+.obstage>img,.obstage>video{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;pointer-events:none;transition:opacity .35s}
+.obstage .obopen,.obstage .obopenimg{opacity:0}.obstage.playing .obopen{opacity:1}.obstage.playing .obimg,.obstage.playing .obvid{opacity:0}
+.obstage.fallopen .obopenimg{opacity:1;transition:opacity .9s}.obstage.fallopen .obimg{opacity:0;transition:opacity .9s}
+.obstage .obvid{opacity:0}.obstage.vidok .obvid{opacity:1}.obstage.vidok .obimg{opacity:0}
+.obstage.vidok.playing .obvid{opacity:0}
+.obhit{position:absolute;left:32%;top:10%;width:37%;height:80%;background:none;border:0;padding:0;cursor:pointer;border-radius:8px}
+.obhit:focus-visible{outline:3px solid #e8b04a;outline-offset:4px}
+.obstage::after{content:'';position:absolute;left:41%;top:33%;width:19%;height:30%;border-radius:50%;pointer-events:none;mix-blend-mode:screen;background:radial-gradient(circle,rgba(255,190,90,.55) 0%,rgba(255,140,40,.22) 40%,rgba(0,0,0,0) 70%);animation:opulse 2.6s ease-in-out infinite}
+.obstage.vidok::after,.obstage.playing::after,.obstage.open::after,.obstage.fallopen::after{display:none}
+.obstage .odust{position:absolute;width:4px;height:4px;border-radius:50%;background:#ffd98a;box-shadow:0 0 6px 2px rgba(255,190,90,.8);opacity:0;pointer-events:none;animation:odust 3.2s ease-out infinite}
+.obstage.vidok .odust,.obstage.open .odust,.obstage.playing .odust{display:none}
+.obstage:not(.vidok):not(.open):not(.playing):not(.fallopen){animation:ofloat 6s ease-in-out infinite}
+.obpg{position:absolute;display:flex;flex-direction:column;justify-content:center;color:var(--ink);font-size:calc(var(--stw)*.017)}
+.obpg .ixr{font-size:1.15em;min-height:2.6em;padding:.45em .2em}.obpg .ixr b{font-size:.85em}
+.obpg .link{font-size:.85em;margin-top:.4em}
+.obl{text-align:center;align-items:center}.obl .ptitle{font-size:1.9em;margin:.3em 0 0;line-height:1.15}.obl .phead{font-size:.7em}.obl .omark{font-size:.7em}
+.obttl{display:none}
+@media (max-width:640px){
+ .obstage{--stw:165vw}
+ .obstage.playing,.obstage.fallopen{--stw:118vw}
+ .obstage.open{--stw:260vw;margin-left:calc(50vw - 12px - var(--stw)*.665);transition:none;animation:obzoom 1s cubic-bezier(.3,.7,.2,1)}
+ .obstage.open .obl{visibility:hidden}
+ .obttl{display:block;text-align:center;margin:0 0 6px}.obttl .ptitle{color:#f1e2b8;font-size:26px;margin:2px 0 0}.obttl .phead{color:#cbb98f}
+}
+@keyframes obzoom{from{transform:translateX(42.9vw) scale(.4538)}to{transform:none}}
+@media (prefers-reduced-motion:reduce){.obstage,.obstage.open{animation:none!important;transition:none!important}.obstage::after,.obstage .odust{display:none}}
 .obook.vidok .obimg{opacity:0}.obook .obvid{opacity:0}.obook.vidok .obvid{opacity:1}
 @keyframes ofloat{0%,100%{transform:translateY(0) rotate(-2deg)}50%{transform:translateY(-12px) rotate(1deg)}}
 .ochint{font-family:'IM Fell English',serif;font-style:italic;color:#cbb98f;font-size:17px;opacity:.85;text-align:center}
@@ -2227,9 +2264,20 @@ function portOn(){return !!(RULES&&RULES.portada);}
 function portGo(s){PORT.step=s;if(s!=='invoke'){clearInterval(PORT.timer);PORT.timer=null;}render();const st=$('#story');if(st)st.scrollTop=0;}
 function portRoman(i){return ['I','II','III','IV','V','VI','VII','VIII','IX','X'][i]||String(i+1);}
 /* si el visor no deja mostrar la imagen del libro, vuelve el libro dibujado con código */
+function omniVid(){if(fastMo())return false;const ua=navigator.userAgent||'';if(/^((?!chrome|android|crios|fxios).)*safari/i.test(ua))return false;
+  try{return !!document.createElement('video').canPlayType('video/webm; codecs="vp9"');}catch(e){return false;}}
+let omniT=0;function omniOpened(){clearTimeout(omniT);if(PORT.step==='cover')portGo('index');}
+function omniSound(src){try{if(!src||!MUS.on)return;const a=new Audio(src);a.volume=Math.min(1,.9*(MUS.vol!=null?MUS.vol:1));a.play().catch(()=>{});}catch(e){}}
 function omniCube(b){if(!b)return;b.className='ocube';b.innerHTML='<span class="t"></span><span class="s"></span><span class="f"><span>OMNI</span>'+OURO+'<span>BOOK</span></span>';}
 function omniHum(){try{const OM=typeof OMNI!=='undefined'?OMNI:{};if(!OM.snd||!MUS.on)return;const a=new Audio(OM.snd);a.volume=Math.min(1,.9*(MUS.vol!=null?MUS.vol:1));a.play().catch(()=>{});}catch(e){}}
-function portOpen(){omniHum();const c=document.querySelector('.ocube')||document.querySelector('.pcover');if(!c||fastMo()){portGo('index');return;}
+function portOpen(){const st=document.getElementById('obstage'),OM=typeof OMNI!=='undefined'?OMNI:{};
+  if(st&&!st.classList.contains('playing')&&!st.classList.contains('fallopen')){const hint=document.querySelector('.ochint');if(hint)hint.style.opacity=0;
+    omniSound(OM.openSnd||OM.snd);const v=st.querySelector('.obopen');
+    if(v&&!fastMo()){st.classList.add('playing');v.currentTime=0;const pr=v.play();if(pr&&pr.catch)pr.catch(()=>{st.classList.remove('playing');st.classList.add('fallopen');clearTimeout(omniT);omniT=setTimeout(omniOpened,1000);});omniT=setTimeout(omniOpened,7000);return;}
+    if(fastMo()){portGo('index');return;}
+    st.classList.add('fallopen');omniT=setTimeout(omniOpened,1100);return;}
+  if(st)return;
+  omniHum();const c=document.querySelector('.ocube')||document.querySelector('.pcover');if(!c||fastMo()){portGo('index');return;}
   c.classList.add(c.classList.contains('ocube')?'open':'opening');setTimeout(()=>portGo('index'),1050);}
 /* Uróboro: la serpiente que se muerde la cola, sello de Omni Book */
 const OURO='<svg class="ouro" viewBox="0 0 100 100" fill="none" stroke="currentColor" stroke-linecap="round" aria-hidden="true"><path d="M50 14a36 36 0 1 1-30.6 17" stroke-width="8"/><path d="M50 14a36 36 0 1 1-30.6 17" stroke="#15110e" stroke-width="1.4" stroke-dasharray="3 6" opacity=".55"/><path d="M19.4 31 L25 22" stroke-width="5"/><path d="M43 9c5-4 14-3 17 3s-2 12-9 12c-5 0-9-3-10-7" fill="currentColor" stroke-width="2"/><circle cx="53" cy="13" r="1.8" fill="#15110e" stroke="none"/></svg>';
@@ -2247,15 +2295,20 @@ function skyOn(on){const cv=document.getElementById('omnisky');if(!cv)return;
       return {band,u:Math.random()*2-1,v:band?gs()*(Math.random()<.7?.35:1):0,x:Math.random(),y:Math.random(),c:Math.random()<.82?ch[Math.floor(Math.random()*ch.length)]:'',
         z:.3+Math.random()*.7,p:Math.random()*6.28,v2:.3+Math.random()*1.4,rot:(Math.random()-.5)*.9,h:c[0],sat:c[1],l:c[2],glow:Math.random()<.09};});}
   const still=fastMo(),t0=performance.now();
-  const draw=now=>{const W=innerWidth,H=innerHeight,t=(now-t0)/1000,cx=W/2,cy=H/2,D=Math.hypot(W,H),L=D*.62,Wd=Math.min(W,H)*.3,ang=-.62+t*.006;
+  const draw=now=>{const W=innerWidth,H=innerHeight,t=(now-t0)/1000,cx=W/2,cy=H/2,D=Math.hypot(W,H),L=D*.62,Wd=Math.min(W,H)*.3,ang=(SKY.bg&&SKY.bg.naturalWidth?-.45:-.62)+t*.006;
     x.globalCompositeOperation='source-over';x.fillStyle='#03030a';x.fillRect(0,0,W,H);
+    const OMb=typeof OMNI!=='undefined'&&OMNI.bg;if(OMb&&!SKY.bg){SKY.bg=new Image();SKY.bg.src=OMb;}
+    const bgOK=SKY.bg&&SKY.bg.complete&&SKY.bg.naturalWidth;
+    if(bgOK){const im=SKY.bg,sc=Math.max(W/im.naturalWidth,H/im.naturalHeight)*(1.18+.04*Math.sin(t*.05));x.save();x.translate(cx,cy);x.rotate(Math.sin(t*.02)*.035);x.globalAlpha=.92;
+      x.drawImage(im,-im.naturalWidth*sc/2,-im.naturalHeight*sc/2,im.naturalWidth*sc,im.naturalHeight*sc);x.restore();x.globalAlpha=1;
+      const vg=x.createRadialGradient(cx,cy,Math.min(W,H)*.25,cx,cy,D*.6);vg.addColorStop(0,'rgba(0,0,0,0)');vg.addColorStop(1,'rgba(2,2,8,.55)');x.fillStyle=vg;x.fillRect(0,0,W,H);}
     /* el brazo de la galaxia: un velo de luz violeta y azul con el núcleo tibio */
-    x.save();x.translate(cx,cy);x.rotate(ang);x.globalCompositeOperation='lighter';
+    if(!bgOK){x.save();x.translate(cx,cy);x.rotate(ang);x.globalCompositeOperation='lighter';
     [[1,.5,'rgba(110,80,220,.22)'],[.8,.34,'rgba(60,120,240,.2)'],[.5,.22,'rgba(220,120,230,.18)']].forEach(([a,b,c])=>{x.save();x.scale(1,b);const g=x.createRadialGradient(0,0,0,0,0,L*a);g.addColorStop(0,c);g.addColorStop(1,'rgba(0,0,0,0)');x.fillStyle=g;x.beginPath();x.arc(0,0,L*a,0,6.283);x.fill();x.restore();});
     const core=x.createRadialGradient(0,0,0,0,0,Wd*1.3);core.addColorStop(0,'rgba(255,225,190,.35)');core.addColorStop(.5,'rgba(255,150,200,.12)');core.addColorStop(1,'rgba(0,0,0,0)');x.fillStyle=core;x.beginPath();x.arc(0,0,Wd*1.3,0,6.283);x.fill();
     /* nubes de nebulosa que respiran a lo largo del brazo */
     [[-.55,.25,'255,90,170'],[.4,-.3,'80,200,255'],[.75,.35,'160,110,255'],[-.2,-.45,'90,140,255']].forEach(([u,v,c],k)=>{const px=u*L,py=v*Wd,r=Wd*(1.1+.25*Math.sin(t*.25+k));const g=x.createRadialGradient(px,py,0,px,py,r);g.addColorStop(0,'rgba('+c+',.2)');g.addColorStop(1,'rgba(0,0,0,0)');x.fillStyle=g;x.beginPath();x.arc(px,py,r,0,6.283);x.fill();});
-    x.restore();x.globalCompositeOperation='source-over';
+    x.restore();}x.globalCompositeOperation='source-over';
     x.textAlign='center';x.textBaseline='middle';const ca=Math.cos(ang),sa=Math.sin(ang);
     SKY.st.forEach(s=>{const tw=.35+.65*Math.pow(Math.abs(Math.sin(s.p+t*s.v2)),1.6);let px,py;
       if(s.band){const u=((s.u+1+t*.006*s.z)%2)-1;px=cx+ca*u*L-sa*s.v*Wd;py=cy+sa*u*L+ca*s.v*Wd;}
@@ -2484,14 +2537,22 @@ function renderPortada(){const P=RULES.portada,st=$('#story');let h='';
   const head='<p class="phead">'+esc(P.serie||'')+'</p>';
   if(PORT.step==='cover'){
     const OM=typeof OMNI!=='undefined'?OMNI:{};
-    if(OM.img){const safari=/^((?!chrome|android|crios|fxios).)*safari/i.test(navigator.userAgent||'');
-      const vid=OM.vid&&!safari&&!fastMo()?'<video class="obvid" src="'+OM.vid+'" autoplay loop muted playsinline aria-hidden="true" onplaying="this.parentNode.classList.add(\'vidok\')" onerror="this.remove()"></video>':'';
-      h='<div class="ocwrap"><button class="ocube obook'+(vid?' hasvid':'')+'" onclick="portOpen()" aria-label="Abrir Omni Book"><img class="obimg" src="'+OM.img+'" alt="" onerror="omniCube(this.parentNode)">'+vid+'</button><p class="ochint">Toca el libro</p></div>';}
+    if(OM.img){const vok=omniVid();
+      const loop=OM.vid&&vok?'<video class="obvid" src="'+OM.vid+'" autoplay loop muted playsinline aria-hidden="true" onplaying="this.parentNode.classList.add(\'vidok\')" onerror="this.remove()"></video>':'';
+      const open=OM.open&&vok?'<video class="obopen" src="'+OM.open+'" muted playsinline preload="auto" aria-hidden="true" onended="omniOpened()" onerror="this.remove()"></video>':'';
+      const oimg=OM.openImg?'<img class="obopenimg" src="'+OM.openImg+'" alt="">':'';
+      h='<div class="ocwrap"><div class="obstage" id="obstage"><img class="obimg" src="'+OM.img+'" alt="" onerror="omniCube(this.parentNode)">'+oimg+loop+open+
+        Array.from({length:14},(_,i)=>'<span class="odust" style="left:'+(36+Math.random()*28).toFixed(0)+'%;top:'+(30+Math.random()*55).toFixed(0)+'%;--dx:'+((Math.random()-.5)*60).toFixed(0)+'px;animation-delay:'+(i*.23).toFixed(2)+'s"></span>').join('')+
+        '<button class="obhit" onclick="portOpen()" aria-label="Abrir Omni Book"></button></div><p class="ochint">Toca el libro</p></div>';}
     else h='<div class="ocwrap"><button class="ocube" onclick="portOpen()" aria-label="Abrir Omni Book"><span class="t"></span><span class="s"></span><span class="f"><span>OMNI</span>'+OURO+'<span>BOOK</span></span></button><p class="ochint">Toca el libro</p></div>';
   }else if(PORT.step==='index'){
     const rows=[];if(hasSave())rows.push(['Continuar','loadAuto()']);
     rows.push(['Nuevo','portGo(\'mode\')'],['Cargar','portGo(\'load\')'],['Finales vistos','portGo(\'ends\')'],['Cómo se juega','portGo(\'help\')'],['Opciones','openSheet(\'libro\')']);
-    h='<div class="bspread"><div class="bpage bleft"><div class="omark">'+OURO+'OMNI BOOK</div>'+head+'<h1 class="ptitle big">'+esc(P.titulo||book.title)+'</h1></div>'+
+    const OM=typeof OMNI!=='undefined'?OMNI:{};
+    if(OM.openImg)h='<div class="obttl">'+head+'<h1 class="ptitle">'+esc(P.titulo||book.title)+'</h1></div><div class="obstage open"><img src="'+OM.openImg+'" alt="">'+
+      '<div class="obpg obl" style="left:20%;top:26%;width:27%;height:55%"><div class="omark">'+OURO+'OMNI BOOK</div>'+head+'<h1 class="ptitle">'+esc(P.titulo||book.title)+'</h1></div>'+
+      '<div class="obpg obr" style="left:53%;top:25%;width:26.5%;height:57%">'+portIx(rows)+'<button class="link" onclick="portGo(\'cover\')">Cerrar el libro</button></div></div>';
+    else h='<div class="bspread"><div class="bpage bleft"><div class="omark">'+OURO+'OMNI BOOK</div>'+head+'<h1 class="ptitle big">'+esc(P.titulo||book.title)+'</h1></div>'+
       '<div class="bpage">'+portIx(rows)+'<button class="link" onclick="portGo(\'cover\')">Cerrar el libro</button></div></div>';
   }else if(PORT.step==='load'){
     const rows=[];for(let i=0;i<MAX_SAVE_SLOTS;i++){const m=slotMeta(i);if(m)rows.push('<div class="slotr"><span>Ranura '+(i+1)+'<small>'+esc(m)+'</small></span><button class="mini" onclick="loadSlot('+i+')">Cargar</button></div>');}
