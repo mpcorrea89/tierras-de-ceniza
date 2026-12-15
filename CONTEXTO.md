@@ -37,7 +37,7 @@ Pistas con prefijo: `q_` misión, `m_` memoria, `r_` recurso, `v_` vínculo.
 | Motor, código, pruebas, calibración por simulación | Claude |
 | Revisión de continuidad y formato antes de integrar | Claude |
 | Borradores de secciones nuevas, variantes de prosa, ideas, mitología chilena | Gemini / modelo local |
-| Imágenes | Gemini (prompts en `prompts_gemma.*`) |
+| Imágenes | Gemini, cuando la historia esté cerrada. Prompts en el Claude Doc «Tierras de Ceniza: prompts de ilustraciones para Gemini»; nombres y tamaños en `assets/LEEME.md` |
 
 ## Cómo entregar trabajo (cualquier IA)
 - NO editar `books/cenizas.txt` directamente. Escribir en `nuevas/NOMBRE.txt` (mismas directivas).

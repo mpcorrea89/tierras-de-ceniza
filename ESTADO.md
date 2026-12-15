@@ -32,7 +32,7 @@ Catálogo: `motor/catalogo_mecanicas.md`. Cada mecánica es un módulo opcional,
 | 2. Adaptación | Elegir 3 a 5 decisiones con peso y convertir peligros en combates o pruebas | Nada genérico. Es el paso más difícil |
 | 3. Mapa | Lugares unidos por rutas | El motor dibuja el mapa desde `@place`; `tools/guia_mapa.py` |
 | 4. Números | Enemigos y héroes a 80/50/30 | `balance_check.py`, `tools/sim/`, calibraciones |
-| 5. Ilustraciones | Prompts con el estilo de tinta fijo. Toda sección con `@spot` y prueba pide su ilustración, que nombra cada punto (`@scene` + `en=X,Y`) | Guía de estilo, `nuevas/prompts_arte.md`, regla en el catálogo (Examinar); fondos de cada mecánica por libro en `motor/guia_fondos_mecanicas.md` (falta que el motor los cargue) |
+| 5. Ilustraciones | Prompts con el estilo de tinta fijo. Toda sección con `@spot` y prueba pide su ilustración, que nombra cada punto (`@scene` + `en=X,Y`) | 14-12: se quitaron todas las ilustraciones de cenizas para rehacerlas al final, con la historia cerrada. Prompts nuevos en el Claude Doc «Tierras de Ceniza: prompts de ilustraciones para Gemini»; nombres y tamaños en `assets/LEEME.md`. Fondos de mecánicas en `motor/guia_fondos_mecanicas.md` |
 | 6. HTML y prueba | Compilar y jugar con bots | `build.py`, `validate_book.py`, `bot_partidas.py` |
 
 Tú revisas y apruebas entre cada paso.
