@@ -405,7 +405,7 @@ body.porting #omnisky{display:block}body.porting #app{background:transparent}bod
 .ocube.obook{width:min(66vw,340px);height:auto;aspect-ratio:388/400;filter:drop-shadow(0 0 28px rgba(255,170,70,.35)) drop-shadow(0 0 60px rgba(140,90,255,.25))}
 .ocube.obook.hasvid{animation:none}
 .obook .obimg,.obook .obvid{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;pointer-events:none}
-.obook.hasvid .obimg{opacity:0}
+.obook.vidok .obimg{opacity:0}.obook .obvid{opacity:0}.obook.vidok .obvid{opacity:1}
 @keyframes ofloat{0%,100%{transform:translateY(0) rotate(-2deg)}50%{transform:translateY(-12px) rotate(1deg)}}
 .ochint{font-family:'IM Fell English',serif;font-style:italic;color:#cbb98f;font-size:17px;opacity:.85;text-align:center}
 .omark{display:flex;align-items:center;justify-content:center;gap:8px;font-family:Cinzel,serif;font-size:12px;letter-spacing:.22em;color:#7a5a32;margin-bottom:10px}
@@ -2226,6 +2226,8 @@ let PORT={step:'cover',n:0,word:null,timer:null,replay:false,running:false};
 function portOn(){return !!(RULES&&RULES.portada);}
 function portGo(s){PORT.step=s;if(s!=='invoke'){clearInterval(PORT.timer);PORT.timer=null;}render();const st=$('#story');if(st)st.scrollTop=0;}
 function portRoman(i){return ['I','II','III','IV','V','VI','VII','VIII','IX','X'][i]||String(i+1);}
+/* si el visor no deja mostrar la imagen del libro, vuelve el libro dibujado con código */
+function omniCube(b){if(!b)return;b.className='ocube';b.innerHTML='<span class="t"></span><span class="s"></span><span class="f"><span>OMNI</span>'+OURO+'<span>BOOK</span></span>';}
 function omniHum(){try{const OM=typeof OMNI!=='undefined'?OMNI:{};if(!OM.snd||!MUS.on)return;const a=new Audio(OM.snd);a.volume=Math.min(1,.9*(MUS.vol!=null?MUS.vol:1));a.play().catch(()=>{});}catch(e){}}
 function portOpen(){omniHum();const c=document.querySelector('.ocube')||document.querySelector('.pcover');if(!c||fastMo()){portGo('index');return;}
   c.classList.add(c.classList.contains('ocube')?'open':'opening');setTimeout(()=>portGo('index'),1050);}
@@ -2483,8 +2485,8 @@ function renderPortada(){const P=RULES.portada,st=$('#story');let h='';
   if(PORT.step==='cover'){
     const OM=typeof OMNI!=='undefined'?OMNI:{};
     if(OM.img){const safari=/^((?!chrome|android|crios|fxios).)*safari/i.test(navigator.userAgent||'');
-      const vid=OM.vid&&!safari&&!fastMo()?'<video class="obvid" src="'+OM.vid+'" autoplay loop muted playsinline aria-hidden="true"></video>':'';
-      h='<div class="ocwrap"><button class="ocube obook'+(vid?' hasvid':'')+'" onclick="portOpen()" aria-label="Abrir Omni Book"><img class="obimg" src="'+OM.img+'" alt="">'+vid+'</button><p class="ochint">Toca el libro</p></div>';}
+      const vid=OM.vid&&!safari&&!fastMo()?'<video class="obvid" src="'+OM.vid+'" autoplay loop muted playsinline aria-hidden="true" onplaying="this.parentNode.classList.add(\'vidok\')" onerror="this.remove()"></video>':'';
+      h='<div class="ocwrap"><button class="ocube obook'+(vid?' hasvid':'')+'" onclick="portOpen()" aria-label="Abrir Omni Book"><img class="obimg" src="'+OM.img+'" alt="" onerror="omniCube(this.parentNode)">'+vid+'</button><p class="ochint">Toca el libro</p></div>';}
     else h='<div class="ocwrap"><button class="ocube" onclick="portOpen()" aria-label="Abrir Omni Book"><span class="t"></span><span class="s"></span><span class="f"><span>OMNI</span>'+OURO+'<span>BOOK</span></span></button><p class="ochint">Toca el libro</p></div>';
   }else if(PORT.step==='index'){
     const rows=[];if(hasSave())rows.push(['Continuar','loadAuto()']);
