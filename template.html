@@ -478,8 +478,8 @@ details[open]>summary::marker{transform:rotate(90deg);}
   <div id="sheet" role="dialog" aria-modal="true" aria-label="Ficha del personaje"></div>
   <div id="fullmap" role="dialog" aria-modal="true" aria-label="Mapa completo"><canvas id="bigmap" aria-hidden="true"></canvas>
     <button class="mbtn" style="right:8px" onclick="closeMap()">✕ Cerrar</button>
-    <button class="mbtn" style="right:auto;left:8px" onclick="camReset()">◎ Centrar</button><button class="mbtn" style="right:auto;left:98px" onclick="fitAll()">⛶ Ver todo</button>
-    <button class="mbtn" style="right:auto;left:188px" onclick="openIllustratedMap()">🗺️ Mapa Ilustrado</button></div>
+    <button class="mbtn" style="right:auto;left:8px" onclick="camReset()">◎ Centrar</button><button class="mbtn" style="right:auto;left:98px" onclick="fitAll()">⛶ Ver todo</button></div>
+  <!-- Mapa ilustrado: borrador de Nemotron (assets/map), sin botón hasta tener la versión final -->
   <div id="illustratedMap" role="dialog" aria-modal="true" aria-label="Mapa Ilustrado de la Isla" style="display:none;">
     <div class="illustrated-map-container">
       <button class="mbtn" style="position:absolute;top:8px;right:8px;z-index:10" onclick="closeIllustratedMap()">✕ Cerrar</button>
@@ -698,30 +698,22 @@ function globalEvent(){if(!book.events||!G.evDone)return null;for(let i=0;i<book
 function stepTime(quiet){const p=G.phase||0;
   if(p===2){
     G.phase=0;G.day=(G.day||0)+1;G.nights=(G.nights||0)+1;G.dayUse={};
-    // Travel logistics: food & fatigue at dawn
-    const tr=RULES.travel||{};
-    const foodPerDay=tr.foodPerDay||1;
-    const fatiguePerDay=tr.fatiguePerDay||5;
-    const maxFatigue=tr.maxFatigue||100;
-    const mount=G.travel.mount;
-    const fatigueMult=mount?0.5:1;
-    // Consume food
-    if(!consumeFood(foodPerDay)){
-      G.msgs.push('<span class="lh">⚠ Sin comida: ganas +10 fatiga.</span>');
-      addFatigue(10);
+    // Viaje (opcional): solo si el ruleset trae "travel"
+    const tr=RULES.travel;
+    if(tr){
+      if(!G.travel)G.travel={fatigue:0,mount:null,mountSpeed:1,fatigueMult:1};
+      if(!consumeFood(tr.foodPerDay||1)){G.msgs.push('⚠ Sin comida: ganas +10 fatiga.');addFatigue(10);}
+      addFatigue(Math.round((tr.fatiguePerDay||5)*(G.travel.fatigueMult||1)));
     }
-    // Gain fatigue
-    addFatigue(Math.round(fatiguePerDay*(G.travel.fatigueMult||1)));
-    G.phase=0;G.day=(G.day||0)+1;G.nights=(G.nights||0)+1;G.dayUse={};
     if(!quiet){
       G.msgs.push('Amanece. '+clockTxt()+'.');
       if(G.day>0)showRecap();
-      // Show travel status
-      const ft=G.travel.fatigue||0;
-      if(ft>=75)G.msgs.push('<span class="lh">💀 Fatiga crítica ('+ft+'/100). Necesitas descansar.</span>');
-      else if(ft>=50)G.msgs.push('<span class="lh">⚠ Fatiga alta ('+ft+'/100).</span>');
+      // Estado del viaje (solo con "travel" en el ruleset)
+      if(RULES.travel&&G.travel){const ft=G.travel.fatigue||0;
+      if(ft>=75)G.msgs.push('💀 Fatiga crítica ('+ft+'/100). Necesitas descansar.');
+      else if(ft>=50)G.msgs.push('⚠ Fatiga alta ('+ft+'/100).');
       const foodCount=countFood();
-      if(foodCount<=2)G.msgs.push('<span class="lh">🍞 Comida baja: '+foodCount+' raciones.</span>');
+      if(foodCount<=2)G.msgs.push('🍞 Comida baja: '+foodCount+' raciones.');}
     }
   }else{
     G.phase=p+1;if(!quiet)G.msgs.push(G.phase===2?'Cae la noche.':'Avanza el día: ahora es la tarde.');
@@ -735,7 +727,7 @@ function showRecap(){
   const q=keys.filter(k=>k.startsWith('q_')&&!k.endsWith('_ok')&&!k.endsWith('_fail')).slice(0,2);
   const recap=[...v,...m,...q];
   if(recap.length===0)return;
-  G.msgs.push('<div class="recap"><b>📖 Recapitulación</b><small>Lo esencial de tu viaje:</small>'+recap.map(k=>'<div class="q">• '+esc(G.clues[k])+'</div>').join('')+'</div>');
+  G.msgs.push('📖 Recapitulación: '+recap.map(k=>G.clues[k]).join(' · '));
 }
 function advance(n,quiet){let to=null;for(let i=0;i<n&&to==null;i++)to=stepTime(quiet);return to;}
 function advanceTo(ph){const t=PHASES.map(norm).indexOf(norm(ph));if(t<0)return null;let to=null,g=0;while((G.phase||0)!==t&&to==null&&g++<3)to=stepTime();return to;}
@@ -743,10 +735,10 @@ function advanceTo(ph){const t=PHASES.map(norm).indexOf(norm(ph));if(t<0)return 
 /* ===== Travel Logistics: Food, Fatigue, Mounts ===== */
 function countFood(){if(!G||!G.inv)return 0;return G.inv.filter(i=>i.type==='food').reduce((s,i)=>s+(i.qty||1),0);}
 function consumeFood(n){if(n<=0)return true;const foodItems=G.inv.filter(i=>i.type==='food').sort((a,b)=>(a.qty||1)-(b.qty||1));
-  let need=n;for(const item of foodItems){const take=Math.min(item.qty||1,need);item.qty-=take;need-=take;if(item.qty<=0)G.inv=G.inv.filter(i=>i!==item);if(need<=0)break;}
+  let need=n;for(const item of foodItems){const q=item.qty||1,take=Math.min(q,need);item.qty=q-take;need-=take;if(item.qty<=0)G.inv=G.inv.filter(i=>i!==item);if(need<=0)break;}
   if(need>0){G.inv=G.inv.filter(i=>i.type!=='food');return false;}return true;}
 function addFatigue(n){if(!G.travel)G.travel={};G.travel.fatigue=(G.travel.fatigue||0)+n;const tr=RULES.travel||{};const maxF=tr.maxFatigue||100;if(G.travel.fatigue>maxF)G.travel.fatigue=maxF;
-  if(G.travel.fatigue>=100){G.msgs.push('<span class="lh">💀 Fatiga máxima: no puedes moverte hasta descansar.</span>');}}
+  if(G.travel.fatigue>=100){G.msgs.push('💀 Fatiga máxima: no puedes moverte hasta descansar.');}}
 function reduceFatigue(n){if(!G.travel)return;G.travel.fatigue=Math.max(0,(G.travel.fatigue||0)-n);G.msgs.push('Descansas y recuperas energía. Fatiga: '+(G.travel.fatigue||0)+'/100');}
 function getFatiguePenalty(){if(!G.travel)return 0;const f=G.travel.fatigue||0;return Math.floor(f/25);} // -1 per 25 fatigue
 function canTravel(){if(!G.travel)return true;return (G.travel.fatigue||0)<100;}
@@ -773,6 +765,7 @@ function travelTimeTo(targetLoc){if(!LAY||!G)return 0;const cur=locOf(G.node);co
 function restAction(){if(G.combat||G.ended)return;const tr=RULES.travel||{};const foodCost=tr.restFoodCost||1;const fatigueRec=tr.restFatigueRecovery||30;
   if(!consumeFood(foodCost)){toast('Sin comida para descansar');return;}
   reduceFatigue(fatigueRec);advanceTo('mañana');}
+const AFF_NAMES=['desconfía de ti','te tolera','te escucha','te sigue'];
 function affLvl(who){const v=(G.aff||{})[who]||0;return v<=-2?0:v<=2?1:v<=5?2:3;}
 function affAdd(who,d){if(!G.aff)G.aff={};const before=affLvl(who),car=stv('carisma');
   if(d>0&&car>=6)d+=1;if(d<0&&car>=8)d=Math.min(-1,d+1);
@@ -2045,7 +2038,7 @@ const MIGRATIONS={
     if(g.day==null)g.day=0;if(g.phase==null)g.phase=1;if(g.nights==null)g.nights=0;
     if(!g.met)g.met=new Set();if(!g.aff)g.aff={};if(!g.evDone)g.evDone=new Set();if(!g.dayUse)g.dayUse={};
     if(g.stats){['inteligencia','carisma','temple'].forEach(k=>{if(g.stats[k]==null)g.stats[k]=RULES.creation?RULES.creation.base||1:1;});}
-    return g.},
+    return g;},
   2:g=>{ /* v2 → v3: cuentas y rasgos */
     if(!g.cuentas)g.cuentas={corazón:0,don:0};
     if(!g.rasgos)g.rasgos={};
@@ -2226,7 +2219,7 @@ function portFinish(){startGame();if(G&&PORT.word){G.clues['v_palabra_'+PORT.wor
 function portFichaOk(){const R=RULES,hasSk=skAtStart();return poolLeft()===0&&(!R.genders||draft.gender)&&(!hasSk||draft.skill);}
 
 /* ===== TYPEWRITER / INK EFFECT SYSTEM (SORCERY! STYLE) ===== */
-let TW={active:false,queue:[],current:null,charIndex:0,speed:25,skipSpeed:0,onComplete:null,element:null,fullText:'',revealed:'',timer:null,inkBleed:true};
+let TW={gen:0,lastKey:null,active:false,queue:[],current:null,charIndex:0,speed:25,skipSpeed:0,onComplete:null,element:null,fullText:'',revealed:'',timer:null,inkBleed:true};
 
 function twType(text, element, options={}){
   const opts=Object.assign({
@@ -2238,6 +2231,7 @@ function twType(text, element, options={}){
     wordMode:false      // true = palabra a palabra, false = letra a letra
   },options);
   
+  clearTimeout(TW.timer);TW.gen++;
   TW.active=true;
   TW.element=element;
   TW.fullText=text;
@@ -2273,9 +2267,10 @@ function startTypewriter(){
   if(!TW.active)return;
   
   const words=TW.wordMode?TW.fullText.split(/(\s+)/):TW.fullText.split('');
-  const total=words.length;
+  const total=words.length,gen=TW.gen;
   
   function typeNext(){
+    if(gen!==TW.gen)return; // otro texto tomó el relevo: este se calla
     if(!TW.active || TW.charIndex>=total){
       finishTypewriter();
       return;
@@ -2371,6 +2366,11 @@ document.head.appendChild(style);
 function initTypewriter(){
   const paragraphs=document.querySelectorAll('.tw-pending');
   if(!paragraphs.length)return;
+  // El mismo texto ya se escribió (o se redibuja a mitad): se muestra entero, sin volver a teclear
+  const key=G?G.node+':'+(G.visited?G.visited.size:0):null;
+  const reduce=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if(reduce||key===TW.lastKey){clearTimeout(TW.timer);TW.gen++;TW.active=false;paragraphs.forEach(p=>p.classList.remove('tw-pending'));return;}
+  TW.lastKey=key;
   
   // Guardar textos originales
   const texts=[];
@@ -2607,13 +2607,15 @@ function renderSheet(){
       '<div class="srow"><span>Arma en mano</span><b>'+esc(w.name)+(RULES.affinity&&G.char.skill?' ('+(w.skill===G.char.skill?fmt(RULES.affinity.match)+' afín':fmt(RULES.affinity.mismatch)+' no afín')+')':'')+'</b></div>'+
       '<div class="srow"><span>Armadura</span><b>'+armorDef()+'</b></div>'+
       '<div class="srow"><span>🍞 Comida</span><b>'+countFood()+' raciones</b></div>'+
+      (RULES.travel&&G.travel?''+
       '<div class="srow"><span>💀 Fatiga</span><b>'+(G.travel?.fatigue||0)+' / 100'+(getFatiguePenalty()>0?' <span class="psn">(-'+getFatiguePenalty()+' a pruebas)</span>':'')+'</b></div>'+
       '<div class="srow"><span>🐎 Montura</span><b>'+(G.travel.mount?MOUNT_TYPES[G.travel.mount].name+' (x'+MOUNT_TYPES[G.travel.mount].speed+' vel., x'+MOUNT_TYPES[G.travel.mount].fatigueMult+' fatiga)':'Ninguna')+'</b></div>'+
-      '<div class="srow"><span>📅 Día</span><b>'+((G.day||0)+1)+' · '+PHASES[G.phase||0]+'</b></div>'+
       '<div style="display:flex;gap:6px;margin-top:8px;">'+
         (G.travel.mount?'<button class="mini" onclick="dismount();renderSheet()">🐎 Desmontar</button>':'<button class="mini" onclick="setMount(\'caballo\');renderSheet()">🐎 Montar Caballo</button> <button class="mini" onclick="setMount(\'barca\');renderSheet()">🚤 Montar Barca</button>')+
         '<button class="mini" onclick="restAction();renderSheet()">🛌 Descansar (1 comida, -30 fatiga)</button>'+
       '</div>'+
+      '':'')+
+      '<div class="srow"><span>📅 Día</span><b>'+((G.day||0)+1)+' · '+PHASES[G.phase||0]+'</b></div>'+
       (RULES.magic?'<h3 style="margin-top:12px">HECHIZOS</h3>'+(G.spells.length?G.spells.map(spellDef).map(s=>'<div class="item"><div>'+esc(s.name)+'<small>'+esc(s.desc||'')+' · coste '+costOf(s)+'</small></div>'+((s.kind==='heal'||s.id==='llama')?'<button class="mini" onclick="castSpell(\''+s.id+'\');closeSheet()">Lanzar</button>':'')+'</div>').join(''):'<p>No conoces hechizos.</p>'):'')+
       (RULES.plea?'<div class="item"><div>'+esc(RULES.plea.name)+'<small>'+esc(RULES.plea.desc)+'</small></div><button class="mini" '+((G.pleas||0)>=RULES.plea.uses||(G.combat&&!G.combat.done)||G.ended?'disabled':'')+' onclick="plea()">'+((G.pleas||0)>=RULES.plea.uses?'Usado':'Rogar')+'</button></div>':'')+
       '<div class="srow"><span>Música</span><span><button class="mini '+(MUS.on?'on':'')+'" onclick="musToggle()">'+(MUS.on?'Encendida':'Apagada')+'</button> <button class="mini" onclick="musVol(-.1)">−</button> <b style="display:inline-block;min-width:34px;text-align:center">'+Math.round(MUS.vol*10)+'</b> <button class="mini" onclick="musVol(.1)">+</button></span></div>'+
@@ -2749,14 +2751,15 @@ function closeMap(){mapFull=false;$('#fullmap').classList.remove('open');}
 function updateFullmapButtons(){
   const container=$('#fullmap');
   if(!container)return;
-  let btns=container.querySelectorAll('.mbtn:not([onclick*="closeMap"]):not([onclick*="camReset"]):not([onclick*="fitAll"])');
+  let btns=container.querySelectorAll('.mbtn.dyn');
   btns.forEach(b=>b.remove());
-  const undoBtn=document.createElement('button');
-  undoBtn.className='mbtn undo-btn';undoBtn.style.left='8px';undoBtn.style.bottom='8px';undoBtn.onclick=undoLastMove;undoBtn.innerHTML='↶ Deshacer';undoBtn.disabled=!canUndo();undoBtn.title='Deshacer último movimiento (máx. 5)';
-  container.appendChild(undoBtn);
-  const ftBtn=document.createElement('button');
-  ftBtn.className='mbtn';ftBtn.style.right='8px';ftBtn.style.bottom='8px';ftBtn.onclick=toggleFastTravelConfig;ftBtn.innerHTML='⚡ Viaje Rápido';ftBtn.title='Configurar viaje rápido';
-  container.appendChild(ftBtn);
+  // Deshacer y viaje rápido: borradores de Nemotron, apagados salvo RULES.undo / RULES.fastTravel
+  if(RULES.undo){const undoBtn=document.createElement('button');
+  undoBtn.className='mbtn dyn undo-btn';undoBtn.style.left='8px';undoBtn.style.bottom='8px';undoBtn.onclick=undoLastMove;undoBtn.innerHTML='↶ Deshacer';undoBtn.disabled=!canUndo();undoBtn.title='Deshacer último movimiento (máx. 5)';
+  container.appendChild(undoBtn);}
+  if(RULES.fastTravel){const ftBtn=document.createElement('button');
+  ftBtn.className='mbtn dyn';ftBtn.style.right='8px';ftBtn.style.bottom='8px';ftBtn.onclick=toggleFastTravelConfig;ftBtn.innerHTML='⚡ Viaje Rápido';ftBtn.title='Configurar viaje rápido';
+  container.appendChild(ftBtn);}
 }
 function canUndo(){return G&&G.undoStack&&G.undoStack.length>0&&!G.ended&&!G.combat;}
 let bigScale=92;
@@ -3174,22 +3177,10 @@ function animateTravel(){
 function applyTravelStep(state){
   if(state.currentStep>=state.path.length-1)return;
   
-  // Consumir recursos
-  if(!consumeFood(state.foodPerStep)){
-    toast('⚠ Sin comida: fatiga extra');
-    addFatigue(10);
-  }
+  // Sin "travel" en el ruleset el viaje es solo visual: no gasta comida ni tiempo
+  if(!RULES.travel)return;
+  if(!consumeFood(state.foodPerStep)){toast('⚠ Sin comida: fatiga extra');addFatigue(10);}
   addFatigue(state.fatiguePerStep);
-  
-  // Avanzar tiempo
-  for(let i=0;i<state.hoursPerStep;i++){
-    const phase=G.phase||0;
-    if(phase===2){
-      G.phase=0;G.day=(G.day||0)+1;G.nights=(G.nights||0)+1;G.dayUse={};
-    }else{
-      G.phase=phase+1;
-    }
-  }
 }
 
 function completeTravel(){
@@ -3223,11 +3214,11 @@ function showTravelIndicator(steps, totalHours, days, hours){
   const hourText=hours>0?hours+' hora'+(hours>1?'s':'')+'':(days===0?'0 horas':'');
   indicator.innerHTML=`
     <div class="route">🗺️ Viajando... ${steps} paso${steps>1?'s':''}</div>
-    <div class="stats">
+    ${RULES.travel?`<div class="stats">
       <div class="stat"><span class="stat-value">${dayText}${hourText}</span><span>Tiempo</span></div>
       <div class="stat"><span class="stat-value">${G.travel?.fatigue||0}/100</span><span>Fatiga</span></div>
       <div class="stat"><span class="stat-value">${countFood()}</span><span>Comida</span></div>
-    </div>
+    </div>`:''}
   `;
   indicator.style.display='block';
 }
@@ -3277,7 +3268,6 @@ function drawPlayerMarker(ctx, P, S, scale){
   ctx.fill();
   
   // Avatar circular con inicial
-  const avatarSize=S*0.4;
   ctx.beginPath();
   ctx.arc(x,y,avatarSize/2,0,Math.PI*2);
   const grad=ctx.createRadialGradient(x-avatarSize*0.15,y-avatarSize*0.15,0,x,y,avatarSize/2);
@@ -3351,14 +3341,19 @@ function mapTap(cv,cx,cy,scale,pan,mouse){
   const fromNode=G.node;
   if(nv.back===best)goBack();
   else{
-    const toNode=nv.fwd.get(best);
+    const ci=nv.fwd.get(best),ch=book.nodes[fromNode].choices[ci],toNode=ch?ch.to:null;
+    if(toNode==null||travelState)return;
     recordMapMove(fromNode,toNode);
     closeMap();
-    // Iniciar viaje animado en lugar de teletransporte
+    // Viaje animado: el avatar camina por el mapa y luego se toma la opción
     startTravel(fromNode, toNode, () => {
-      go(toNode);
+      if(G&&G.node===fromNode)go(ci);
     });
   }
+}
+function frame(){
+  try{if(G){if(!LAY)buildLayout();tkStep();drawMap($('#map'),62);if(mapFull)drawMap($('#bigmap'),bigScale,cam);}}catch(e){console.error(e);}
+  requestAnimationFrame(frame);
 }
 (function(){
   const sm=$('#map');sm.addEventListener('pointerup',e=>mapTap(sm,e.clientX,e.clientY,62,null,e.pointerType==='mouse'));

@@ -1,6 +1,8 @@
 // ===== SIMULADOR DE MECÁNICAS - TIERRAS DE CENIZA =====
 // Ejecuta con: node tools/simulate.js
 // Simula partidas completas para testear mecánicas
+// OJO: usa su propio parser y su propio combate, no el motor real (template.html).
+// Sus cifras (p. ej. 9.5% de supervivencia) son orientativas hasta compararlas con tools/nodetest.
 
 const fs = require('fs');
 const path = require('path');

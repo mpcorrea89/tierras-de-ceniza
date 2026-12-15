@@ -232,3 +232,13 @@ Formato: fecha · quién · qué se hizo · archivos · pendiente.
 - Motor: `ruleset.classes` con los dos atributos que pesan. La clase suma +2 a cada uno (`classBonus`, sin pasar del tope) y abre un cambio único de hasta 3 puntos (`classMove`): panel «El sello de tu orden», con «Así me quedo» para cerrarlo. La ficha muestra la clase junto al nivel.
 - Falta: el rango extra por la preparación de cada clase, la mesa de estudio del mago y los otros dos caminos a la biblioteca.
 - Pruebas: `tools/nodetest/clase.js` (17). Simulación 500: sin errores ni atascos.
+
+## 2026-12-14 · Claude (rescate de Nemotron)
+- Respaldo tal cual de los cambios locales de Nemotron: commit c36f1da (etiqueta `nemotron-respaldo`).
+- Rescatado y arreglado en `template.html`: error de sintaxis (`return g.}`), `avatarSize` doble, `frame()` y `AFF_NAMES` borrados, viaje por mapa que pasaba el índice de opción como sección, día que avanzaba dos veces, comida que nunca se gastaba (qty NaN), mensajes con HTML que salían escapados, máquina de escribir que mezclaba letras al redibujar.
+- Queda activo: máquina de escribir (respeta «reducir movimiento»; no reescribe al redibujar), avatar que camina por el mapa, 10 ranuras de guardado con respaldo, historial de decisiones, mejoras de accesibilidad (ARIA, foco).
+- Queda apagado hasta decidir: viaje con comida y fatiga (`RULES.travel`), deshacer (`RULES.undo`), viaje rápido (`RULES.fastTravel`, aún sin efecto real), mapa ilustrado (SVG en `assets/map/`, sin botón).
+- Descartado: reparto de puntos, oro 10 y precios nuevos (chocan con «atributos fijos en 4» y «sin nada al empezar»); §200–§210 (copias de §1–§10); `{o|a}` → `o/a` (rompe el género).
+- Libro: §187b/§187c → §195/§200 (vigilar el faro, pista m_luz_roja); @evento m_luz_roja misma noche; pista m_tararea.
+- `tools/simulate.js`: usa su propio combate, no el motor; sus cifras no valen hasta compararlas.
+- Pendiente: 2 pruebas de guardado de `test_engine.py` fallan desde antes (Duet cambió a «sección movida → vuelve al comienzo»); decidir si se activa el viaje con comida.
