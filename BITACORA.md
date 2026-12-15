@@ -285,3 +285,4 @@ Formato: fecha · quién · qué se hizo · archivos · pendiente.
 - Portada: galaxia de Gemini detrás (gira y respira muy lento) + vía láctea de letras encima, alineada con la galaxia; libro cerrado animado; al tocarlo suena y se abre; al terminar, el menú aparece escrito en las páginas en blanco (izquierda: Omni Book y título; derecha: el menú). En teléfono la cámara se acerca a la página derecha y el título va arriba.
 - Sin video (Safari/iPhone, «reducir movimiento»): imagen fija que flota y late, y al tocar se funde con el libro abierto. Si un visor bloquea las imágenes, vuelve el libro dibujado con código.
 - dist/index.html ≈ 2,3 MB.
+- (10:30) Videos del libro a la resolución completa del original (1120×720, 24 cuadros/s): más nítidos en teléfono. Sin sonido en la intro (fuera `zumbido.ogg` y `abrir.ogg`). dist/index.html ≈ 4 MB.
