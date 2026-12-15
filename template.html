@@ -2231,19 +2231,34 @@ function skyOn(on){const cv=document.getElementById('omnisky');if(!cv)return;
   if(!on){if(SKY.raf){cancelAnimationFrame(SKY.raf);SKY.raf=0;}return;}
   if(SKY.raf||typeof requestAnimationFrame!=='function'||typeof innerWidth==='undefined')return;const x=cv.getContext&&cv.getContext('2d');if(!x)return;
   const fit=()=>{const d=Math.min(2,window.devicePixelRatio||1);cv.width=innerWidth*d;cv.height=innerHeight*d;x.setTransform(d,0,0,d,0,0);};fit();addEventListener('resize',fit);
-  /* un universo de letras: cada estrella es una letra (del libro abierto, si hay); unas pocas son solo puntos de luz */
+  /* un universo de letras: una vía láctea de letras que titilan y giran despacio, con colores de espacio */
   if(!SKY.st){const src=((RULES&&RULES.portada&&(RULES.portada.invocacion||[]).join(''))||'')+(book&&book.title||'')+'ABCDEFGHIJKLMNÑOPQRSTUVWXYZabcdefghijklmnñopqrstuvwxyzáéíóú',ch=[...src.replace(/[\s,.;:«»¿?¡!]/g,'')];
-    SKY.st=Array.from({length:190},()=>({x:Math.random(),y:Math.random(),c:Math.random()<.78?ch[Math.floor(Math.random()*ch.length)]:'',z:.35+Math.random()*.65,r:Math.random()*1.4+.3,p:Math.random()*6.28,v:.2+Math.random()*.8,a:(Math.random()-.5)*.8}));}
+    const pal=[[215,70,82],[200,85,78],[265,70,80],[300,65,80],[330,70,82],[185,80,75],[45,90,78],[0,0,96],[0,0,96],[220,40,92]];
+    const gs=()=>{let a=0;for(let k=0;k<4;k++)a+=Math.random();return (a-2)/2;};
+    SKY.st=Array.from({length:300},(_,i)=>{const band=i<230,c=pal[Math.floor(Math.random()*pal.length)];
+      return {band,u:Math.random()*2-1,v:band?gs()*(Math.random()<.7?.35:1):0,x:Math.random(),y:Math.random(),c:Math.random()<.82?ch[Math.floor(Math.random()*ch.length)]:'',
+        z:.3+Math.random()*.7,p:Math.random()*6.28,v2:.3+Math.random()*1.4,rot:(Math.random()-.5)*.9,h:c[0],sat:c[1],l:c[2],glow:Math.random()<.09};});}
   const still=fastMo(),t0=performance.now();
-  const draw=now=>{const W=innerWidth,H=innerHeight,t=(now-t0)/1000;x.fillStyle='#05040a';x.fillRect(0,0,W,H);
-    [[.28,'rgba(120,60,140,.16)',1.3],[.55,'rgba(200,120,60,.12)',-1],[.78,'rgba(60,90,160,.14)',.8]].forEach(([yy,c,dir],i)=>{x.beginPath();x.moveTo(-20,H*yy);
-      for(let k=0;k<=8;k++){const px=k/8*(W+40)-20,py=H*yy+Math.sin(k*.9+t*.15*dir+i)*H*.08;x.lineTo(px,py);}
-      x.lineTo(W+20,H*yy+H*.22);x.lineTo(-20,H*yy+H*.22);x.closePath();const g=x.createLinearGradient(0,H*(yy-.1),0,H*(yy+.25));g.addColorStop(0,'rgba(0,0,0,0)');g.addColorStop(.4,c);g.addColorStop(1,'rgba(0,0,0,0)');x.fillStyle=g;x.fill();});
-    x.textAlign='center';x.textBaseline='middle';
-    SKY.st.forEach(s=>{const a=.25+.6*Math.abs(Math.sin(s.p+t*s.v)),px=((s.x+t*.003*s.z)%1)*W,py=((s.y-t*.0015*s.z)%1+1)%1*H;
-      if(!s.c){x.fillStyle='rgba(240,228,200,'+a+')';x.fillRect(px,py,s.r,s.r);return;}
-      x.save();x.translate(px,py);x.rotate(s.a+Math.sin(t*.2+s.p)*.15);x.font=(7+s.z*15)+'px "IM Fell English",Georgia,serif';
-      x.fillStyle=s.z>.8?'rgba(255,200,120,'+a+')':'rgba(232,218,182,'+(a*s.z)+')';if(s.z>.85){x.shadowColor='rgba(255,170,80,.7)';x.shadowBlur=8;}x.fillText(s.c,0,0);x.restore();});
+  const draw=now=>{const W=innerWidth,H=innerHeight,t=(now-t0)/1000,cx=W/2,cy=H/2,D=Math.hypot(W,H),L=D*.62,Wd=Math.min(W,H)*.3,ang=-.62+t*.006;
+    x.globalCompositeOperation='source-over';x.fillStyle='#03030a';x.fillRect(0,0,W,H);
+    /* el brazo de la galaxia: un velo de luz violeta y azul con el núcleo tibio */
+    x.save();x.translate(cx,cy);x.rotate(ang);x.globalCompositeOperation='lighter';
+    [[1,.5,'rgba(110,80,220,.22)'],[.8,.34,'rgba(60,120,240,.2)'],[.5,.22,'rgba(220,120,230,.18)']].forEach(([a,b,c])=>{x.save();x.scale(1,b);const g=x.createRadialGradient(0,0,0,0,0,L*a);g.addColorStop(0,c);g.addColorStop(1,'rgba(0,0,0,0)');x.fillStyle=g;x.beginPath();x.arc(0,0,L*a,0,6.283);x.fill();x.restore();});
+    const core=x.createRadialGradient(0,0,0,0,0,Wd*1.3);core.addColorStop(0,'rgba(255,225,190,.35)');core.addColorStop(.5,'rgba(255,150,200,.12)');core.addColorStop(1,'rgba(0,0,0,0)');x.fillStyle=core;x.beginPath();x.arc(0,0,Wd*1.3,0,6.283);x.fill();
+    /* nubes de nebulosa que respiran a lo largo del brazo */
+    [[-.55,.25,'255,90,170'],[.4,-.3,'80,200,255'],[.75,.35,'160,110,255'],[-.2,-.45,'90,140,255']].forEach(([u,v,c],k)=>{const px=u*L,py=v*Wd,r=Wd*(1.1+.25*Math.sin(t*.25+k));const g=x.createRadialGradient(px,py,0,px,py,r);g.addColorStop(0,'rgba('+c+',.2)');g.addColorStop(1,'rgba(0,0,0,0)');x.fillStyle=g;x.beginPath();x.arc(px,py,r,0,6.283);x.fill();});
+    x.restore();x.globalCompositeOperation='source-over';
+    x.textAlign='center';x.textBaseline='middle';const ca=Math.cos(ang),sa=Math.sin(ang);
+    SKY.st.forEach(s=>{const tw=.35+.65*Math.pow(Math.abs(Math.sin(s.p+t*s.v2)),1.6);let px,py;
+      if(s.band){const u=((s.u+1+t*.006*s.z)%2)-1;px=cx+ca*u*L-sa*s.v*Wd;py=cy+sa*u*L+ca*s.v*Wd;}
+      else{px=((s.x+t*.002*s.z)%1)*W;py=s.y*H;}
+      const al=tw*(.35+.65*s.z),col='hsla('+s.h+','+s.sat+'%,'+s.l+'%,'+al.toFixed(3)+')';
+      if(!s.c){x.fillStyle=col;const r=.6+s.z*1.4;x.beginPath();x.arc(px,py,r*tw,0,6.283);x.fill();return;}
+      x.save();x.translate(px,py);x.rotate(s.rot);x.font=(6+s.z*14)+'px "IM Fell English",Georgia,serif';x.fillStyle=col;
+      if(s.glow){x.shadowColor='hsla('+s.h+','+s.sat+'%,70%,.9)';x.shadowBlur=10*tw;}
+      x.fillText(s.c,0,0);
+      if(s.glow&&tw>.8){x.shadowBlur=0;x.strokeStyle='hsla('+s.h+',90%,90%,'+((tw-.8)*2).toFixed(2)+')';x.lineWidth=.8;const sp=8+s.z*10;x.beginPath();x.moveTo(-sp,0);x.lineTo(sp,0);x.moveTo(0,-sp);x.lineTo(0,sp);x.stroke();}
+      x.restore();});
     SKY.raf=still?0:requestAnimationFrame(draw);};
   SKY.raf=requestAnimationFrame(draw);}
 function slotMeta(i){try{const raw=localStorage.getItem(getSaveKey(i))||localStorage.getItem(getSaveKey(i)+'.bak');if(!raw)return null;const o=JSON.parse(raw),n=book.nodes[o.node];
