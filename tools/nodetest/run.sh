@@ -17,7 +17,7 @@ ML_ENGINE=../../dist/engine_labs.js node combinar.js
 ML_ENGINE=../../dist/engine_labs.js node examinar.js
 ML_ENGINE=../../dist/engine_labs.js node palancas.js
 ML_ENGINE=../../dist/engine_labs.js node acertijos.js
-ML_ENGINE=../../dist/engine_labs.js node laminas.js
+ML_ENGINE=../../dist/engine_labs.js node sin_imagenes.js
 # Tierras de Ceniza: reloj, afinidad, primera zona y simulación del libro
 ML_ENGINE=../../dist/engine_labs.js node etapa1.js | tail -1
 ML_ENGINE=../../dist/engine_labs.js node etapa2.js | tail -1

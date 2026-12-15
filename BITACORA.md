@@ -251,3 +251,10 @@ Formato: fecha · quién · qué se hizo · archivos · pendiente.
 - Nuevo `assets/LEEME.md` con nombres, carpetas y tamaños. Prompts en el Claude Doc «Tierras de Ceniza: prompts de ilustraciones para Gemini».
 - Pruebas: `build.py cenizas` bien, `validate_book.py --all` sin errores, `run.sh` todo bien, las 124 secciones se abren en los tres modos. Sin probar en el teléfono.
 - Pendiente: Marcelo decide si junta el cambio; quedan sin tocar el arte de la Arena (`tools/arena/art`) y las versiones viejas en `dist_ultima`.
+
+## 2026-12-14 · Claude (motor de texto sin ilustraciones)
+- Unida la rama de Duet que quitaba las imágenes de Tierras de Ceniza; además fuera `assets/scenes`, `assets/map` y las 15 láminas dibujadas de las mecánicas (PZART).
+- En su lugar: personaje presente como «👤 Nombre»; en combate, icono del enemigo según su nombre (🐺 perro, 🌫 sombra, 🗿 espantajo, 👤 otros) y 🧍 para el jugador. Las mecánicas ya llevaban icono y nombre en su cabecera.
+- Todas las mecánicas siguen: @scene sigue funcionando (la lupa y las palancas usan fondo liso). Prueba nueva `tools/nodetest/sin_imagenes.js` (15 laboratorios × 2 modos sin `<img>`).
+- Guardado vuelve a versión 2 (la v3 de Nemotron solo añadía campos sin uso). `test_engine.py` actualizado al comportamiento de Duet: sección quitada → vuelve al comienzo; copia .bak avisa con un toast.
+- dist/index.html pasa de 2,16 MB a ~0,5 MB.

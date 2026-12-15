@@ -6,7 +6,7 @@ Uso: python3 tools/build.py cenizas && python3 tools/test_engine.py [cenizas]
 1. Paridad de parsers: el parser JS de template.html y tools/metalibro_parse.py deben leer
    igual cada libro de books/ (secciones, opciones, requisitos, combates, pruebas, finales).
 2. Guardado (skill save-systems): ida y vuelta, migración v1→v2, rechazo de versiones nuevas,
-   rechazo de secciones inexistentes y vuelta a la copia .bak si la principal está dañada.
+   secciones quitadas (vuelta al comienzo) y vuelta a la copia .bak si la principal está dañada.
 Termina con código 1 si algo falla.
 """
 import json, pathlib, sys
@@ -109,13 +109,14 @@ def main():
         check("rechaza partidas de una versión más nueva", "más nueva" in msg, msg)
 
         gone = dict(json.loads(raw), node=99999)
-        msg = pg.evaluate("s=>{try{unsnap(s);return ''}catch(e){return e.message}}", json.dumps(gone))
-        check("rechaza partidas en secciones que ya no existen", "no existe" in msg, msg)
+        moved = pg.evaluate("s=>{try{const g=unsnap(s);return [g.node,!!g.moved]}catch(e){return e.message}}", json.dumps(gone))
+        check("sección quitada del libro: vuelve al comienzo con todo lo que llevaba",
+              moved == [pg.evaluate("book.start"), True], str(moved))
 
         pg.evaluate("localStorage.setItem(bkey()+':save','{\"v\":2,\"book\":')")   # principal truncada
         pg.evaluate("window.alert=m=>{window.__alert=m};G=null;loadAuto()")
         check("principal dañada → carga la copia .bak",
-              pg.evaluate("!!G&&G.node") == first and "respaldo" in (pg.evaluate("G.msgs.join(' ')") or ""))
+              pg.evaluate("!!G&&G.node") == first and "copia anterior" in (pg.evaluate("$('#toast').textContent") or ""))
         check("sin errores de JavaScript", not errs, "; ".join(errs[:3]))
         pg.screenshot(path=str(ROOT / "dist" / "test_engine.png"))
         br.close()

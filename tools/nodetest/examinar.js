@@ -23,7 +23,7 @@ R('G.hp=2');R('G.spots[2]={}');R('exLook(1)');ok(R('G.hp')===1,'la trampa nunca 
 // Táctico: prueba con dados
 start('tactico');R('enterNode(2)');ok(html().includes('2d6'),'Táctico: la Mesa muestra 2d6 + Destreza ≥ 8');
 // Ilustración de la escena
-ok(R('book.nodes[2].scene')==='lab_celda'&&R("typeof SCENES==='object'&&!!SCENES['lab_celda']"),'la celda tiene su ilustración (@scene lab_celda) incrustada');
+ok(R('book.nodes[2].scene')==='lab_celda'&&R("!(typeof SCENES==='object'&&SCENES['lab_celda'])"),'la celda declara @scene sin imagen: la lupa usa un fondo liso');
 ok(R('book.nodes[2].spots[2].en')==='83,49','la Mesa dice dónde está en el dibujo (en=83,49)');
 // Pulso: la lupa
 start('pulso');R('enterNode(2)');ok(html().includes('búscalo con la lupa'),'Pulso: la Mesa pide buscar con la lupa');
