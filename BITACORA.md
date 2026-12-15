@@ -286,3 +286,4 @@ Formato: fecha · quién · qué se hizo · archivos · pendiente.
 - Sin video (Safari/iPhone, «reducir movimiento»): imagen fija que flota y late, y al tocar se funde con el libro abierto. Si un visor bloquea las imágenes, vuelve el libro dibujado con código.
 - dist/index.html ≈ 2,3 MB.
 - (10:30) Videos del libro a la resolución completa del original (1120×720, 24 cuadros/s): más nítidos en teléfono. Sin sonido en la intro (fuera `zumbido.ogg` y `abrir.ogg`). dist/index.html ≈ 4 MB.
+- (10:50) La tapa ya no se corta al abrirse: recorte de los videos ampliado a 1240×720 (la tapa llega a 48 px del borde del original). En teléfono el libro se achica mientras se abre para caber entero, y la «cámara» lo sigue (el libro abierto queda a la izquierda del centro). Transición más suave: destello del uróboro al tocar, fundido al primer cuadro de la apertura y luego reproduce.

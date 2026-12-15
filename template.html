@@ -415,15 +415,16 @@ body.porting #omnisky{display:block}body.porting #app{background:transparent}bod
 .obook .obimg,.obook .obvid{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;pointer-events:none}
 body.porting #story{overflow-x:hidden}
 .ocwrap>.obstage,#story>.obstage{align-self:flex-start;flex:none}
-.obstage{--stw:min(1000px,94vw);position:relative;width:var(--stw);aspect-ratio:1120/720;margin-left:calc(50% - var(--stw)/2);transition:width 4.6s cubic-bezier(.4,0,.2,1),margin-left 4.6s cubic-bezier(.4,0,.2,1)}
-.obstage>img,.obstage>video{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;pointer-events:none;transition:opacity .35s}
+.obstage{--stw:min(1100px,100vw);--cx:.505;position:relative;width:var(--stw);aspect-ratio:1240/720;margin-left:calc(50% - var(--stw)*var(--cx));transition:width 4.2s cubic-bezier(.45,0,.2,1) .4s,margin-left 4.2s cubic-bezier(.45,0,.2,1) .4s}
+.obstage.playing,.obstage.fallopen,.obstage.open{--cx:.45}
+.obstage>img,.obstage>video{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;pointer-events:none;transition:opacity .45s ease}
 .obstage .obopen,.obstage .obopenimg{opacity:0}.obstage.playing .obopen{opacity:1}.obstage.playing .obimg,.obstage.playing .obvid{opacity:0}
 .obstage.fallopen .obopenimg{opacity:1;transition:opacity .9s}.obstage.fallopen .obimg{opacity:0;transition:opacity .9s}
 .obstage .obvid{opacity:0}.obstage.vidok .obvid{opacity:1}.obstage.vidok .obimg{opacity:0}
 .obstage.vidok.playing .obvid{opacity:0}
-.obhit{position:absolute;left:32%;top:10%;width:37%;height:80%;background:none;border:0;padding:0;cursor:pointer;border-radius:8px}
+.obhit{position:absolute;left:34%;top:10%;width:33%;height:80%;background:none;border:0;padding:0;cursor:pointer;border-radius:8px}
 .obhit:focus-visible{outline:3px solid #e8b04a;outline-offset:4px}
-.obstage::after{content:'';position:absolute;left:41%;top:33%;width:19%;height:30%;border-radius:50%;pointer-events:none;mix-blend-mode:screen;background:radial-gradient(circle,rgba(255,190,90,.55) 0%,rgba(255,140,40,.22) 40%,rgba(0,0,0,0) 70%);animation:opulse 2.6s ease-in-out infinite}
+.obstage::after{content:'';position:absolute;left:42%;top:33%;width:17%;height:30%;border-radius:50%;pointer-events:none;mix-blend-mode:screen;background:radial-gradient(circle,rgba(255,190,90,.55) 0%,rgba(255,140,40,.22) 40%,rgba(0,0,0,0) 70%);animation:opulse 2.6s ease-in-out infinite}
 .obstage.vidok::after,.obstage.playing::after,.obstage.open::after,.obstage.fallopen::after{display:none}
 .obstage .odust{position:absolute;width:4px;height:4px;border-radius:50%;background:#ffd98a;box-shadow:0 0 6px 2px rgba(255,190,90,.8);opacity:0;pointer-events:none;animation:odust 3.2s ease-out infinite}
 .obstage.vidok .odust,.obstage.open .odust,.obstage.playing .odust{display:none}
@@ -433,14 +434,18 @@ body.porting #story{overflow-x:hidden}
 .obpg .link{font-size:.85em;margin-top:.4em}
 .obl{text-align:center;align-items:center}.obl .ptitle{font-size:1.9em;margin:.3em 0 0;line-height:1.15}.obl .phead{font-size:.7em}.obl .omark{font-size:.7em}
 .obttl{display:none}
+/* destello en el uróboro al tocar, que tapa el paso del video del libro flotando al de la apertura */
+.obstage .obflash{position:absolute;left:38%;top:28%;width:25%;height:40%;border-radius:50%;pointer-events:none;opacity:0;mix-blend-mode:screen;background:radial-gradient(circle,rgba(255,220,150,.95),rgba(255,150,50,.45) 35%,rgba(0,0,0,0) 70%)}
+.obstage.playing .obflash,.obstage.fallopen .obflash{animation:obflash .9s ease-out}
+@keyframes obflash{0%{opacity:0;transform:scale(.6)}25%{opacity:1;transform:scale(1.15)}100%{opacity:0;transform:scale(1.6)}}
 @media (max-width:640px){
- .obstage{--stw:165vw}
- .obstage.playing,.obstage.fallopen{--stw:118vw}
- .obstage.open{--stw:260vw;margin-left:calc(50vw - 12px - var(--stw)*.665);transition:none;animation:obzoom 1s cubic-bezier(.3,.7,.2,1)}
+ .obstage{--stw:183vw}
+ .obstage.playing,.obstage.fallopen{--stw:112vw}
+ .obstage.open{--stw:285vw;margin-left:calc(50vw - 12px - var(--stw)*.6465);transition:none;animation:obzoom 1s cubic-bezier(.3,.7,.2,1)}
  .obstage.open .obl{visibility:hidden}
  .obttl{display:block;text-align:center;margin:0 0 6px}.obttl .ptitle{color:#f1e2b8;font-size:26px;margin:2px 0 0}.obttl .phead{color:#cbb98f}
 }
-@keyframes obzoom{from{transform:translateX(42.9vw) scale(.4538)}to{transform:none}}
+@keyframes obzoom{from{transform:translateX(56.9vw) scale(.393)}to{transform:none}}
 @media (prefers-reduced-motion:reduce){.obstage,.obstage.open{animation:none!important;transition:none!important}.obstage::after,.obstage .odust{display:none}}
 .obook.vidok .obimg{opacity:0}.obook .obvid{opacity:0}.obook.vidok .obvid{opacity:1}
 @keyframes ofloat{0%,100%{transform:translateY(0) rotate(-2deg)}50%{transform:translateY(-12px) rotate(1deg)}}
@@ -2273,7 +2278,9 @@ function omniHum(){try{const OM=typeof OMNI!=='undefined'?OMNI:{};if(!OM.snd||!M
 function portOpen(){const st=document.getElementById('obstage'),OM=typeof OMNI!=='undefined'?OMNI:{};
   if(st&&!st.classList.contains('playing')&&!st.classList.contains('fallopen')){const hint=document.querySelector('.ochint');if(hint)hint.style.opacity=0;
     omniSound(OM.openSnd||OM.snd);const v=st.querySelector('.obopen');
-    if(v&&!fastMo()){st.classList.add('playing');v.currentTime=0;const pr=v.play();if(pr&&pr.catch)pr.catch(()=>{st.classList.remove('playing');st.classList.add('fallopen');clearTimeout(omniT);omniT=setTimeout(omniOpened,1000);});omniT=setTimeout(omniOpened,7000);return;}
+    if(v&&!fastMo()){try{v.pause();v.currentTime=0;}catch(e){}st.classList.add('playing');
+      setTimeout(()=>{const pr=v.play();if(pr&&pr.catch)pr.catch(()=>{st.classList.remove('playing');st.classList.add('fallopen');clearTimeout(omniT);omniT=setTimeout(omniOpened,1000);});},380);
+      omniT=setTimeout(omniOpened,7500);return;}
     if(fastMo()){portGo('index');return;}
     st.classList.add('fallopen');omniT=setTimeout(omniOpened,1100);return;}
   if(st)return;
@@ -2543,15 +2550,15 @@ function renderPortada(){const P=RULES.portada,st=$('#story');let h='';
       const oimg=OM.openImg?'<img class="obopenimg" src="'+OM.openImg+'" alt="">':'';
       h='<div class="ocwrap"><div class="obstage" id="obstage"><img class="obimg" src="'+OM.img+'" alt="" onerror="omniCube(this.parentNode)">'+oimg+loop+open+
         Array.from({length:14},(_,i)=>'<span class="odust" style="left:'+(36+Math.random()*28).toFixed(0)+'%;top:'+(30+Math.random()*55).toFixed(0)+'%;--dx:'+((Math.random()-.5)*60).toFixed(0)+'px;animation-delay:'+(i*.23).toFixed(2)+'s"></span>').join('')+
-        '<button class="obhit" onclick="portOpen()" aria-label="Abrir Omni Book"></button></div><p class="ochint">Toca el libro</p></div>';}
+        '<span class="obflash"></span><button class="obhit" onclick="portOpen()" aria-label="Abrir Omni Book"></button></div><p class="ochint">Toca el libro</p></div>';}
     else h='<div class="ocwrap"><button class="ocube" onclick="portOpen()" aria-label="Abrir Omni Book"><span class="t"></span><span class="s"></span><span class="f"><span>OMNI</span>'+OURO+'<span>BOOK</span></span></button><p class="ochint">Toca el libro</p></div>';
   }else if(PORT.step==='index'){
     const rows=[];if(hasSave())rows.push(['Continuar','loadAuto()']);
     rows.push(['Nuevo','portGo(\'mode\')'],['Cargar','portGo(\'load\')'],['Finales vistos','portGo(\'ends\')'],['Cómo se juega','portGo(\'help\')'],['Opciones','openSheet(\'libro\')']);
     const OM=typeof OMNI!=='undefined'?OMNI:{};
     if(OM.openImg)h='<div class="obttl">'+head+'<h1 class="ptitle">'+esc(P.titulo||book.title)+'</h1></div><div class="obstage open"><img src="'+OM.openImg+'" alt="">'+
-      '<div class="obpg obl" style="left:20%;top:26%;width:27%;height:55%"><div class="omark">'+OURO+'OMNI BOOK</div>'+head+'<h1 class="ptitle">'+esc(P.titulo||book.title)+'</h1></div>'+
-      '<div class="obpg obr" style="left:53%;top:25%;width:26.5%;height:57%">'+portIx(rows)+'<button class="link" onclick="portGo(\'cover\')">Cerrar el libro</button></div></div>';
+      '<div class="obpg obl" style="left:22.5%;top:26%;width:25%;height:55%"><div class="omark">'+OURO+'OMNI BOOK</div>'+head+'<h1 class="ptitle">'+esc(P.titulo||book.title)+'</h1></div>'+
+      '<div class="obpg obr" style="left:53%;top:25%;width:24.5%;height:57%">'+portIx(rows)+'<button class="link" onclick="portGo(\'cover\')">Cerrar el libro</button></div></div>';
     else h='<div class="bspread"><div class="bpage bleft"><div class="omark">'+OURO+'OMNI BOOK</div>'+head+'<h1 class="ptitle big">'+esc(P.titulo||book.title)+'</h1></div>'+
       '<div class="bpage">'+portIx(rows)+'<button class="link" onclick="portGo(\'cover\')">Cerrar el libro</button></div></div>';
   }else if(PORT.step==='load'){
