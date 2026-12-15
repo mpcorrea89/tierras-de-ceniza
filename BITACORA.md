@@ -266,3 +266,12 @@ Formato: fecha · quién · qué se hizo · archivos · pendiente.
 - Nuevo → modo → ficha → invocación (palabras que arden) → agujero negro que se traga las letras y al lector → caída → «Despiertas».
 - Ranuras de guardado ahora por libro (`bkey()+':slot:N'`).
 - Todo con código, sin imágenes; con «reducir movimiento» no hay animación.
+
+## 2026-12-15 · Claude (mapa de tinta estilo Sorcery! + universo de letras)
+- Nueva directiva antes de la primera sección: `@lugar Nombre | en=X,Y | icono=🗼 | dentro=Otro | pista=id` (JS y Python iguales; el validador avisa lugares sin @lugar, dentro= inexistente y coordenadas fuera de 0..100).
+- Con @lugar, el mapa es la pantalla principal: la figura (peón de tinta) se arrastra por los caminos o se toca el destino (globo con el texto de la opción y «Ir»); al llegar se abre la página del lugar encima; «🗺 Ver el mapa» la cierra y «📖 Lugar» la vuelve a abrir.
+- Las opciones que cambian de lugar del mapa salen de la página y se juegan en el mapa; las salas con dentro= se juegan en la página del lugar al que pertenecen (p. ej. todo el interior del faro dentro de «Puerta del Faro»).
+- Niebla de tinta que se aparta alrededor de lo visitado; destinos sin visitar se ven como «?»; `pista=` revela un lugar en el mapa al conocer la pista. Libros sin @lugar siguen con el mapa de hexágonos.
+- `books/cenizas.txt`: 26 lugares con coordenadas iniciales (sacadas del mapa de hexágonos; el autor debe moverlas para que calcen con su isla) y 23 salas dentro.
+- Portada: el universo ahora es de letras flotando (las de la invocación y el título), con algunas que brillan.
+- Prueba nueva `tools/nodetest/mapa_tinta.js`; `test_engine.py` compara @lugar entre JS y Python.

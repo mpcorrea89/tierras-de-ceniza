@@ -4,6 +4,55 @@
 @evento pista=v_isla dias=3 gente=5 fase=noche ir=133
 @evento pista=v_isla dias=6 fase=noche ir=133
 @evento pista=m_luz_roja dias=0 fase=noche zona=turbera sin=gema_tomada sin=m_luz_roja ir=138
+@lugar Bosque Quemado | en=63,56 | icono=🌲
+@lugar Sendero Oculto | en=83,44 | icono=〰
+@lugar Interior del Bosque | en=57,67 | icono=🌲
+@lugar Acantilado | en=57,44 | icono=🌊
+@lugar Mirador de Ceniza | en=43,67 | icono=⛰
+@lugar Base del Faro | en=43,44 | icono=🗼
+@lugar Restos del Barco | en=50,79 | icono=🌊
+@lugar Puerta del Faro | en=37,33 | icono=🗼
+@lugar Refugio del Contrabandista | en=90,33 | icono=🕳
+@lugar Bajo las Raíces | en=10,33 | icono=🕳
+@lugar Rocas de la Orilla | en=30,44 | icono=🌊
+@lugar Muelle Roto | en=50,10 | icono=🌊
+@lugar Choza de Sorba | en=70,44 | icono=🏠
+@lugar Cala de la Barcaza | en=63,10 | icono=🌊
+@lugar Mar de Bruma | en=77,10 | icono=⛵
+@lugar Hondonada | en=70,67 | icono=🏚
+@lugar Encrucijada | en=77,56 | icono=🏚
+@lugar Oscuridad | en=37,56 | icono=🏚
+@lugar Turbera de Sorba | en=57,21 | icono=🏚
+@lugar La zanja | en=77,33 | icono=🏚
+@lugar El faro, cerrado | en=50,33 | icono=🗼
+@lugar Fogón de Brena | en=77,79 | icono=🏠
+@lugar Astillero de Ilmo | en=63,79 | icono=🌊
+@lugar Escaleras de la Rada | en=63,33 | icono=🌊
+@lugar Garita del Sereno | en=57,90 | icono=🌊
+@lugar Umbral del Archivo | en=83,21 | icono=🏚
+@lugar Cimientos del Faro | dentro=Puerta del Faro
+@lugar Sótano del Faro | dentro=Puerta del Faro
+@lugar Pasillo Interior | dentro=Puerta del Faro
+@lugar Escalera de Caracol | dentro=Puerta del Faro
+@lugar Habitaciones del Guardián | dentro=Puerta del Faro
+@lugar Sala del Pedestal | dentro=Puerta del Faro
+@lugar Armario del Guardián | dentro=Puerta del Faro
+@lugar Cámara del Mecanismo | dentro=Puerta del Faro
+@lugar Pasillo de las Sombras | dentro=Puerta del Faro
+@lugar Pasillo Lateral | dentro=Puerta del Faro
+@lugar Sala de Engranajes | dentro=Puerta del Faro
+@lugar Cofre del Guardián | dentro=Puerta del Faro
+@lugar Bodega Inundada | dentro=Puerta del Faro
+@lugar Escalera Alta | dentro=Puerta del Faro
+@lugar Despensa del Guardián | dentro=Puerta del Faro
+@lugar Balcón de la Linterna | dentro=Puerta del Faro
+@lugar Linterna Apagada | dentro=Puerta del Faro
+@lugar Ember Habla | dentro=Puerta del Faro
+@lugar Rincón de la Bodega | dentro=Puerta del Faro
+@lugar Alijo del Náufrago | dentro=Puerta del Faro
+@lugar Oscuridad del Faro | dentro=Puerta del Faro
+@lugar Biblioteca Bajo la Isla | dentro=Umbral del Archivo
+@lugar La noche de las dos luces | dentro=Turbera de Sorba
 
 § 121
 @mood inquietud

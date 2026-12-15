@@ -190,6 +190,25 @@ def validate(book, rules, stem=None):
             warn.append(f"@fondos {book['fondos']}: no existe assets/fondos/{book['fondos']}/; el motor usará las láminas dibujadas")
         else:
             info.append(f"fondos: {len([p for p in fd.iterdir() if p.suffix.lower() in ('.webp','.png','.jpg','.jpeg')])} imágenes en assets/fondos/{book['fondos']}/")
+    # mapa de tinta (@lugar): cada lugar del libro en el mapa, dentro= a un lugar que exista, coordenadas 0..100
+    lug = book.get("lugares") or {}
+    if lug:
+        def top(name, g=0):
+            L = lug.get(norm(name))
+            while L and L.get("inside") and g < 6:
+                L = lug.get(norm(L["inside"])); g += 1
+            return L if L and "x" in L else None
+        for k, L in lug.items():
+            if L.get("inside") and norm(L["inside"]) not in lug:
+                err.append(f"@lugar {L['name']}: dentro={L['inside']} no es un @lugar")
+            elif not L.get("inside") and "x" not in L:
+                err.append(f"@lugar {L['name']}: falta en=X,Y")
+            elif "x" in L and not (0 <= L["x"] <= 100 and 0 <= L["y"] <= 100):
+                warn.append(f"@lugar {L['name']}: en={L['x']},{L['y']} fuera de 0..100")
+        sin = sorted({n["place"] for n in book["nodes"].values() if n.get("place") and not top(n["place"])})
+        if sin:
+            warn.append(f"mapa de tinta: {len(sin)} lugares sin @lugar (no salen en el mapa): " + ", ".join(sin[:8]) + ("…" if len(sin) > 8 else ""))
+        info.append(f"mapa de tinta: {sum(1 for L in lug.values() if 'x' in L and not L.get('inside'))} lugares en el mapa, {sum(1 for L in lug.values() if L.get('inside'))} salas dentro")
     for w in book["warnings"]:
         err.append(w)
 

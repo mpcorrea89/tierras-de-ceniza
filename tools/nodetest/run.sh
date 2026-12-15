@@ -28,3 +28,4 @@ ML_ENGINE=../../dist/engine_cenizas.js node cenizas_sim.js 300 1 | sed -n '1,3p'
 ML_ENGINE=../../dist/engine_cenizas.js node portada.js
 ML_ENGINE=../../dist/engine_cenizas.js node niveles.js
 ML_ENGINE=../../dist/engine_cenizas.js node clase.js
+ML_ENGINE=../../dist/engine_labs.js node mapa_tinta.js

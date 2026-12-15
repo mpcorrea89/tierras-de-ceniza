@@ -71,6 +71,9 @@ def main():
             rp = json.loads(json.dumps(parse_book(txt)["recipes"]))
             rj = pg.evaluate("t=>parseBook(t).recipes", txt)
             check(f"{f.stem}: {len(rp)} recetas @combine iguales en JS y Python", rp == rj)
+            lp = json.loads(json.dumps(parse_book(txt).get("lugares") or {}))
+            lj = pg.evaluate("t=>parseBook(t).lugares||{}", txt)
+            check(f"{f.stem}: {len(lp)} @lugar iguales en JS y Python", lp == lj, str([k for k in set(lp)|set(lj) if lp.get(k)!=lj.get(k)][:3]))
             check(f"{f.stem}: {len(py)} secciones iguales en JS y Python", not diff,
                   "difieren " + ", ".join("§" + d for d in sorted(diff, key=int)[:8]))
 

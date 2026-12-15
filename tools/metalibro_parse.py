@@ -41,6 +41,7 @@ Formato de entrada (texto plano):
   @end win|dead
   @ruleset id                -> (antes de la primera sección) ruleset que usa el libro
   @fondos carpeta            -> (antes de la primera sección) fondos de las mecánicas en assets/fondos/carpeta/
+  @lugar Nombre | en=X,Y | icono=🗼 | dentro=Otro | pista=id -> (antes de la primera sección) lugar del mapa estilo Sorcery!
   Texto narrativo libre.
   "Si tienes la llave de bronce, abre la puerta, ve al 12."   -> opción condicional
   "Ofrece monedas {pay:10}, ve al 6."                          -> opción con coste
@@ -284,6 +285,30 @@ def parse_book(text):
         m = re.match(r"^@fondos\s+(\S+)", line, re.I)
         if cur is None and m:
             book["fondos"] = m.group(1)
+            continue
+        m = re.match(r"^@lugar\s+(.+)$", line, re.I)
+        if cur is None and m:
+            parts = [x.strip() for x in m.group(1).split("|")]
+            L = {"name": parts[0]}
+            for kv in parts[1:]:
+                q = re.match(r"^(\w+)\s*=\s*(.+)$", kv)
+                if not q:
+                    continue
+                k, v = norm(q.group(1)), q.group(2).strip()
+                if k == "en":
+                    try:
+                        c = [float(x) for x in v.split(",")]
+                        if len(c) == 2:
+                            L["x"], L["y"] = (int(c[0]) if c[0].is_integer() else c[0]), (int(c[1]) if c[1].is_integer() else c[1])
+                    except ValueError:
+                        pass
+                elif k == "icono":
+                    L["icon"] = v
+                elif k == "dentro":
+                    L["inside"] = v
+                elif k == "pista":
+                    L["clue"] = norm(v)
+            book.setdefault("lugares", {})[norm(L["name"])] = L
             continue
         m = re.match(r"^@reloj\s+(.+)$", line, re.I)
         if cur is None and m:
