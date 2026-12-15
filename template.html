@@ -433,8 +433,13 @@ body.porting #story{overflow-x:hidden}
 .obstage .odust{position:absolute;width:4px;height:4px;border-radius:50%;background:#ffd98a;box-shadow:0 0 6px 2px rgba(255,190,90,.8);opacity:0;pointer-events:none;animation:odust 3.2s ease-out infinite}
 .obstage.vidok .odust,.obstage.open .odust,.obstage.playing .odust{display:none}
 .obstage:not(.vidok):not(.open):not(.playing):not(.fallopen){animation:ofloat 6s ease-in-out infinite}
-.obpg{position:absolute;display:flex;flex-direction:column;justify-content:center;color:var(--ink);font-size:calc(var(--stw)*.017)}
-.obpg .ixr{font-size:1.15em;min-height:2.6em;padding:.45em .2em}.obpg .ixr b{font-size:.85em}
+.obpg{position:absolute;display:flex;flex-direction:column;justify-content:center;color:#2b1a0c;font-size:calc(var(--stw)*.017);mix-blend-mode:multiply}
+.obpg,.obpg .ixr,.obpg .ptitle,.obpg .phead,.obpg .omark,.obpg .link{text-shadow:0 0 .6px rgba(60,32,10,.55),0 0 2px rgba(90,50,20,.18)}
+.obpg .ixr{color:#2b1a0c;opacity:.9}.obpg .ixr i{border-bottom:1.5px dotted rgba(90,60,30,.55)}.obpg .ixr b{color:#6b4521;opacity:.85}
+.obpg .ixr:hover span,.obpg .ixr:focus-visible span{color:#7a2214}
+.obl .ptitle{color:#7a2214!important;opacity:.92}.obl .phead,.obl .omark{color:#5a3c1c!important;opacity:.8}.obl .omark .ouro{color:#7a2214}
+.obpg .link{color:#5a3c1c!important;opacity:.85}
+.obpg .ixr{font-size:1.1em;min-height:2.4em;padding:.4em .2em}.obpg .ixr b{font-size:.85em}
 .obpg .link{font-size:.85em;margin-top:.4em}
 .obl{text-align:center;align-items:center}.obl .ptitle{font-size:1.9em;margin:.3em 0 0;line-height:1.15}.obl .phead{font-size:.7em}.obl .omark{font-size:.7em}
 .obttl{display:none}
@@ -2308,14 +2313,14 @@ function skyOn(on){const cv=document.getElementById('omnisky');if(!cv)return;
     const pal=[[215,70,82],[200,85,78],[265,70,80],[300,65,80],[330,70,82],[185,80,75],[45,90,78],[0,0,96],[0,0,96],[220,40,92]];
     const gs=()=>{let a=0;for(let k=0;k<4;k++)a+=Math.random();return (a-2)/2;};
     SKY.st=Array.from({length:300},(_,i)=>{const band=i<230,c=pal[Math.floor(Math.random()*pal.length)];
-      return {band,u:Math.random()*2-1,v:band?gs()*(Math.random()<.7?.35:1):0,x:Math.random(),y:Math.random(),c:Math.random()<.82?ch[Math.floor(Math.random()*ch.length)]:'',
+      return {band,rf:.06+.94*Math.pow(Math.random(),.75),th:Math.random()*6.283,thk:gs()*.035,u:Math.random()*2-1,v:band?gs()*(Math.random()<.7?.35:1):0,x:Math.random(),y:Math.random(),c:Math.random()<.82?ch[Math.floor(Math.random()*ch.length)]:'',
         z:.3+Math.random()*.7,p:Math.random()*6.28,v2:.3+Math.random()*1.4,rot:(Math.random()-.5)*.9,h:c[0],sat:c[1],l:c[2],glow:Math.random()<.09};});}
   const still=fastMo(),t0=performance.now();
-  const draw=now=>{const W=innerWidth,H=innerHeight,t=(now-t0)/1000,cx=W/2,cy=H/2,D=Math.hypot(W,H),L=D*.62,Wd=Math.min(W,H)*.3,ang=(SKY.bg&&SKY.bg.naturalWidth?-.45:-.62)+t*.006;
+  const draw=now=>{const W=innerWidth,H=innerHeight,t=(now-t0)/1000,cx=W/2,cy=H/2,D=Math.hypot(W,H),L=D*.62,Wd=Math.min(W,H)*.3,ang=(SKY.bg&&SKY.bg.naturalWidth?-.445:-.62),GL=D*.5;
     x.globalCompositeOperation='source-over';x.fillStyle='#03030a';x.fillRect(0,0,W,H);
     const OMb=typeof OMNI!=='undefined'&&OMNI.bg;if(OMb&&!SKY.bg){SKY.bg=new Image();SKY.bg.src=OMb;}
     const bgOK=SKY.bg&&SKY.bg.complete&&SKY.bg.naturalWidth;
-    if(bgOK){const im=SKY.bg,sc=Math.max(W/im.naturalWidth,H/im.naturalHeight)*(1.18+.04*Math.sin(t*.05));x.save();x.translate(cx,cy);x.rotate(Math.sin(t*.02)*.035);x.globalAlpha=.92;
+    if(bgOK){const im=SKY.bg,sc=Math.max(W/im.naturalWidth,H/im.naturalHeight)*(1.18+.04*Math.sin(t*.05));x.save();x.translate(cx,cy);x.globalAlpha=.92;
       x.drawImage(im,-im.naturalWidth*sc/2,-im.naturalHeight*sc/2,im.naturalWidth*sc,im.naturalHeight*sc);x.restore();x.globalAlpha=1;
       const vg=x.createRadialGradient(cx,cy,Math.min(W,H)*.25,cx,cy,D*.6);vg.addColorStop(0,'rgba(0,0,0,0)');vg.addColorStop(1,'rgba(2,2,8,.55)');x.fillStyle=vg;x.fillRect(0,0,W,H);}
     /* el brazo de la galaxia: un velo de luz violeta y azul con el núcleo tibio */
@@ -2327,11 +2332,13 @@ function skyOn(on){const cv=document.getElementById('omnisky');if(!cv)return;
     x.restore();}x.globalCompositeOperation='source-over';
     x.textAlign='center';x.textBaseline='middle';const ca=Math.cos(ang),sa=Math.sin(ang);
     SKY.st.forEach(s=>{const tw=.35+.65*Math.pow(Math.abs(Math.sin(s.p+t*s.v2)),1.6);let px,py;
-      if(s.band){const u=((s.u+1+t*.006*s.z)%2)-1;px=cx+ca*u*L-sa*s.v*Wd;py=cy+sa*u*L+ca*s.v*Wd;}
+      let dep=1;
+      /* el disco gira entero alrededor del núcleo, inclinado como la galaxia: cada letra conserva su distancia */
+      if(s.band){const th=s.th+t*.022,lx=s.rf*GL*Math.cos(th),ly=s.rf*GL*.33*Math.sin(th)+s.thk*GL;dep=(Math.sin(th)+1)/2;px=cx+ca*lx-sa*ly;py=cy+sa*lx+ca*ly;}
       else{px=((s.x+t*.002*s.z)%1)*W;py=s.y*H;}
-      const al=tw*(.35+.65*s.z),col='hsla('+s.h+','+s.sat+'%,'+s.l+'%,'+al.toFixed(3)+')';
+      const al=tw*(.35+.65*s.z)*(.5+.5*dep),col='hsla('+s.h+','+s.sat+'%,'+s.l+'%,'+al.toFixed(3)+')';
       if(!s.c){x.fillStyle=col;const r=.6+s.z*1.4;x.beginPath();x.arc(px,py,r*tw,0,6.283);x.fill();return;}
-      x.save();x.translate(px,py);x.rotate(s.rot);x.font=(6+s.z*14)+'px "IM Fell English",Georgia,serif';x.fillStyle=col;
+      x.save();x.translate(px,py);x.rotate(s.rot);x.font=((6+s.z*14)*(.75+.4*dep)).toFixed(1)+'px "IM Fell English",Georgia,serif';x.fillStyle=col;
       if(s.glow){x.shadowColor='hsla('+s.h+','+s.sat+'%,70%,.9)';x.shadowBlur=10*tw;}
       x.fillText(s.c,0,0);
       if(s.glow&&tw>.8){x.shadowBlur=0;x.strokeStyle='hsla('+s.h+',90%,90%,'+((tw-.8)*2).toFixed(2)+')';x.lineWidth=.8;const sp=8+s.z*10;x.beginPath();x.moveTo(-sp,0);x.lineTo(sp,0);x.moveTo(0,-sp);x.lineTo(0,sp);x.stroke();}
