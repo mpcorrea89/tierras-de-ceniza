@@ -770,7 +770,7 @@ function newGame(char){
 function tx(s){
   if(!G)return s;const g=G.char.gender;
   s=s.replace(/\{(noche|dia|día|manana|mañana|tarde)\|([^{}]*)\}/gi,(m,k,t)=>isPhase(norm(k))?t:'');
-  return s.replace(/\{nombre\}/gi,G.char.name).replace(/\{([^{}|:]*)\|([^{}|:]*)(?:\|([^{}|:]*))?\}/g,(m,a,b,c)=>g==='f'?b:(g==='n'&&c!==undefined?c:a)).replace(/\{(si|no):([\w]+)\|([^{}]*)\}/g,(m,k,id,txt)=>(!!G.clues[id]===(k==='si'))?txt+' ':'').replace(/\s+$/,'');
+  return s.replace(/\{nombre\}/gi,G.char.name).replace(/\{([^{}|:]*)\|([^{}|:]*)(?:\|([^{}|:]*))?\}/g,(m,a,b,c)=>g==='f'?b:(g==='n'&&c!==undefined?c:a)).replace(/\{(si|no):([\w+!]+)\|([^{}]*)\}/g,(m,k,id,txt)=>(id.split('+').every(x=>x[0]==='!'?!G.clues[x.slice(1)]:!!G.clues[x])===(k==='si'))?txt+' ':'').replace(/\s+$/,'');
 }
 /* ===== Reloj, afinidad y rasgos (etapa 1) ===== */
 const PHASES=['mañana','tarde','noche'];
@@ -965,7 +965,7 @@ const tB=()=>Math.ceil(dS('destreza')/2)+affOf(weapon());
 const tDef=c=>2*c.skill-1;
 const tPDef=()=>10+Math.floor((dS('destreza')-5)/2)+armorDef();
 function tChance(c,adv){const p=Math.min(.95,Math.max(.05,(21-(tDef(c)-tB()))/20));return adv?1-(1-p)*(1-p):p;}
-function hasAdv(c){const a=book.nodes[G.node].combat&&book.nodes[G.node].combat.adv;return !!a&&(!!G.clues[a]||G.inv.some(i=>norm(i.name).includes(norm(a))));}
+function hasAdv(c){const a=book.nodes[G.node].combat&&book.nodes[G.node].combat.adv;return !!a&&a.split(',').map(x=>x.trim()).some(a=>!!G.clues[a]||G.inv.some(i=>norm(i.name).includes(norm(a))));}
 /* overlay */
 function ov(html){let o=document.getElementById('ov');if(!o){o=document.createElement('div');o.id='ov';o.onpointerdown=e=>{if(dcur){e.preventDefault();dcur(e);}};document.body.appendChild(o);}o.innerHTML='<div class="oc">'+html+'</div>';o.style.display='flex';return o;}
 function ovClose(){const o=document.getElementById('ov');if(o)o.style.display='none';}

@@ -302,3 +302,16 @@ Formato: fecha · quién · qué se hizo · archivos · pendiente.
 - Prueba `tools/nodetest/madriguera.js` (25). El bot de `cenizas_sim.js` ya examina, combina y desarma.
 - Medido con el bot (modelo simple de combate): Madre de ceniza ≈ 80 % de victorias. Hollin pasa de ≈ 19 % a ≈ 23 % de derrotas: vigilar.
 - Pendiente detectado: `sequel()` no lleva al libro 2 los atributos ganados, nivel, experiencia, puntos ni clase.
+
+## 2026-12-23 · Claude (correcciones de historia)
+- Lectura completa del libro y simulación. Corregido, con prueba en `tools/nodetest/historia.js` (26):
+  - La visita nocturna de Hollin (§138 y siguientes) estaba muerta: el @evento pedía y prohibía la misma pista (heredado de Nemotron). El validador ahora lo marca como error.
+  - §195/§200: vigilar el faro la primera noche ya no adelanta la luz roja; la luz flaquea y alguien la sostiene (pista m_luz_flaquea).
+  - §178: Orsa decide por lecciones (don 3) y corazón, no por Inteligencia. Vuelven §180 y §181 y la gema fría.
+  - Pistas con un solo significado: salvar al marinero = q_marinero_ok, robarle = marinero_muerto, §163 = r_fuego_ajeno. r_compasion, r_codicia y r_escucha ya no se mezclan.
+  - Noche del apagón: apagón → bajan dos luces → una hora → luz roja (§133 y §103 coinciden).
+  - Regalos reales: Silbato de hueso (§304, ventaja contra el mastín) y suelas de Ilmo (§306, evitan el peligro del muelle).
+  - Tesa, Sorba, linterna de Ember, poza y mastín según lo ya ocurrido. Menores: §6, §128, §190, §324.
+- Motor: `{si:a+!b|texto}` (varias pistas, `!` = no la sabes) y `adv=` admite varias opciones con coma.
+- Pendiente del autor: final nuevo para devolver la gema a la lente (lo promete la nota de §137).
+- Medido en simulación: una partida ganada lee ≈ 10.000 palabras y pisa ≈ 110 secciones de 235; el libro entero tiene ≈ 19.600 palabras.

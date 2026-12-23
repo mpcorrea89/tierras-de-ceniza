@@ -559,9 +559,16 @@ def validate(book, rules, stem=None):
     given_spells = set(st0["spell"]) | {c for p in prov.values() for c in p["spell"]}
     for n in nodes.values():
         for t in n["text"]:
-            for k, cid in re.findall(r"\{(si|no):([\w]+)\|", t):
-                if cid not in given_clues:
-                    err.append(f"§{n['id']}: {{{k}:{cid}|…}} usa una pista que nadie entrega")
+            for k, cids in re.findall(r"\{(si|no):([\w+!]+)\|", t):
+                for cid in (c.lstrip("!") for c in cids.split("+")):
+                    if cid not in given_clues:
+                        err.append(f"§{n['id']}: {{{k}:{cid}|…}} usa una pista que nadie entrega")
+    # eventos que nunca pueden ocurrir: piden y prohíben la misma pista, o una pista que nadie entrega
+    for where, ev in [("evento global", e) for e in book.get("events") or []] + [(f"§{n['id']}", e) for n in nodes.values() for e in n.get("events") or []]:
+        if ev.get("pista") and ev.get("pista") == ev.get("sin"):
+            err.append(f"{where}: @evento imposible, pide y prohíbe la pista «{ev['pista']}»")
+        elif ev.get("pista") and ev["pista"] not in given_clues:
+            err.append(f"{where}: @evento con pista={ev['pista']} que nadie entrega")
 
     # 4. requisitos de cada opción: ¿se puede conseguir antes?
     def ok_from(src_ids, kind, name):
