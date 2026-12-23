@@ -292,3 +292,13 @@ Formato: fecha · quién · qué se hizo · archivos · pendiente.
 - (11:15) Bucle del libro flotante sin doble imagen: en vez de fundir el final con el comienzo (se veían dos libros encimados), se cortó el video entre dos cuadros casi idénticos (1,88 s y 6,79 s del original) con un fundido de solo 4 cuadros; el salto del bucle es como un cuadro normal. 4,9 s, 800 KB.
 - (11:20) Libro abierto más grande en computador (hasta 118 % del ancho o 190 % del alto de la pantalla; crece mientras se abre). Números del menú más adentro de la página derecha; el bloque del título cabe en la página izquierda (sin invadir la tapa). Tinta un poco más absorbida por el papel.
 - (11:25) Computador: el libro abierto ya no se corta ni aparece barra de desplazamiento (tamaño limitado a 110 % del ancho / 150 % del alto; sin desplazamiento en portada e índice). Probado en 1163×720, 1457×782 y 1920×1000. Teléfono: el libro se achica rápido al abrirse (se ve entero), muestra el libro abierto completo un momento y luego enfoca la página derecha.
+
+## 2026-12-23 · Claude (La Madriguera, mazmorra de muestra)
+- Idea del autor: cada mecánica entra según el lugar del mapa. Primera mazmorra: **La Madriguera** (§400–§421), bajo «Interior del Bosque» (§3). «Bajo las Raíces» NO es del bosque: es la cámara de Orsa bajo el faro (§51) y no se toca.
+- Historia: los perros de ceniza nacen de una perra de farero que espera a su dueño. Se la puede matar (Colmillo de la Madre, daga 4) o dormir (Collar de farero: el mastín del balcón deja pasar, §28 → §421 → §31).
+- Módulos encendidos en `ashlands.json`: `examinar` (galería), `trampas` (cepos), `combinar` (raíz pálida + sebo = Cebo blanco).
+- Enemigos nuevos: Perro ciego de ceniza (débil si sabes que es ciego), Maraña de raíces (débil a hachas), Madre de ceniza (débil con el cebo). Perder ahí no mata: te sacan a la boca (§415).
+- Motor: mapa propio por región (`@lugar X | dentro=Y | en=X,Y`, título con `mapa=` en Y). Es la base del mapa grande por secciones.
+- Prueba `tools/nodetest/madriguera.js` (25). El bot de `cenizas_sim.js` ya examina, combina y desarma.
+- Medido con el bot (modelo simple de combate): Madre de ceniza ≈ 80 % de victorias. Hollin pasa de ≈ 19 % a ≈ 23 % de derrotas: vigilar.
+- Pendiente detectado: `sequel()` no lleva al libro 2 los atributos ganados, nivel, experiencia, puntos ni clase.

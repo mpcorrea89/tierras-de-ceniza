@@ -672,7 +672,7 @@ function parseBook(text){
     if(!cur&&(m=line.match(/^@fondos\s+(\S+)/i))){book.fondos=m[1];continue;}
     if(!cur&&(m=line.match(/^@lugar\s+(.+)$/i))){const p=m[1].split('|').map(x=>x.trim()),L={name:p[0]};
       p.slice(1).forEach(kv=>{const q=kv.match(/^(\w+)\s*=\s*(.+)$/);if(!q)return;const k=norm(q[1]),v=q[2].trim();
-        if(k==='en'){const c=v.split(',').map(Number);if(c.length===2&&c.every(isFinite)){L.x=c[0];L.y=c[1];}}else if(k==='icono')L.icon=v;else if(k==='dentro')L.inside=v;else if(k==='pista')L.clue=norm(v);});
+        if(k==='en'){const c=v.split(',').map(Number);if(c.length===2&&c.every(isFinite)){L.x=c[0];L.y=c[1];}}else if(k==='icono')L.icon=v;else if(k==='dentro')L.inside=v;else if(k==='mapa')L.map=v;else if(k==='pista')L.clue=norm(v);});
       (book.lugares=book.lugares||{})[norm(L.name)]=L;continue;}
     if(!cur&&(m=line.match(/^@reloj\s+(.+)$/i))){book.clock=evOf(m[1]);continue;}
     if(!cur&&(m=line.match(/^@evento\s+(.+)$/i))){(book.events=book.events||[]).push(evOf(m[1]));continue;}
@@ -2903,7 +2903,7 @@ function terrainOf(name,ids){
   const t=norm2(name)+' ';for(const[w,k]of TERRAIN_WORDS)if(t.includes(w))return k;return 'ruinas';
 }
 const hashStr=t=>{let h=0;for(let i=0;i<t.length;i++)h=(h*31+t.charCodeAt(i))|0;return Math.abs(h);};
-const foeIco=n=>{const k=norm(String(n||'')).normalize('NFD').replace(/[\u0300-\u036f]/g,'');for(const [r,i] of [[/perro|mastin|lobo|sabueso/,'🐺'],[/rata/,'🐀'],[/arana/,'🕷'],[/serpiente|anguila/,'🐍'],[/cuervo|gaviota|ave|pajaro/,'🐦'],[/ahogado/,'🌊'],[/sombra|espectro|fantasma|aparecido/,'🌫'],[/esqueleto|muerto|cadaver/,'💀'],[/espantajo|golem|turba/,'🗿'],[/cangrejo/,'🦀'],[/oso|jabali|bestia/,'🐗']])if(r.test(k))return i;return '👤';},ENEMIES_SRC=n=>(typeof ENEMIES!=='undefined'&&ENEMIES[eslug(n)])||null;
+const foeIco=n=>{const k=norm(String(n||'')).normalize('NFD').replace(/[\u0300-\u036f]/g,'');for(const [r,i] of [[/perro|mastin|lobo|sabueso|madre de ceniza/,'🐺'],[/marana|raices/,'🌿'],[/rata/,'🐀'],[/arana/,'🕷'],[/serpiente|anguila/,'🐍'],[/cuervo|gaviota|ave|pajaro/,'🐦'],[/ahogado/,'🌊'],[/sombra|espectro|fantasma|aparecido/,'🌫'],[/esqueleto|muerto|cadaver/,'💀'],[/espantajo|golem|turba/,'🗿'],[/cangrejo/,'🦀'],[/oso|jabali|bestia/,'🐗']])if(r.test(k))return i;return '👤';},ENEMIES_SRC=n=>(typeof ENEMIES!=='undefined'&&ENEMIES[eslug(n)])||null;
 const eslug=s=>norm2(s).replace(/[^a-z0-9]+/g,'_').replace(/^_|_$/g,'');
 const ENEMYIMG={};
 (function(){if(typeof ENEMIES==='undefined')return;Object.keys(ENEMIES).forEach(k=>{const im=new Image();im.src=ENEMIES[k];ENEMYIMG[k]=im;});})();
@@ -3551,14 +3551,20 @@ function mapTap(cv,cx,cy,scale,pan,mouse){
 const INKV={page:true,shown:null,pan:{x:0,y:0},drag:null,sel:null,anim:null,view:null,fog:null};
 let INK=null;
 const inkOn=()=>!!(book&&book.lugares&&Object.values(book.lugares).some(l=>l.x!=null));
-function inkTop(name){if(!book.lugares)return null;let L=book.lugares[norm(name)],g=0;while(L&&L.inside&&g++<6)L=book.lugares[norm(L.inside)];return L&&L.x!=null?L:null;}
+/* Regiones: un @lugar con dentro=Otro y además en=X,Y pertenece al mapa propio de «Otro» (una mazmorra, un edificio).
+   Mientras la figura está ahí, el mapa muestra solo esa región; las opciones que salen de ella van en la página. */
+function inkRegion(){if(!G||!book.lugares)return null;const L=book.lugares[norm(locOf(G.node))];return L&&L.inside&&L.x!=null?norm(L.inside):null;}
+function inkTop(name,reg){if(!book.lugares)return null;if(reg===undefined)reg=inkRegion();let L=book.lugares[norm(name)],g=0;
+  while(L&&g++<8){if(reg?(L.inside&&norm(L.inside)===reg&&L.x!=null):!L.inside)break;L=L.inside?book.lugares[norm(L.inside)]:null;}
+  return L&&L.x!=null?L:null;}
 function inkLocOf(id){const L=inkTop(locOf(id));return L?norm(L.name):null;}
-function inkBuild(){const P={},E=new Set();Object.values(book.lugares||{}).forEach(L=>{if(L.x!=null&&!L.inside)P[norm(L.name)]=L;});
+function inkBuild(){const P={},E=new Set(),reg=inkRegion();Object.values(book.lugares||{}).forEach(L=>{if(L.x!=null&&(reg?L.inside&&norm(L.inside)===reg:!L.inside))P[norm(L.name)]=L;});
   nodeEdges(book).forEach(e=>{if(!book.nodes[e.to])return;const a=inkLocOf(e.from),b=inkLocOf(e.to);if(a&&b&&a!==b)E.add(a<b?a+'|'+b:b+'|'+a);});
-  INK={P,E:[...E].map(k=>k.split('|')),book};}
+  INK={P,E:[...E].map(k=>k.split('|')),book,reg};}
+function inkEnsure(){if(!INK||INK.book!==book||INK.reg!==inkRegion())inkBuild();}
 function inkActive(){return !!(G&&inkOn()&&!(G.combat&&!G.combat.done));}
 /* a dónde se puede ir desde aquí: destinos del mapa con las opciones que llevan a ellos */
-function inkNav(){const r={fwd:new Map(),lock:new Map(),back:null};if(!G||G.ended||busy||G.pickOpen>0||(G.combat&&!G.combat.done))return r;
+function inkNav(){if(G&&inkOn())inkEnsure();const r={fwd:new Map(),lock:new Map(),back:null};if(!G||G.ended||busy||G.pickOpen>0||(G.combat&&!G.combat.done))return r;
   const n=book.nodes[G.node];if(!n||(n.test&&!G.testRes)||(lockOn(n)&&G.lockRes))return r;const cur=inkLocOf(G.node);
   n.choices.forEach((c,i)=>{const l=inkLocOf(c.to);if(!l||l===cur||!book.nodes[c.to])return;
     if(canTake(c)){if(!r.fwd.has(l))r.fwd.set(l,[]);if(!r.fwd.get(l).some(j=>n.choices[j].label===c.label))r.fwd.get(l).push(i);}
@@ -3572,7 +3578,7 @@ function inkPage(on){INKV.page=on;INKV.sel=null;render();}
 function inkKnown(nav){const vis=new Set();G.visited.forEach(id=>{const l=inkLocOf(id);if(l)vis.add(l);});const cur=inkLocOf(G.node);if(cur)vis.add(cur);
   const k=new Map();vis.forEach(l=>k.set(l,'v'));[...nav.fwd.keys(),...nav.lock.keys()].forEach(l=>{if(!k.has(l))k.set(l,'q');});if(nav.back&&!k.has(nav.back))k.set(nav.back,'v');
   Object.entries(INK.P).forEach(([key,L])=>{if(L.clue&&G.clues[L.clue]&&!k.has(key))k.set(key,'c');});return k;}
-function inkDraw(cv){if(!INK||INK.book!==book)inkBuild();
+function inkDraw(cv){inkEnsure();
   const W=cv.clientWidth,H=cv.clientHeight;if(!W||!H)return;const d=Math.min(2,window.devicePixelRatio||1);
   if(cv.width!==Math.round(W*d)||cv.height!==Math.round(H*d)){cv.width=Math.round(W*d);cv.height=Math.round(H*d);}
   const x=cv.getContext('2d');x.setTransform(d,0,0,d,0,0);
@@ -3584,7 +3590,7 @@ function inkDraw(cv){if(!INK||INK.book!==book)inkBuild();
   const P=L=>({x:ox+L.x*S,y:oy+L.y*S});
   if(INKV.drag&&INKV.drag.pawn)pp=INKV.drag.w;
   /* pergamino */
-  x.fillStyle='#e3d2a6';x.fillRect(0,0,W,H);
+  x.fillStyle=INK.reg?'#c9b48c':'#e3d2a6';x.fillRect(0,0,W,H);
   const vg=x.createRadialGradient(W/2,H/2,Math.min(W,H)*.2,W/2,H/2,Math.max(W,H)*.75);vg.addColorStop(0,'rgba(255,248,225,.35)');vg.addColorStop(1,'rgba(90,60,25,.45)');x.fillStyle=vg;x.fillRect(0,0,W,H);
   const nav=inkNav(),known=inkKnown(nav),hsh=s=>{let h=0;for(const ch of s)h=(h*31+ch.charCodeAt(0))|0;return h;};
   /* caminos */
@@ -3608,6 +3614,7 @@ function inkDraw(cv){if(!INK||INK.book!==book)inkBuild();
     x.font=(st==='q'?'bold 15px Cinzel,serif':'16px serif');x.textAlign='center';x.textBaseline='middle';x.fillStyle='#3a2410';x.fillText(st==='q'?'?':(L.icon||'•'),p.x,p.y+1);
     if(lk){x.font='11px serif';x.fillText('🔒',p.x+r*.8,p.y-r*.8);}
     if(st!=='q'){x.font='600 12px Cinzel,serif';x.lineWidth=4;x.strokeStyle='rgba(241,228,192,.9)';x.strokeText(L.name,p.x,p.y+r+11);x.fillStyle='#2a1a0b';x.fillText(L.name,p.x,p.y+r+11);}});
+  if(INK.reg&&book.lugares[INK.reg]){x.fillStyle='rgba(28,20,12,.72)';x.fillRect(0,0,W,30);x.font='600 13px Cinzel,serif';x.textAlign='center';x.textBaseline='top';x.fillStyle='#f1e2b8';x.fillText(book.lugares[INK.reg].map||book.lugares[INK.reg].name,W/2,10);}
   /* la figura: un peón de tinta roja */
   const q=P(pp);x.save();x.translate(q.x,q.y-4);
   x.fillStyle='rgba(30,18,8,.35)';x.beginPath();x.ellipse(0,10,11,4,0,0,6.283);x.fill();

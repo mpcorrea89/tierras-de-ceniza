@@ -48,7 +48,7 @@ Esfuerzo: **S** = una sesión · **M** = 2 a 4 sesiones · **L** = 5 o más.
 | Magia de sangre y arcana (Chispa) | Acordada | magia con costo, pactos | L |
 | Oficios y especialidades | Acordada | gremios, profesiones del héroe | M |
 | Dos condiciones por opción | Acordada | decisiones con varios requisitos | S |
-| Mapa por zonas y pisos | Acordada | islas, torres, mazmorras, ciudades | L |
+| Mapa por zonas y pisos | **Juego (primera parte, 23-12)**: mapa propio de una región con `@lugar Sala | dentro=Lugar | en=X,Y` y `mapa=Título` en el lugar padre; faltan pisos y vista general | islas, torres, mazmorras, ciudades | L |
 | Compañeros | Idea | aliados que viajan contigo (Ember) | L |
 | Reputación con facciones | Idea | bandos, clanes, pueblos rivales | M |
 | Tiempo y reloj (días, plazos) | Idea | una amenaza con fecha, viajes largos | M |

@@ -41,7 +41,7 @@ Formato de entrada (texto plano):
   @end win|dead
   @ruleset id                -> (antes de la primera sección) ruleset que usa el libro
   @fondos carpeta            -> (antes de la primera sección) fondos de las mecánicas en assets/fondos/carpeta/
-  @lugar Nombre | en=X,Y | icono=🗼 | dentro=Otro | pista=id -> (antes de la primera sección) lugar del mapa estilo Sorcery!
+  @lugar Nombre | en=X,Y | icono=🗼 | dentro=Otro | mapa=Nombre | pista=id -> (dentro= + en= : mapa propio de «Otro»; mapa= su título) (antes de la primera sección) lugar del mapa estilo Sorcery!
   Texto narrativo libre.
   "Si tienes la llave de bronce, abre la puerta, ve al 12."   -> opción condicional
   "Ofrece monedas {pay:10}, ve al 6."                          -> opción con coste
@@ -306,6 +306,8 @@ def parse_book(text):
                     L["icon"] = v
                 elif k == "dentro":
                     L["inside"] = v
+                elif k == "mapa":
+                    L["map"] = v
                 elif k == "pista":
                     L["clue"] = norm(v)
             book.setdefault("lugares", {})[norm(L["name"])] = L

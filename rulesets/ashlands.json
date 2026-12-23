@@ -364,6 +364,36 @@
    "bsk": 6,
    "bhp": 12,
    "bdmg": 5
+  },
+  "Perro ciego de ceniza": {
+   "sk": 5,
+   "hp": 8,
+   "dmg": 3,
+   "arm": 0,
+   "heavy": 0,
+   "bsk": 5,
+   "bhp": 8,
+   "bdmg": 2
+  },
+  "Maraña de raíces": {
+   "sk": 4,
+   "hp": 12,
+   "dmg": 3,
+   "arm": 1,
+   "heavy": 0,
+   "bsk": 4,
+   "bhp": 11,
+   "bdmg": 2
+  },
+  "Madre de ceniza": {
+   "sk": 6,
+   "hp": 16,
+   "dmg": 5,
+   "arm": 0,
+   "heavy": 4,
+   "bsk": 6,
+   "bhp": 12,
+   "bdmg": 3
   }
  },
  "noReturn": [
@@ -587,7 +617,8 @@
   "clue": 1,
   "quest": 2,
   "boss": {
-   "Hollin": 5
+   "Hollin": 5,
+   "Madre de ceniza": 4
   }
  },
  "classes": [
@@ -629,5 +660,10 @@
   }
  ],
  "classBonus": 2,
- "classMove": 3
+ "classMove": 3,
+ "modules": [
+  "combinar",
+  "examinar",
+  "trampas"
+ ]
 }

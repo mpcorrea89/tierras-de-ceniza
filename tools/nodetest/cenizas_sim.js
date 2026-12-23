@@ -46,6 +46,11 @@ async function play(i){
     if(st.cbd){R('afterCombat()');continue;}
     if(st.test){await R('doTest()');R('afterTest()');continue;}
     if(st.tres){R('afterTest()');continue;}
+    // módulos: examinar, combinar y trampas (el bot los usa como un jugador medio)
+    if(R('typeof exOn==="function"&&exOn(book.nodes[G.node])')&&rnd()<.7){const k=R('(function(){const S=exSt(),n=book.nodes[G.node];return n.spots.findIndex((s,i)=>!S[i]&&exVis(s)&&!exLock(s));})()');if(k>=0){ctx.__s=k;await R('exLook(__s)');continue;}}
+    if(R('typeof cmbOn==="function"&&cmbOn()')&&rnd()<.5){const k=R('cmbList().findIndex((r,i)=>cmbKnown(i)&&!r.donde&&cmbFind(i))');if(k>=0){ctx.__s=k;R('cmbPrep(__s)');}}
+    if(R('typeof pzOn==="function"&&pzOn(book.nodes[G.node],"disarm")')){const r=R('pzSt("disarm").res');if(r){if(rnd()<.7){R('pzGo("disarm")');continue;}}
+      else if(R('G.mode==="relato"||!book.nodes[G.node].disarm.herramienta||has(norm(book.nodes[G.node].disarm.herramienta))')&&rnd()<.8){R(rnd()<.7?'pzWin("disarm","")':'pzFail("disarm","")');continue;}}
     if(st.corpse&&rnd()<.7){await R('lootCorpse()');continue;}
     if(st.wait&&rnd()<.35){R(st.ph===2?'sleepNight()':'waitNight()');continue;}
     const ch=JSON.parse(R('JSON.stringify(book.nodes[G.node].choices.map((c,i)=>({i,ok:canTake(c),to:c.to,seen:G.visited.has(c.to)})).filter(c=>c.ok))'));

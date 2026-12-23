@@ -6,7 +6,7 @@
 @evento pista=m_luz_roja dias=0 fase=noche zona=turbera sin=gema_tomada sin=m_luz_roja ir=138
 @lugar Bosque Quemado | en=63,56 | icono=🌲
 @lugar Sendero Oculto | en=83,44 | icono=〰
-@lugar Interior del Bosque | en=57,67 | icono=🌲
+@lugar Interior del Bosque | en=57,67 | icono=🌲 | mapa=La Madriguera
 @lugar Acantilado | en=57,44 | icono=🌊
 @lugar Mirador de Ceniza | en=43,67 | icono=⛰
 @lugar Base del Faro | en=43,44 | icono=🗼
@@ -53,6 +53,15 @@
 @lugar Oscuridad del Faro | dentro=Puerta del Faro
 @lugar Biblioteca Bajo la Isla | dentro=Umbral del Archivo
 @lugar La noche de las dos luces | dentro=Turbera de Sorba
+@lugar Boca de la Madriguera | dentro=Interior del Bosque | en=50,8 | icono=🕳
+@lugar Galería de Raíces | dentro=Interior del Bosque | en=46,28 | icono=🌿
+@lugar Campamento del Trampero | dentro=Interior del Bosque | en=22,38 | icono=⛺
+@lugar Paso de los Cepos | dentro=Interior del Bosque | en=70,40 | icono=🪤
+@lugar Hendidura | dentro=Interior del Bosque | en=88,56 | icono=〰
+@lugar Poza Ciega | dentro=Interior del Bosque | en=66,66 | icono=💧
+@lugar El Raigón | dentro=Interior del Bosque | en=38,70 | icono=🌳
+@lugar El Nido | dentro=Interior del Bosque | en=20,86 | icono=🐾
+@lugar Salida del Mirador | dentro=Interior del Bosque | en=46,94 | icono=⛰
 
 § 121
 @mood inquietud
@@ -833,10 +842,11 @@ Vuelve al interior del bosque, ve al 3.
 @item material Raíz pálida
 @item material Raíz pálida
 Cada rama seca que pisas suena como un hueso al partirse. Aquí no corre el viento y el ruido llega lejos. Huele a azufre, a cerilla recién apagada. Algo se movía entre los troncos; giras la linterna y solo hay ceniza amontonada, quieta. {si:v_nativo|Bajo el tronco caído reconoces dos raíces pálidas y las arrancas.} Por detrás, entre los troncos, llega un olor que no es de incendio. Es humo de turba, de hogar. En esta isla alguien tiene un fuego encendido y no lo esconde.
-Junto a un tronco caído yace un viajero muerto, con la bolsa de cuero aún atada al cinto y las botas puestas.
+Junto a un tronco caído yace un viajero muerto, con la bolsa de cuero aún atada al cinto y las botas puestas. Detrás del tronco, la ceniza se hunde en un hueco del ancho de tus hombros. {no:q_madriguera_ok|Sale de él un aire tibio, a golpes.}{si:q_madriguera_ok|Ya no sale aire de él.}
 Si conoces Voz de las cenizas, interroga al viajero muerto, ve al 66.
 Busca un paso hacia el mirador, ve al 5.
 Sigue el olor a humo de turba, ve al 2.
+Baja por el hueco que se abre bajo el tronco caído, ve al 400.
 
 § 4
 @zona acantilado
@@ -1077,6 +1087,7 @@ Entre los cascos podridos de los barcos hundidos se mueve una figura encorvada, 
 La escalera es de hierro y estrecha, y las paredes rezuman. A medio camino hay una repisa de madera con un frasco vacío y un papel de anotaciones. En el marco, rascada con un clavo, la marca de Orsa. El papel repite una sola línea, noche tras noche, con la misma letra: «Hoy ha prendido». La última no lleva fecha. Dice: «Hoy no».
 Entra en la despensa contigua, ve al 29.
 Sube hacia el balcón exterior, ve al 30.
+Si tienes Collar de farero, sube al balcón con el collar en la mano, ve al 421.
 Baja a la sala de engranajes, ve al 25.
 
 § 29
@@ -2137,3 +2148,225 @@ Vuelve a la mesa de los tubos, ve al 329.
 @clue v_sello_tomado | Tomaste el disco de una orden en la biblioteca.
 Cuelgas el disco del ojo de vidrio de tu cuello. Por un instante las letras de los anaqueles se ordenan solas y las lees todas a la vez, sin entender ninguna. Luego se quedan quietas. Lo que leíste en esta isla ya no se te va a olvidar tan fácil. Desde ahora, si alguien te pregunta qué eres, ya tienes una respuesta.
 Vuelve a la mesa de los tubos, ve al 329.
+
+§ 400
+@zona madriguera
+@mood inquietud
+@place Boca de la Madriguera
+@terrain cueva
+@clue q_madriguera | Misión: La madriguera — bajo el bosque quemado nacen los perros de ceniza. Averigua de qué.
+Te descuelgas por el hueco con los pies por delante. Son dos brazas, quizá tres, y al final caes de rodillas sobre algo blando: ceniza vieja, apelmazada por el paso de muchas patas. Arriba, el agujero es una moneda de luz gris. El bosque se quemó hasta la última rama, pero las raíces no. Aquí abajo siguen vivas, gruesas como muslos, blancas, cerrándose sobre tu cabeza como las costillas de un animal que te hubiera tragado. El aire sale de lo hondo, tibio, a golpes regulares. Tardas un momento en ponerle nombre a eso. Es una respiración.
+Sigue la galería hacia abajo, ve al 401.
+Trepa por las raíces y vuelve al bosque, ve al 3.
+
+§ 401
+@zona madriguera
+@mood misterio
+@place Galería de Raíces
+@terrain cueva
+@spot Pared pulida | texto=A la altura de tu cadera la tierra está lisa y brillante, a los dos lados, como la barandilla de una escalera muy usada. Lo que vive aquí no mira por dónde va: se arrima a la pared y la sigue. Es ciego. | pista=c_ciego:Los perros de la madriguera son ciegos: se guían por el roce y por el ruido.
+@spot Raíz que gotea | texto=Una raíz rota suelta un agua limpia que huele a manzana. Arrancas el trozo que cuelga. | objeto=material Raíz pálida
+@spot Montón de huesos | texto=Son de cabra, casi todos. Ninguno está roído: los han traído, los han dejado en fila y nadie los ha tocado. Como quien pone un plato para alguien que no vuelve. Entre dos costillas brillan unas monedas. | oro=3
+@spot Alambre en el suelo | texto=Acercas la linterna. A un palmo del suelo, un alambre tenso cruza el paso de la derecha y se pierde en la tierra. Al otro extremo asoma un diente de hierro. Alguien puso cepos ahí, y muchos. | requiere=Linterna | pista=c_cepos:En el paso de la derecha hay cepos unidos por un alambre a un palmo del suelo.
+La galería baja en curva y se abre en dos. A la izquierda, el hueco es más ancho y huele a sebo y a cuero, a persona. A la derecha, el suelo está barrido y muy quieto. Demasiado. Las paredes sueltan una humedad blanca que te deja los dedos pegajosos.
+Entra en el hueco que huele a cuero, ve al 403.
+Toma el paso de la derecha, ve al 402.
+Vuelve a la boca, ve al 400.
+
+§ 402
+@zona madriguera
+@mood peligro
+@place Paso de los Cepos
+@terrain cueva
+@disarm Cepos del trampero | herramienta=Pinza de trampero | prueba=destreza 8 | pasos=3 | trampa=3 | aviso=c_cepos | intentos=2 | win=405 | lose=406 | pierde=El alambre se suelta y todos los cepos se cierran a la vez. El paso queda cruzado de hierros: habrá que rodear.
+Doce cepos de hierro, en dos filas, abiertos como bocas. Un solo alambre los une a todos, de modo que el primero que salte haga saltar a los demás. No los puso un animal. Los puso alguien que tenía miedo de que algo subiera, y el óxido dice que hace tiempo que no viene a revisarlos. En dos de ellos hay ceniza amontonada con forma de pata.
+Cuélate por la hendidura del costado, ve al 406.
+Vuelve a la galería, ve al 401.
+
+§ 403
+@zona madriguera
+@mood pena
+@place Campamento del Trampero
+@terrain cueva
+@corpse 1d6
+@item special Pinza de trampero | Sujeta el muelle de un cepo sin que salte
+@item material Sebo rancio
+@combine Raíz pálida + Sebo rancio = herramienta Cebo blanco | efecto=La raíz pálida enfría lo que quema por dentro | pista=c_cebo
+@clue c_cebo | El trampero mezclaba raíz pálida con sebo: los perros lo comen y la brasa se les apaga.
+Una manta, un cazo, un farol sin aceite. El hombre está sentado contra la pared con las piernas estiradas, como si descansara, y lleva así mucho tiempo. Tiene las manos cruzadas sobre un cuaderno de rayas: una raya por perro, una hoja por luna. Hay muchas hojas. En la última escribió, con letra de quien aprendió tarde: «Raíz de la blanca con sebo. Lo comen. Se les va la lumbre y se duermen. Con la grande no me atreví.» A su lado quedan la pinza de los cepos y una bola de sebo envuelta en tela.
+Si conoces Voz de las cenizas, interroga al trampero, ve al 404.
+Vuelve a la galería, ve al 401.
+
+§ 404
+@zona madriguera
+@mood misterio
+@place Campamento del Trampero
+@terrain cueva
+@clue m_madriguera | El trampero murió contando perros: cada noche que la luz de Orsa flaqueaba, salía uno nuevo del nido.
+La mandíbula se le mueve sin ruido, y luego con él. «Los conté», dice. «Cuando la farera alumbraba bien, ninguno. Cuando la luz temblaba, uno. Salen de la grande. Ella no los pare: se le caen.» La ceniza de los párpados le tiembla. «Lleva un collar. Bajé a matarla cinco veces y las cinco me quedé mirándole el collar. Una bestia no lleva collar. Eso se lo puso alguien que la quería.» Después no dice nada más, y tú le cierras la boca con dos dedos.
+Déjalo descansar, ve al 403.
+
+§ 405
+@zona madriguera
+@mood alivio
+@place Paso de los Cepos
+@terrain cueva
+El último muelle cede con un suspiro y las bocas de hierro se cierran despacio, una tras otra, sin morder nada. Sueltas el aire que no sabías que guardabas. Pasas entre las dos filas pisando donde pisaron ellos, y al otro lado la galería se ensancha. Se oye agua. No corre: está ahí, muy quieta, y de vez en cuando algo la lame.
+Sigue hacia el agua, ve al 407.
+Vuelve a la galería, ve al 401.
+
+§ 406
+@zona madriguera
+@mood inquietud
+@place Hendidura
+@terrain cueva
+@hazard aguante 8 | dmg=1 | fail=A mitad de camino te atascas. Vacías los pulmones, empujas, y una raíz rota te abre el costado antes de soltarte. | ok=Vacías los pulmones, giras los hombros y la tierra te deja pasar, a regañadientes.
+La hendidura es más estrecha de lo que parecía, y para cuando lo sabes ya no puedes darte la vuelta. Avanzas de lado, con la mejilla contra la tierra. Las raíces están tibias. Si te quedas quiet{o|a}, notas en la cara el mismo pulso lento que oías en la boca del hueco. Al fin sacas un brazo, luego la cabeza. Delante hay una cueva baja y una lámina de agua negra.
+Sal a la cueva del agua, ve al 407.
+Retrocede hasta el paso, ve al 402.
+
+§ 407
+@zona madriguera
+@mood peligro
+@place Poza Ciega
+@terrain cueva
+La poza ocupa casi todo el suelo y no refleja tu luz: se la bebe. {si:agua_negra|Ya conoces ese brillo de aceite en la orilla. No la tocas.} Al otro lado, un perro de ceniza lame el agua con la cabeza baja. Es más pequeño que los de arriba y donde deberían estar los ojos tiene la ceniza lisa, sin marca, como si nadie se hubiera acordado de ponérselos. Levanta el hocico. {si:c_ciego|No te ve. Escucha. Si no haces ruido, para él no estás aquí.}{no:c_ciego|Parece que te mira. No se mueve, y tú tampoco.}
+Si sabes la pista c_ciego, tira una piedra al fondo de la cueva y pasa mientras la busca, ve al 409.
+Rodea la poza pegad{o|a} a la pared, ve al 419.
+Atácalo antes de que avise, ve al 408.
+Vuelve hacia los cepos, ve al 402.
+
+§ 408
+@zona madriguera
+@mood peligro
+@place Poza Ciega
+@terrain cueva
+@combat Perro ciego de ceniza | 5 | 8 | 2 | win=420 | lose=415 | flee=407 | adv=c_ciego
+Pisas una raíz seca y suena como un hueso. El perro gira hacia el ruido y viene derecho a él, sin dudar, con la boca abierta y sin gruñir. No sabe dónde está tu garganta. Sabe dónde está tu pie.
+
+§ 409
+@zona madriguera
+@mood misterio
+@place El Raigón
+@terrain cueva
+Todas las raíces del bosque vienen a parar aquí. Se juntan en un tronco enterrado, ancho como una casa, que baja y baja, y su corteza está tibia como el costado de una vaca. En el lado derecho, entre dos raíces, cuelga algo redondo y blanco. A la izquierda, el tronco está hueco. La respiración sale de ahí. {si:q_madriguera_ok|Ya no hay respiración. Solo el goteo de las raíces, que ahora suena a lluvia.}
+Trepa hasta lo que cuelga entre las raíces, ve al 410.
+Si no sabes la pista q_madriguera_ok, entra en el tronco hueco, ve al 412.
+Si sabes la pista q_madriguera_ok, cruza el nido vacío, ve al 418.
+Vuelve a la poza, ve al 407.
+
+§ 410
+@zona madriguera
+@mood peligro
+@place El Raigón
+@terrain cueva
+@combat Maraña de raíces | 4 | 11 | 2 | win=411 | lose=415 | flee=409 | adv=Hacha
+Alargas la mano y las raíces de alrededor se cierran. No deprisa: con calma, como quien arropa a un niño. Una te rodea la muñeca, otra el tobillo. Aprietan. No tienen nada contra ti. Llevan un bosque entero muerto encima y tú estás caliente.
+
+§ 411
+@zona madriguera
+@mood alivio
+@place El Raigón
+@terrain cueva
+@vidamax 2
+@clue r_corazon_raiz | Comiste el corazón de la raíz: el bosque quemado te guarda algo de lo que le quedaba.
+Las raíces aflojan y caen, y entre ellas queda lo que guardaban: un bulbo blanco del tamaño de un puño, que late. No es un corazón. Es lo que un bosque tiene en vez de corazón. Le das un mordisco sin saber por qué y sabe a manzana, a lluvia, a verano. Algo se te endereza por dentro. Durante un instante sabes exactamente cómo era este sitio cuando tenía hojas, y luego se te olvida, menos el calor.
+Baja con cuidado, ve al 409.
+
+§ 412
+@zona madriguera
+@mood peligro
+@place El Nido
+@terrain cueva
+El hueco del tronco es redondo y está forrado de ceniza fina, limpia, rastrillada. En el centro duerme una perra del tamaño de un caballo. Con cada respiración, la brasa que lleva en el pecho se enciende y se apaga, y cada vez que se enciende se le desprende del lomo un puñado de ceniza que rueda, tiembla e intenta ponerse de pie. La mayoría no lo consigue. Bajo la mandíbula, hundido en la ceniza, lleva un collar. {si:m_madriguera|El trampero tenía razón: una bestia no lleva collar.} Abre los ojos. Ella sí tiene.
+Si tienes Cebo blanco, déjalo en el suelo y da un paso atrás, ve al 416.
+Ataca mientras se levanta, ve al 413.
+Retrocede sin darle la espalda, ve al 409.
+
+§ 413
+@zona madriguera
+@mood peligro
+@place El Nido
+@terrain cueva
+@combat Madre de ceniza | 6 | 12 | 3 | win=414 | lose=415 | flee=409 | adv=c_madre_cebada
+Se levanta, y no termina nunca de levantarse. {si:c_madre_cebada|La brasa del pecho le late floja, a destiempo: el cebo le pesa.}{no:c_madre_cebada|La brasa del pecho se le pone blanca.} Los puñados de ceniza que la rodean echan a correr hacia las paredes. Hasta ellos saben lo que viene.
+
+§ 414
+@zona madriguera
+@mood pena
+@place El Nido
+@terrain cueva
+@item weapon Colmillo de la Madre | daga | 4
+@clue r_madre_muerta | Mataste a la Madre de ceniza en su nido. El collar se deshizo antes de que pudieras leerlo.
+@clue q_madriguera_ok | La madriguera está vacía.
+La brasa se parte en dos con el ruido de una taza. Ella se tumba con cuidado, dando dos vueltas antes, como cualquier perro, y se deshace. Alargas la mano hacia el collar y el cuero se te vuelve polvo entre los dedos; alcanzas a ver una chapa, unas letras, y ya no. En la ceniza queda un colmillo negro, largo como tu antebrazo, todavía caliente. Pesa poco. Corta el aire sin ruido. Has hecho lo que el trampero no pudo hacer cinco veces, y por primera vez te preguntas si es que no pudo.
+Sal por el otro lado del nido, ve al 418.
+
+§ 415
+@zona madriguera
+@mood pena
+@place Boca de la Madriguera
+@terrain cueva
+@hp +4
+@repeat
+Oscuridad, y algo que te arrastra por la ropa. No por la carne: por la ropa. Despiertas en la boca del hueco, bajo la moneda de luz gris, con el cuello de la camisa lleno de baba negra. Nada te ha mordido más de lo necesario. A tu lado, en fila, alguien ha dejado tres huesos de cabra. Te han sacado como se saca del dormitorio a un cachorro que molesta.
+Recupera el aliento, ve al 400.
+Trepa y vuelve al bosque, ve al 3.
+
+§ 416
+@zona madriguera
+@mood misterio
+@place El Nido
+@terrain cueva
+@take Cebo blanco
+@clue c_madre_cebada | La Madre de ceniza comió el cebo blanco: la brasa le late más floja.
+@test temple 9 win=417 lose=413
+Ella huele el cebo mucho rato antes de comerlo. Lo hace despacio, mirándote, como quien acepta algo de un desconocido por educación. Después la brasa del pecho le baja de color: blanco, naranja, rojo oscuro. Le tiemblan las patas. Se acuesta. Ahora podrías ponerle la mano encima y sostener la brasa hasta que se duerma del todo. Está al rojo. Y si te tiembla el pulso, lo va a notar.
+
+§ 417
+@zona madriguera
+@mood alivio
+@place El Nido
+@terrain cueva
+@item special Collar de farero | Cuero viejo y una chapa con una llama apagada. Los perros de ceniza aún lo reconocen.
+@clue r_madre_dormida | Dormiste a la Madre de ceniza con la mano puesta en su brasa. Había sido la perra de un farero.
+@clue q_madriguera_ok | La madriguera está vacía.
+Le pones la mano en el pecho. Quema, y no la quitas. Ella apoya la cabeza entera en tu hombro y casi te tira. La brasa se va apagando bajo tu palma, sin prisa, como el fuego de una casa donde ya se acostaron todos. Al final solo pesa. En la chapa del collar hay una llama apagada y unas letras gastadas: «Del farero. Si se pierde, que espere aquí». Alguien se lo grabó hace un siglo. Y ella esperó. Lo de los huesos en fila era para él.
+El collar se desabrocha solo. Te lo cuelgas del cinto.
+Sal por el otro lado del nido, ve al 418.
+
+§ 418
+@zona madriguera
+@mood calma
+@place Salida del Mirador
+@terrain cueva
+Detrás del nido, una raíz hueca sube en rampa hacia la luz. La subes a gatas. Sales entre dos piedras planas, con la cara blanca de ceniza y la ropa hecha un asco, a la altura del mirador. El aire frío te sabe a gloria. {si:r_madre_dormida|Abajo, en el bosque, no se oye nada. Es la primera vez que ese silencio no parece estar esperándote.}{si:r_madre_muerta|Abajo, en el bosque, un aullido empieza y se corta a la mitad. No vuelve a empezar.}
+Sal al mirador, ve al 5.
+Vuelve a bajar por la raíz hueca, ve al 409.
+
+§ 419
+@zona madriguera
+@mood peligro
+@place Poza Ciega
+@terrain cueva
+@test destreza 8 win=409 lose=408
+Avanzas con la espalda contra la tierra pulida, un pie y luego el otro. El perro deja de lamer. Mueve la cabeza a un lado, al otro. Una gota te cae en la nuca, helada, y aprietas los dientes para no respirar.
+
+§ 420
+@zona madriguera
+@mood calma
+@place Poza Ciega
+@terrain cueva
+El perro se deshace en la orilla y la poza se lo bebe sin un ruido. En el suelo queda la marca de una pata, pequeña. Al fondo, pasada el agua, la cueva se abre hacia algo muy grande.
+Sigue hacia el fondo, ve al 409.
+Vuelve hacia los cepos, ve al 402.
+
+§ 421
+@zona faro
+@mood misterio
+@place Balcón de la Linterna
+@terrain faro
+@clue r_mastin_echado | El mastín del balcón reconoció el collar del farero y te dejó pasar.
+El viento golpea en el balcón. El mastín de ceniza ya está de pie entre tú y la linterna, con los ojos encendidos y la baba negra colgando. Levantas el collar para que lo huela. El gruñido se le atasca. Acerca el hocico al cuero, aspira una vez, muy hondo, y de la garganta le sale un sonido que no esperabas de algo así. Da dos vueltas sobre sí mismo y se echa a un lado de la puerta, con la cabeza entre las patas. No te vigila a ti. Vigila la escalera, por si llega quien tiene que llegar.
+Pasa junto a él y entra en la sala, ve al 31.
+Baja de nuevo por la escalera, ve al 28.
