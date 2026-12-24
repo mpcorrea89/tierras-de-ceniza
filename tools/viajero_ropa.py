@@ -33,7 +33,8 @@ def saca(f,s,base,quita=None):
         o=m&(1-cv2.erode(m,np.ones((3,3),np.uint8)));m=m&(1-(o&((fi<38)&(b.max(2)>60)).astype(np.uint8)))
     m=cv2.morphologyEx(m,cv2.MORPH_OPEN,ker(2))
     if quita:# rasgones: se ve lo de atrás
-        cl=((a.min(2)>140)&(m>0)).astype(np.uint8);m=m&(1-cv2.dilate(cv2.morphologyEx(cl,cv2.MORPH_OPEN,ker(1)),ker(1)))
+        cl=((a.min(2)>140)&(m>0)).astype(np.uint8);m=m&(1-cv2.dilate(cv2.morphologyEx(cl,cv2.MORPH_OPEN,ker(2)),ker(1)))
+        ig=((cv2.GaussianBlur(fi,(0,0),1.6)<26)&(mb>0)).astype(np.uint8);m=m&(1-cv2.dilate(cv2.morphologyEx(ig,cv2.MORPH_OPEN,ker(3)),ker(2)));n,L,S,_=cv2.connectedComponentsWithStats(m);m=np.isin(L,[i for i in range(1,n) if S[i,4]>500]).astype(np.uint8)
     borra=((mb>0)&(ma==0)).astype(np.uint8);return a,m,borra
 ARMAS=None
 def arma(n):
@@ -62,7 +63,7 @@ def viste(s,ropa=(),n=None,esc=0,marg=(40,110)):
         o=arma(n);l,pt=LARGO[n];e=l/o.shape[0];cx=o.shape[1]*e*(.5 if n!='Arco de caza' else .93);cap(o[...,:3],o[...,3],PUNO[s][0]-cx,PUNO[s][1]-l*pt,e)
     cap(b,cv2.GaussianBlur(cuerpo*255,(0,0),.7),0,0)
     for q in ORD:
-        if q=='capucha' and 'capa' in P:al=P['capa'][...,3].copy();al[262:]=0;cap(P['capa'][...,:3],al,0,0)
+        if q=='capucha' and 'capa' in P:al=P['capa'][...,3]*cv2.GaussianBlur(cv2.dilate(dentro(b),ker(5)).astype(np.float32),(0,0),1.);al[340:]=0;cap(P['capa'][...,:3],al,0,0)
         if q in P:cap(P[q][...,:3],P[q][...,3],0,0)
     if esc:o=arma('Escudo de la guarnición');e=205/o.shape[0];cap(o[...,:3],o[...,3],CAD[s][0]-o.shape[1]*e/2+12,CAD[s][1]-102,e)
     A=C[...,3];B=cv2.GaussianBlur(cv2.dilate(A,ker(5)),(0,0),.9);t=A[...,None]/255;return np.dstack([C[...,:3]+np.array([0xc4,0xe0,0xf0],np.float32)*(1-t)*(B[...,None]/255),np.maximum(A,B)])
