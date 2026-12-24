@@ -7,6 +7,7 @@ d = r / "motor/demos"
 for src, out in (("hojas_danadas.html", "hojas.html"), ("escena_libro.html", "escena_libro.html"), ("menus.html", "menus.html"), ("recorrer.html", "recorrer.html"), ("voz.html", "voz.html")):
     t = (d / src).read_text(encoding="utf-8")
     t = re.sub(r'<script src="(\w+\.js)"></script>', lambda m: "<script>\n" + (d / m.group(1)).read_text(encoding="utf-8") + "</script>", t)
+    t = t.replace("/*LETRA*/null", json.dumps(["data:font/woff2;base64," + base64.b64encode((r / "assets/letras" / f).read_bytes()).decode() for f in ("fondamento-latin-400-normal.woff2", "fondamento-latin-400-italic.woff2", "milonga-numeros.woff2")])) if "/*LETRA*/null" in t else t
     if "/*SIERPE*/null" in t:  # piezas de la serpiente marina
         t = t.replace("/*SIERPE*/null", json.dumps({f.stem: "data:image/webp;base64," + base64.b64encode(f.read_bytes()).decode() for f in sorted((r / "assets/mapa/sierpe").glob("*.webp"))}))
     if "/*ISLA*/null" in t:  # isla ilustrada
@@ -20,6 +21,6 @@ for src, out in (("hojas_danadas.html", "hojas.html"), ("escena_libro.html", "es
         corta = lambda a, z: tp[tp.index(a):tp.index(z)]
         t = t.replace("/*OMNI*/", "const OMNI=" + json.dumps(om) + ";")
         t = t.replace("/*SKY*/", corta("const SKY={raf:0", "function slotMeta("))
-        t = t.replace("/*OBCSS*/", corta("@keyframes opulse", ".obook .odust") + corta("@keyframes odust", "@media (prefers-reduced-motion:reduce){.obook") + corta("/* el libro queda en el mismo sitio", ".bspread{display:flex"))
+        t = t.replace("/*OBCSS*/", corta("@keyframes opulse", ".obook .odust") + corta("@keyframes odust", "@media (prefers-reduced-motion:reduce){.obook") + corta("/* el libro queda en el mismo sitio", ".bspread{display:flex")).replace("Cinzel", "Omni").replace("IM Fell English", "Omni")
     (r / "dist" / out).write_text(t, encoding="utf-8")
     print("dist/" + out)
