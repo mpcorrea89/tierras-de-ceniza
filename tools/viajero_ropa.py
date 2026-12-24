@@ -32,9 +32,12 @@ def saca(f,s,base,quita=None):
     for _ in range(9):
         o=m&(1-cv2.erode(m,np.ones((3,3),np.uint8)));m=m&(1-(o&((fi<38)&(b.max(2)>60)).astype(np.uint8)))
     m=cv2.morphologyEx(m,cv2.MORPH_OPEN,ker(2))
-    if quita:# rasgones: se ve lo de atrás
+    if quita=='capa':# rasgones: se ve lo de atrás
         cl=((a.min(2)>140)&(m>0)).astype(np.uint8);m=m&(1-cv2.dilate(cv2.morphologyEx(cl,cv2.MORPH_OPEN,ker(2)),ker(1)))
         ig=((cv2.GaussianBlur(fi,(0,0),1.6)<26)&(mb>0)).astype(np.uint8);m=m&(1-cv2.dilate(cv2.morphologyEx(ig,cv2.MORPH_OPEN,ker(3)),ker(2)));n,L,S,_=cv2.connectedComponentsWithStats(m);m=np.isin(L,[i for i in range(1,n) if S[i,4]>500]).astype(np.uint8)
+    if 'cinto' in str(quita):# el cuero se confunde con la pretina: contorno puesto a mano
+        Q={'m':[(310,335),(336,338),(344,341),(365,340),(370,337),(392,336),(393,357),(384,361),(360,361),(360,400),(352,410),(337,412),(334,403),(330,395),(318,385),(316,373),(314,357)],'f':[(980,325),(1005,329),(1014,331),(1031,331),(1038,328),(1055,326),(1055,347),(1046,351),(1028,351),(1028,392),(1020,401),(1005,404),(1002,393),(998,386),(986,376),(985,364),(983,350)]}[s]
+        m=np.zeros_like(m);cv2.fillPoly(m,[np.array([(x-x0,y) for x,y in Q])],1)
     borra=((mb>0)&(ma==0)).astype(np.uint8);return a,m,borra
 ARMAS=None
 def arma(n):
@@ -65,6 +68,8 @@ def viste(s,ropa=(),n=None,esc=0,marg=(40,110)):
     for q in ORD:
         if q=='capucha' and 'capa' in P:al=P['capa'][...,3]*cv2.GaussianBlur(cv2.dilate(dentro(b),ker(5)).astype(np.float32),(0,0),1.);al[340:]=0;cap(P['capa'][...,:3],al,0,0)
         if q in P:cap(P[q][...,:3],P[q][...,3],0,0)
+        if q=='cinto' and q in P and 'abrigo' in P:# el puño ancho del abrigo pasa por delante del cinturón
+            k=np.zeros((H,x1-x0),np.uint8);cv2.fillPoly(k,[np.array({'m':[(255,290),(318,290),(320,340),(326,352),(327,386),(300,398),(255,398)],'f':[(925,290),(992,290),(993,335),(997,345),(999,380),(975,394),(925,394)]}[s])-[x0,0]],1);cap(P['abrigo'][...,:3],P['abrigo'][...,3]*k,0,0)
     if esc:o=arma('Escudo de la guarnición');e=205/o.shape[0];cap(o[...,:3],o[...,3],CAD[s][0]-o.shape[1]*e/2+12,CAD[s][1]-102,e)
     A=C[...,3];B=cv2.GaussianBlur(cv2.dilate(A,ker(5)),(0,0),.9);t=A[...,None]/255;return np.dstack([C[...,:3]+np.array([0xc4,0xe0,0xf0],np.float32)*(1-t)*(B[...,None]/255),np.maximum(A,B)])
 def lamina(L,f):
@@ -76,6 +81,6 @@ if __name__=='__main__':
     for arg in sys.argv[1:]:
         n,f=arg.split('=',1);v=[]
         for s in 'mf':
-            a,m,bo=saca(f,s,base,n=='capa');t=cv2.GaussianBlur(m*255,(0,0),.7);cv2.imwrite(str(D/f'{n}_{s}.png'),np.dstack([a,t]));cv2.imwrite(str(D/f'{n}_{s}_borra.png'),bo*255)
+            a,m,bo=saca(f,s,base,n);t=cv2.GaussianBlur(m*255,(0,0),.7);cv2.imwrite(str(D/f'{n}_{s}.png'),np.dstack([a,t]));cv2.imwrite(str(D/f'{n}_{s}_borra.png'),bo*255)
             x0,x1=MIT[s];o=np.full(a.shape,(190,120,190),np.float32);k=(m>0)[...,None];v+=[np.where(k,a,o).astype(np.uint8)]
         cv2.imwrite('/tmp/ropa.png',np.hstack(v))
