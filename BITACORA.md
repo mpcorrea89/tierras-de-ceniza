@@ -348,3 +348,9 @@ Formato: fecha · quién · qué se hizo · archivos · pendiente.
 - Sierpe de papel plegado que da vueltas a la isla; si pasa cerca de la orilla, ola y -1.
 - Runas (motor/demos/runas.js): 6 poderes del reglamento, un trazo cada una; 5 piedras en la isla y 1 en el faro. Trazo limpio cuesta 1 menos. Alternativa: tocar la runa.
 - Armar: tools/build_hojas.py → dist/menus.html, dist/recorrer.html.
+
+## 24-12-2026 · Prueba: La Rada, casas de papel y carta táctica
+- motor/demos/pueblo.js: el pueblo alrededor de una bahía. Del libro: Fogón de Brena (quilla volcada), Astillero de Ilmo, Garita del Sereno, Muelle Roto, Refugio del Contrabandista. Inventado para la prueba: Cuartel abandonado (Brena era fogonera del cuartel, §300), dos casas cerradas, el rincón de Tesa en casa de Brena, pozo y cercos.
+- Casas de papel plegado que se abren; planos nuevos: brena, ilmo, cuartel (peligroso), cueva (tienda con precios de §46). Gente con horario día/noche y retrato al hablar.
+- motor/demos/tactica.js: cuadrícula, alturas, escala, rumbo, contrarrumbo, distancias, pasos, desnivel, perfil del terreno y línea de vista reales. Ejercicio de ubicación con dos señales (resección): error máximo por redondeo 51 m en 200 posiciones, tolerancia 100 m.
+- Rumbo pedagógico del usuario: el juego debe enseñar lectura de mapas, lectura comprensiva, deducción y filosofía a través de las mecánicas.
