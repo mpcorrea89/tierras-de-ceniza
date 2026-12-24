@@ -354,3 +354,11 @@ Formato: fecha · quién · qué se hizo · archivos · pendiente.
 - Casas de papel plegado que se abren; planos nuevos: brena, ilmo, cuartel (peligroso), cueva (tienda con precios de §46). Gente con horario día/noche y retrato al hablar.
 - motor/demos/tactica.js: cuadrícula, alturas, escala, rumbo, contrarrumbo, distancias, pasos, desnivel, perfil del terreno y línea de vista reales. Ejercicio de ubicación con dos señales (resección): error máximo por redondeo 51 m en 200 posiciones, tolerancia 100 m.
 - Rumbo pedagógico del usuario: el juego debe enseñar lectura de mapas, lectura comprensiva, deducción y filosofía a través de las mecánicas.
+
+## 24-12-2026 · Prueba: diario, deducción y aptitudes (motor/demos/diario.js, dentro de recorrer)
+- Diario en dos partes: «Mis vivencias» (relato en primera persona, por día; la voz cambia con la mejor aptitud) y «Lo que sé» (vi / me dijeron / creo).
+- Deducir: se unen dos notas con hilo y se elige qué se sigue. Las conclusiones falsas se aceptan y quedan escritas; se descosen al unirlas con la nota que las contradice. «Todavía no se sigue nada» es una respuesta válida.
+- Caso: qué pasó la noche en que se apagó el faro. Al final se escribe la frase y se juzga a Hollin (tres respuestas, ninguna correcta). Revela el giro de la trama.
+- Aptitudes: se eligen dos (6), el resto 4. Fuerza forzar; destreza ruido y ganzúa; aguante vida; suerte oro; inteligencia hilos sueltos y contradicciones; carisma testimonios y precios; temple miedo ajeno y coste del fuego. Al dormir sube la más usada (3 usos). En el juego real todas empiezan en 4: decidir.
+- Textos nuevos por aprobar: vivencias, confesión de Hollin, «no lo vi, lo oí» de Tesa, una frase de Sorba.
+- El motor ya tenía @deduce y juicio (14-12), sin uso en cenizas.
