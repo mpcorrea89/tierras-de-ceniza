@@ -367,3 +367,10 @@ Formato: fecha · quién · qué se hizo · archivos · pendiente.
 - recorrer.html: la página ya no se reemplaza; cada papel nuevo se cose con aguja e hilo al anterior y lo elegido queda como tira. Se había perdido al integrar el mapa.
 - «Mis vivencias» es un pergamino enrollado: cada vivencia es un trozo con su dibujo, cosido delante del jugador al abrir el diario. Las ideas descosidas quedan tachadas con hilo.
 - Corregida la ganzúa (una variable tapaba las aptitudes).
+
+## 24-12-2026 · Prueba: batalla, acertijos, La Madriguera y runas por pistas (rama claude/omnibook-capitulo1)
+- motor/demos/batalla.js: pelea en escena fija con las hojas que se dañan. Mismas fórmulas del motor. Nuevo: el enemigo muestra un gesto (salta → esquivar, muerde → parar, duda → adelantarse). Tres modos: Pulso (aguja), Táctico (d20), Relato (solo lectura). Vida de los enemigos subida para que duren 3 a 6 turnos. Caer lleva a la choza de Sorba (§126) o a la boca de la madriguera (§415), nunca reinicia.
+- Medido con bot (90 peleas por caso, vida 18): perro y ciego ≈ 100 %, Madre en Táctico 38 / 58 / 62 % leyendo bien 33 / 70 / 95 % de los gestos; después se bajó su vida de 34 a 30 sin volver a medir.
+- motor/demos/acertijos.js: discos de la armería (538: platos, camas, rayas), canto de las horas del Sereno (memoria → Silbato), caracolas de Tesa (orden), marcas de tiza (descifrar) → entierro con rumbo y distancia reales, compuertas del faro (chasquidos).
+- La Madriguera (§400–§418) como plano: 7 salas, cepos, perro ciego, Raigón (+2 vida), la Madre (matar o dormir con cebo).
+- Las runas ya no salen en el mapa: se piden pistas a la gente y se llega por rumbo y distancia. La primera pista es un papel con la propia letra del protagonista (idea nueva, por aprobar).
