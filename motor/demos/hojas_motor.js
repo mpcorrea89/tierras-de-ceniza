@@ -94,7 +94,7 @@ function hurt(o,n,type='golpe'){n=Math.min(n,o.hp);if(!n)return;o.hp-=n;o.jolt=1
 function heal(o,n){const f=n/o.max;o.hp=Math.min(o.max,o.hp+n);o.marks.splice(-Math.ceil(f*4));if(o.hp===o.max)o.marks=[];o.m=o.m.map(x=>o.hp===o.max?0:Math.max(0,x-f*1.3));}
 /* ---------- cuadro ---------- */
 let FIT=()=>1;   /* cada página puede achicar las hojas según la forma de la escena */
-let last=0;function draw(t,snap){const dt=Math.min(.05,(t-last)/1000);last=t;const T=calm?1:t/1000,k=snap?1:1-Math.exp(-dt*5);
+let last=0;function draw(t,snap){if(!cv.clientHeight){last=t;if(!snap)requestAnimationFrame(draw);return;}const dt=Math.min(.05,(t-last)/1000);last=t;const T=calm?1:t/1000,k=snap?1:1-Math.exp(-dt*5);
   const W=Math.min(1100,Math.round(cv.clientWidth*Math.min(devicePixelRatio||1,2)));const H=Math.max(1,Math.round(W*cv.clientHeight/cv.clientWidth)),A=W/H;if(cv.width!==W||cv.height!==H){cv.width=W;cv.height=H;}gl.viewport(0,0,W,H);
   B=B.map((x,i)=>x+((i===bg)-x)*k);Lg=Lg.map((x,i)=>x+(LT[bg][i]-x)*k);
   gl.disable(gl.BLEND);gl.useProgram(PB.p);gl.bindTexture(gl.TEXTURE_2D,BT);A>=1?gl.uniform4f(PB.u('R'),0,1-A,2,2*A):gl.uniform4f(PB.u('R'),0,0,2/A,2);gl.uniform1f(PB.u('rot'),0);gl.uniform4f(PB.u('B'),...B);gl.uniform1f(PB.u('T'),T%600);gl.drawArrays(gl.TRIANGLE_STRIP,0,4);
