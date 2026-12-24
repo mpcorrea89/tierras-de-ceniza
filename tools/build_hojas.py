@@ -1,11 +1,19 @@
 #!/usr/bin/env python3
 """Une las pruebas de motor/demos en un solo archivo cada una: dist/hojas.html y dist/escena_libro.html."""
-import pathlib, re
+import base64, json, pathlib, re
 r = pathlib.Path(__file__).resolve().parent.parent
 d = r / "motor/demos"
 (r / "dist").mkdir(exist_ok=True)
 for src, out in (("hojas_danadas.html", "hojas.html"), ("escena_libro.html", "escena_libro.html"), ("menus.html", "menus.html"), ("recorrer.html", "recorrer.html")):
     t = (d / src).read_text(encoding="utf-8")
     t = re.sub(r'<script src="(\w+\.js)"></script>', lambda m: "<script>\n" + (d / m.group(1)).read_text(encoding="utf-8") + "</script>", t)
+    if "/*OMNI*/" in t:  # portada del juego: libro, galaxia y sus estilos salen de template.html y assets/omnibook
+        tp = (r / "template.html").read_text(encoding="utf-8")
+        b = lambda f, m: "data:%s;base64,%s" % (m, base64.b64encode((r / "assets/omnibook" / f).read_bytes()).decode())
+        om = {"vid": b("libro.webm", "video/webm"), "img": b("libro.webp", "image/webp"), "open": b("abrir.webm", "video/webm"), "openImg": b("abierto.webp", "image/webp"), "bg": b("fondo.webp", "image/webp")}
+        corta = lambda a, z: tp[tp.index(a):tp.index(z)]
+        t = t.replace("/*OMNI*/", "const OMNI=" + json.dumps(om) + ";")
+        t = t.replace("/*SKY*/", corta("const SKY={raf:0", "function slotMeta("))
+        t = t.replace("/*OBCSS*/", corta("/* el libro queda en el mismo sitio", ".bspread{display:flex"))
     (r / "dist" / out).write_text(t, encoding="utf-8")
     print("dist/" + out)

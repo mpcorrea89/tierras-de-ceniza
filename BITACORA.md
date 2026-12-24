@@ -374,3 +374,12 @@ Formato: fecha · quién · qué se hizo · archivos · pendiente.
 - motor/demos/acertijos.js: discos de la armería (538: platos, camas, rayas), canto de las horas del Sereno (memoria → Silbato), caracolas de Tesa (orden), marcas de tiza (descifrar) → entierro con rumbo y distancia reales, compuertas del faro (chasquidos).
 - La Madriguera (§400–§418) como plano: 7 salas, cepos, perro ciego, Raigón (+2 vida), la Madre (matar o dormir con cebo).
 - Las runas ya no salen en el mapa: se piden pistas a la gente y se llega por rumbo y distancia. La primera pista es un papel con la propia letra del protagonista (idea nueva, por aprobar).
+
+## 24-12-2026 · Capítulo 1 completo de prueba (rama claude/omnibook-capitulo1)
+- motor/demos/inicio.js: portada (libro y galaxia del juego real, sacados de template.html y assets/omnibook al armar), nombre y género, reparto de aptitudes, modo y dificultad, invocación, caída vista desde arriba sobre la isla, §121, el claro del muerto (§124), menú, ficha, opciones, guardado automático y tres marcas, finales vistos.
+- Aptitudes: 4 en cada una y 4 puntos libres (mínimo 2, máximo 8). Moldes: Brazo firme, Paso ligero, Ojo que lee, Fuego quieto; también al azar.
+- Se empieza sin arma: el hacha está en el claro; el arpón, en la armería del cuartel.
+- Cierre: tres sellos (Verdad, Decisión, Salida). Tras el juicio se decide la luz: soltar a Orsa, dejarla encendida o quedarse. La barcaza (cala al norte de la Rada) pide brea de Ilmo. Se cruza con el diario y un solo objeto; queda guardado en `omni:legado` para el libro 2. El diario se descarga como archivo.
+- Medido (120 peleas por caso, arma inicial): Madre en Táctico 48 % leyendo la mitad de los gestos, 69 % leyendo el 85 %. Pulso 97–98 %: quizá fácil.
+- `recorrer.html#prueba` salta la portada (para los tests).
+- Textos nuevos por aprobar: nota con la propia letra (muerto y barcaza), soltar a Orsa, dejar la luz, sellos.
