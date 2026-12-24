@@ -35,7 +35,7 @@ void main(){vec2 u=v,q=vec2(u.x,u.y/asp),k=q+seed;
  vec2 a=u;float tk=floor(T*9.);
  a+=fear*(vec2(n(q*13.+tk*3.7),n(q*13.+50.+tk*2.9))-.5)*.026;
  float run=pow(n(vec2(q.x*26.+seed*9.,3.)),2.)*poison;
- vec3 im=texture2D(A,a).rgb;
+ vec4 im4=texture2D(A,a);vec3 im=im4.rgb;float il=clamp((1.-im4.a)*2.,0.,1.);/* il: figura ilustrada, conserva sus colores */
  for(int i=1;i<=7;i++){vec3 s=texture2D(A,a-vec2((n(q*9.+float(i))-.5)*.004,run*.024*float(i))).rgb;im=min(im,mix(vec3(1.),s,(1.-float(i)/9.)*poison*.9));}
  float fib=n(vec2(q.x*160.,q.y*30.)+seed)*.5+n(q*220.)*.5;
  vec3 pap=vec3(.87,.545,.335)*(.9+.12*fb(k*3.)+.07*fib);
@@ -44,7 +44,7 @@ void main(){vec2 u=v,q=vec2(u.x,u.y/asp),k=q+seed;
  for(int i=0;i<4;i++){float r=float(i);float an=.5+r*1.1+seed*2.;vec2 di=vec2(cos(an),sin(an));float d=dot(q-vec2(.5,.62)-vec2(sin(r*7.+seed),cos(r*5.))*.24,di)+(n(q*7.+r)-.5)*.03;fo+=smoothstep(.007,0.,abs(d));lt+=sign(d)*smoothstep(.09,0.,abs(d));}
  pap*=1.+w1*(lt*.08-fo*.13);
  float sta=smoothstep(.55,.62,fb(k*2.6+4.))*w1;float rim=smoothstep(.05,0.,abs(fb(k*2.6+4.)-.56))*w1;pap*=1.-sta*.13-rim*.16;
- vec3 col=pap*im;
+ vec3 col=mix(pap*im,im*vec3(1.12,1.04,.94)*(1.-.10*w1*fo),il*.94);
  /* tinta que se descascara */
  float cr=smoothstep(.055*smoothstep(.45,1.,D),0.,cell(k*7.+fine*.7))*smoothstep(.42,.55,D);col=mix(col,pap*1.05,cr*.85);
  col=mix(col,pap*.97,smoothstep(.60,.66,fb(k*11.+2.))*w1*.75);

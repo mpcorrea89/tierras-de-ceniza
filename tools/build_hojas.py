@@ -12,6 +12,8 @@ for src, out in (("hojas_danadas.html", "hojas.html"), ("escena_libro.html", "es
         t = t.replace("/*SIERPE*/null", json.dumps({f.stem: "data:image/webp;base64," + base64.b64encode(f.read_bytes()).decode() for f in sorted((r / "assets/mapa/sierpe").glob("*.webp"))}))
     if "/*ISLA*/null" in t:  # isla ilustrada
         t = t.replace("/*ISLA*/null", json.dumps("data:image/webp;base64," + base64.b64encode((r / "assets/mapa/isla.webp").read_bytes()).decode()))
+    if "/*GENTE*/null" in t:  # personajes ilustrados
+        t = t.replace("/*GENTE*/null", json.dumps({"p": json.loads((r / "assets/mapa/gente_il.json").read_text()), "img": "data:image/webp;base64," + base64.b64encode((r / "assets/mapa/gente.webp").read_bytes()).decode()}))
     if "/*TOTAL*/null" in t:  # casas, planos y objetos ilustrados
         t = t.replace("/*TOTAL*/null", json.dumps({**json.loads((r / "assets/mapa/total.json").read_text(encoding="utf-8")), "img": "data:image/webp;base64," + base64.b64encode((r / "assets/mapa/total.webp").read_bytes()).decode()}, ensure_ascii=False))
     if "/*OMNI*/" in t:  # portada del juego: libro, galaxia y sus estilos salen de template.html y assets/omnibook
