@@ -6,7 +6,7 @@ JS=r"""async()=>{await document.fonts.ready;const W=3560,H=2640,c=cnv(W,H),x=c.g
 const F=(z,b)=>x.font=(b||'')+z+'px "IM Fell English",Georgia,serif',tx=(s,X,Y,z,al='left',co=INK)=>{F(z);x.textAlign=al;x.textBaseline='middle';x.fillStyle=co;x.fillText(s,X,Y);};
 const num=(n,X,Y,r,co='#b1341c')=>{x.fillStyle='#f6e8cd';x.beginPath();x.arc(X,Y,r+3,0,7);x.fill();x.fillStyle=co;x.beginPath();x.arc(X,Y,r,0,7);x.fill();tx(n,X,Y+1,r*1.3,'center','#fff6e2');};
 tx('Tierras de Ceniza · El último faro',W/2,62,66,'center');tx('La isla y sus casas por dentro',W/2,122,36,'center','#8c2a14');
-/* isla */const S=23,mx=1015,my=165,mw=1530,mh=2420,cx=51,cy=48,ox=mx+mw/2-cx*S,oy=my+mh/2-cy*S;x.save();x.beginPath();x.rect(mx,my,mw,mh);x.clip();x.fillStyle='#bda57e';x.fillRect(mx,my,mw,mh);x.drawImage(pintaIsla(),ox,oy,100*S,100*S);sierpe(x,ISLA.mar,3,S,ox,oy);
+/* isla */const S=23,mx=1015,my=165,mw=1530,mh=2420,cx=51,cy=48,ox=mx+mw/2-cx*S,oy=my+mh/2-cy*S;x.save();x.beginPath();x.rect(mx,my,mw,mh);x.clip();x.fillStyle='#bda57e';x.fillRect(mx,my,mw,mh);x.drawImage(pintaIsla(),ox,oy,100*S,100*S);sierpe(x,ISLA.mar0,3,S,ox,oy);
 x.save();x.translate(ox+PASO_TABLON.x*S,oy+PASO_TABLON.y*S);x.rotate(-1.45);x.fillStyle=INK;x.fillRect(-19,-6,38,12);x.fillStyle='#c79a63';x.fillRect(-17.5,-4.5,35,4);x.fillRect(-17.5,.8,35,3.8);x.restore();
 PIEDRAS.forEach(q=>piedra(x,ox+q.x*S,oy+q.y*S,17,q.k));
 const O=['faro','cueva','madriguera','cuartel','brena','ilmo','choza'];
