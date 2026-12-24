@@ -334,3 +334,9 @@ Formato: fecha · quién · qué se hizo · archivos · pendiente.
 - Código compartido: hojas_trazo.js, personajes.js, hojas_motor.js. Armar: tools/build_hojas.py → dist/escena_libro.html. Aún no está en el juego.
 - Corregido: el Perro de ceniza no tiene ojos (§123).
 - Costura como en Sorcery!: cada trozo de texto es un papel que llega, una aguja lo cose al anterior con hilo rojo y luego se escribe. Lo elegido queda cosido como tira; las opciones son papeles sueltos.
+
+## 24-12-2026 · Prueba: carta y brújula (motor/demos/carta.js, dentro de escena_libro)
+- Carta topográfica con cuadrícula, curvas de nivel, escala y rosa. Al tocar un lugar da rumbo, contrarrumbo, distancia, pasos, desnivel y cuadrícula: todo calculado de las coordenadas.
+- Marcha: se fija el rumbo girando la brújula o el horizonte (el faro y el humo salen en su rumbo real). Error pequeño = llegas al lado; grande = llegas de verdad a otro punto, pierdes 1 de vida y vuelves a tomar rumbo.
+- Escala de prueba: 1 unidad de mapa = 20 m; paso = 0,75 m.
+- PENDIENTE antes de llevarlo al juego: los @lugar no calzan con §140 («faro al norte, humo de la choza al sur, mar al este»). Hoy la choza queda al NNE del bosque. Hay que recolocar los 26 lugares.
