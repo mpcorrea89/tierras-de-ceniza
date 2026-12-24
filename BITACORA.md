@@ -362,3 +362,8 @@ Formato: fecha · quién · qué se hizo · archivos · pendiente.
 - Aptitudes: se eligen dos (6), el resto 4. Fuerza forzar; destreza ruido y ganzúa; aguante vida; suerte oro; inteligencia hilos sueltos y contradicciones; carisma testimonios y precios; temple miedo ajeno y coste del fuego. Al dormir sube la más usada (3 usos). En el juego real todas empiezan en 4: decidir.
 - Textos nuevos por aprobar: vivencias, confesión de Hollin, «no lo vi, lo oí» de Tesa, una frase de Sorba.
 - El motor ya tenía @deduce y juicio (14-12), sin uso en cenizas.
+
+## 24-12-2026 · Prueba: vuelve la costura y el diario es un pergamino
+- recorrer.html: la página ya no se reemplaza; cada papel nuevo se cose con aguja e hilo al anterior y lo elegido queda como tira. Se había perdido al integrar el mapa.
+- «Mis vivencias» es un pergamino enrollado: cada vivencia es un trozo con su dibujo, cosido delante del jugador al abrir el diario. Las ideas descosidas quedan tachadas con hilo.
+- Corregida la ganzúa (una variable tapaba las aptitudes).
