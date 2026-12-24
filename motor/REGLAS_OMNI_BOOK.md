@@ -25,6 +25,15 @@ Requisito para avanzar: los tres sellos (Verdad, Decisión, Salida). Nadie queda
 - El poder se mide una vez, al entrar al libro. Así subir una aptitud dentro del libro siempre conviene.
 - La dificultad elegida (Fácil, Normal, Difícil) se aplica después.
 
+## Experiencia
+- **Decidido (24-12):** dormir no da puntos. Se sube de nivel al juntar experiencia, en ese momento (si hay pelea, al terminarla).
+- **Propuesta:** la base son las palabras leídas (1 cada 500 nuevas; cada página cuenta una vez y con un tiempo mínimo en pantalla). Se suma comprender (1 a 3), descubrir y decidir (1 a 2) y pelear (1 a 2, solo las primeras veces con cada enemigo). Falta medir la tabla de niveles.
+- **Idea de Marcelo, en estudio:** leer en voz alta; el juego escucha y marca las palabras leídas.
+  - Siempre optativa: leer en silencio da la misma experiencia. Nadie pierde por no tener micrófono, por su acento, por leer despacio o por no poder hablar.
+  - El juego conoce el texto: no transcribe, compara lo oído con las palabras de la página y perdona errores.
+  - El audio no se guarda. El micrófono se enciende con un botón y se ve cuando escucha.
+  - Navegador: Chrome en Android y Safari en iPhone lo permiten a medias; en Chrome el audio va a un servidor. APK y iPhone: complemento de Capacitor con reconocimiento en el teléfono. Alternativa propia sin internet: Vosk, unos 40 MB por idioma.
+
 ## Jugar
 - **Tres modos, misma historia:** Pulso (aguja), Táctico (dados) y Relato (lectura). Todo lo que pide una prueba tiene versión en los tres.
 - **Tres dificultades que se noten:** cambian la vida y el daño del enemigo y también la aguja: tamaño de la zona, velocidad y tirones.

@@ -404,3 +404,6 @@ Formato: fecha · quién · qué se hizo · archivos · pendiente.
 - Prueba permanente: tools/prueba_capitulo1.py (13).
 - Medido, Madre (200 peleas): Pulso 100 / 76 / 30 %, Táctico 94 / 79 / 57 %.
 - Pendiente de decidir con Marcelo: Orsa viva y sus días de enseñanza, Ember, marinero, Mastín; libro como texto con el mapa nuevo; enemigos según el poder.
+
+## 24-12-2026 · Experiencia y lectura en voz alta (solo anotado, sin construir)
+- Marcelo decide que dormir no suba puntos: se crece por experiencia. Propone medirla por palabras leídas y leer en voz alta para que el juego marque las palabras. Detalle y viabilidad en motor/REGLAS_OMNI_BOOK.md, sección Experiencia. El capítulo actual todavía sube al dormir.
