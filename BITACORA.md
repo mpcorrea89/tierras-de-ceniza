@@ -383,3 +383,7 @@ Formato: fecha · quién · qué se hizo · archivos · pendiente.
 - Medido (120 peleas por caso, arma inicial): Madre en Táctico 48 % leyendo la mitad de los gestos, 69 % leyendo el 85 %. Pulso 97–98 %: quizá fácil.
 - `recorrer.html#prueba` salta la portada (para los tests).
 - Textos nuevos por aprobar: nota con la propia letra (muerto y barcaza), soltar a Orsa, dejar la luz, sellos.
+
+## 24-12-2026 · Dificultad en la aguja y fichas de papel
+- La dificultad cambia zona, velocidad, tirones y golpe fuera de zona (AGU en batalla.js), y la zona de la ganzúa. La Madre en Pulso, medida: Fácil 100 %, Normal 79 %; en Difícil dio 21 % y después se frenó un poco la aguja sin volver a medir. En Táctico: 88 / 64 / 37 %.
+- En la isla, el viajero, la gente y los perros son fichas de papel de pie con base (motor/demos/ficha.js), al estilo de un juego de mesa: caminan a saltitos y se levantan al arrastrarlas. En los planos siguen vistos desde arriba.
