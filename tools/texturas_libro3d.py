@@ -33,7 +33,7 @@ G=me;O=np.clip(1-.40*np.clip(-alto*3,0,1),0,1)
 cv2.imwrite(str(D/'tapa.webp'),np.clip(c,0,255).astype(np.uint8),[cv2.IMWRITE_WEBP_QUALITY,80]);cv2.imwrite(str(D/'tapa_r.webp'),np.clip(np.dstack([O,G,h])*255,0,255).astype(np.uint8),[cv2.IMWRITE_WEBP_QUALITY,78])
 # --- papel
 base=np.array([158,201,231],np.float32);n1,n2,n3=ruido(3,.8),ruido(14),ruido(90);bo=np.minimum(np.minimum(xx,W-xx)/W,np.minimum(yy,H-yy)/W);p=np.ones((H,W,3),np.float32)*base
-p*=(1+.022*n1+.010*n2+.014*n3)[...,None];vej=np.clip(1-bo/.13+.25*n2,0,1)**1.6;p=p*(1-.42*vej[...,None])+np.array([70,118,162],np.float32)*.42*vej[...,None]
+p*=(1+.022*n1+.010*n2+.014*n3)[...,None];vej=np.clip(1-bo/.2+.22*n2+.18*n1,0,1)**2;p=p*(1-.17*vej[...,None])+np.array([88,136,180],np.float32)*.17*vej[...,None]
 fib=np.zeros((H,W),np.float32);fo=np.zeros((H,W),np.float32)
 for i in range(9000):
     x,y,t,l=rg.uniform(0,W),rg.uniform(0,H),rg.normal(0,.7),rg.uniform(9,46);z=[]
