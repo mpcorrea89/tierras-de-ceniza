@@ -333,3 +333,4 @@ Formato: fecha · quién · qué se hizo · archivos · pendiente.
 - En pantalla ancha, escena a la izquierda y página a la derecha.
 - Código compartido: hojas_trazo.js, personajes.js, hojas_motor.js. Armar: tools/build_hojas.py → dist/escena_libro.html. Aún no está en el juego.
 - Corregido: el Perro de ceniza no tiene ojos (§123).
+- Costura como en Sorcery!: cada trozo de texto es un papel que llega, una aguja lo cose al anterior con hilo rojo y luego se escribe. Lo elegido queda cosido como tira; las opciones son papeles sueltos.
