@@ -1,0 +1,5 @@
+import base64,pathlib
+R=pathlib.Path(__file__).resolve().parent.parent;b=lambda f:'data:image/webp;base64,'+base64.b64encode((R/'assets'/f).read_bytes()).decode()
+s=(R/'motor/demos/libro3d.html').read_text('utf-8').replace('<script src="libro3d.js"></script>','<script>'+(R/'motor/demos/libro3d.js').read_text('utf-8')+'</script>')
+for k,f in(('/*BG*/','omnibook/fondo.webp'),('/*TAPA*/','libro3d/tapa.webp'),('/*PAPEL*/','libro3d/papel.webp')):s=s.replace(k,b(f))
+(R/'dist/libro3d.html').write_text(s,'utf-8');print(len(s)//1024,'KB')
