@@ -407,3 +407,8 @@ Formato: fecha · quién · qué se hizo · archivos · pendiente.
 
 ## 24-12-2026 · Experiencia y lectura en voz alta (solo anotado, sin construir)
 - Marcelo decide que dormir no suba puntos: se crece por experiencia. Propone medirla por palabras leídas y leer en voz alta para que el juego marque las palabras. Detalle y viabilidad en motor/REGLAS_OMNI_BOOK.md, sección Experiencia. El capítulo actual todavía sube al dormir.
+
+## 24-12-2026 · Decisiones de Marcelo y prueba de voz
+- Las clases se eligen en la biblioteca. Al empezar solo se ordenan las aptitudes: 4 de base y 4 puntos libres. Ya está en el capítulo; falta poner la biblioteca en el mapa para que haya clases.
+- Leer en voz alta: optativo en los tres modos; en silencio por defecto.
+- motor/demos/voz.html y voz.js: prueba de dos páginas. Compara lo oído con el texto conocido, tolera acentos y errores, no guarda audio. Con errores simulados de 10 a 35 % se termina la página entre el 88 y el 100 % de las veces; hablar de otra cosa no la avanza. Falta probar con una voz real.
