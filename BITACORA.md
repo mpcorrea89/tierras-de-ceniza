@@ -325,3 +325,4 @@ Formato: fecha · quién · qué se hizo · archivos · pendiente.
 - Idea del usuario: cada personaje es una hoja dibujada que se deteriora al perder vida. El daño se acumula (golpes, veneno, fuego), curar borra parte, y al morir la hoja arde.
 - Medidas acordadas: cuerpo 1200×1600, busto 1200×1200, fondo 1600×1200. Un solo dibujo por personaje; hora, bruma, estados y daño son capas por código (WebGL).
 - Estilo propuesto: figura negra de cerámica antigua, con adornos inventados de la isla. Aún es prueba: no está en el juego.
+- Personajes de ejemplo: 20 en cuerpo completo y busto (motor/demos/personajes.js), según lo que dice el libro. Son guía de estilo; los definitivos los dibuja el usuario. Armar: tools/build_hojas.py → dist/hojas.html.
