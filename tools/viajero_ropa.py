@@ -1,6 +1,6 @@
 """Saca cada prenda comparando «cuerpo vestido» con «cuerpo limpio» y la guarda como capa. Uso: viajero_ropa.py PRENDA=lamina.png ... ; muestra en /tmp/ropa.png"""
 import cv2,numpy as np,sys,pathlib
-R=pathlib.Path(__file__).resolve().parent.parent;D=R/'assets/viajero';W,H=1344,756;MIT={'m':(150,560),'f':(820,1230)}
+R=pathlib.Path(__file__).resolve().parent.parent;D=R/'assets/viajero';W,H=1344,756;MIT={'m':(40,560),'f':(712,1232)}
 ker=lambda n:cv2.getStructuringElement(cv2.MORPH_ELLIPSE,(2*n+1,)*2)
 def lee(f):a=cv2.imread(str(f));return cv2.resize(a,(W,H),interpolation=cv2.INTER_AREA) if a.shape[1]!=W else a
 def dentro(a,mn=2500):
@@ -32,6 +32,8 @@ def saca(f,s,base,quita=None):
     for _ in range(9):
         o=m&(1-cv2.erode(m,np.ones((3,3),np.uint8)));m=m&(1-(o&((fi<38)&(b.max(2)>60)).astype(np.uint8)))
     m=cv2.morphologyEx(m,cv2.MORPH_OPEN,ker(2))
+    if quita:# rasgones: se ve lo de atrás
+        cl=((a.min(2)>140)&(m>0)).astype(np.uint8);m=m&(1-cv2.dilate(cv2.morphologyEx(cl,cv2.MORPH_OPEN,ker(1)),ker(1)))
     borra=((mb>0)&(ma==0)).astype(np.uint8);return a,m,borra
 ARMAS=None
 def arma(n):
@@ -45,21 +47,22 @@ def arma(n):
     if n=='Arco de caza':
         ys,xs=np.where(o[...,3]>128);p1=(int(xs[ys<ys.min()+6].mean()),int(ys.min()+5));p2=(int(xs[ys>ys.max()-6].mean()),int(ys.max()-5));o=np.ascontiguousarray(o);cv2.line(o,p1,p2,(38,48,60,255),2,cv2.LINE_AA)
     return o
-PUNO={'m':(465-150,277),'f':(1136-820,277)};CAD={'m':(318-150,372),'f':(988-820,372)}
+PUNO={'m':(465-40,277),'f':(1136-712,277)};CAD={'m':(318-40,372),'f':(988-712,372)}
 LARGO={'Arpón del náufrago':(660,.55),'Espada corta':(330,.86),'Espada larga':(440,.88),'Hacha corta':(290,.78),'Hacha de guerra':(430,.72),'Maza de hierro':(310,.80),'Daga curva':(190,.80),'Colmillo de la Madre':(200,.82),'Arco de caza':(400,.5),'Rama quemada':(330,.86)}
 ORD=['botas','cota','abrigo','cinto','guantes','capucha','yelmo']
-def viste(s,ropa=(),n=None,esc=0,marg=(150,110)):
+def viste(s,ropa=(),n=None,esc=0,marg=(40,110)):
     base=lee(D/'cuerpo_base.png');x0,x1=MIT[s];b=base[:,x0:x1];mx,my=marg;HH,WW=H+my+20,x1-x0+2*mx;C=np.zeros((HH,WW,4),np.float32)
     def cap(rgb,al,x,y,e=1.):
         z=np.dstack([rgb.astype(np.float32)*(al[...,None]/255.),al.astype(np.float32)]);z=cv2.warpAffine(z,np.float32([[e,0,x+mx],[0,e,y+my]]),(WW,HH),flags=cv2.INTER_AREA if e<1 else cv2.INTER_CUBIC);t=np.clip(z[...,3:]/255,0,1);C[:]=C*(1-t)+z
     cuerpo=dentro(b).astype(np.float32);P={q:cv2.imread(str(D/f'{q}_{s}.png'),-1) for q in ropa};pinta=b.copy()
     for q in ropa:
         if q!='capa':cuerpo*=1-cv2.imread(str(D/f'{q}_{s}_borra.png'),0)/255.
-    if 'capa' in P:cap(P['capa'][...,:3],P['capa'][...,3],0,0)
+    if 'capa' in P:cap(P['capa'][...,:3],P['capa'][...,3],0,0)# la capa entera va detrás; lo que cruza los hombros se repite delante
     if n:# el arma va en la mano del fondo: detrás del cuerpo, y el puño queda encima solo
         o=arma(n);l,pt=LARGO[n];e=l/o.shape[0];cx=o.shape[1]*e*(.5 if n!='Arco de caza' else .93);cap(o[...,:3],o[...,3],PUNO[s][0]-cx,PUNO[s][1]-l*pt,e)
     cap(b,cv2.GaussianBlur(cuerpo*255,(0,0),.7),0,0)
     for q in ORD:
+        if q=='capucha' and 'capa' in P:al=P['capa'][...,3].copy();al[262:]=0;cap(P['capa'][...,:3],al,0,0)
         if q in P:cap(P[q][...,:3],P[q][...,3],0,0)
     if esc:o=arma('Escudo de la guarnición');e=205/o.shape[0];cap(o[...,:3],o[...,3],CAD[s][0]-o.shape[1]*e/2+12,CAD[s][1]-102,e)
     A=C[...,3];B=cv2.GaussianBlur(cv2.dilate(A,ker(5)),(0,0),.9);t=A[...,None]/255;return np.dstack([C[...,:3]+np.array([0xc4,0xe0,0xf0],np.float32)*(1-t)*(B[...,None]/255),np.maximum(A,B)])
@@ -72,6 +75,6 @@ if __name__=='__main__':
     for arg in sys.argv[1:]:
         n,f=arg.split('=',1);v=[]
         for s in 'mf':
-            a,m,bo=saca(f,s,base);t=cv2.GaussianBlur(m*255,(0,0),.7);cv2.imwrite(str(D/f'{n}_{s}.png'),np.dstack([a,t]));cv2.imwrite(str(D/f'{n}_{s}_borra.png'),bo*255)
+            a,m,bo=saca(f,s,base,n=='capa');t=cv2.GaussianBlur(m*255,(0,0),.7);cv2.imwrite(str(D/f'{n}_{s}.png'),np.dstack([a,t]));cv2.imwrite(str(D/f'{n}_{s}_borra.png'),bo*255)
             x0,x1=MIT[s];o=np.full(a.shape,(190,120,190),np.float32);k=(m>0)[...,None];v+=[np.where(k,a,o).astype(np.uint8)]
         cv2.imwrite('/tmp/ropa.png',np.hstack(v))
