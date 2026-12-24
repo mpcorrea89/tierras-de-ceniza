@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Omni Book · Prueba de escena y libro</title>
+<link href="https://fonts.googleapis.com/css2?family=IM+Fell+English:ital@0;1&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#241812;--pap:#ead9bd;--pap2:#d9c3a0;--ter:#a8481d}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;background:#15100d;color:var(--ink);font-family:'IM Fell English',Georgia,"Times New Roman",serif}
+#app{height:100vh;height:100dvh;max-width:560px;margin:0 auto;display:flex;flex-direction:column;overflow:hidden;position:relative}
+#sc{position:relative;flex:0 0 43%;min-height:230px}
+canvas#c{display:block;width:100%;height:100%}
+.tag{position:absolute;color:#f4e6cf;background:#1b1512d9;padding:4px 9px;border-radius:4px;font-size:16px;line-height:1.25;opacity:0;transition:opacity .5s}
+.tag.on{opacity:1}#tE{left:10px;top:calc(8px + env(safe-area-inset-top))}
+/* la página del libro monta sobre la escena */
+#col{flex:1;min-height:0;display:flex;flex-direction:column}
+#book{flex:1;min-height:0;position:relative;margin-top:-14px;background:var(--pap);background-image:radial-gradient(120% 60% at 50% 0,#f1e4cc,transparent 70%),radial-gradient(90% 40% at 50% 110%,var(--pap2),transparent);clip-path:polygon(0 9px,4% 5px,9% 10px,15% 4px,22% 9px,30% 5px,37% 11px,45% 6px,53% 10px,61% 4px,69% 9px,77% 5px,85% 10px,92% 5px,100% 9px,100% 100%,0 100%)}
+#pg{position:absolute;inset:0;overflow-y:auto;padding:30px 24px 24px;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:#b79a72 transparent}
+#pg p{font-size:20px;line-height:1.5;margin:0 0 14px;text-wrap:pretty}
+#pg .old{color:#6d5745}
+#pg .yo{font-style:italic;color:var(--ter)}
+#pg .pau{border:0;height:22px;margin:10px 0 16px;background:no-repeat center/120px 22px url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 22' fill='none' stroke='%23241812' stroke-width='2'%3E%3Cpath d='M4 18c2-14 20-16 20-4 0 6-9 6-8 0M30 18c2-14 20-16 20-4 0 6-9 6-8 0M56 18c2-14 20-16 20-4 0 6-9 6-8 0M82 18c2-14 20-16 20-4 0 6-9 6-8 0'/%3E%3C/svg%3E")}
+.w{opacity:0;animation:ink .5s forwards}
+@keyframes ink{0%{opacity:0;color:var(--ter);filter:blur(1.5px)}60%{opacity:1}100%{opacity:1;filter:none}}
+.done .w{animation:none;opacity:1}
+.op{display:block;width:100%;min-height:50px;text-align:left;font:inherit;font-size:19px;line-height:1.3;color:var(--ink);background:none;border:0;border-top:1.5px solid #b79a72;padding:11px 4px 11px 30px;position:relative;cursor:pointer;animation:ink .5s both}
+.op:last-child{border-bottom:1.5px solid #b79a72}
+.op::before{content:'';position:absolute;left:6px;top:50%;width:9px;height:9px;margin-top:-5px;background:var(--ter);transform:rotate(45deg)}
+.op:hover,.op:active{background:#f6ecd9}.op:focus-visible{outline:3px solid var(--ter);outline-offset:-3px}
+#bar{flex:none;display:flex;align-items:stretch;background:#1b1512;color:#ead9bd;padding-bottom:env(safe-area-inset-bottom);font-size:16px;position:relative;z-index:3}
+#life{flex:1;padding:8px 10px 8px 16px;line-height:1.2;white-space:nowrap}#life i{display:block;height:5px;background:#46352a;margin-top:5px;border-radius:3px;overflow:hidden}#life i b{display:block;height:100%;background:#d8824c;transition:width .5s}
+#bar button{font:inherit;color:inherit;background:none;border:0;border-left:1px solid #3b2d24;min-height:52px;padding:0 13px;cursor:pointer}#bar button[aria-expanded=true]{background:#d8824c;color:#1b1512}#bar button:focus-visible{outline:3px solid #fff;outline-offset:-3px}
+#more{position:absolute;left:0;right:0;bottom:0;height:64px;border:0;padding:26px 0 0;font:inherit;font-size:16px;color:var(--ter);background:linear-gradient(transparent,#e2cfae 55%);cursor:pointer}
+#pan{position:absolute;left:0;right:0;bottom:0;max-height:88%;overflow:auto;background:#f3e7d0;border-top:3px solid var(--ter);padding:16px 24px 20px;z-index:2;font-size:19px;line-height:1.45}#pan h2{font-size:22px;margin:0 0 6px;font-weight:400}#pan p{margin:0 0 8px}
+/* mecánica dentro de la página */
+.mec{border:1.5px solid var(--ink);outline:1.5px solid var(--ink);outline-offset:3px;margin:8px 4px 20px;padding:14px 16px;text-align:center;font-size:19px;animation:ink .5s both}
+.mec .d{display:flex;justify-content:center;align-items:center;gap:12px;margin:12px 0;font-size:22px}.mec .d b{width:54px;height:54px;background:var(--ink);color:var(--pap);display:grid;place-items:center;font-size:30px;font-weight:400;border-radius:7px}
+.mec button{font:inherit;min-height:50px;width:100%;background:var(--ter);color:#fff6e6;border:0;border-radius:5px;cursor:pointer}.mec .res{color:var(--ter);font-size:21px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+@media (prefers-reduced-motion:reduce){.w,.op{animation:none;opacity:1}}
+@media (min-width:900px) and (min-aspect-ratio:5/4){#app{max-width:1240px;flex-direction:row}#sc{flex:0 0 54%}#book{margin:0;clip-path:none;box-shadow:inset 22px 0 30px -18px #7a5b3a}#pg{padding:48px 48px}}
+</style></head><body>
+<div id="app"><div id="sc"><canvas id="c" role="img" aria-label="Escena de la historia"></canvas><div class="tag" id="tE"></div></div>
+<div id="col"><div id="book"><div id="pg"></div><button id="more" hidden aria-label="Hay más abajo">Sigue más abajo</button><div id="pan" hidden></div></div><div id="bar"><div id="life"></div><button data-p="mochila" aria-expanded="false">Mochila</button><button data-p="diario" aria-expanded="false">Diario</button><button data-p="mapa" aria-expanded="false">Mapa</button></div></div><div class="sr" id="live" aria-live="polite"></div></div>
+<script src="hojas_trazo.js"></script>
+<script src="personajes.js"></script>
+<script src="hojas_motor.js"></script>
+<script>
+const pg=$('#pg'),E=U[0],Y=U[1];
+/* ---------- la pluma: escribe palabra por palabra. «⟦x⟧» dispara algo en la escena justo al llegar a esa palabra ---------- */
+let job=null,cues={};
+function follow(b){const top=b.offsetTop-18,view=pg.clientHeight,tall=b.offsetHeight>view-40;pg.scrollTo({top:tall?top:pg.scrollHeight,behavior:calm?'auto':'smooth'});}
+function write(parts,then){if(job)job.end();pg.querySelectorAll('.op').forEach(o=>o.remove());pg.querySelectorAll('p:not(.old)').forEach(p=>p.classList.add('old'));
+  const b=document.createElement('div'),T=[];let t=0;
+  parts.forEach(q=>{if(q==='---'){b.append(Object.assign(document.createElement('hr'),{className:'pau'}));return;}const p=document.createElement('p');if(q.yo){p.className='yo';q=q.yo;}
+    q.split(/\s+/).forEach(w=>{let m;while((m=w.match(/⟦(\w+)⟧/))){T.push([t,m[1]]);w=w.replace(m[0],'');}if(!w)return;const s=document.createElement('span');s.className='w';s.textContent=w;s.style.animationDelay=t+'ms';p.append(s,' ');t+=42+(/[.»?!:]$/.test(w)?210:/[,;]$/.test(w)?90:0);});t+=160;b.append(p);});
+  pg.append(b);$('#live').textContent=b.textContent;follow(b);$('#more').hidden=true;
+  const run=T.map(([d,c])=>({c,id:setTimeout(()=>fire(c),calm?0:d),ok:0})),fire=c=>{const r=run.find(r=>r.c===c&&!r.ok);if(r){r.ok=1;cues[c]&&cues[c]();}};
+  const end=()=>{if(job!==me)return;job=null;clearTimeout(fin);b.classList.add('done');run.forEach(r=>{clearTimeout(r.id);fire(r.c);});then&&then(b);more();setTimeout(more,500);};const fin=setTimeout(()=>end(),calm?0:t);const me=job={end};}
+const more=()=>{$('#more').hidden=!!job||pg.scrollHeight-pg.scrollTop-pg.clientHeight<26;};pg.addEventListener('scroll',more);addEventListener('resize',more);$('#more').onclick=()=>pg.scrollBy({top:pg.clientHeight*.75,behavior:calm?'auto':'smooth'});
+pg.addEventListener('click',e=>{if(job&&!e.target.closest('.op'))job.end();});
+function options(L){return b=>{L.forEach(([t,f,say],i)=>{const o=document.createElement('button');o.className='op';o.textContent=t;o.style.animationDelay=i*90+'ms';o.onclick=()=>{shut();f(say===0?null:t);};b.append(o);});follow(b);tags();};}
+/* ---------- escena ---------- */
+function tags(){const el=$('#tE');el.classList.toggle('on',!!E.on);el.textContent=mode==='busto'?E.name:E.name+' · '+E.hp+' de vida';
+  $('#life').innerHTML='Vida '+Y.hp+' / '+Y.max+' · '+(bg===2?'noche':'tarde')+'<i><b style="width:'+Y.hp/Y.max*100+'%"></b></i>';}
+const know=[];const PAN={mochila:()=>'<p>Arpón del náufrago</p>'+(bread?'<p>Pan del viajero</p>':''),diario:()=>know.map(k=>'<p>'+k+'</p>').join('')||'<p>Todavía no has anotado nada.</p>',mapa:()=>'<p>En el juego, aquí se abre el mapa de la isla a pantalla completa.</p>'};
+$('#bar').onclick=e=>{const b=e.target.closest('button');if(!b)return;const was=b.getAttribute('aria-expanded')==='true';shut();if(!was){b.setAttribute('aria-expanded','true');$('#pan').hidden=false;$('#pan').innerHTML='<h2>'+b.textContent+'</h2>'+PAN[b.dataset.p]();}};
+function shut(){$('#pan').hidden=true;document.querySelectorAll('#bar button').forEach(b=>b.setAttribute('aria-expanded','false'));}
+/* mecánica en la página: prueba con dados (§150: aguante 8) */
+function prueba(name,bonus,need,ok,bad){return b=>{const m=document.createElement('div');m.className='mec';m.innerHTML='Prueba de '+name+'. Necesitas '+need+'.<div class="d"><b>?</b><b>?</b><span>+ '+bonus+'</span></div><div class="res" role="status"></div><button>Tirar los dados</button>';b.append(m);follow(b);
+  const D=m.querySelectorAll('.d b'),B=m.querySelector('button'),rnd=()=>1+Math.floor(Math.random()*6);B.onclick=()=>{B.disabled=true;let n=0;const t=setInterval(()=>{D.forEach(d=>d.textContent=rnd());if(++n>(calm?0:9)){clearInterval(t);const sum=+D[0].textContent+ +D[1].textContent+bonus,win=sum>=need;B.remove();m.querySelector('.res').textContent=sum+(win?'. Lo consigues.':'. No basta.');setTimeout(win?ok:bad,calm?100:900);}},70);};};}
+const shape=(id,name,max)=>{E.id=id;E.name=name;E.max=E.hp=max;E.d=0;E.marks=[];E.m=[0,0];E.ms=[0,0];E.st=[0,0,0,0];};
+RR.cuerpo=[[.49,.12,1.06,1.42],[-.49,-.06,1.10,1.47]];RR.busto=[[.47,.10,1.22,1.22],[-.47,-.10,1.22,1.22]];FIT=A=>Math.min(1,A/1.13);
+function view(m){mode=m;setArt();}
+const pick1=(k=>L=>L[(k[L[0]]=((k[L[0]]??-1)+1)%L.length)])({});
+/* ---------- historia: textos del libro (§123, 147, 148, 150, 126, 160, 162 a 165). Las frases de cada golpe son de prueba ---------- */
+const TX={
+ a:['No has dado veinte pasos fuera del claro cuando lo hueles: pelo quemado. Luego lo oyes, detrás de ti, junto al muerto: un jadeo corto y un hocico que escarba.','Te das la vuelta y lo ves. ⟦entra⟧Es un perro, o fue un perro. Está hecho de la misma ceniza que el suelo, apelmazada sobre unos huesos largos, y por las grietas del lomo le asoma un resplandor como de brasa. No tiene ojos. Tiene nariz, y la nariz deja al muerto y te encuentra a ti.'],
+ pelea:['El perro no ladra. Se te viene encima en silencio, bajo, y lo único que suena es la ceniza que levanta. Cuando lo tienes cerca ves que la brasa de su lomo late más rápido.'],
+ gana:['El último golpe le parte el lomo y la brasa de dentro se apaga con un chasquido, como una vela que alguien pellizca. ⟦muere⟧El perro se deshace. No cae: se deshace, y donde estaba queda un montón de ceniza un poco más oscuro que el resto, que el viento empieza a repartir.','Te tiemblan las manos. Te das cuenta de que no sabías si sabías pelear. Ahora sabes que sí. Lo que no sabes es dónde aprendiste.'],
+ pierde:['⟦caes⟧El suelo sube a tu encuentro. No duele. ⟦noche⟧Lo último que ves es una luz amarilla que se acerca entre los troncos, bamboleándose, y un par de botas. Una voz de mujer dice algo que no entiendes, o que entiendes demasiado: «Otro más». Después, nada.'],
+ corre:['Tropiezas con una raíz y el perro está encima antes de que toques el suelo. Huele a carbón mojado.'],
+ bien:['Los dientes se cierran en tu bota y no en tu carne. Patadas, gritos, y el perro suelta.'],
+ mal:['⟦muerde⟧Los dientes se te clavan en la pantorrilla. No sangra mucho. Lo que entra por la herida es peor que la sangre que sale: un calor sucio que sube por la pierna.'],
+ polvo:['Le das con lo que tienes, con el codo, con lo que llevas en la mano, con la rodilla, y al fin ⟦muere⟧la cosa se deshace entre tus manos en un polvo caliente.'],
+ orsa:['La mujer de la lámpara levanta una ceja. ⟦orsa⟧«Primero se dice gracias», dice desde la olla la del fondo, y la de la lámpara casi sonríe.','«Orsa Venn. Cuido el faro, o el faro me cuida a mí, depende del día. Ella es Sorba, la raicera. Te sacó el veneno con tres raíces y un mal carácter.» Te mira un rato largo. «A ti no te conozco. Y aquí nos conocemos todos.»'],
+ preg:['Orsa deja la lámpara apagada en el suelo y se desenvuelve las manos despacio. Tiene las palmas quemadas, como el muerto del bosque, pero curadas hace años: piel lisa, brillante, tirante.','«Te voy a hacer una pregunta, y no hay respuesta buena», dice. «Si tuvieras un fuego dentro, uno que te calienta y te alumbra, pero que cada vez que lo usas te cobra un poco de vida, ¿qué harías con él?»'],
+ r1:['Orsa te mira como si hubieras dicho una mentira muy bonita y estuviera decidiendo si te la cree. «Eso dicen todos al principio», murmura. Pero se vuelve a envolver las manos más despacio que antes. Sorba, desde la olla, chasquea la lengua: «Ya. Y luego vienen a pedirme raíces para la tos de tanto calentar a otros.»'],
+ r2:['«Salir», repite Orsa. «Todos los que llegan quieren salir. Nadie pregunta de qué.» No te lo dice con desprecio. «De esta isla no se sale usando fuego. De esta isla se sale pagando.» Se envuelve las manos.'],
+ r3:['Orsa se queda muy quieta. Después se ríe, sin ruido, solo con los hombros. «Yo dije eso mismo», dice, «hace cuarenta años. Y míralas.» Levanta las manos envueltas. «A veces no tocarlo no es una de las opciones.» Hay algo en su forma de mirarte ahora que antes no había: no es cariño. Es reconocimiento.']};
+cues={entra(){E.on=1;Y.on=1;setTimeout(tags,500);},muerde(){hurt(Y,2,'fuego');know.push('Un perro de ceniza te mordió en el bosque, el día que llegaste.');tags();},muere(){E.hp=0;tags();setTimeout(()=>{E.on=0;tags();},calm?0:4200);},caes(){Y.hp=0;tags();},noche(){bg=2;E.on=0;tags();},orsa(){E.on=1;know.push('Orsa Venn cuida el faro.');tags();}};
+let bread=1,sure=0;
+function start(){know.length=0;shut();bread=1;sure=0;bg=1;pg.innerHTML='';mode='cuerpo';shape('perro','Perro de ceniza',8);Object.assign(Y,{max:18,hp:18,d:0,marks:[],m:[0,0],ms:[0,0]});E.on=Y.on=0;E.v=Y.v=0;view('cuerpo');tags();
+  write(TX.a,options([['Planta los pies y espéralo de frente',fight],['Corre entre los troncos antes de que se decida',t=>write([{yo:t+'.'},...TX.corre],prueba('aguante',2,8,()=>write([...TX.bien,...TX.polvo],options([['Levántate y sigue',hut]])),()=>write([...TX.mal,...TX.polvo],options([['Levántate y sigue, cojeando',hut]]))))]]));}
+function fight(t){write([{yo:t+'.'},...TX.pelea],turn());}
+const turn=()=>options([['Golpea con el arpón',()=>act('hit')],['Cruza el arpón y aguanta',()=>act('def')],...(bread?[['Tírale el pan del muerto',()=>act('pan')]]:[])]);
+const hitE=n=>()=>{hurt(E,n);tags();},hitY=(n,k)=>()=>{hurt(Y,n,k);tags();};
+function act(a){const P=[];cues.g=cues.m=()=>{};let end=0,foe=1;
+  if(a==='hit'){if(sure||Math.random()<.74){const n=sure?5:3;cues.g=hitE(n);end=E.hp-n<=0;P.push({yo:sure?'Golpeas mientras come.':'Golpeas.'});if(!end)P.push(pick1(['Le clavas el arpón en el costado. ⟦g⟧Salta un puñado de ceniza y el resplandor de dentro tiembla.','Golpeas de arriba abajo. ⟦g⟧Algo cruje bajo la ceniza y el perro retrocede dos pasos.','Le das en el hocico. ⟦g⟧Sacude la cabeza y escupe brasas sobre la tierra.']));}
+    else P.push({yo:'Golpeas.'},pick1(['Tu golpe corta el aire. El perro ya no está donde estaba.','El arpón se clava en la tierra. Lo arrancas a tiempo.']));sure=0;}
+  if(a==='def')P.push({yo:'Aguantas.'});if(a==='pan'){bread=0;sure=1;foe=0;P.push({yo:'Le tiras el pan.'},'Lo huele. Baja la cabeza y, durante un momento, vuelve a ser un perro cualquiera, flaco, que come en el suelo.');}
+  if(end){P.push('⟦g⟧'+TX.gana[0],TX.gana[1]);write(P,options([['Sigue el sendero que el perro dejó abierto',hut]]));return;}
+  if(foe){if(a==='def'){cues.m=hitE(1);P.push('El perro choca contra la madera. Lo empujas, ⟦m⟧y al caer se le abre una grieta nueva en el lomo.');}
+    else if(Math.random()<.62){const L=[['Se te echa encima ⟦m⟧y los dientes te queman el brazo.','fuego'],['Una zarpa te cruza el pecho. ⟦m⟧No la viste venir.','golpe'],['Te muerde la pierna ⟦m⟧y tira. El calor se queda dentro.','fuego']],q=pick1([0,1,2]);cues.m=hitY(3,L[q][1]);P.push(L[q][0]);if(Y.hp-3<=0){P.push(...TX.pierde);write(P,options([['Despierta',hut]]));return;}}
+    else P.push('Salta, y sus dientes se cierran a un palmo de tu cara.');}
+  write(P,b=>{if(E.hp<=0)write(TX.gana,options([['Sigue el sendero que el perro dejó abierto',hut]]));else turn()(b);});}
+function hut(){E.on=0;Y.on=0;tags();if(Y.hp<=0)Y.hp=5;setTimeout(()=>{bg=2;shape('orsa','Orsa Venn',20);E.v=0;view('busto');Y.on=1;
+  write(['---','Hay techo de raíces y huele a olla. Dos mujeres hablan bajo, y se callan cuando abres los ojos. Una lleva una lámpara apagada.'],options([['«¿Quién es usted?»',t=>write([{yo:t},...TX.orsa],options([['Escucha lo que Orsa tiene que preguntarte',ask]]))]]));},calm?0:700);}
+function ask(){write(TX.preg,options([['«Lo guardaría para quien no pueda calentarse solo.»',t=>cierre(t,TX.r1)],['«Lo usaría para salir de donde haga falta salir.»',t=>cierre(t,TX.r2)],['«No lo tocaría. Hay cosas que no se encienden.»',t=>cierre(t,TX.r3)]]));}
+const cierre=(t,x)=>write([{yo:t},...x],options([['Fin de la prueba. Volver a empezar',start]]));
+if(!gl)$('#sc').style.display='none';start();if(gl)requestAnimationFrame(draw);
+</script></body></html>

@@ -326,3 +326,10 @@ Formato: fecha · quién · qué se hizo · archivos · pendiente.
 - Medidas acordadas: cuerpo 1200×1600, busto 1200×1200, fondo 1600×1200. Un solo dibujo por personaje; hora, bruma, estados y daño son capas por código (WebGL).
 - Estilo propuesto: figura negra de cerámica antigua, con adornos inventados de la isla. Aún es prueba: no está en el juego.
 - Personajes de ejemplo: 20 en cuerpo completo y busto (motor/demos/personajes.js), según lo que dice el libro. Son guía de estilo; los definitivos los dibuja el usuario. Armar: tools/build_hojas.py → dist/hojas.html.
+
+## 24-12-2026 · Prueba: escena fija y libro que se escribe (motor/demos/escena_libro.html)
+- Idea del usuario, como en Sorcery!: arriba la escena con las hojas dibujadas; abajo la página, donde el texto se escribe palabra por palabra y dispara lo que pasa arriba (marcas ⟦x⟧).
+- Las mecánicas aparecen en la página, después del texto. Barra fija abajo solo con vida, hora, Mochila, Diario y Mapa.
+- En pantalla ancha, escena a la izquierda y página a la derecha.
+- Código compartido: hojas_trazo.js, personajes.js, hojas_motor.js. Armar: tools/build_hojas.py → dist/escena_libro.html. Aún no está en el juego.
+- Corregido: el Perro de ceniza no tiene ojos (§123).
