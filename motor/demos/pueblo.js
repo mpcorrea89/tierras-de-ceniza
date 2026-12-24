@@ -42,7 +42,7 @@ Object.assign(CASAS,{
 const PP={s:'#5a2a14'};function cara(x,P,c,g=1.1){x.beginPath();P.forEach(([a,b],i)=>i?x.lineTo(a,b):x.moveTo(a,b));x.closePath();x.fillStyle=c;x.fill();x.strokeStyle=PP.s;x.lineWidth=g;x.lineJoin='round';x.stroke();}
 const mz=(a,b,t)=>[a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t];
 /* k: px por unidad. ab: 0 cerrada, 1 abierta como caja. noche: ventanas encendidas */
-function casaPapel(x,tp,X,Y,k,o={}){const ab=o.ab||0,luz=o.luz,F=luz?'#ffb04a':'#2a1a12',t=o.t||0;x.save();x.translate(X,Y);x.scale(k/11,k/11);const sombra=P=>{x.fillStyle='#2412083a';x.beginPath();P.forEach(([a,b],i)=>i?x.lineTo(a,b):x.moveTo(a,b));x.fill();};
+function casaPapel(x,tp,X,Y,k,o={}){if(casaIlus(x,tp,X,Y,k,o))return;const ab=o.ab||0,luz=o.luz,F=luz?'#ffb04a':'#2a1a12',t=o.t||0;x.save();x.translate(X,Y);x.scale(k/11,k/11);const sombra=P=>{x.fillStyle='#2412083a';x.beginPath();P.forEach(([a,b],i)=>i?x.lineTo(a,b):x.moveTo(a,b));x.fill();};
   const dosAguas=(w,d,h,r,c)=>{/* cumbrera hacia el fondo */sombra([[-w,10],[w,10],[w+15,3],[w+15,-d+6],[0,-d]]);const e=3.2,L=[[-w-e,-h+3],[0,-h-r],[0,-h-r-d],[-w-e,-h-d+3]],R=[[w+e,-h+3],[0,-h-r],[0,-h-r-d],[w+e,-h-d+3]];
     cara(x,[[-w,-h-d+6],[w,-h-d+6],[w,-h+6],[-w,-h+6]],'#3a271b');if(ab){cara(x,[[-w+2,-h-d+8],[w-2,-h-d+8],[w-2,-h+4],[-w+2,-h+4]],'#ead2a6');x.strokeStyle='#8a6238';x.lineWidth=.8;for(let i=1;i<4;i++){x.beginPath();x.moveTo(-w+2,-h-d+8+i*d/4.4);x.lineTo(w-2,-h-d+8+i*d/4.4);x.stroke();}}
     const gira=(P,s)=>[P[0],mz(P[1],[s*(2*w+e+6),-h-2],ab),mz(P[2],[s*(2*w+e+6),-h-d-2],ab),P[3]];cara(x,gira(R,1),c[1]);cara(x,gira(L,-1),c[0]);if(!ab)c[2]&&c[2](L,R);

@@ -4,7 +4,7 @@ import numpy as np,cv2
 from playwright.sync_api import sync_playwright as P
 R=pathlib.Path(__file__).resolve().parent.parent;W,H=3840,2160;S=36
 src=(R/'tools/objetos_gemini.py').read_text('utf-8');ns={};exec(src[src.index('G=['):src.index('EST=')],ns);OB=[o for _,L in ns['G'] for o in L]
-JS=r"""async ([OB,S])=>{await document.fonts.ready;calma=1;const out={casas:{},ext:{},obj:[]};const u=c=>c.toDataURL();
+JS=r"""async ([OB,S])=>{await document.fonts.ready;calma=1;ilus=0;const out={casas:{},ext:{},obj:[]};const u=c=>c.toDataURL();
 const _f=mueble;const mu=(x,m)=>{if(m.k==='madre')return;if(m.k==='fuego'){const X=m.x*S,Y=m.y*S,w=m.w*S,h=m.h*S;for(let k=0;k<10;k++)circ(x,X+w/2+Math.cos(k*.63)*w*.42,Y+h/2+Math.sin(k*.63)*h*.42,S*.24,k%2?'#6d5c4c':INK);circ(x,X+w/2,Y+h/2,w*.27,'#4a3a30');return;}_f(x,{...m,o:[],niv:0,ab:undefined},S);};
 for(const k in CASAS){const C=CASAS[k],c=cnv(C.w*S,C.h*S),x=c.getContext('2d');C.salas.forEach(r=>{x.fillStyle=INK;x.fillRect((r.x-1)*S,(r.y-1)*S,(r.w+2)*S,(r.h+2)*S);});C.salas.forEach(r=>piso(x,r,S,C));C.puertas.forEach(p=>{x.fillStyle=p.grieta||p.paso?'#8d6f4c':'#d8c4a2';x.fillRect(p.x*S,p.y*S,p.w*S,p.h*S);});C.muebles.forEach(m=>mu(x,m));out.casas[k]=[u(c),C.w,C.h];}
 ['faro','turba','quilla','astillero','garita','cuartel','cerrada','cueva'].forEach(tp=>{const c=cnv(900,1100),x=c.getContext('2d');x.fillStyle='#0f0';x.fillRect(0,0,900,1100);casaPapel(x,tp,450,850,tp==='faro'?95:110,{vis:1});out.ext[tp]=u(c);});
