@@ -63,10 +63,16 @@ for f,yb,ee in ((F1,955,.95),(F2,1200,1.22)):
 ARM={}
 for n,(d,l) in AR.items():
     a=lim(im(d));x0,y0,x1,y1=caja(a);a=a[y0:y1,x0:x1];ARM[n]=(a,l)
-for f,yc in ((['Arpón del náufrago','Hacha de guerra','Espada larga','Espada corta'],1515),(['Hacha corta','Maza de hierro','Rama quemada','Daga curva','Colmillo de la Madre'],1790),(['Arco de caza','Escudo de la guarnición'],2005)):
+for f,yc in ((['Arpón del náufrago','Hacha de guerra','Espada larga','Espada corta'],1515),(['Hacha corta','Maza de hierro','Rama quemada','Daga curva','Colmillo de la Madre'],1790),(['Arco de caza'],2012),(['Escudo de la guarnición'],235)):
     ee=1.12;T_=[orla(cv2.rotate(esc(ARM[n][0],ARM[n][1]*ee/ARM[n][0].shape[0]),cv2.ROTATE_90_CLOCKWISE)) for n in f];g_=(W-sum(t.shape[1] for t in T_))/(len(f)+1);x=g_
     for n,t in zip(f,T_):
+        x={'Arco de caza':1850,'Escudo de la guarnición':3170}.get(n,x)
         Y=int(yc-t.shape[0]/2);pon(L,t,int(x),Y);J['p'][n]=[int(x),Y,t.shape[1],t.shape[0],ARM[n][1],ee];x+=t.shape[1]+g_
+q=list(J['p'].items())
+for i,(a,A_) in enumerate(q):
+    for b,B_ in q[i+1:]:
+        if A_[0]<B_[0]+B_[2] and B_[0]<A_[0]+A_[2] and A_[1]<B_[1]+B_[3] and B_[1]<A_[1]+A_[3]:print('SE TOCAN',a,b)
+    if A_[0]<0 or A_[1]<0 or A_[0]+A_[2]>W or A_[1]+A_[3]>H:print('FUERA',a)
 cv2.imwrite(str(OUT/'Viajero_Base.png'),np.clip(L,0,255).astype(np.uint8));(R/'assets/mapa/viajero.json').write_text(json.dumps(J))
 # --- muestra: el viajero vestido, con las armas ya ilustradas
 def viste(base,ropa,arma,esc_=0,br='brazo'):
@@ -82,11 +88,11 @@ def viste(base,ropa,arma,esc_=0,br='brazo'):
     for k in ('capucha','yelmo'):
         if k in ropa:cp(k)
     if esc_:pz('Escudo de la guarnición',610,440,270)
-    if arma:n,al_,sub=arma;pz(n,(692 if br=='brazo' else 700)-(88 if n=='Arco de caza' else 0),(488 if br=='brazo' else 292)-sub,al_)
+    if arma:n,al_,sub=arma;pz(n,(692 if br=='brazo' else 700)-(68 if n=='Arco de caza' else 0),(488 if br=='brazo' else 292)-sub,al_)
     cp(br)
     if 'guantes' in ropa and br=='brazo':cp('guantes')
     return C
-M=[viste('hombre',[],('Arpón del náufrago',960,520)),viste('mujer',['capucha','capa'],('Hacha corta',420,330)),viste('hombre',['yelmo','cota','botas','cinto'],('Espada corta',470,410),1),viste('mujer',['capote','botas'],('Arco de caza',620,320)),viste('hombre',['capucha','capa','guantes'],('Maza de hierro',430,340),0,'alto'),viste('mujer',['yelmo','cota','guantes','botas'],('Espada larga',600,540),0)]
+M=[viste('hombre',[],('Arpón del náufrago',960,520)),viste('mujer',['capucha','capa'],('Hacha corta',420,330)),viste('hombre',['yelmo','cota','botas','cinto'],('Espada corta',470,410),1),viste('mujer',['capote','botas'],('Arco de caza',480,240)),viste('hombre',['capucha','capa','guantes'],('Maza de hierro',430,340),0,'alto'),viste('mujer',['yelmo','cota','guantes','botas'],('Espada larga',600,540),0)]
 o=np.zeros((1150,6*640,3),np.float32);o[:]=(0x9a,0xcf,0xea)
 for i,c in enumerate(M):
     c=c[40:1190,190:830];t=c[...,3:]/255;o[:,i*640:i*640+640]=o[:,i*640:i*640+640]*(1-t)+c[...,:3]*t
