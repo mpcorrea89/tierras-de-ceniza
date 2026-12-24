@@ -396,3 +396,11 @@ Formato: fecha · quién · qué se hizo · archivos · pendiente.
 - motor/REGLAS_OMNI_BOOK.md: reglas de la serie.
 - Medido (200 peleas): Madre en Pulso 100 / 78 / 32 %, en Táctico 96 / 69 / 40 % (Fácil / Normal / Difícil).
 - Corregido: el diario fallaba al anotar una runa usada en pelea.
+
+## 24-12-2026 · Informe de los cuatro expertos y arreglos
+- Corregido: el equipo nuevo no aparecía en la isla (la copia limpia se tomaba antes de añadirlo); la luz se podía decidir dos veces; la partida terminada seguía viva; el menú no pausaba; fardo con objetos soltados; tablón sin llevarlo; anillos repetidos; carreras al entrar y con la ganzúa; el guardado ya incluye perro, sierpe, «Despacio» y charlas, y se separa por libro.
+- Combate: vuelve «Recíbelo» (recupera aliento), la parada del enemigo (Pulso) y las tiradas de muerte (Táctico, una vez por pelea). Con arco, esquivar sirve contra una mordida. Daga 2 y Colmillo 3 de daño. Leer mal pesa más en Táctico. En Relato cuentan el arma y la clase.
+- Pantalla: en pelea la hoja ocupa el 60 % y las acciones van en dos columnas; Mochila y Runas funcionan durante la pelea; Runas aparece al aprender la primera; confirmación antes de decidir la luz; el libro enseña a medir en la carta y explica el primer gesto mal leído.
+- Prueba permanente: tools/prueba_capitulo1.py (13).
+- Medido, Madre (200 peleas): Pulso 100 / 76 / 30 %, Táctico 94 / 79 / 57 %.
+- Pendiente de decidir con Marcelo: Orsa viva y sus días de enseñanza, Ember, marinero, Mastín; libro como texto con el mapa nuevo; enemigos según el poder.

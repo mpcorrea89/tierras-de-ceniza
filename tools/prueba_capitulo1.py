@@ -1,0 +1,31 @@
+#!/usr/bin/env python3
+"""Pruebas del capítulo jugable (dist/recorrer.html). Antes: python3 tools/build_hojas.py. Necesita playwright para Python."""
+import pathlib, sys
+from playwright.sync_api import sync_playwright as P
+U = (pathlib.Path(__file__).resolve().parent.parent / "dist/recorrer.html").as_uri() + "#prueba"
+C = [
+ ("el equipo está en la isla", "['Espada corta','Espada larga','Arco de caza','Maza de hierro','Daga curva','Escudo de la guarnición','Yelmo abollado','Botas de suela blanda','Arpón del náufrago','Cota de malla'].every(n=>JSON.stringify(CASAS).includes(n))"),
+ ("el equipo sigue tras reiniciar", "(reinicia(),jugando=1,JSON.stringify(CASAS).includes('Espada corta'))"),
+ ("la luz se decide una vez", "(caso.luz='luz',eligeLuz('suelta'),caso.luz==='luz')"),
+ ("el menú pausa el mapa", "(ini('ficha'),pausado()&&(ini(null),!pausado()))"),
+ ("el tablón se necesita", "(reinicia(),jugando=1,ISLA.sabeTablon=1,!tiene('Tablón'))"),
+ ("lo soltado no cruza", "(toma(['p','Pan del viajero']),fard=[inv.find(i=>i[1]==='Pan del viajero')],sueltaM(fard[0]),fard=fard.filter(i=>inv.includes(i)),fard.length===0)"),
+ ("dos anillos iguales", "(toma(['a','Anillo de pluma']),toma(['a','Anillo de pluma']),sueltaM(inv.find(i=>i[1]==='Anillo de pluma')),inv.filter(i=>i[1]==='Anillo de pluma').length===1&&Object.values(eq).filter(n=>n==='Anillo de pluma').length===1)"),
+ ("crece aunque lo más usado esté en 8", "(A=Object.fromEntries(Object.keys(APT).map(k=>[k,4])),A.fuerza=8,uso={fuerza:9,destreza:4},crece(),A.destreza===5)"),
+ ("con arco, esquivar sirve contra una mordida", "(mete('arco','Arco de caza'),eq.arma='Arco de caza',sinc(),!armaD().pm)"),
+ ("guarda y carga igual", "(()=>{caso.jui='ambas';oro=7;ISLA.perro.x=50;lento=true;const a=foto();localStorage.setItem('omni:cenizas:auto',JSON.stringify(a));carga('auto');const b=foto();['A','oro','inv','eq','caso','NOT','VID','pe','lento','yo'].forEach(k=>{if(JSON.stringify(a[k])!==JSON.stringify(b[k]))throw k;});return true})()"),
+ ("una partida rota no rompe nada", "(localStorage.setItem('omni:cenizas:r1','{\"v\":1}'),carga('r1'),true)"),
+ ("las 7 runas se reconocen", "Object.keys(RUNAS).every(k=>lee(remu(RUNAS[k].p,40).map(([x,y])=>[x*150,y*150]))?.k===k)"),
+ ("el tesoro y las piedras se pueden pisar", "[TESORO,...PIEDRAS.map(q=>({x:q.x,y:q.y+1.6}))].every(p=>ISLA.costo(p.x|0,p.y|0))"),
+]
+mal = 0
+with P() as p:
+    b = p.chromium.launch(); g = b.new_context(viewport={"width": 360, "height": 640}, reduced_motion="reduce").new_page(); E = []
+    g.on("pageerror", lambda e: E.append(str(e))); g.goto(U); g.wait_for_timeout(900)
+    for n, j in C:
+        try: ok = g.evaluate(j) is True
+        except Exception as e: ok = False; n += " · " + str(e)[:160]
+        mal += not ok; print("✓" if ok else "✗", n)
+    if E: mal += 1; print("✗ errores:", E[:3])
+    b.close()
+sys.exit(1 if mal else 0)
