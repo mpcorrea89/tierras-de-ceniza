@@ -7,6 +7,8 @@ d = r / "motor/demos"
 for src, out in (("hojas_danadas.html", "hojas.html"), ("escena_libro.html", "escena_libro.html"), ("menus.html", "menus.html"), ("recorrer.html", "recorrer.html"), ("voz.html", "voz.html")):
     t = (d / src).read_text(encoding="utf-8")
     t = re.sub(r'<script src="(\w+\.js)"></script>', lambda m: "<script>\n" + (d / m.group(1)).read_text(encoding="utf-8") + "</script>", t)
+    if "/*SIERPE*/null" in t:  # piezas de la serpiente marina
+        t = t.replace("/*SIERPE*/null", json.dumps({f.stem: "data:image/webp;base64," + base64.b64encode(f.read_bytes()).decode() for f in sorted((r / "assets/mapa/sierpe").glob("*.webp"))}))
     if "/*OMNI*/" in t:  # portada del juego: libro, galaxia y sus estilos salen de template.html y assets/omnibook
         tp = (r / "template.html").read_text(encoding="utf-8")
         b = lambda f, m: "data:%s;base64,%s" % (m, base64.b64encode((r / "assets/omnibook" / f).read_bytes()).decode())

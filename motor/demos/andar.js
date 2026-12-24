@@ -28,7 +28,21 @@ function perroTop(x,X,Y,r,dir,f,ciego){x.save();x.translate(X,Y);x.rotate(dir);c
 function mujerTop(x,X,Y,r,dir){x.save();x.translate(X,Y);x.rotate(dir);x.scale(r/10,r/10);x.fillStyle=INK;x.strokeStyle='#ead9bd';x.lineWidth=1.2;blob(x,[[5,-8],[7,0],[5,8],[-4,9],[-10,0],[-4,-9]]);x.fill();x.stroke();blob(x,[[6,0],[3,5],[-3,5.6],[-8,0],[-3,-5.6],[3,-5]]);x.fill();x.stroke();x.fillStyle='#ead9bd';for(const [a,b] of [[0,0],[-3,2.4],[-3,-2.4],[2,2.6],[2,-2.6],[-6,0]]){x.beginPath();x.arc(a,b,.8,0,7);x.fill();}x.restore();}
 /* ---------- serpiente de papel plegado ---------- */
 function plieg(x,P,a,b,h){/* figura simétrica doblada al medio: una cara clara y otra en sombra */x.save();x.translate(h*.55,h*.9);x.fillStyle='#0003';x.beginPath();P.forEach(([u,v],i)=>i?x.lineTo(u,v):x.moveTo(u,v));P.slice().reverse().forEach(([u,v])=>x.lineTo(u,-v));x.fill();x.restore();for(const [s,c] of [[-1,a],[1,b]]){x.beginPath();x.moveTo(P[0][0],0);P.forEach(([u,v])=>x.lineTo(u,v*s));x.lineTo(P[P.length-1][0],0);x.closePath();x.fillStyle=c;x.fill();x.strokeStyle='#5a2a14';x.lineWidth=.9;x.lineJoin='round';x.stroke();}}
-function sierpe(x,ruta,t,S,ox,oy){const L=ruta.length,en=s=>{s=((s%L)+L)%L;const i=s|0,f=s-i,a=ruta[i],b=ruta[(i+1)%L];return [a[0]+(b[0]-a[0])*f,a[1]+(b[1]-a[1])*f];},N=13;
+/* serpiente ilustrada: piezas sueltas en cadena. abre: 0 a 1, boca abierta. Sin piezas cae al dibujo de papel. */
+const SPZ=/*SIERPE*/null,SPI={};if(SPZ)for(const k in SPZ){SPI[k]=new Image();SPI[k].src=SPZ[k];}
+/* versiones a mitad de tamaño para que las escamas no hagan ruido de lejos */
+const SPM={};function piezaA(k,e){let n=0;while(e<.6&&n<4){e*=2;n++;}if(!n)return SPI[k];const id=k+n;if(!SPM[id]){let a=SPI[k],w=a.naturalWidth,h=a.naturalHeight;for(let i=0;i<n;i++){const c=cnv(Math.ceil(w/2),Math.ceil(h/2)),y=c.getContext('2d');y.imageSmoothingQuality='high';y.drawImage(a,0,0,c.width,c.height);a=c;w=c.width;h=c.height;}SPM[id]=a;}return SPM[id];}
+function sierpe(x,ruta,t,S,ox,oy,abre=0,gr=1){if(!SPZ||!Object.values(SPI).every(i=>i.complete&&i.naturalWidth)){sierpePapel(x,ruta,t,S,ox,oy);return;}
+  const L=ruta.length,N=9,q=2.7*gr*S/205,esc=Math.hypot(x.getTransform().a,x.getTransform().b),en=s=>{s=((s%L)+L)%L;const i=s|0,f=s-i,a=ruta[i],b=ruta[(i+1)%L];return [a[0]+(b[0]-a[0])*f,a[1]+(b[1]-a[1])*f];},pt=s=>{const a=en(s-1.6),b=en(s+1.6),g=Math.atan2(b[1]-a[1],b[0]-a[0]),c=en(s),o=Math.sin(s*.42)*.75;return [(a[0]+b[0]+2*c[0])/4-Math.sin(g)*o,(a[1]+b[1]+2*c[1])/4+Math.cos(g)*o];},su=(a,b,v)=>{v=Math.max(0,Math.min(1,(v-a)/(b-a)));return v*v*(3-2*v);};
+  const pon=(k,X,Y,a,z,al,dx=0)=>{const i=SPI[k];if(al<=.01)return;x.save();x.globalAlpha*=al;x.translate(X,Y);x.rotate(a);x.scale(q*z,q*z);x.drawImage(piezaA(k,q*z*esc),-i.naturalWidth/2+dx,-i.naturalHeight/2,i.naturalWidth,i.naturalHeight);x.restore();};
+  for(let i=N;i>=0;i--){const s=t-i*3*gr,p=pt(s),a0=pt(s-1.1),b0=pt(s+1.1),a=Math.atan2(b0[1]-a0[1],b0[0]-a0[0]),X=ox+p[0]*S,Y=oy+p[1]*S,m=6*S;if(X<-m||Y<-m||X>4000||Y>4000)continue;
+    const h=i?Math.sin(s*.36)*.5+.5:1,f=su(.2,.46,h),z=(i?1-i*.035:1)*(.9+.1*f),e=su(.08,.24,h)*(1-su(.4,.66,h));
+    pon('espuma',X,Y,a,.95*z*(1+Math.sin(s*2)*.04),e*.95);
+    if(f>.3){x.save();x.fillStyle='rgba(36,18,8,'+.28*f+')';x.translate(X+S*.35*f,Y+S*.5*f);x.rotate(a);x.beginPath();x.ellipse(0,0,170*q*z,95*q*z,0,0,7);x.fill();x.restore();}
+    const al=.15+.85*f;
+    if(i===N)pon('cola',X,Y,a,z,al,-20);else if(i)pon(i%3===1?'aleta':'cuerpo',X,Y,a,z,al);
+    else{pon('cabeza',X,Y,a,1.12,1,70);if(abre>0)pon('boca',X,Y,a,1.12,abre,70);}}}
+function sierpePapel(x,ruta,t,S,ox,oy){const L=ruta.length,en=s=>{s=((s%L)+L)%L;const i=s|0,f=s-i,a=ruta[i],b=ruta[(i+1)%L];return [a[0]+(b[0]-a[0])*f,a[1]+(b[1]-a[1])*f];},N=13;
   for(let i=N;i>=0;i--){const s=t-i*2.15,on=Math.sin(s*.55)*1.1,p=en(s),q=en(s+.8),a=Math.atan2(q[1]-p[1],q[0]-p[0]),X=ox+(p[0]-Math.sin(a)*on)*S,Y=oy+(p[1]+Math.cos(a)*on)*S,al=Math.sin(s*.9)*.5+.5,h=i===0?9:al*9,g=(i===0?1:1-i*.052)*S*.17;if(X<-60||Y<-60||X>2000||Y>2000)continue;
     x.save();x.translate(X,Y);x.rotate(a);x.scale(g,g);
     if(i&&al<.16){x.strokeStyle='#8d7350';x.lineWidth=1.4;x.beginPath();x.ellipse(0,0,10,6,0,0,7);x.stroke();x.restore();continue;}

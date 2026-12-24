@@ -7,4 +7,4 @@ with P() as p:
 i=cv2.imread(str(R/'assets/mapa/lamina_vacia.png'));i=cv2.resize(i,None,fx=2,fy=2,interpolation=cv2.INTER_CUBIC);_,j=cv2.imencode('.webp',i,[cv2.IMWRITE_WEBP_QUALITY,88])
 rd=lambda L:json.dumps([[round(a,2),round(b,2)] for a,b in L],separators=(',',':'))
 s=(D/'lamina.html').read_text('utf-8').replace('/*MAR*/[]',rd(mar)).replace('/*CF*/[]',rd(cf)).replace('/*IMG*/','data:image/webp;base64,'+base64.b64encode(j).decode())
-s=re.sub(r'<script src="(\w+\.js)"></script>',lambda m:'<script>'+(D/m[1]).read_text('utf-8')+'</script>',s);(R/'dist/lamina.html').write_text(s,'utf-8')
+s=re.sub(r'<script src="(\w+\.js)"></script>',lambda m:'<script>'+(D/m[1]).read_text('utf-8')+'</script>',s);s=s.replace('/*SIERPE*/null',json.dumps({f.stem:'data:image/webp;base64,'+base64.b64encode(f.read_bytes()).decode() for f in sorted((R/'assets/mapa/sierpe').glob('*.webp'))}));(R/'dist/lamina.html').write_text(s,'utf-8')

@@ -4,13 +4,13 @@
 <script src="hojas_trazo.js"></script><script src="personajes.js"></script><script src="carta.js"></script><script src="andar.js"></script>
 <script>const MAR=/*MAR*/[],CO=/*CF*/[],im=new Image();
 const M=[328,53,496,786],E=7.464,OX=195.4,OY=87.7,BX=788,BY=91,BR=25,q0=matchMedia('(prefers-reduced-motion:reduce)').matches;
-const c=document.getElementById('c'),v=document.getElementById('v'),x=c.getContext('2d');let K=1,gi=-140,ve=0,t0=0,t=30;
+const c=document.getElementById('c'),v=document.getElementById('v'),x=c.getContext('2d');let hx=0,hy=0,bo=0,toca=0,K=1,gi=-140,ve=0,t0=0,t=30;
 function mide(){const w=innerWidth,h=innerHeight,k=w<h?w/(M[2]+10):Math.min(w/1152,h/864),d=Math.min(2,devicePixelRatio||1);c.style.width=1152*k+'px';c.style.height=864*k+'px';c.width=1152*k*d;c.height=864*k*d;K=k*d;v.scrollLeft=(M[0]-5)*k;}
 const RUTA=MAR.map(([a,b])=>[Math.max(20,Math.min(82,a)),Math.max(-1.5,Math.min(97,b))]);
 function f(n){const dt=Math.min(.05,(n-t0)/1000||0);t0=n;if(!q0)t+=dt*2.6;
  /* aguja con peso: se pasa del norte, vuelve y tiembla */ve+=(-gi*14-ve*1.5+(q0?0:Math.sin(n/900)*22+Math.sin(n/370)*14))*dt;gi+=ve*dt;if(q0)gi=0;
  x.setTransform(K,0,0,K,0,0);x.drawImage(im,0,0,1152,864);
- x.save();x.beginPath();x.rect(M[0]+2,M[1]+2,M[2]-4,M[3]-4);x.clip();x.beginPath();x.rect(0,0,1152,864);CO.forEach(([a,b],i)=>i?x.lineTo(OX+a*E,OY+b*E):x.moveTo(OX+a*E,OY+b*E));x.closePath();x.clip('evenodd');sierpe(x,RUTA,t,E,OX,OY);x.restore();
+ x.save();x.beginPath();x.rect(M[0]+2,M[1]+2,M[2]-4,M[3]-4);x.clip();x.beginPath();x.rect(0,0,1152,864);CO.forEach(([a,b],i)=>i?x.lineTo(OX+a*E,OY+b*E):x.moveTo(OX+a*E,OY+b*E));x.closePath();x.clip('evenodd');/* abre la boca cada tanto, o si la tocas */const L=RUTA.length,P=RUTA[((t|0)%L+L)%L];hx=OX+P[0]*E;hy=OY+P[1]*E;bo+=(((n/1000%9)<1.1||n<toca?1:0)-bo)*.15;sierpe(x,RUTA,t,E,OX,OY,bo,1.45);x.restore();
  rosa(x,BX,BY,BR,gi);requestAnimationFrame(f);}
-c.onclick=e=>{const r=c.getBoundingClientRect(),k=1152/r.width;if(Math.hypot((e.clientX-r.left)*k-BX,(e.clientY-r.top)*k-BY)<BR+14)ve+=900;};
+c.onclick=e=>{const r=c.getBoundingClientRect(),k=1152/r.width;if(Math.hypot((e.clientX-r.left)*k-hx,(e.clientY-r.top)*k-hy)<45)toca=performance.now()+1500;if(Math.hypot((e.clientX-r.left)*k-BX,(e.clientY-r.top)*k-BY)<BR+14)ve+=900;};
 addEventListener('resize',mide);im.onload=()=>{mide();requestAnimationFrame(f);};im.src='/*IMG*/';</script></body></html>
