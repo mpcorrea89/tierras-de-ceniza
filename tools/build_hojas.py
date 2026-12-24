@@ -16,10 +16,12 @@ for src, out in (("hojas_danadas.html", "hojas.html"), ("escena_libro.html", "es
         t = t.replace("/*GENTE*/null", json.dumps({"p": json.loads((r / "assets/mapa/gente_il.json").read_text()), "img": "data:image/webp;base64," + base64.b64encode((r / "assets/mapa/gente.webp").read_bytes()).decode()}))
     if "/*TOTAL*/null" in t:  # casas, planos y objetos ilustrados
         t = t.replace("/*TOTAL*/null", json.dumps({**json.loads((r / "assets/mapa/total.json").read_text(encoding="utf-8")), "img": "data:image/webp;base64," + base64.b64encode((r / "assets/mapa/total.webp").read_bytes()).decode()}, ensure_ascii=False))
+    if "/*L3TEX*/null" in t:  # libro en 3D
+        t = t.replace("/*L3TEX*/null", json.dumps({k: "data:image/webp;base64," + base64.b64encode((r / "assets/libro3d" / (k + ".webp")).read_bytes()).decode() for k in ("tapa", "papel", "tapa_r", "papel_r")}))
     if "/*OMNI*/" in t:  # portada del juego: libro, galaxia y sus estilos salen de template.html y assets/omnibook
         tp = (r / "template.html").read_text(encoding="utf-8")
         b = lambda f, m: "data:%s;base64,%s" % (m, base64.b64encode((r / "assets/omnibook" / f).read_bytes()).decode())
-        om = {"img": b("libro.webp", "image/webp"), "cu": json.loads((r / "assets/omnibook/cuadros.json").read_text()), "openImg": b("abierto.webp", "image/webp"), "bg": b("fondo.webp", "image/webp"), "moch": b("mochila.webp", "image/webp")}
+        om = {"img": b("libro.webp", "image/webp"), "openImg": b("abierto.webp", "image/webp"), "bg": b("fondo.webp", "image/webp"), "moch": b("mochila.webp", "image/webp")}
         corta = lambda a, z: tp[tp.index(a):tp.index(z)]
         t = t.replace("/*OMNI*/", "const OMNI=" + json.dumps(om) + ";")
         t = t.replace("/*SKY*/", corta("const SKY={raf:0", "function slotMeta("))

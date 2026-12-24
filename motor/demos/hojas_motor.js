@@ -13,7 +13,7 @@ void main(){vec2 u=v,q=vec2(u.x,u.y/asp),k=q+seed;
  float poison=S.x,burn=S.y,cold=S.z,fear=S.w;
  /* borde roto, agujeros y final en ceniza */
  float e=min(min(u.x,1.-u.x),min(u.y,1.-u.y)/asp),big=fb(k*5.),fine=fb(k*22.);
- float tear=smoothstep(.45,1.,D);
+ float tear=smoothstep(.12,.95,D);
  float f=e+(big-.5)*(.03+.22*tear)+(fine-.5)*(.012+.05*tear)-tear*.075;
  float holes=.80-smoothstep(.62,1.,D)*.2-fb(k*4.3+9.)-(fine-.5)*.10;
  f=min(f,mix(1.,holes,step(.6,D)));
@@ -30,7 +30,7 @@ void main(){vec2 u=v,q=vec2(u.x,u.y/asp),k=q+seed;
  vec3 fire=vec3(0.);if(gone>.5){vec2 w=vec2(q.x*7.+(n(q*6.+T)-.5),q.y*4.6+T*2.4);float t1=fb(w),z=ff+.10;float body=smoothstep(-.20,.02,z-.10+(t1-.5)*.34)*smoothstep(.20,.02,z-.10+(t1-.5)*.22);float live=smoothstep(0.,.08,end)*smoothstep(1.,.88,end);
   fire=mix(vec3(1.,.22,.03),vec3(1.,.82,.34),smoothstep(.45,.95,body))*body*1.25*live*smoothstep(0.,.07,u.x)*smoothstep(1.,.93,u.x)*smoothstep(0.,.05,u.y)*smoothstep(1.,.97,u.y);
   vec2 g=vec2(u.x*16.+sin(u.y*9.+T)*.5,u.y*18.+T*3.);vec2 ci=floor(g);float sp=step(.93,h(ci))*smoothstep(.20,.05,length(fract(g)-.5));fire+=sp*vec3(1.,.5,.12)*live*smoothstep(.5,-.1,ff)*smoothstep(1.,.9,u.y);}
- if(shadow>.5){gl_FragColor=vec4(0.,0.,0.,al*.38);return;}
+ if(shadow>.5){gl_FragColor=vec4(0.,0.,0.,al*.42*clamp((1.-texture2D(A,u).a)*2.,0.,1.));return;}
  /* tinta: el miedo la hace temblar, el veneno la corre */
  vec2 a=u;float tk=floor(T*9.);
  a+=fear*(vec2(n(q*13.+tk*3.7),n(q*13.+50.+tk*2.9))-.5)*.026;
@@ -65,6 +65,9 @@ void main(){vec2 u=v,q=vec2(u.x,u.y/asp),k=q+seed;
  col=mix(col,pap*1.22,smoothstep(.012,.0,f)*(1.-hot)*smoothstep(.4,.5,D));
  float glow=max(smoothstep(.3,.0,lum)*0.,smoothstep(.45,.75,im.r-im.b));
  col*=mix(L,vec3(1.),max(glow,smoothstep(.022,.0,f)*hot));col+=glow*vec3(.35,.10,0.)*(.6+.4*sin(T*3.+q.y*20.))*(1.-cold);
+ /* la hoja sana casi no se ve: es una piel sobre el paisaje. Donde hay golpe, quemadura o rotura se vuelve papel de verdad */
+ float ve=smoothstep(.0,.16,e+(big-.5)*.10);float da=max(max(smoothstep(.10,.75,D)*.55,M.y*.5),max(S.x*.4,gone));float her=max(smoothstep(.030,.0,f)*step(.02,D),smoothstep(.055,.0,cutE)*step(.01,D));
+ float pa=max(max(il,her*.95),mix(.30*ve,.92,da));al*=pa;
  gl_FragColor=vec4(col*al+fire,al);}`;
 const BG=NOISE+`uniform sampler2D A;uniform vec4 B;void main(){vec2 u=v;vec3 c=texture2D(A,u).rgb;c*=.95+.08*n(u*180.);
  float y=u.y;vec3 day=c,eve=c*mix(vec3(.86,.50,.36),vec3(.50,.31,.29),y),nig=c*vec3(.20,.24,.34);

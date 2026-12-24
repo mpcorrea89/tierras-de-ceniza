@@ -2,7 +2,7 @@
 Deja assets/mapa/gente.webp (atlas) y gente_il.json: nombre -> [x,y,w,h,pie]. Todas miran a la izquierda."""
 import cv2,numpy as np,sys,json,pathlib,glob
 D=sys.argv[1];R=pathlib.Path(__file__).resolve().parent.parent
-LAM=[('93ccaf37',['perro']),('26e0bb03',['orsa','sorba','contrabandista','hollin']),('b3de4593',['ilmo','sereno','tesa','brena','marinero']),('b4fee093',['mastin','madre','ciego']),('74dd899c',['ember',None,None]),('5fe3bb08',[None,'marana','carronero']),('1929d25d',['ahogado','espantajo','sombra'])]
+LAM=[('93ccaf37',['mastin']),('26e0bb03',['orsa','sorba','contrabandista','hollin']),('b3de4593',['ilmo','sereno','tesa','brena','marinero']),('b4fee093',['perro','madre','ciego']),('74dd899c',['ember',None,None]),('5fe3bb08',[None,'marana','carronero']),('1929d25d',['ahogado','espantajo','sombra'])]
 CR=np.array([0xc4,0xe0,0xf0],np.float32)
 def corta(a,nom):
     a=a.copy()
@@ -27,7 +27,7 @@ def corta(a,nom):
         tin=np.clip((g-np.maximum(b,r)+4)/14,0,1);cerca=cv2.dilate((v>.4).astype(np.uint8),np.ones((3,3)),iterations=4);tin=cv2.GaussianBlur((tin*cerca).astype(np.float32),(0,0),.5)[...,None]
         k=c*(1-tin)+CR*tin;k[...,1]=np.minimum(k[...,1],np.maximum(k[...,0],k[...,2]))
         k=cv2.copyMakeBorder(k,9,9,9,9,cv2.BORDER_CONSTANT,value=CR.tolist());A=cv2.copyMakeBorder(A,9,9,9,9,cv2.BORDER_CONSTANT,value=0)
-        q=0 if n=='perro' else 3
+        q=0 if n=='mastin' else 3
         if q:B=cv2.GaussianBlur(cv2.dilate(A,cv2.getStructuringElement(cv2.MORPH_ELLIPSE,(2*q+1,)*2)),(0,0),.6);t=A[...,None];k=k*t+CR*(1-t);A=np.maximum(A,B)
         ys,xs=np.where(A>.1);y0,y1,x0,x1=ys.min(),ys.max()+1,xs.min(),xs.max()+1
         o=np.dstack([k,A*255])[y0:y1,x0:x1];p=np.where(o[-24:,:,3]>128)[1];yield n,np.clip(o,0,255).astype(np.uint8),float((p.min()+p.max())/2)

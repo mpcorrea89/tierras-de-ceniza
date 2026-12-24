@@ -8,5 +8,5 @@ const FIC={};function recorte(id){if(FIC[id])return FIC[id];const c=CH.find(q=>q
 /* alto: px de la ficha. f: fase del paso. alza: 0 en el mapa, 1 en la mano */
 function ficha(x,id,X,Y,alto,dir,f=0,o={}){const r=recorte(id),k=alto/r.h,al=(o.alza||0)*13,sa=o.quieto?0:Math.abs(Math.sin(f*1.6))*alto*.09,gi=o.quieto?0:Math.sin(f*1.6)*.075,mir=Math.cos(dir)<-.08?-1:Math.cos(dir)>.08?1:(o.u||1);o.u=mir;const b=alto*(o.ancha?.42:.25);x.save();x.translate(X,Y);
   /* sombra larga y base */x.fillStyle='rgba(36,18,8,'+(.32-al*.009)+')';x.beginPath();x.ellipse(b*.35+al*.8,b*.16+al*.5,b*1.15,b*.45,0,0,7);x.fill();x.save();x.globalAlpha=.2;x.translate(al*.8,al*.5);x.transform(1,0,-1.05,-.42,0,0);x.scale(mir*(r.izq?-1:1),-1);x.drawImage(r.so,-r.pie*k,-r.h*k,r.w*k,r.h*k);x.restore();
-  x.translate(0,-al-sa);x.rotate(gi);for(const [y,c] of [[3.2,'#5a2a14'],[0,'#c08a50']]){x.beginPath();x.ellipse(0,y,b,b*.38,0,0,7);x.fillStyle=c;x.fill();x.strokeStyle='#3a1c0c';x.lineWidth=1.1;x.stroke();}
+  x.translate(0,-al-sa);x.rotate(gi);if(id==='viajero'){x.beginPath();x.ellipse(0,0,b*.9,b*.34,0,0,7);x.strokeStyle='#e0661f';x.lineWidth=2.2;x.stroke();}
   x.save();x.scale(mir*(r.izq?-1:1),1);x.drawImage(r.c,-r.pie*k,-r.h*k+b*.16,r.w*k,r.h*k);x.restore();x.restore();}
