@@ -20,3 +20,9 @@ const ICO={
  trenza:x=>{for(let i=0;i<6;i++){const b=26+i*22,s=i%2?1:-1;sh(x,[[100-s*22,b],[100+s*22,b+10],[100+s*16,b+30],[100-s*20,b+18]],INK,4);}line(x,[[82,150],[118,156]],9,EMB);[88,100,112].forEach((a,i)=>vara(x,a,160,a-6+i*6,190,6));},
 };
 function icono(k,s=200){const c=cnv(200,200),x=c.getContext('2d');x.fillStyle=W;x.fillRect(0,0,200,200);ICO[k](x);return c;}
+Object.assign(ICO,{
+ frasco:x=>{x.fillStyle=INK;x.fillRect(84,18,32,18);sh(x,[[86,36],[114,36],[116,66],[150,104],[152,168],[100,182],[48,168],[50,104],[84,66]]);sh(x,[[62,118],[100,108],[138,118],[138,160],[100,168],[62,160]],EMB);line(x,[[66,100],[90,72]],5);},
+ ganzua:x=>giro(x,.7,()=>{vara(x,70,186,70,40,9);x.strokeStyle=INK;x.lineWidth=9;x.beginPath();x.arc(84,40,14,Math.PI,0);x.stroke();vara(x,126,186,126,30,9);[52,72,92].forEach(b=>poly(x,[[128,b],[146,b+8],[128,b+16]]));x.beginPath();x.arc(98,186,28,0,Math.PI);x.stroke();}),
+ oro:x=>{[[70,130],[128,134],[98,84]].forEach(([a,b])=>{circ(x,a,b,36,INK,5);x.strokeStyle=W;x.lineWidth=4;x.beginPath();x.arc(a,b,26,0,7);x.stroke();sh(x,[[a,b-16],[a+10,b+6],[a,b+15],[a-10,b+6]],W);});},
+ tablon:x=>giro(x,-.5,()=>{x.fillStyle=INK;x.fillRect(10,74,180,52);[88,104].forEach(b=>line(x,[[20,b],[90,b+4],[180,b]],4));[24,176].forEach(a=>circ(x,a,100,5,W));}),
+});

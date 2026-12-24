@@ -340,3 +340,11 @@ Formato: fecha · quién · qué se hizo · archivos · pendiente.
 - Marcha: se fija el rumbo girando la brújula o el horizonte (el faro y el humo salen en su rumbo real). Error pequeño = llegas al lado; grande = llegas de verdad a otro punto, pierdes 1 de vida y vuelves a tomar rumbo.
 - Escala de prueba: 1 unidad de mapa = 20 m; paso = 0,75 m.
 - PENDIENTE antes de llevarlo al juego: los @lugar no calzan con §140 («faro al norte, humo de la choza al sur, mar al este»). Hoy la choza queda al NNE del bosque. Hay que recolocar los 26 lugares.
+
+## 24-12-2026 · Pruebas: menús, recorrido libre, planos y runas (no están en el juego)
+- motor/demos/menus.html: los 16 menús en papel cosido. Nuevos respecto del juego: tamaño de letra y velocidad del texto; opciones separadas de la Ficha.
+- motor/demos/recorrer.html: isla vista desde arriba con camino libre (tocar o arrastrar la figura), línea segmentada, niebla, riscos, zanja, zarzas y pantano. Bloqueos con salida: tablón o runa de fuego.
+- Casas en plano (choza y faro) definidas en motor/demos/lugares.js con rectángulos: salas, puertas (llave, viga, grieta), muebles con objetos a la vista, ganzúa (mismas reglas del módulo cerraduras), tablas podridas, alambre y perro ciego que se guía por el ruido. Tiempo: los enemigos solo avanzan cuando te mueves o esperas.
+- Sierpe de papel plegado que da vueltas a la isla; si pasa cerca de la orilla, ola y -1.
+- Runas (motor/demos/runas.js): 6 poderes del reglamento, un trazo cada una; 5 piedras en la isla y 1 en el faro. Trazo limpio cuesta 1 menos. Alternativa: tocar la runa.
+- Armar: tools/build_hojas.py → dist/menus.html, dist/recorrer.html.
