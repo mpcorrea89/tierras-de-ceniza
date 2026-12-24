@@ -320,3 +320,8 @@ Formato: fecha · quién · qué se hizo · archivos · pendiente.
 - Editor visual en un solo HTML: secciones, opciones con condiciones, reglas, notas para Claude, avisos, probar desde cualquier sección y bocetos con pedido para Gemini.
 - El libro sigue siendo el mismo .txt; combina cambios de ambos por sección. Directiva nueva `@nota` (el juego la ignora).
 - Herramientas: tools/build_editor.py, tools/libro.py. Prueba: tools/nodetest/editor.js. Guía: motor/GUIA_EDITOR.md.
+
+## 24-12-2026 · Prueba: hojas que se dañan (motor/demos/hojas_danadas.html)
+- Idea del usuario: cada personaje es una hoja dibujada que se deteriora al perder vida. El daño se acumula (golpes, veneno, fuego), curar borra parte, y al morir la hoja arde.
+- Medidas acordadas: cuerpo 1200×1600, busto 1200×1200, fondo 1600×1200. Un solo dibujo por personaje; hora, bruma, estados y daño son capas por código (WebGL).
+- Estilo propuesto: figura negra de cerámica antigua, con adornos inventados de la isla. Aún es prueba: no está en el juego.
