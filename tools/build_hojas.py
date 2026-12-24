@@ -10,7 +10,7 @@ for src, out in (("hojas_danadas.html", "hojas.html"), ("escena_libro.html", "es
     if "/*OMNI*/" in t:  # portada del juego: libro, galaxia y sus estilos salen de template.html y assets/omnibook
         tp = (r / "template.html").read_text(encoding="utf-8")
         b = lambda f, m: "data:%s;base64,%s" % (m, base64.b64encode((r / "assets/omnibook" / f).read_bytes()).decode())
-        om = {"vid": b("libro.webm", "video/webm"), "img": b("libro.webp", "image/webp"), "open": b("abrir.webm", "video/webm"), "openImg": b("abierto.webp", "image/webp"), "bg": b("fondo.webp", "image/webp")}
+        om = {"vid": b("libro.webm", "video/webm"), "img": b("libro.webp", "image/webp"), "open": b("abrir.webm", "video/webm"), "openImg": b("abierto.webp", "image/webp"), "bg": b("fondo.webp", "image/webp"), "moch": b("mochila.webp", "image/webp")}
         corta = lambda a, z: tp[tp.index(a):tp.index(z)]
         t = t.replace("/*OMNI*/", "const OMNI=" + json.dumps(om) + ";")
         t = t.replace("/*SKY*/", corta("const SKY={raf:0", "function slotMeta("))

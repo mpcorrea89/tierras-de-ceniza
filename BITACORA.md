@@ -387,3 +387,12 @@ Formato: fecha · quién · qué se hizo · archivos · pendiente.
 ## 24-12-2026 · Dificultad en la aguja y fichas de papel
 - La dificultad cambia zona, velocidad, tirones y golpe fuera de zona (AGU en batalla.js), y la zona de la ganzúa. La Madre en Pulso, medida: Fácil 100 %, Normal 79 %; en Difícil dio 21 % y después se frenó un poco la aguja sin volver a medir. En Táctico: 88 / 64 / 37 %.
 - En la isla, el viajero, la gente y los perros son fichas de papel de pie con base (motor/demos/ficha.js), al estilo de un juego de mesa: caminan a saltitos y se levantan al arrastrarlas. En los planos siguen vistos desde arriba.
+
+## 24-12-2026 · Mochila por casillas, clases, equipo y reglas de Omni Book
+- motor/demos/mochila.js: mochila de cuero (ilustración recuperada de la Arena, teñida: assets/omnibook/mochila.webp), 6×5 casillas, tamaños por objeto, arrastrar, girar, ordenar, soltar y recoger del suelo; 10 huecos de equipo; recuerdos y llaves en el bolsillo.
+- 10 armas con daño, parada, peso, manos y rasgo; escudo; 13 piezas más de equipo; sangrado y veneno; emboscada; Cerco de sal, Ascua viva, Pulso de brasa (runa nueva en la turbera) y Ruego a la brasa.
+- Clases al empezar: Bárbaro, Guerrero, Arquero, Asesino (textos de la Prueba de batallas) y Mago (de la biblioteca del libro).
+- Paso entre libros: fardo de 9 casillas, arma en mano, recuerdos y hasta 15 de oro (propuesta). `omni:legado` guarda `poder`.
+- motor/REGLAS_OMNI_BOOK.md: reglas de la serie.
+- Medido (200 peleas): Madre en Pulso 100 / 78 / 32 %, en Táctico 96 / 69 / 40 % (Fácil / Normal / Difícil).
+- Corregido: el diario fallaba al anotar una runa usada en pelea.

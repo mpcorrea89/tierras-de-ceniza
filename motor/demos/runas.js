@@ -6,6 +6,7 @@ const RUNAS={
  aliento:{n:'Aliento cálido',c:2,d:'Recuperas 6 de vida. Cuatro veces por partida.',p:esp},
  llama:{n:'Llama guía',c:1,d:'Una llama te muestra lo que hay alrededor.',p:[[.3,.95],[.3,.05],[.85,.28],[.3,.5]]},
  voz:{n:'Voz de las cenizas',c:1,d:'La ceniza recuerda dónde cayeron otros: marca los peligros.',p:[[.08,.08],[.5,.52],[.5,.95],[.5,.52],[.92,.08]]},
+ pulso:{n:'Pulso de brasa',c:2,d:'Tres rondas de pelea con más Destreza. Fuera, caminas sin ruido un rato.',p:[[.1,.1],[.9,.1],[.1,.9],[.9,.9]]},
  piel:{n:'Piel de ceniza',c:2,d:'El próximo daño se queda en la ceniza.',p:[[.5,.04],[.94,.5],[.5,.96],[.06,.5],[.5,.04]],cer:1},
 };
 function remu(P,n=48){let L=0;for(let i=1;i<P.length;i++)L+=Math.hypot(P[i][0]-P[i-1][0],P[i][1]-P[i-1][1]);const st=L/(n-1),R=[P[0].slice()];let ac=0,a=P[0];for(let i=1;i<P.length;){const b=P[i],d=Math.hypot(b[0]-a[0],b[1]-a[1]);if(ac+d>=st&&d>0){const t=(st-ac)/d;a=[a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t];R.push(a);ac=0;}else{ac+=d;a=b;i++;}}while(R.length<n)R.push(P[P.length-1].slice());return R.slice(0,n);}
