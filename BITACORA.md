@@ -315,3 +315,8 @@ Formato: fecha · quién · qué se hizo · archivos · pendiente.
 - Motor: `{si:a+!b|texto}` (varias pistas, `!` = no la sabes) y `adv=` admite varias opciones con coma.
 - Pendiente del autor: final nuevo para devolver la gema a la lente (lo promete la nota de §137).
 - Medido en simulación: una partida ganada lee ≈ 10.000 palabras y pisa ≈ 110 secciones de 235; el libro entero tiene ≈ 19.600 palabras.
+
+## 24-12-2026 · Omni Book Editor, primera versión (rama claude/omnibook-editor)
+- Editor visual en un solo HTML: secciones, opciones con condiciones, reglas, notas para Claude, avisos, probar desde cualquier sección y bocetos con pedido para Gemini.
+- El libro sigue siendo el mismo .txt; combina cambios de ambos por sección. Directiva nueva `@nota` (el juego la ignora).
+- Herramientas: tools/build_editor.py, tools/libro.py. Prueba: tools/nodetest/editor.js. Guía: motor/GUIA_EDITOR.md.

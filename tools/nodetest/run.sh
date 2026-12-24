@@ -31,3 +31,4 @@ ML_ENGINE=../../dist/engine_cenizas.js node clase.js
 ML_ENGINE=../../dist/engine_labs.js node mapa_tinta.js
 ML_ENGINE=../../dist/engine_cenizas.js node madriguera.js
 ML_ENGINE=../../dist/engine_cenizas.js node historia.js
+node editor.js

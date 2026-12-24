@@ -88,6 +88,8 @@ def parse_directive(n, d, book):
     rest = "" if sp < 0 else d[sp + 1:].strip()
     if cmd == "place":
         n["place"] = rest
+    elif cmd == "nota":                          # nota de trabajo del editor: el juego la ignora
+        pass
     elif cmd == "terrain":
         n["terrain"] = rest.lower()
     elif cmd == "repeat":

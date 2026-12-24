@@ -609,6 +609,7 @@ function kvOf(s){const o={};(s.match(/\b(win|lose|flee)=(\d+)/g)||[]).forEach(x=
 function parseDirective(n,d,book){
   const sp=d.indexOf(' ');const cmd=(sp<0?d:d.slice(0,sp)).toLowerCase();const rest=sp<0?'':d.slice(sp+1).trim();
   if(cmd==='place')n.place=rest;
+  else if(cmd==='nota'){}   /* nota de trabajo del editor (para Claude o para ti): el juego la ignora */
   else if(cmd==='repeat')n.repeat=true;
   else if(cmd==='terrain')n.terrain=rest.toLowerCase();
   else if(cmd==='hp'||cmd==='gold')n.effects.push({type:cmd,n:parseInt(rest,10)});
