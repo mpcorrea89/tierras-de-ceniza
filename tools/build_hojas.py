@@ -14,6 +14,6 @@ for src, out in (("hojas_danadas.html", "hojas.html"), ("escena_libro.html", "es
         corta = lambda a, z: tp[tp.index(a):tp.index(z)]
         t = t.replace("/*OMNI*/", "const OMNI=" + json.dumps(om) + ";")
         t = t.replace("/*SKY*/", corta("const SKY={raf:0", "function slotMeta("))
-        t = t.replace("/*OBCSS*/", corta("/* el libro queda en el mismo sitio", ".bspread{display:flex"))
+        t = t.replace("/*OBCSS*/", corta("@keyframes opulse", ".obook .odust") + corta("@keyframes odust", "@media (prefers-reduced-motion:reduce){.obook") + corta("/* el libro queda en el mismo sitio", ".bspread{display:flex"))
     (r / "dist" / out).write_text(t, encoding="utf-8")
     print("dist/" + out)
