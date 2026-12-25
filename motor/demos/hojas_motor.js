@@ -30,7 +30,7 @@ void main(){vec2 u=v,q=vec2(u.x,u.y/asp),k=q+seed;
  vec3 fire=vec3(0.);if(gone>.5){vec2 w=vec2(q.x*7.+(n(q*6.+T)-.5),q.y*4.6+T*2.4);float t1=fb(w),z=ff+.10;float body=smoothstep(-.20,.02,z-.10+(t1-.5)*.34)*smoothstep(.20,.02,z-.10+(t1-.5)*.22);float live=smoothstep(0.,.08,end)*smoothstep(1.,.88,end);
   fire=mix(vec3(1.,.22,.03),vec3(1.,.82,.34),smoothstep(.45,.95,body))*body*1.25*live*smoothstep(0.,.07,u.x)*smoothstep(1.,.93,u.x)*smoothstep(0.,.05,u.y)*smoothstep(1.,.97,u.y);
   vec2 g=vec2(u.x*16.+sin(u.y*9.+T)*.5,u.y*18.+T*3.);vec2 ci=floor(g);float sp=step(.93,h(ci))*smoothstep(.20,.05,length(fract(g)-.5));fire+=sp*vec3(1.,.5,.12)*live*smoothstep(.5,-.1,ff)*smoothstep(1.,.9,u.y);}
- if(shadow>.5){gl_FragColor=vec4(0.,0.,0.,al*.42*clamp((1.-texture2D(A,u).a)*2.,0.,1.));return;}
+ if(shadow>1.5){float m=length((v-.5)*2.);gl_FragColor=vec4(.03,.02,.01,1.)*(.62*(1.-smoothstep(.1,1.,m))*(1.-gone));return;}/* sombra en el suelo: la silueta tumbada, que se pierde al alejarse */if(shadow>.5){float bl=0.;for(int i=-2;i<=2;i++)for(int j=-1;j<=1;j++)bl+=clamp((1.-texture2D(A,u+vec2(float(i)*.007,float(j)*.012)).a)*2.,0.,1.);gl_FragColor=vec4(.03,.02,.01,1.)*(bl/15.*.52*smoothstep(.05,.95,u.y)*(1.-gone));return;}
  /* tinta: el miedo la hace temblar, el veneno la corre */
  vec2 a=u;float tk=floor(T*9.);
  a+=fear*(vec2(n(q*13.+tk*3.7),n(q*13.+50.+tk*2.9))-.5)*.026;
@@ -105,6 +105,6 @@ let last=0;function draw(t,snap){if(!cv.clientHeight){last=t;if(!snap)requestAni
     o.ms=o.ms.map((x,i)=>x+(o.m[i]-x)*(snap?1:1-Math.exp(-dt*3)));o.marks.forEach(q=>q[2]+=(q[4]-q[2])*(snap?1:1-Math.exp(-dt*14)));const KK=new Float32Array(40);o.marks.forEach((q,i)=>KK.set(q.slice(0,4),i*4));
     o.s=o.s.map((x,i)=>x+(o.st[i]-x)*(snap?1:1-Math.exp(-dt*3)));o.jolt*=Math.exp(-dt*7);const j=calm?0:o.jolt*Math.sin(t*.06)*.03;
     gl.bindTexture(gl.TEXTURE_2D,o.tex);gl.uniform1f(PS.u('D'),o.d);gl.uniform4fv(PS.u('K'),KK);gl.uniform2f(PS.u('M'),...o.ms);gl.uniform1f(PS.u('seed'),o.seed);gl.uniform4f(PS.u('S'),...o.s);gl.uniform1f(PS.u('T'),T%600);gl.uniform1f(PS.u('asp'),o.asp||.75);gl.uniform3f(PS.u('L'),...Lg);gl.uniform1f(PS.u('rot'),o.rot+j*.8);
-    [[1,.022,-.03],[0,0,0]].forEach(([s,a,b])=>{gl.uniform1f(PS.u('shadow'),s);gl.uniform4f(PS.u('R'),o.R[0]+a+j+sx,o.R[1]+b,o.R[2]/A*FIT(A),o.R[3]*FIT(A));gl.drawArrays(gl.TRIANGLE_STRIP,0,4);});});
+    const wq=o.R[2]/A*FIT(A),hq=o.R[3]*FIT(A),pie=o.R[1]-.4417*hq;gl.uniform1f(PS.u('rot'),0);[[2,pie+hq*.008,wq*(o.som||.55),hq*.10],[1,pie-.4417*hq*.26+hq*.022,wq,-hq*.26]].forEach(([s,b,ww,hh])=>{gl.uniform1f(PS.u('shadow'),s);gl.uniform4f(PS.u('R'),o.R[0]+sx,b,ww,hh);gl.drawArrays(gl.TRIANGLE_STRIP,0,4);});gl.uniform1f(PS.u('rot'),o.pers?j*.8:o.rot+j*.8);gl.uniform1f(PS.u('shadow'),0);gl.uniform4f(PS.u('R'),o.R[0]+j+sx,o.R[1],wq,hq);gl.drawArrays(gl.TRIANGLE_STRIP,0,4);});
   if(!snap)requestAnimationFrame(draw);}
 const BT=tex(fondo());
