@@ -28,7 +28,7 @@ Requisito para avanzar: los tres sellos (Verdad, Decisión, Salida). Nadie queda
 ## Experiencia
 - **Decidido (24-12):** dormir no da puntos. Se sube de nivel al juntar experiencia, en ese momento (si hay pelea, al terminarla).
 - **Propuesta:** la base son las palabras leídas (1 cada 500 nuevas; cada página cuenta una vez y con un tiempo mínimo en pantalla). Se suma comprender (1 a 3), descubrir y decidir (1 a 2) y pelear (1 a 2, solo las primeras veces con cada enemigo). Falta medir la tabla de niveles.
-- **Idea de Marcelo, en estudio:** leer en voz alta; el juego escucha y marca las palabras leídas.
+- **Leer en voz alta:** opcional y apagado al principio (Opciones). El juego escucha y marca las palabras leídas; no da ventaja sobre leer en silencio.
   - **Decidido (24-12):** se puede activar en los tres modos y es optativa. Leer en silencio viene por defecto y da la misma experiencia. Nadie pierde por no tener micrófono, por su acento, por leer despacio o por no poder hablar.
   - El juego conoce el texto: no transcribe, compara lo oído con las palabras de la página y perdona errores.
   - El audio no se guarda. El micrófono se enciende con un botón y se ve cuando escucha.
