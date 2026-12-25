@@ -76,11 +76,12 @@ void main(){vec2 u=v,q=vec2(u.x,u.y/asp),k=q+seed;
  float ve=smoothstep(.0,.16,e+(big-.5)*.10);float da=max(max(smoothstep(.10,.75,D)*.55,M.y*.5),max(S.x*.4,gone));float her=max(smoothstep(.030,.0,f)*step(.02,D),smoothstep(.055,.0,cutE)*step(.01,D));
  float pa=mix(max(max(il,her*.95),mix(.05*ve,.92,da)),1.,stk);al*=pa;
  gl_FragColor=vec4(col*al+fire,al);}`;
-const BG=NOISE+`uniform sampler2D A;uniform vec4 B;void main(){vec2 u=v;vec3 c=texture2D(A,u).rgb;c*=.95+.08*n(u*180.);
+const BG=NOISE+`uniform sampler2D A;uniform vec4 B,G;void main(){vec2 u=v;vec3 c=texture2D(A,u).rgb;c*=.95+.08*n(u*180.);
  float y=u.y;vec3 day=c*vec3(1.,.955,.86),eve=c*mix(vec3(1.02,.80,.60),vec3(.86,.64,.52),y),nig=c*vec3(.30,.35,.50);
  
  float m=fb(vec2(u.x*2.4-T*.05,u.y*5.))*.7+fb(vec2(u.x*4.+T*.04,u.y*9.+4.))*.3;vec3 fog=mix(c*.78,vec3(.70,.70,.67),clamp(.30+m*1.1-abs(u.y-.5)*.35,0.,.95));
- gl_FragColor=vec4(day*B.x+eve*B.y+nig*B.z+fog*B.w,1.);}`;
+ vec3 o=day*B.x+eve*B.y+nig*B.z+fog*B.w;/* fuego del lugar: G es x, y, radio y fuerza; negativa late despacio */if(G.z>0.){float d=distance(u,G.xy)/G.z,la=G.w>0.?.55+.30*sin(T*7.)*sin(T*4.3)+.15*n(vec2(T*5.,1.)):.5+.5*sin(T*1.15);o+=c*vec3(1.35,.62,.20)*abs(G.w)*la*exp(-d*d*2.2);}
+ gl_FragColor=vec4(o,1.);}`;
 const VS=`attribute vec2 p;varying vec2 v;uniform vec4 R;uniform float rot;void main(){v=vec2(p.x,1.-p.y);vec2 q=(p-.5)*R.zw;float c=cos(rot),s=sin(rot);q=vec2(q.x*c-q.y*s,q.x*s+q.y*c);gl_Position=vec4(R.xy+q,0.,1.);}`;
 function prog(fs){const p=gl.createProgram();[[gl.VERTEX_SHADER,VS],[gl.FRAGMENT_SHADER,fs]].forEach(([t,s])=>{const o=gl.createShader(t);gl.shaderSource(o,s);gl.compileShader(o);if(!gl.getShaderParameter(o,gl.COMPILE_STATUS))console.error(gl.getShaderInfoLog(o));gl.attachShader(p,o);});gl.bindAttribLocation(p,0,'p');gl.linkProgram(p);const c={};return {p,u:k=>k in c?c[k]:(c[k]=gl.getUniformLocation(p,k))};}
 function tex(src,t){t=t||gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,t);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,src);[[gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE],[gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE],[gl.TEXTURE_MIN_FILTER,gl.LINEAR],[gl.TEXTURE_MAG_FILTER,gl.LINEAR]].forEach(a=>gl.texParameteri(gl.TEXTURE_2D,...a));return t;}
@@ -107,7 +108,7 @@ let FIT=()=>1;   /* cada página puede achicar las hojas según la forma de la e
 let last=0;function draw(t,snap){if(!cv.clientHeight){last=t;if(!snap)requestAnimationFrame(draw);return;}const dt=Math.min(.05,(t-last)/1000);last=t;const T=calm?1:t/1000,k=snap?1:1-Math.exp(-dt*5);
   const W=Math.min(1100,Math.round(cv.clientWidth*Math.min(devicePixelRatio||1,2)));const H=Math.max(1,Math.round(W*cv.clientHeight/cv.clientWidth)),A=W/H;if(cv.width!==W||cv.height!==H){cv.width=W;cv.height=H;}gl.viewport(0,0,W,H);
   B=B.map((x,i)=>x+((i===bg)-x)*k);Lg=Lg.map((x,i)=>x+(LT[bg][i]-x)*k);
-  gl.disable(gl.BLEND);gl.useProgram(PB.p);gl.bindTexture(gl.TEXTURE_2D,BT);A>=1?gl.uniform4f(PB.u('R'),0,1-A,2,2*A):gl.uniform4f(PB.u('R'),0,0,2/A,2);gl.uniform1f(PB.u('rot'),0);gl.uniform4f(PB.u('B'),...B);gl.uniform1f(PB.u('T'),T%600);gl.drawArrays(gl.TRIANGLE_STRIP,0,4);
+  gl.disable(gl.BLEND);gl.useProgram(PB.p);gl.bindTexture(gl.TEXTURE_2D,BT);A>=1?gl.uniform4f(PB.u('R'),0,1-A,2,2*A):gl.uniform4f(PB.u('R'),0,0,2/A,2);gl.uniform1f(PB.u('rot'),0);gl.uniform4f(PB.u('B'),...B);gl.uniform4f(PB.u('G'),...LUZF);gl.uniform1f(PB.u('T'),T%600);gl.drawArrays(gl.TRIANGLE_STRIP,0,4);
   gl.enable(gl.BLEND);gl.blendFunc(gl.ONE,gl.ONE_MINUS_SRC_ALPHA);gl.useProgram(PS.p);
   U.forEach((o,ix)=>{o.v+=((o.on===0?0:1)-o.v)*(snap||calm?1:1-Math.exp(-dt*5));if(o.v<.004)return;const sx=(1-o.v)*(ix?-1.5:1.5);const to=o.hp<=0?1.6:1-o.hp/o.max;if(snap)o.d=to;else if(o.hp<=0)o.d=o.d<1?Math.min(1.001,o.d+dt*1.6):Math.min(1.6,o.d+dt*.2);else o.d+=(to-o.d)*(1-Math.exp(-dt*4));
     o.ms=o.ms.map((x,i)=>x+(o.m[i]-x)*(snap?1:1-Math.exp(-dt*3)));o.marks.forEach(q=>q[2]+=(q[4]-q[2])*(snap?1:1-Math.exp(-dt*14)));const KK=new Float32Array(40);o.marks.forEach((q,i)=>KK.set(q.slice(0,4),i*4));
@@ -115,4 +116,4 @@ let last=0;function draw(t,snap){if(!cv.clientHeight){last=t;if(!snap)requestAni
     gl.bindTexture(gl.TEXTURE_2D,o.tex);gl.uniform1f(PS.u('D'),o.d);gl.uniform4fv(PS.u('K'),KK);gl.uniform2f(PS.u('M'),...o.ms);gl.uniform1f(PS.u('seed'),o.seed);gl.uniform1f(PS.u('stk'),o.pers?1:0);gl.uniform3f(PS.u('cab'),...(o.cab||[0,0,0]));gl.uniform4f(PS.u('S'),...o.s);gl.uniform1f(PS.u('T'),T%600);gl.uniform1f(PS.u('asp'),o.asp||.75);gl.uniform3f(PS.u('L'),...Lg);gl.uniform1f(PS.u('rot'),o.rot+j*.8);
     const wq=o.R[2]/A*FIT(A),hq=o.R[3]*FIT(A),pie=o.R[1]-.4417*hq;gl.uniform1f(PS.u('rot'),0);[[2,pie+hq*.008,wq*(o.som||.55),hq*.10],[1,pie-.4417*hq*.26+hq*.022,wq,-hq*.26]].forEach(([s,b,ww,hh])=>{gl.uniform1f(PS.u('shadow'),s);gl.uniform4f(PS.u('R'),o.R[0]+sx,b,ww,hh);gl.drawArrays(gl.TRIANGLE_STRIP,0,4);});gl.uniform1f(PS.u('rot'),o.pers?j*.8:o.rot+j*.8);gl.uniform1f(PS.u('shadow'),0);gl.uniform4f(PS.u('R'),o.R[0]+j+sx,o.R[1],wq,hq);gl.drawArrays(gl.TRIANGLE_STRIP,0,4);});
   if(!snap)requestAnimationFrame(draw);}
-const BT=tex(fondo());
+let LUZF=[0,0,0,0];const BT=tex(fondo());
