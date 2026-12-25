@@ -8,7 +8,7 @@ float n(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h(i),h
 float fb(vec2 p){float a=.5,s=0.;for(int i=0;i<5;i++){s+=a*n(p);p=p*2.03+7.1;a*=.5;}return s;}
 float cell(vec2 p){vec2 i=floor(p),f=fract(p);float a=9.,b=9.;for(int y=-1;y<=1;y++)for(int x=-1;x<=1;x++){vec2 g=vec2(x,y);float d=length(g+h2(i+g)-f);if(d<a){b=a;a=d;}else if(d<b)b=d;}return b-a;}
 `;
-const FS=NOISE+`uniform sampler2D A;uniform float D,seed,shadow,stk;uniform vec4 S,K[10];uniform vec2 M;uniform vec3 L;uniform float asp;
+const FS=NOISE+`uniform sampler2D A;uniform float D,seed,shadow,stk;uniform vec3 cab;uniform vec4 S,K[10];uniform vec2 M;uniform vec3 L;uniform float asp;
 void main(){vec2 u=v,q=vec2(u.x,u.y/asp),k=q+seed;
  float poison=S.x,burn=S.y,cold=S.z,fear=S.w;
  /* borde roto, agujeros y final en ceniza */
@@ -23,11 +23,12 @@ void main(){vec2 u=v,q=vec2(u.x,u.y/asp),k=q+seed;
  float gone=step(1.001,D);
  /* marcas de golpes: se suman una sobre otra */
  float cut=0.,cutE=1.;for(int i=0;i<10;i++){if(K[i].z<.01)continue;vec2 c=q-K[i].xy;float a=K[i].w,l=K[i].z;c=vec2(c.x*cos(a)+c.y*sin(a),-c.x*sin(a)+c.y*cos(a));c.y+=(n(q*24.+float(i))-.5)*.012+c.x*c.x*.5;
-  for(int j=-1;j<=1;j++){float o=float(j);float half_=.17*l*(1.-.22*abs(o));float wd=.0075*l*(1.+1.1*stk)*max(0.,1.-pow(abs(c.x+o*.02)/half_,2.));float d=abs(c.y-o*.042)-wd;cutE=min(cutE,abs(c.x+o*.02)<half_?d:1.);}}
+  for(int j=-1;j<=1;j++){float o=float(j);float half_=.17*l*(1.-.22*abs(o));float wd=.0075*l*(1.+.25*stk)*max(0.,1.-pow(abs(c.x+o*.02)/half_,2.));float d=abs(c.y-o*.042)-wd;cutE=min(cutE,abs(c.x+o*.02)<half_?d:1.);}}
  f=min(f,mix(1.,cutE+.0006,step(.01,D)));
  float pit=fb(k*6.5+21.)-(.74-.20*M.y);f=min(f,mix(1.,.125-.05*M.y-pit,step(.25,M.y)*step(0.,D)));
  burn=max(burn,M.y*.35);float bn=burn*(.35+.65*D);f=min(f,e+(big-.5)*.16*burn*(1.-.45*stk)-.030*burn*(1.-.6*stk)-.03*bn*(1.-.5*stk)+stk*.004);
  float end=clamp((D-1.)/.6,0.,1.);float ff=(1.-u.y)*.95+(big-.5)*.55+(fine-.5)*.22+.16-end*1.62;f=mix(f,min(f,ff),gone);
+ /* la cara aguanta hasta el final */if(stk>.5&&gone<.5)f=mix(f,max(f,dn*.8+.012),smoothstep(cab.z,cab.z*.72,distance(q,cab.xy)));
  float al=smoothstep(0.,.004,f)*mix(1.,mas,stk);
  /* llamas y chispas de la hoja al morir */
  vec3 fire=vec3(0.);if(gone>.5){vec2 w=vec2(q.x*7.+(n(q*6.+T)-.5),q.y*4.6+T*2.4);float t1=fb(w),z=ff+.10;float body=smoothstep(-.20,.02,z-.10+(t1-.5)*.34)*smoothstep(.20,.02,z-.10+(t1-.5)*.22);float live=smoothstep(0.,.08,end)*smoothstep(1.,.88,end);
@@ -98,7 +99,7 @@ const stage=p=>p<=0?'quemada entera':p<=25?'quemada y con agujeros':p<=50?'rota 
 const SPOT=[[.62,.42,.5],[.34,.86,-.6],[.70,.92,.35],[.30,.38,-.4],[.52,.64,.75],[.22,.64,.2],[.80,.66,-.7],[.50,1.08,-.2],[.46,.24,.3],[.74,.24,-.5]];
 const PTS={};/* puntos de adentro de cada figura: ahí caen los golpes */
 function hurt(o,n,type='golpe'){n=Math.min(n,o.hp);if(!n)return;o.hp-=n;o.jolt=1;
-  if(type==='golpe'){if(o.marks.length<10){const P=o.pers&&PTS[o.id],s0=SPOT[(o.marks.length+(o===U[1]?3:0))%10],q=P&&P.length?[...P[Math.floor(Math.random()*P.length)],s0[2]]:s0;o.marks.push([q[0],q[1],0,q[2],.65+Math.min(.5,n/o.max*1.6)]);}}
+  if(type==='golpe'){if(o.marks.length<10){const P=o.pers&&PTS[o.id]&&PTS[o.id].filter(p=>!o.cab||Math.hypot(p[0]-o.cab[0],p[1]-o.cab[1])>o.cab[2]+.09),s0=SPOT[(o.marks.length+(o===U[1]?3:0))%10],q=P&&P.length?[...P[Math.floor(Math.random()*P.length)],s0[2]]:s0;o.marks.push([q[0],q[1],0,q[2],.65+Math.min(.5,n/o.max*1.6)]);}}
   else{const i=type==='veneno'?0:1;o.m[i]=Math.min(1,o.m[i]+n/o.max*2.2);}}
 function heal(o,n){const f=n/o.max;o.hp=Math.min(o.max,o.hp+n);o.marks.splice(-Math.ceil(f*4));if(o.hp===o.max)o.marks=[];o.m=o.m.map(x=>o.hp===o.max?0:Math.max(0,x-f*1.3));}
 /* ---------- cuadro ---------- */
@@ -111,7 +112,7 @@ let last=0;function draw(t,snap){if(!cv.clientHeight){last=t;if(!snap)requestAni
   U.forEach((o,ix)=>{o.v+=((o.on===0?0:1)-o.v)*(snap||calm?1:1-Math.exp(-dt*5));if(o.v<.004)return;const sx=(1-o.v)*(ix?-1.5:1.5);const to=o.hp<=0?1.6:1-o.hp/o.max;if(snap)o.d=to;else if(o.hp<=0)o.d=o.d<1?Math.min(1.001,o.d+dt*1.6):Math.min(1.6,o.d+dt*.2);else o.d+=(to-o.d)*(1-Math.exp(-dt*4));
     o.ms=o.ms.map((x,i)=>x+(o.m[i]-x)*(snap?1:1-Math.exp(-dt*3)));o.marks.forEach(q=>q[2]+=(q[4]-q[2])*(snap?1:1-Math.exp(-dt*14)));const KK=new Float32Array(40);o.marks.forEach((q,i)=>KK.set(q.slice(0,4),i*4));
     o.s=o.s.map((x,i)=>x+(o.st[i]-x)*(snap?1:1-Math.exp(-dt*3)));o.jolt*=Math.exp(-dt*7);const j=calm?0:o.jolt*Math.sin(t*.06)*.03;
-    gl.bindTexture(gl.TEXTURE_2D,o.tex);gl.uniform1f(PS.u('D'),o.d);gl.uniform4fv(PS.u('K'),KK);gl.uniform2f(PS.u('M'),...o.ms);gl.uniform1f(PS.u('seed'),o.seed);gl.uniform1f(PS.u('stk'),o.pers?1:0);gl.uniform4f(PS.u('S'),...o.s);gl.uniform1f(PS.u('T'),T%600);gl.uniform1f(PS.u('asp'),o.asp||.75);gl.uniform3f(PS.u('L'),...Lg);gl.uniform1f(PS.u('rot'),o.rot+j*.8);
+    gl.bindTexture(gl.TEXTURE_2D,o.tex);gl.uniform1f(PS.u('D'),o.d);gl.uniform4fv(PS.u('K'),KK);gl.uniform2f(PS.u('M'),...o.ms);gl.uniform1f(PS.u('seed'),o.seed);gl.uniform1f(PS.u('stk'),o.pers?1:0);gl.uniform3f(PS.u('cab'),...(o.cab||[0,0,0]));gl.uniform4f(PS.u('S'),...o.s);gl.uniform1f(PS.u('T'),T%600);gl.uniform1f(PS.u('asp'),o.asp||.75);gl.uniform3f(PS.u('L'),...Lg);gl.uniform1f(PS.u('rot'),o.rot+j*.8);
     const wq=o.R[2]/A*FIT(A),hq=o.R[3]*FIT(A),pie=o.R[1]-.4417*hq;gl.uniform1f(PS.u('rot'),0);[[2,pie+hq*.008,wq*(o.som||.55),hq*.10],[1,pie-.4417*hq*.26+hq*.022,wq,-hq*.26]].forEach(([s,b,ww,hh])=>{gl.uniform1f(PS.u('shadow'),s);gl.uniform4f(PS.u('R'),o.R[0]+sx,b,ww,hh);gl.drawArrays(gl.TRIANGLE_STRIP,0,4);});gl.uniform1f(PS.u('rot'),o.pers?j*.8:o.rot+j*.8);gl.uniform1f(PS.u('shadow'),0);gl.uniform4f(PS.u('R'),o.R[0]+j+sx,o.R[1],wq,hq);gl.drawArrays(gl.TRIANGLE_STRIP,0,4);});
   if(!snap)requestAnimationFrame(draw);}
 const BT=tex(fondo());
