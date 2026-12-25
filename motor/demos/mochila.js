@@ -1,6 +1,6 @@
 /* Mochila de cuero por casillas: cada objeto ocupa su tamaño real. inv = [icono, nombre, cantidad, x, y, girado]
    x = -1 puesto encima · x = -2 bolsillo de la tapa (llaves y recuerdos, no ocupan) */
-const GW=6,GH=5,EQ0=()=>({arma:null,segunda:null,cabeza:null,cuerpo:null,manos:null,cinto:null,pies:null,cuello:null,anillo1:null,anillo2:null});let eq=EQ0();
+const GW=6,GH=5,EQ0=()=>({arma:null,segunda:null,cabeza:null,cuerpo:null,manos:null,cinto:null,pies:null,cuello:null,anillo1:null,anillo2:null});let eq=EQ0();viLista=1;
 const HUECO={cabeza:'Cabeza',cuello:'Cuello',arma:'Arma',manos:'Manos',anillo1:'Anillo',cuerpo:'Cuerpo',segunda:'Otra mano',cinto:'Cinto',pies:'Pies',anillo2:'Anillo'};
 /* k: tipo · d: daño · pm: parada · wt: peso · m: manos */
 Object.assign(ARMAS,{
@@ -22,7 +22,7 @@ function ordena(){const L=inv.filter(i=>i[3]>=0),a=L.map(i=>i.slice());L.forEach
 /* mete un objeto. Devuelve 1 si cupo; si no, queda en el suelo, junto a ti */
 function mete(ic,n,c=1){const q=inv.find(i=>i[1]===n&&!esEq(n));if(q){q[2]+=c;return 1;}const i=[ic,n,c,-9,0,0];if(bols(n)){i[3]=-2;inv.push(i);return 1;}inv.push(i);const h=huecoDe(n);if(h&&!eq[h]&&(h!=='segunda'||!eq.arma||ARMAS[eq.arma].m===1)&&(h!=='arma'||!eq.arma)&&!(h==='arma'&&ARMAS[n].m===2&&eq.segunda)){viste(i,h);return 1;}if(acomoda(i)||(i[3]=-9,ordena(),acomoda(i)))return 1;inv.splice(inv.indexOf(i),1);tira(i);avisoM=n+' no cabe. Lo dejas en el suelo, a tu lado.';return 0;}
 let avisoM='';const huecoDe=n=>ARMAS[n]?'arma':PIEZA[n]?PIEZA[n].s==='anillo'?(!eq.anillo1?'anillo1':!eq.anillo2?'anillo2':'anillo1'):PIEZA[n].s:null;
-function sinc(){arma=eq.arma||'';}
+function sinc(){arma=eq.arma||'';revisteYo();}
 function viste(i,h){eq[h]=i[1];i[3]=-1;i[5]=0;sinc();}
 function quita(h){const n=eq[h];if(!n)return 1;const i=inv.find(o=>o[1]===n&&o[3]===-1);eq[h]=null;sinc();if(!i)return 1;i[3]=-9;if(acomoda(i)||(ordena(),acomoda(i)))return 1;i[3]=-1;eq[h]=n;sinc();return 0;}
 function pone(i,h=huecoDe(i[1])){if(!h)return 0;const a=ARMAS[i[1]],vie=[i[3],i[4],i[5]];i[3]=-9;const fuera=[h];if(a&&a.m===2&&eq.segunda)fuera.push('segunda');if(h==='segunda'&&eq.arma&&ARMAS[eq.arma].m===2)fuera.push('arma');for(const f of fuera)if(!quita(f)){[i[3],i[4],i[5]]=vie;avisoM='No tienes sitio para guardar lo que te quitas.';return 0;}viste(i,h);return 1;}
@@ -64,7 +64,7 @@ function cierraMoc(){MO.hidden=true;autosave();if(MU.tir&&MU.tir.length&&avisoM)
 function pintaMoc(){const an=Math.min(MO.clientWidth,440);mCel=Math.min(60,Math.floor((an-44)/GW));const k=mCel*GW/372,B=inv.filter(i=>i[3]===-2),ob=(i,st='')=>'<button class="ob'+(i===mSel?' on':'')+'" data-n="'+inv.indexOf(i)+'" style="'+st+'" aria-label="'+i[1]+(i[2]>1?', '+i[2]:'')+'"><canvas></canvas>'+(i[2]>1?'<em>'+i[2]+'</em>':'')+'</button>';
   const hu=h=>{const i=eq[h]&&inv.find(o=>o[1]===eq[h]&&o[3]===-1);return '<div class="hu" data-h="'+h+'">'+(i?ob(i):'<span>'+HUECO[h]+'</span>')+'</div>';},H=Object.keys(HUECO);
   MO.innerHTML='<div class="mc" style="--c:'+mCel+'px;width:'+an+'px"><div class="eqp"><div>'+H.slice(0,5).map(hu).join('')+'</div><canvas id="mfig" aria-hidden="true"></canvas><div>'+H.slice(5).map(hu).join('')+'</div></div><div class="bag" style="height:'+Math.round(500*k)+'px"><img src="'+OMNI.moch+'" alt="Mochila de cuero abierta" style="width:'+700*k+'px;left:'+(an/2-353*k)+'px;top:'+(-300*k)+'px"><div class="tapa" style="height:'+(82*k)+'px">'+(B.length?B.map(i=>ob(i)).join(''):'<span>Bolsillo de recuerdos</span>')+'</div><div class="rej" style="top:'+(88*k)+'px;left:'+(an/2-mCel*GW/2)+'px">'+inv.filter(i=>i[3]>=0).map(i=>{const t=tam(i);return ob(i,'left:'+i[3]*mCel+'px;top:'+i[4]*mCel+'px;width:'+t[0]*mCel+'px;height:'+t[1]*mCel+'px');}).join('')+'<i id="som" hidden></i></div></div><div class="det">'+detalle()+'</div></div>';
-  MO.querySelectorAll('.ob').forEach(b=>{const i=inv[+b.dataset.n],c=b.querySelector('canvas');dibObj(c,b.parentNode.classList.contains('rej')?i:[i[0],i[1],1,0,0,0],mCel);});const c=$('#mfig'),r=recorte('viajero');c.width=r.w;c.height=r.h;c.getContext('2d').drawImage(r.c,0,0);
+  MO.querySelectorAll('.ob').forEach(b=>{const i=inv[+b.dataset.n],c=b.querySelector('canvas');dibObj(c,b.parentNode.classList.contains('rej')?i:[i[0],i[1],1,0,0,0],mCel);});const c=$('#mfig'),vv=viOk(),r=vv?{c:vestido(),w:500,h:784}:recorte('viajero');c.width=r.w;c.height=r.h;c.getContext('2d').drawImage(r.c,vv?-70:0,vv?-16:0);
   MO.querySelectorAll('[data-m]').forEach(b=>b.onclick=()=>ACM[+b.dataset.m]());MO.querySelectorAll('.ob').forEach(agarra);}
 let ACM=[];const mb=(t,f,c='')=>{ACM.push(f);return '<button class="'+c+'" data-m="'+(ACM.length-1)+'">'+t+'</button>';};
 function detalle(){ACM=[];const i=mSel,re=()=>{pintaMoc();barra();};let h='';if(!i)h='<h2>Mochila</h2><p>'+(avisoM||oro+' de oro. Toca un objeto, o arrástralo.')+'</p><div class="acs">'+mb('Ordenar',()=>{avisoM=ordena()?'':'No se puede ordenar mejor.';re();})+(puedeCebo()?mb('Mezclar raíz y sebo',()=>{cierraMoc();mezcla();},'f'):'')+(caso.tiza&&!caso.oro&&!MU.casa?mb('Cavar aquí',()=>{cierraMoc();cava();},'f'):'')+mb('Cerrar',cierraMoc)+'</div>';

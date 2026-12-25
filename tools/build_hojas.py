@@ -14,6 +14,8 @@ for src, out in (("hojas_danadas.html", "hojas.html"), ("escena_libro.html", "es
         t = t.replace("/*ISLA*/null", json.dumps("data:image/webp;base64," + base64.b64encode((r / "assets/mapa/isla.webp").read_bytes()).decode()))
     if "/*GENTE*/null" in t:  # personajes ilustrados
         t = t.replace("/*GENTE*/null", json.dumps({"p": json.loads((r / "assets/mapa/gente_il.json").read_text()), "img": "data:image/webp;base64," + base64.b64encode((r / "assets/mapa/gente.webp").read_bytes()).decode()}))
+    if "/*VIAJERO*/null" in t:  # el viajero por capas
+        t = t.replace("/*VIAJERO*/null", json.dumps({**json.loads((r / "assets/mapa/viajero_il.json").read_text(encoding="utf-8")), "img": "data:image/webp;base64," + base64.b64encode((r / "assets/mapa/viajero_il.webp").read_bytes()).decode()}, ensure_ascii=False))
     if "/*TOTAL*/null" in t:  # casas, planos y objetos ilustrados
         t = t.replace("/*TOTAL*/null", json.dumps({**json.loads((r / "assets/mapa/total.json").read_text(encoding="utf-8")), "img": "data:image/webp;base64," + base64.b64encode((r / "assets/mapa/total.webp").read_bytes()).decode()}, ensure_ascii=False))
     if "/*L3TEX*/null" in t:  # libro en 3D

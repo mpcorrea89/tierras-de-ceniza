@@ -38,6 +38,8 @@ def saca(f,s,base,quita=None):
     if 'cinto' in str(quita):# el cuero se confunde con la pretina: contorno puesto a mano
         Q={'m':[(310,335),(336,338),(344,341),(365,340),(370,337),(392,336),(393,357),(384,361),(360,361),(360,400),(352,410),(337,412),(334,403),(330,395),(318,385),(316,373),(314,357)],'f':[(980,325),(1005,329),(1014,331),(1031,331),(1038,328),(1055,326),(1055,347),(1046,351),(1028,351),(1028,392),(1020,401),(1005,404),(1002,393),(998,386),(986,376),(985,364),(983,350)]}[s]
         m=np.zeros_like(m);cv2.fillPoly(m,[np.array([(x-x0,y) for x,y in Q])],1)
+    if quita=='cota':# la malla se confunde con el pantalón junto a la mano
+        Q={'m':[(312,325),(402,325),(412,445),(400,457),(372,469),(340,471),(310,467),(280,458),(266,448),(276,384),(318,372)],'f':[(980,325),(1060,325),(1076,442),(1060,454),(1030,463),(1000,464),(970,461),(952,455),(939,444),(950,378),(985,370)]}[s];k=np.zeros_like(m);cv2.fillPoly(k,[np.array([(x-x0,y) for x,y in Q])],1);m=m|(k&ma)
     borra=((mb>0)&(ma==0)).astype(np.uint8);return a,m,borra
 ARMAS=None
 def arma(n):
@@ -52,7 +54,7 @@ def arma(n):
         ys,xs=np.where(o[...,3]>128);p1=(int(xs[ys<ys.min()+6].mean()),int(ys.min()+5));p2=(int(xs[ys>ys.max()-6].mean()),int(ys.max()-5));o=np.ascontiguousarray(o);cv2.line(o,p1,p2,(38,48,60,255),2,cv2.LINE_AA)
     return o
 PUNO={'m':(465-40,277),'f':(1136-712,277)};CAD={'m':(318-40,372),'f':(988-712,372)}
-LARGO={'Arpón del náufrago':(660,.55),'Espada corta':(330,.86),'Espada larga':(440,.88),'Hacha corta':(290,.78),'Hacha de guerra':(430,.72),'Maza de hierro':(310,.80),'Daga curva':(190,.80),'Colmillo de la Madre':(200,.82),'Arco de caza':(400,.5),'Rama quemada':(330,.86)}
+LARGO={'Arpón del náufrago':(660,.55),'Espada corta':(330,.86),'Espada larga':(440,.88),'Hacha corta':(290,.78),'Hacha de guerra':(350,.74),'Maza de hierro':(310,.80),'Daga curva':(190,.80),'Colmillo de la Madre':(200,.82),'Arco de caza':(340,.41),'Rama quemada':(330,.86)}
 ORD=['botas','cota','abrigo','cinto','guantes','capucha','yelmo']
 def viste(s,ropa=(),n=None,esc=0,marg=(40,110)):
     base=lee(D/'cuerpo_base.png');x0,x1=MIT[s];b=base[:,x0:x1];mx,my=marg;HH,WW=H+my+20,x1-x0+2*mx;C=np.zeros((HH,WW,4),np.float32)
