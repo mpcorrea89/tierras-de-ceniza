@@ -8,12 +8,16 @@ recorte=id=>{if(!hayG(id))return recorte0(id);if(RIL[id])return RIL[id];const [X
   const so=cnv(W2,H2),q=so.getContext('2d');q.drawImage(c,0,0);q.globalCompositeOperation='source-in';q.fillStyle='#000';q.fillRect(0,0,W2,H2);return RIL[id]={c,so,w:W2,h:H2,pie:p*K,izq:1};};
 const escF=id=>{const [,,w,h]=GEN.p[id];return Math.min(870/w,960/h);};
 /* figura sola para la pelea: sin friso ni hoja; la media transparencia le dice al motor qué es figura */
-const FMA=(f)=>{const o=cnv(900,1200),x=o.getContext('2d');x.imageSmoothingQuality='high';x.fillStyle=W;x.fillRect(0,0,900,1200);f(x);x.globalCompositeOperation='destination-out';x.globalAlpha=.5;f(x);return o;};
+const FMA=(f,id)=>{const o=cnv(900,1200),x=o.getContext('2d',{willReadFrequently:true});x.imageSmoothingQuality='high';f(x);const I_=x.getImageData(0,0,900,1200),d=I_.data;
+  /* distancia de cada punto a la orilla de la figura, a media resolución */const w=450,h=600,m=cnv(w,h),y=m.getContext('2d',{willReadFrequently:true});y.drawImage(o,0,0,w,h);const e=y.getImageData(0,0,w,h).data,T=new Float32Array(w*h),R2=1.414;for(let i=0;i<w*h;i++)T[i]=e[i*4+3]>127?999:0;
+  for(let j=1;j<h;j++)for(let i=1;i<w-1;i++){const k=j*w+i;if(T[k])T[k]=Math.min(T[k],T[k-1]+1,T[k-w]+1,T[k-w-1]+R2,T[k-w+1]+R2);}for(let j=h-2;j>=0;j--)for(let i=w-2;i>0;i--){const k=j*w+i;if(T[k])T[k]=Math.min(T[k],T[k+1]+1,T[k+w]+1,T[k+w+1]+R2,T[k+w-1]+R2);}
+  const P=[];for(let j=60;j<h*.86;j+=9)for(let i=20;i<w-20;i+=9)if(T[j*w+i]>13)P.push([i/w,j/w]);PTS[id]=P;
+  for(let j=0;j<1200;j++)for(let i=0;i<900;i++){const k=(j*900+i)*4,a=d[k+3]/255;if(!a){d[k]=d[k+1]=d[k+2]=236;d[k+3]=255;continue;}d[k+3]=255*(1-a*(.2+.8*Math.min(1,T[(j>>1)*w+(i>>1)]/30)));}return I_;};
 render=(c,k)=>{if(!hayG(c.id)){if(k!=='cuerpo'||!ilus)return render0(c,k);
    /* dibujo antiguo (el viajero, por ahora): se quita lo blanco de fuera */const m0=frame;frame=()=>{};const o=render0(c,k);frame=m0;const x=o.getContext('2d',{willReadFrequently:true}),D=x.getImageData(0,0,900,1200),d=D.data,F=new Uint8Array(1080000),Q=[];for(let i=0;i<900;i++)Q.push(i,1079100+i);for(let j=0;j<1200;j++)Q.push(j*900,j*900+899);while(Q.length){const i=Q.pop();if(i<0||i>=1080000||F[i]||d[i*4]<150||d[i*4+1]<150)continue;F[i]=1;const X=i%900;if(X)Q.push(i-1);if(X<899)Q.push(i+1);Q.push(i-900,i+900);}for(let i=0;i<1080000;i++)if(F[i])d[i*4+3]=0;x.putImageData(D,0,0);
-   const b=cnv(900,1200),z=b.getContext('2d');for(let q=0;q<20;q++)z.drawImage(o,Math.cos(q*.314)*9,Math.sin(q*.314)*9);z.globalCompositeOperation='source-in';z.fillStyle='#f0e0c4';z.fillRect(0,0,900,1200);z.globalCompositeOperation='source-over';z.drawImage(o,0,0);return FMA(x=>x.drawImage(b,0,70));}
+   const b=cnv(900,1200),z=b.getContext('2d');for(let q=0;q<20;q++)z.drawImage(o,Math.cos(q*.314)*9,Math.sin(q*.314)*9);z.globalCompositeOperation='source-in';z.fillStyle='#f0e0c4';z.fillRect(0,0,900,1200);z.globalCompositeOperation='source-over';z.drawImage(o,0,0);return FMA(x=>x.drawImage(b,0,70),c.id);}
   const [X,Y,w,h]=GEN.p[c.id];if(k==='busto'){const o=cnv(900,900),x=o.getContext('2d');x.imageSmoothingQuality='high';x.fillStyle=W;x.fillRect(0,0,900,900);const [cx,cy,an]=RET[c.id],s=828/(an*w);x.save();x.beginPath();x.rect(36,36,828,828);x.clip();x.drawImage(GI,X,Y,w,h,450-cx*w*s,70-cy*h*s,w*s,h*s);x.restore();x.strokeStyle=INK;x.lineWidth=9;x.strokeRect(22,22,856,856);x.lineWidth=4;x.strokeRect(36,36,828,828);return o;}
-  const s=escF(c.id),px=450-w*s/2;return FMA(x=>x.drawImage(GI,X,Y,w,h,px,1130-h*s,w*s,h*s));};
+  const s=escF(c.id),px=450-w*s/2;return FMA(x=>x.drawImage(GI,X,Y,w,h,px,1130-h*s,w*s,h*s),c.id);};
 
 /* ---------- el viajero se viste con lo que lleva equipado ----------
    De atrás adelante: arma, capa, cuerpo, botas, cota o abrigo, cinto, guantes, hombros de la capa, cabeza, escudo. Mira a la derecha. */
@@ -27,7 +31,7 @@ function vestido(k=vesKey()){if(VES[k])return VES[k];if(++vesN>24){vesN=1;for(co
   /* un solo contorno crema, por fuera */const o=cnv(VW_,VH_),y=o.getContext('2d');for(let i=0;i<24;i++)y.drawImage(c,Math.cos(i*.2618)*5,Math.sin(i*.2618)*5);y.globalCompositeOperation='source-in';y.fillStyle='#f0e0c4';y.fillRect(0,0,VW_,VH_);y.globalCompositeOperation='source-over';y.drawImage(c,0,0);return VES[k]=o;}
 const recorte1=recorte,render1=render,VRE={};
 recorte=id=>{if(id!=='viajero'||!viOk())return recorte1(id);const k=vesKey();if(VRE.k===k)return VRE.v;const o=vestido(k),K=.42,w=Math.round(VW_*K),h=Math.round(VH_*K),c=cnv(w,h),z=c.getContext('2d');z.imageSmoothingQuality='high';z.drawImage(o,0,0,w,h);const so=cnv(w,h),q=so.getContext('2d');q.drawImage(c,0,0);q.globalCompositeOperation='source-in';q.fillStyle='#000';q.fillRect(0,0,w,h);VRE.k=k;return VRE.v={c,so,w,h,pie:(305+VMX)*K,izq:0};};
-render=(c,k)=>{if(c.id!=='viajero'||k!=='cuerpo'||!viOk())return render1(c,k);const o=vestido(),s=1.46;return FMA(x=>x.drawImage(o,400-(305+VMX)*s,1140-(672+VMY)*s,VW_*s,VH_*s));};
+render=(c,k)=>{if(c.id!=='viajero'||k!=='cuerpo'||!viOk())return render1(c,k);const o=vestido(),s=1.46;return FMA(x=>x.drawImage(o,400-(305+VMX)*s,1140-(672+VMY)*s,VW_*s,VH_*s),'viajero');};
 /* si cambias de equipo en plena pelea, se ve */
 const revisteYo=()=>{try{if(BA&&gl&&viOk())tex(ART('viajero','cuerpo')(),U[1].tex);}catch(e){}};
 
