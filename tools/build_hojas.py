@@ -16,6 +16,10 @@ for src, out in (("hojas_danadas.html", "hojas.html"), ("escena_libro.html", "es
         t = t.replace("/*GENTE*/null", json.dumps({"p": json.loads((r / "assets/mapa/gente_il.json").read_text()), "img": "data:image/webp;base64," + base64.b64encode((r / "assets/mapa/gente.webp").read_bytes()).decode()}))
     if "/*VIAJERO*/null" in t:  # el viajero por capas
         t = t.replace("/*VIAJERO*/null", json.dumps({**json.loads((r / "assets/mapa/viajero_il.json").read_text(encoding="utf-8")), "img": "data:image/webp;base64," + base64.b64encode((r / "assets/mapa/viajero_il.webp").read_bytes()).decode()}, ensure_ascii=False))
+    if "/*MECANICA*/null" in t:  # piezas de Sculta
+        t = t.replace("/*MECANICA*/null", json.dumps({**json.loads((r / "assets/mapa/mecanica.json").read_text()), "img": "data:image/webp;base64," + base64.b64encode((r / "assets/mapa/mecanica.webp").read_bytes()).decode()}))
+    if "/*FONDOS*/null" in t:  # un fondo por lugar
+        t = t.replace("/*FONDOS*/null", json.dumps({f.stem: "data:image/webp;base64," + base64.b64encode(f.read_bytes()).decode() for f in sorted((r / "assets/fondos").glob("*.webp"))}))
     if "/*TOTAL*/null" in t:  # casas, planos y objetos ilustrados
         t = t.replace("/*TOTAL*/null", json.dumps({**json.loads((r / "assets/mapa/total.json").read_text(encoding="utf-8")), "img": "data:image/webp;base64," + base64.b64encode((r / "assets/mapa/total.webp").read_bytes()).decode()}, ensure_ascii=False))
     if "/*L3TEX*/null" in t:  # libro en 3D

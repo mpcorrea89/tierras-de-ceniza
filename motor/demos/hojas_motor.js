@@ -67,12 +67,12 @@ void main(){vec2 u=v,q=vec2(u.x,u.y/asp),k=q+seed;
  col*=mix(L,vec3(1.),max(glow,smoothstep(.022,.0,f)*hot));col+=glow*vec3(.35,.10,0.)*(.6+.4*sin(T*3.+q.y*20.))*(1.-cold);
  /* la hoja sana casi no se ve: es una piel sobre el paisaje. Donde hay golpe, quemadura o rotura se vuelve papel de verdad */
  float ve=smoothstep(.0,.16,e+(big-.5)*.10);float da=max(max(smoothstep(.10,.75,D)*.55,M.y*.5),max(S.x*.4,gone));float her=max(smoothstep(.030,.0,f)*step(.02,D),smoothstep(.055,.0,cutE)*step(.01,D));
- float pa=max(max(il,her*.95),mix(.30*ve,.92,da));al*=pa;
+ float pa=max(max(il,her*.95),mix(.05*ve,.92,da));al*=pa;
  gl_FragColor=vec4(col*al+fire,al);}`;
 const BG=NOISE+`uniform sampler2D A;uniform vec4 B;void main(){vec2 u=v;vec3 c=texture2D(A,u).rgb;c*=.95+.08*n(u*180.);
- float y=u.y;vec3 day=c,eve=c*mix(vec3(.86,.50,.36),vec3(.50,.31,.29),y),nig=c*vec3(.20,.24,.34);
+ float y=u.y;vec3 day=c,eve=c*mix(vec3(1.02,.80,.60),vec3(.86,.64,.52),y),nig=c*vec3(.30,.35,.50);
  float st=step(.9965,h(floor(u*170.)))*step(u.y,.34);nig+=st*vec3(.55,.55,.5)*(.6+.4*sin(T*2.+u.x*90.));
- float d=distance(u,vec2(.161,.206));nig+=vec3(1.,.45,.12)*(smoothstep(.022,.0,d)+.30*smoothstep(.34,.0,d))*(.88+.12*sin(T*5.));
+ 
  float m=fb(vec2(u.x*2.4-T*.05,u.y*5.))*.7+fb(vec2(u.x*4.+T*.04,u.y*9.+4.))*.3;vec3 fog=mix(c*.78,vec3(.70,.70,.67),clamp(.30+m*1.1-abs(u.y-.5)*.35,0.,.95));
  gl_FragColor=vec4(day*B.x+eve*B.y+nig*B.z+fog*B.w,1.);}`;
 const VS=`attribute vec2 p;varying vec2 v;uniform vec4 R;uniform float rot;void main(){v=vec2(p.x,1.-p.y);vec2 q=(p-.5)*R.zw;float c=cos(rot),s=sin(rot);q=vec2(q.x*c-q.y*s,q.x*s+q.y*c);gl_Position=vec4(R.xy+q,0.,1.);}`;
