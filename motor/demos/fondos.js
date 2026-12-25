@@ -1,5 +1,7 @@
 /* Fondo de cada lugar para las peleas. Cada imagen se cambia sola al reemplazar assets/fondos/<lugar>.webp */
-const FON=/*FONDOS*/null,FOI={};if(FON)for(const k in FON){const i=new Image();i.src=FON[k];FOI[k]=i;}
+const FON=/*FONDOS*/null,FOI={};
+/* solo se abre la imagen del lugar donde estás; se guardan las tres últimas */function traeF(n,f){if(!FON||!FON[n])return;let i=FOI[n];if(!i){const K=Object.keys(FOI);if(K.length>2)delete FOI[K[0]];i=FOI[n]=new Image();i.src=FON[n];}if(f)i.complete&&i.naturalWidth?f():i.addEventListener('load',f,{once:true});}
+setInterval(()=>{try{if(typeof jugando!=='undefined'&&jugando&&!BA&&!document.hidden)traeF(lugarF());}catch(e){}},900);
 /* dónde estás: dentro de una casa manda la casa; fuera, el sitio con carácter más cercano */
 function lugarF(){if(MU.casa)return {faro:'farodentro'}[MU.id]||MU.id;const d=id=>{const s=SITIOS.find(q=>q.id===id);return s?Math.hypot(s.x-yo.x,s.y-yo.y):99;};if(d('faro')<10)return 'faroext';if(d('paso')<6)return 'risco';if(Math.min(d('brena'),d('pozo'),d('garita'),d('ilmo'))<9)return 'pueblo';if(d('choza')<8)return 'chozaext';if(d('hondonada')<7)return 'hondonada';let m=99;CF.forEach(([a,b])=>m=Math.min(m,Math.hypot(a-yo.x,b-yo.y)));return m<5?'costa':'bosque';}
 /* la escena muestra un trozo de 1200 x ~850 desde arriba: la imagen se encuadra ahí */

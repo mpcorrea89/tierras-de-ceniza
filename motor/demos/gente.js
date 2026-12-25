@@ -34,7 +34,7 @@ const recorte1=recorte,render1=render,VRE={};
 recorte=id=>{if(id!=='viajero'||!viOk())return recorte1(id);const k=vesKey();if(VRE.k===k)return VRE.v;const o=vestido(k),K=.42,w=Math.round(VW_*K),h=Math.round(VH_*K),c=cnv(w,h),z=c.getContext('2d');z.imageSmoothingQuality='high';z.drawImage(o,0,0,w,h);const so=cnv(w,h),q=so.getContext('2d');q.drawImage(c,0,0);q.globalCompositeOperation='source-in';q.fillStyle='#000';q.fillRect(0,0,w,h);VRE.k=k;return VRE.v={c,so,w,h,pie:(305+VMX)*K,izq:0};};
 render=(c,k)=>{if(c.id!=='viajero'||k!=='cuerpo'||!viOk())return render1(c,k);const o=vestido(),s=1.46;return FMA(x=>x.drawImage(o,400-(305+VMX)*s,1140-(672+VMY)*s,VW_*s,VH_*s),'viajero');};
 /* si cambias de equipo en plena pelea, se ve */
-const revisteYo=()=>{try{if(BA&&gl&&viOk())tex(ART('viajero','cuerpo')(),U[1].tex);}catch(e){}};
+const revisteYo=()=>{try{if(BA&&gl&&viOk()&&U[1].vk!==vesKey()){U[1].vk=vesKey();tex(ART('viajero','cuerpo')(),U[1].tex);}}catch(e){}};
 
 /* ---------- fichas del tablero: cada figura se prepara a su tamaño exacto, con más luz, más contraste y borde de papel ---------- */
 const FT={};let ftN=0;/* la misma figura sin su contorno crema: se entra desde afuera por lo claro hasta topar con la tinta */
