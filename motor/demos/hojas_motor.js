@@ -38,7 +38,7 @@ void main(){vec2 u=v,q=vec2(u.x,u.y/asp),k=q+seed;
  vec4 im4=texture2D(A,a);vec3 im=im4.rgb;float il=clamp((1.-im4.a)*2.,0.,1.);/* il: figura ilustrada, conserva sus colores */
  for(int i=1;i<=7;i++){vec3 s=texture2D(A,a-vec2((n(q*9.+float(i))-.5)*.004,run*.024*float(i))).rgb;im=min(im,mix(vec3(1.),s,(1.-float(i)/9.)*poison*.9));}
  float fib=n(vec2(q.x*160.,q.y*30.)+seed)*.5+n(q*220.)*.5;
- vec3 pap=vec3(.87,.545,.335)*(.9+.12*fb(k*3.)+.07*fib);
+ vec3 pap=vec3(.86,.735,.54)*(.9+.12*fb(k*3.)+.07*fib);
  /* pliegues y manchas */
  float w1=smoothstep(.22,.5,D),fo=0.,lt=0.;
  for(int i=0;i<4;i++){float r=float(i);float an=.5+r*1.1+seed*2.;vec2 di=vec2(cos(an),sin(an));float d=dot(q-vec2(.5,.62)-vec2(sin(r*7.+seed),cos(r*5.))*.24,di)+(n(q*7.+r)-.5)*.03;fo+=smoothstep(.007,0.,abs(d));lt+=sign(d)*smoothstep(.09,0.,abs(d));}
@@ -70,8 +70,7 @@ void main(){vec2 u=v,q=vec2(u.x,u.y/asp),k=q+seed;
  float pa=max(max(il,her*.95),mix(.05*ve,.92,da));al*=pa;
  gl_FragColor=vec4(col*al+fire,al);}`;
 const BG=NOISE+`uniform sampler2D A;uniform vec4 B;void main(){vec2 u=v;vec3 c=texture2D(A,u).rgb;c*=.95+.08*n(u*180.);
- float y=u.y;vec3 day=c,eve=c*mix(vec3(1.02,.80,.60),vec3(.86,.64,.52),y),nig=c*vec3(.30,.35,.50);
- float st=step(.9965,h(floor(u*170.)))*step(u.y,.34);nig+=st*vec3(.55,.55,.5)*(.6+.4*sin(T*2.+u.x*90.));
+ float y=u.y;vec3 day=c*vec3(1.,.955,.86),eve=c*mix(vec3(1.02,.80,.60),vec3(.86,.64,.52),y),nig=c*vec3(.30,.35,.50);
  
  float m=fb(vec2(u.x*2.4-T*.05,u.y*5.))*.7+fb(vec2(u.x*4.+T*.04,u.y*9.+4.))*.3;vec3 fog=mix(c*.78,vec3(.70,.70,.67),clamp(.30+m*1.1-abs(u.y-.5)*.35,0.,.95));
  gl_FragColor=vec4(day*B.x+eve*B.y+nig*B.z+fog*B.w,1.);}`;
