@@ -1160,6 +1160,7 @@ Enciende la luz otra vez y deja a Ember donde Orsa lo puso, ve al 36.
 Si tienes Llave de Orsa, prueba la llave en la cerradura de la lente, ve al 37.
 Sube tú al pedestal, ve al 38.
 Tiéndele la mano a Hollin, ve al 39.
+Si tienes Gema de brasa fría y sabes la pista s_gema_guarda, devuelve la gema a la lente, ve al 341.
 Si sabes la pista q_barcaza_ok, piensa en la barcaza amarrada en la cala, ve al 76.
 
 § 36
@@ -1167,37 +1168,43 @@ Si sabes la pista q_barcaza_ok, piensa en la barcaza amarrada en la cala, ve al 
 @mood pena
 @place Linterna Apagada
 @terrain faro
-@end win
 @clue v_fin_faro | Esta noche ya elegiste por el faro.
-Presionas el mecanismo y el pacto se sella con un crujido de metal. La luz del faro vuelve a encenderse, una llama fija y fría que rasga la bruma de la costa. Ember vuelve a ser esclavo de la luz. Su silencio pesa más que cualquier grito. {si:q_marinero_ok|Piensas en el marinero de la bodega, el que salvaste: verá esta luz desde la cala y sabrá que alguien volvió.}{si:marinero_muerto|Piensas en el hombre al que robaste en la bodega: la luz lo encuentra también a él, donde sea que haya muerto.} El faro no guarda barcos. Guarda deudas. {si:q_barcaza_ok|La barcaza sigue amarrada en la cala, con el remo cruzado. Podrías cortar la soga esta noche, y los dos sabemos que no lo harás.}La costa se salva por ahora, y el precio sigue pagándose en sangre y ceniza.
+Presionas el mecanismo y el pacto se sella con un crujido de metal. La luz del faro vuelve a encenderse, una llama fija y fría que rasga la bruma de la costa. Ember vuelve a ser esclavo de la luz. Su silencio pesa más que cualquier grito. {si:q_marinero_ok|Piensas en el marinero de la bodega, el que salvaste: verá esta luz desde la cala y sabrá que alguien volvió.}{si:marinero_muerto|Piensas en el hombre al que robaste en la bodega: la luz lo encuentra también a él, donde sea que haya muerto.} El faro no guarda barcos. Guarda deudas. {si:q_barcaza_ok|La barcaza sigue amarrada en la cala, con el remo cruzado. Ya no queda nada que te retenga aquí.}La costa se salva por ahora, y el precio sigue pagándose en sangre y ceniza.
+Si sabes la pista marinero_muerto, baja con el remo hasta la cala, ve al 88.
+Si no sabes la pista marinero_muerto, baja con el remo hasta la cala, ve al 78.
 
 § 37
 @zona faro
 @mood final
 @place Linterna Apagada
 @terrain faro
-@end win
 @clue v_fin_faro | Esta noche ya elegiste por el faro.
 @take Llave de Orsa
 Usas la Llave de Orsa para soltar las cadenas de brasa. Ember se libera con un rugido que hace vibrar los cristales de las ventanas. La luz del faro se apaga para siempre y la isla queda en una penumbra gris; la ceniza avanza sobre la tierra herida y los barcos ya no tendrán a quién seguir. {si:q_marinero_ok|En la cala, el marinero de la bodega ve apagarse la luz y, por primera vez en tres noches, no tiene miedo.}{si:marinero_muerto|Te preguntas si una mano que robó a un moribundo tenía derecho a soltar nada.}{si:v_discipulo|Orsa habría sonreído: era lo que te enseñó a hacer con el fuego.} La llave de hierro cae al suelo y pierde su brillo. {si:q_barcaza_ok|En la cala, la barcaza que reparaste cabecea en el agua negra. Más allá de la bruma hay una orilla, y ahora nadie te dice que no la busques.}Hollin no se mueve: mira el hueco de la lente como se mira una tumba. Al otro lado del agua, en una tierra que no conoces, alguien ve que esta luz se apaga.
+Si sabes la pista marinero_muerto, baja con el remo hasta la cala, ve al 88.
+Si no sabes la pista marinero_muerto, baja con el remo hasta la cala, ve al 78.
 
 § 38
 @zona faro
 @mood final
 @place Linterna Apagada
 @terrain faro
-@end win
 @clue v_fin_faro | Esta noche ya elegiste por el faro.
-Te colocas en el centro del pedestal y cierras los ojos. El calor de la brasa te entra en los pulmones, quemando y sanando a la vez. Te conviertes en {el|la} nuev{o|a} farer{o|a}. El faro brilla con una intensidad nueva y dolorosa: es una luz que nace de tu propia carne. {si:r_fuego|El fuego de Orsa te reconoce y no pelea.} Cuando abres los ojos, en tus muñecas hay marcas de unas cadenas que nunca llevaste. Son las de Orsa. {si:v_discipulo|Ella te enseñó a leer el fuego; tú aprendes ahora lo que cuesta.}{si:v_deudor|Le debías una respuesta, y esta es la que le das.}{si:q_barcaza_ok|Desde el balcón ves la barcaza en la cala y cuentas las olas hasta el horizonte. Aún no es tu hora de zarpar.}
+@clue r_relevo | Fuiste la luz tres noches, hasta que Hollin te relevó.
+Te colocas en el centro del pedestal y cierras los ojos. El calor de la brasa te entra en los pulmones, quemando y sanando a la vez. Te conviertes en {el|la} nuev{o|a} farer{o|a}. El faro brilla con una intensidad nueva y dolorosa: es una luz que nace de tu propia carne. {si:r_fuego|El fuego de Orsa te reconoce y no pelea.} Durante tres noches no duermes ni comes; cuentas los barcos que corrigen el rumbo. La tercera noche oyes pasos en la escalera. Es Hollin. «Cuidé cuarenta años», dice. «Puedo cuidar lo que falta.» Te saca del pedestal como se saca a alguien de un sueño, y ocupa tu sitio. Cuando bajas, en tus muñecas hay marcas de unas cadenas que nunca llevaste. Son las de Orsa. {si:v_discipulo|Ella te enseñó a leer el fuego; tú aprendes ahora lo que cuesta.}{si:v_deudor|Le debías una respuesta, y esta es la que le das.}{si:q_barcaza_ok|Desde el balcón ves la barcaza en la cala. Ahora sí es tu hora de zarpar.}
+Si sabes la pista marinero_muerto, baja con el remo hasta la cala, ve al 88.
+Si no sabes la pista marinero_muerto, baja con el remo hasta la cala, ve al 78.
 
 § 39
 @zona faro
 @mood final
 @place Linterna Apagada
 @terrain faro
-@end win
 @clue v_fin_faro | Esta noche ya elegiste por el faro.
-Hollin no se levanta. Te ofrece lo único que sabe dar: otra noche más de lo mismo, y ya no estar solo. Le tiendes la mano y él la toma con una mueca cansada. El faro seguirá encendido, pero bajo un mando oscuro. {si:marinero_muerto|Hollin mira la bolsa del marinero en tu cinto y entiende que eres de los suyos.}{si:v_deudor|Le debías una respuesta a Orsa, y esta no es.}{si:m_pacto|Orsa lo llamó cadena antes de morir; tú acabas de llamarlo alianza.} {si:q_barcaza_ok|La barcaza se pudre en su cala: Hollin no te dejará usarla.}Ganas. Tienes la boca llena de ceniza.
+@clue r_encargo_hollin | Hollin te mandó al continente por aceite, o por alguien que le diga hasta cuándo.
+Hollin no se levanta. Te ofrece lo único que sabe dar: otra noche más de lo mismo, y ya no estar solo. Le tiendes la mano y él la toma con una mueca cansada. El faro seguirá encendido, pero bajo un mando oscuro. {si:marinero_muerto|Hollin mira la bolsa del marinero en tu cinto y entiende que eres de los suyos.}{si:v_deudor|Le debías una respuesta a Orsa, y esta no es.}{si:m_pacto|Orsa lo llamó cadena antes de morir; tú acabas de llamarlo alianza.} Al amanecer, Hollin baja contigo a la cala y calafatea la barcaza con sus propias manos. «Tráeme aceite», dice. «O tráeme a alguien que me diga hasta cuándo.» Te cuelga del cuello su chapa de la guarnición. Ganas. Tienes la boca llena de ceniza.
+Si sabes la pista marinero_muerto, baja con el remo hasta la cala, ve al 88.
+Si no sabes la pista marinero_muerto, baja con el remo hasta la cala, ve al 78.
 
 § 41
 @zona faro
@@ -2189,6 +2196,18 @@ Deja el pergamino en la mesa de los tubos, ve al 329.
 @clue v_sello_tomado | Tomaste el disco de una orden en la biblioteca.
 Te cuelgas el disco del hacha de mango corto. Está frío y tiene una muesca en el borde, como si alguien lo hubiera mordido. Notas que respiras más hondo y más despacio, y que el miedo, si viene, va a tener que esperar. Desde ahora, si alguien te pregunta qué eres, ya tienes una respuesta.
 Vuelve a la mesa de los tubos, ve al 329.
+
+§ 341
+@zona faro
+@mood final
+@place Linterna Apagada
+@terrain faro
+@take Gema de brasa fría
+@clue v_fin_faro | Esta noche ya elegiste por el faro.
+@clue r_gema_devuelta | Devolviste la gema de Orsa a la lente. La luz sigue sin que nadie la pague.
+Sacas la piedra del paño. Sigue fría, como una moneda en invierno, hasta que la acercas al cristal: entonces se calienta de golpe, como si reconociera su sitio. La pones en el hueco del pedestal, junto a la brasa que se apaga. Ember suspira con una sola voz. La luz cambia: ya no es roja, es blanca y quieta, y no sale de nadie. Abajo, en las raíces, una cadena cae al suelo y nadie tira de ella. Hollin se levanta por primera vez desde que entraste y mira la lente como quien mira el mar después de una tormenta. «Así era antes», dice. Lo que la gema guardaba dentro se gasta en esa luz. Lo notas en las manos, que se te quedan frías y vacías: esa magia no va a cruzar contigo.
+Si sabes la pista marinero_muerto, baja con el remo hasta la cala, ve al 88.
+Si no sabes la pista marinero_muerto, baja con el remo hasta la cala, ve al 78.
 
 § 400
 @zona madriguera
