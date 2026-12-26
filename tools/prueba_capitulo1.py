@@ -43,6 +43,12 @@ C = [
  ("la partida guardada dice cuándo", "(localStorage.setItem('omni:cenizas:auto',JSON.stringify(foto())),resumen(jlee('auto',null)).startsWith('hace un momento'))"),
  ("el menú muestra nivel y sellos", "(ini('menu'),(t=>t.includes('Nivel')&&t.includes('Sellos:'))(document.querySelector('#ini').textContent)&&(ini(null),true))"),
  ("la portada ofrece seguir leyendo", "(L3.no=1,jugando=0,ini('portada'),!!document.querySelector('#ini .ocont')&&(jugando=1,ini(null),true))"),
+ ("poner un sello desde la carta táctica", "(reinicia(),jugando=1,BA=null,abreSel({x:yo.x,y:yo.y}),!document.querySelector('#sel').hidden&&(document.querySelector('#sel [data-k=peligro]').click(),document.querySelector('#sel').hidden&&caso.sel.length===1&&caso.sel[0].k==='peligro'&&caso.sel[0].en==='isla'))"),
+ ("el sello se guarda con la partida", "JSON.stringify(foto().caso.sel)===JSON.stringify(caso.sel)"),
+ ("un toque largo sobre el sello lo raspa", "(abreSel({x:caso.sel[0].x,y:caso.sel[0].y}),caso.sel.length===0&&document.querySelector('#sel').hidden)"),
+ ("atrás cierra la caja de sellos", "(abreSel({x:yo.x+20,y:yo.y}),atras()&&document.querySelector('#sel').hidden)"),
+ ("acercar cambia la escala y tiene tope", "(ZM=1,zoom(9),ISLA.S===11*2.2&&(zoom(.1),Math.abs(ISLA.S-11*.7)<1e-9)&&(zoom(1),ISLA.S===11))"),
+ ("el punto bajo los dedos no se mueve al acercar", "(()=>{const b=mapa.getBoundingClientRect(),cx=b.left+b.width/2,cy=b.top+b.height/2,mx=cx+40,my=cy-30,w0={x:(mx-cx)/MU.S+cam.x,y:(my-cy)/MU.S+cam.y};zoom(1.6,mx,my,1);const w1={x:(mx-cx)/MU.S+cam.x,y:(my-cy)/MU.S+cam.y};zoom(1);libre=0;return Math.abs(w0.x-w1.x)<1e-6&&Math.abs(w0.y-w1.y)<1e-6})()"),
 ]
 mal = 0
 with P() as p:

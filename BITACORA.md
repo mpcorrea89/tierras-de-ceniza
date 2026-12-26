@@ -456,3 +456,10 @@ Formato: fecha · quién · qué se hizo · archivos · pendiente.
 - **Tamaños y contraste:** interruptores, + de la ficha y enlaces a 48 px; números del índice e interruptor apagado pasan de 4,2–4,4 a más de 5,5 a 1; renglón de 1,5 en las páginas.
 - Sin cambiar: el combate sigue sin decir el gesto del enemigo (es la mecánica de leer), aunque el catastro valora mostrar la intención.
 - Pruebas: tools/prueba_capitulo1.py tiene 39 (9 nuevas); pasan en jsdom. El libro 3D de opciones e índice se revisó en jsdom con WebGL falso (dibuja las zonas nuevas); falta verlo en un teléfono real.
+
+## 26-12-2026 (tarde) · Claude · Sellos propios y acercar el mapa (rama claude/menus-catastro)
+- Marcelo pidió el análisis de mapas (sección «Mapas» en el Claude Doc del catastro) y dijo «Construir».
+- motor/demos/sellos.js: mantener apretado el mapa 0,55 s abre una caja con seis sellos sin texto (peligro, misterio, volver aquí, gente, recurso, camino), dibujados como disco de papel con figura negra. Otro toque largo sobre un sello lo raspa. También desde la carta táctica: «Pon un sello donde estás». Se guardan en caso.sel ({en, x, y, k}), por isla o por casa.
+- Acercar: dos dedos, rueda del ratón o + y − a la derecha del mapa (48 px). ZM de 0,7 a 2,2; la escala de isla y casas es un getter (11·ZM y 27·ZM). El punto bajo los dedos queda fijo. Lejos (ZM < 0,85) solo se leen los nombres de casas y lugares grandes.
+- Atrás cierra la caja de sellos. Cómo se juega lo explica.
+- Pruebas: 45 (6 nuevas). Toques simulados en jsdom: toque largo abre la caja y no camina; toque corto camina; dos dedos acercan y al soltar no camina; arrastrar mueve el mapa. Falta probarlo con dedos reales.
