@@ -73,6 +73,31 @@ h2{font-weight:400;font-size:1.22em;line-height:1.15;margin:0 0 4px}p{margin:0 0
 @media (min-width:900px) and (min-aspect-ratio:5/4){#app{max-width:1240px;display:grid;grid-template:1fr auto/1.5fr 1fr}#mw{grid-row:1/3}#pg{padding:26px}}
 .obcv{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}.obstage.vidok .obopenimg{display:none}.obstage.open>.obcv~img{animation:obtxt .3s both}
 @media (min-aspect-ratio:5/4) and (max-height:560px){#app{max-width:none;display:grid;grid-template:minmax(0,1fr) auto/1fr 1fr}#mw{grid-row:1/3}#pg{padding:10px 10px 14px}.gz .agu{width:132px;height:132px}.pelea .pz>div,.mec .pz>div{padding:8px 12px}}
+
+/* --- menús: lo que salió del catastro (26-12) --- */
+/* tamaños táctiles de 48 px como mínimo, también en interruptores y en el + de la ficha */
+.sw{min-height:48px;background:#76603f}.fmas{height:48px;width:48px}.link,.libro .link{min-height:48px}.sl input{height:44px}
+/* números y cabeceras del índice: contraste de al menos 4,5 a 1 */
+.libro .phead,.ixr b{color:#5e3f1f}
+/* leer cómodo: renglón de 1,5 en las páginas */
+#pg .pz p,.vv p{line-height:1.5}
+/* seguir leyendo desde la portada, al alcance del pulgar */
+.ocont,#l3 .l3c{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(7% + 40px + env(safe-area-inset-bottom));z-index:3;min-height:52px;min-width:220px;max-width:min(92vw,420px);padding:7px 22px 8px;border:1px solid #a5865c;border-radius:26px;background:#1b1512eb;color:#ead9bd;font:18px/1.2 'Omni',Georgia,serif;overflow:visible;box-shadow:0 4px 14px #000a;text-align:center}
+.ocont small,#l3 .l3c small{display:block;font-size:14px;color:#cbb98f;font-style:italic;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#l3 .l3c[hidden]{display:none}.ocont:active,#l3 .l3c:active{transform:translateX(-50%) scale(.97)}.calma .ocont:active,.calma #l3 .l3c:active{transform:translateX(-50%)}
+/* diario: tres pestañas y tus notas */
+.dt{grid-template-columns:1fr 1fr 1fr}.dt button{font-size:.86em;line-height:1.1;padding:4px 6px}
+#mis{display:block;width:100%;min-height:220px;margin-top:8px;padding:10px 12px;font:inherit;line-height:1.45;color:var(--ink);background:#fff6e2;border:2px solid #a5865c;border-radius:3px;resize:vertical}
+#mis:focus-visible{outline:3px solid #ff8a4a;outline-offset:1px}
+/* más contraste: papel liso y claro, tinta negra, sin tramas detrás del texto */
+.contraste{--pap:#f8f1e3;--tag:#efe2c8;--ink:#000}
+.contraste .pz>div,.contraste .vv>div{background-image:none!important;background-color:#f8f1e3!important}
+.contraste #pg,.contraste #dia,.contraste #ini.papel{background-image:none}
+.contraste .op small,.contraste .dim2,.contraste dt,.contraste .leida,.contraste .se,.contraste .don small,.contraste .n i{color:#3a2618}
+.contraste .op{filter:none;box-shadow:inset 0 0 0 2px #241812}.contraste .op::before{border-color:#000}
+.contraste .nt{background:#000;color:#fff;border-left-color:#ff8a4a}.contraste .nt b{color:#ffc999}
+.contraste #bar>*{border-left-color:#6b5546}.contraste .w{animation:none;opacity:1}
+@media (prefers-contrast:more){.pz>div,.vv>div{background-image:none}}
 </style></head><body>
 <div id="app"><div id="mw"><canvas id="map" role="application" aria-label="Mapa. Toca un punto para caminar hasta ahí" tabindex="0"></canvas><div id="rot"></div><p id="vozt" role="status" hidden></p><button id="voz" hidden><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="8.6" y="2.5" width="6.8" height="11.5" rx="3.4"/><path d="M5 11.5c.3 4 3 6 7 6s6.700-2 7-6M12 17.500v4M8.500 21.500h7"/><path class="no" d="M3.500 3.500l17 17"/></svg></button><div id="lucha" hidden><canvas id="c" role="img" aria-label="La pelea"></canvas><div id="ene"></div></div><button id="tac" aria-pressed="false" aria-label="Carta táctica"><svg viewBox="0 2 64 48" aria-hidden="true" fill="none" stroke-linecap="round" stroke-linejoin="round"><g class="t1"><rect x="6" y="8" width="17" height="36" fill="#f3e6cb" stroke="#1a1310" stroke-width="2"/><path class="rj" d="M14.5 8V44" stroke="#1a1310" stroke-width=".7"/><path class="rj" d="M6 17H23" stroke="#1a1310" stroke-width=".7"/><path class="rj" d="M6 26H23" stroke="#1a1310" stroke-width=".7"/><path class="rj" d="M6 35H23" stroke="#1a1310" stroke-width=".7"/><path d="M23 15C15 15 13 20 12 25S15 35 23 37" stroke="#1a1310" stroke-width="2"/><circle cx="17" cy="30" r="1.9" fill="#b1341c"/></g><g class="t2"><rect x="23" y="8" width="18" height="36" fill="#dcc49a" stroke="#1a1310" stroke-width="2"/><path class="rj" d="M32.0 8V44" stroke="#1a1310" stroke-width=".7"/><path class="rj" d="M23 17H41" stroke="#1a1310" stroke-width=".7"/><path class="rj" d="M23 26H41" stroke="#1a1310" stroke-width=".7"/><path class="rj" d="M23 35H41" stroke="#1a1310" stroke-width=".7"/><path d="M23 15C30 12 36 14 41 19M23 37C29 40 35 39 41 36" stroke="#1a1310" stroke-width="2"/><path d="M25 29C29 25 33 30 39 25" stroke="#b1341c" stroke-width="2" stroke-dasharray="2.6 2.8"/></g><g class="t3"><rect x="41" y="8" width="17" height="36" fill="#f3e6cb" stroke="#1a1310" stroke-width="2"/><path class="rj" d="M49.5 8V44" stroke="#1a1310" stroke-width=".7"/><path class="rj" d="M41 17H58" stroke="#1a1310" stroke-width=".7"/><path class="rj" d="M41 26H58" stroke="#1a1310" stroke-width=".7"/><path class="rj" d="M41 35H58" stroke="#1a1310" stroke-width=".7"/><path d="M41 19C48 21 52 26 50 31S45 35 41 36" stroke="#1a1310" stroke-width="2"/><path d="M43 21l4.600 4.600M47.600 21L43 25.600" stroke="#b1341c" stroke-width="2.400"/></g></svg><b>Carta</b></button><button id="menu">Menú</button><button id="esp">Esperar</button><button id="cen" hidden>Volver a mí</button></div><main id="pg"></main>
 <div id="bar"><div id="life"></div><div id="sig" hidden><button>sigue ↓</button></div><button id="lento" aria-pressed="false">Despacio</button><div id="ali" hidden></div><button id="moc">Mochila</button><button id="run">Runas</button><button id="dbo">Diario</button></div><div id="dia" role="dialog" aria-label="Diario" hidden><div id="dl"></div><button id="dx">Cerrar el diario</button></div><div id="ini" hidden><canvas id="omnisky"></canvas><div class="ip"></div></div><canvas id="caida" hidden></canvas><div id="mo" role="dialog" aria-label="Mochila" hidden></div><div class="sr" id="live" aria-live="polite"></div></div>

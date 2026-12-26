@@ -444,3 +444,15 @@ Formato: fecha · quién · qué se hizo · archivos · pendiente.
 - **Comercio:** trueque en la Rada (motor/demos/comercio.js). Ilmo cambia brea por pescado fresco o cabo trenzado (la brea ya no está suelta en su banco; hay pescado en casa de Brena); Brena cambia cecina por una rama quemada. La turba entra con la Turbera.
 - Pruebas: tools/prueba_capitulo1.py tiene 30, todas pasan (jsdom).
 - Pendiente: unir la cadena de ramas a main, cuando Marcelo diga sí.
+
+## 26-12-2026 (tarde) · Claude · Menús según el catastro (rama claude/menus-catastro, sale de claude/decisiones-26dic)
+- Marcelo pidió un catastro de los menús que más valoran jugadores y crítica y llevarlo al juego. Catastro completo en el Claude Doc «Catastro de menús para Tierras de Ceniza» (19 juegos y guías, con fuentes). Se tomaron principios, no el aspecto de ningún juego.
+- **Seguir leyendo en un toque:** en la portada (libro 3D y de papel) aparece un botón abajo, al alcance del pulgar, con dónde quedaste y hace cuánto. El índice muestra lo mismo bajo «Continuar».
+- **Partidas con hora:** foto() guarda `t`; Cargar y las marcas dicen «hace 5 min · nombre. lugar».
+- **Atrás:** Escape y el botón atrás del teléfono cierran la capa de arriba (diario, mochila, páginas del menú) y, en la isla sin nada abierto, abren el menú en vez de salir del juego. Pre-juego: cada página vuelve a la anterior (ATRAS en inicio.js).
+- **Menú de pausa:** además de lugar, día y vida, muestra nivel, cuánta experiencia falta, sellos ganados y si hay puntos por poner.
+- **Opciones:** ajustes rápidos (Lectura cómoda, Sin movimiento, Como viene), «Más contraste» (papel liso y claro, tinta negra, sin tramas) y letra hasta 28.
+- **Diario:** tercera pestaña «Mis notas», texto libre de hasta 3000 letras, guardado en caso.mis.
+- **Tamaños y contraste:** interruptores, + de la ficha y enlaces a 48 px; números del índice e interruptor apagado pasan de 4,2–4,4 a más de 5,5 a 1; renglón de 1,5 en las páginas.
+- Sin cambiar: el combate sigue sin decir el gesto del enemigo (es la mecánica de leer), aunque el catastro valora mostrar la intención.
+- Pruebas: tools/prueba_capitulo1.py tiene 39 (9 nuevas); pasan en jsdom. El libro 3D de opciones e índice se revisó en jsdom con WebGL falso (dibuja las zonas nuevas); falta verlo en un teléfono real.

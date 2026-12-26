@@ -34,6 +34,15 @@ C = [
  ("una partida rota no rompe nada", "(localStorage.setItem('omni:cenizas:r1','{\"v\":1}'),carga('r1'),true)"),
  ("las 7 runas se reconocen", "Object.keys(RUNAS).every(k=>lee(remu(RUNAS[k].p,40).map(([x,y])=>[x*150,y*150]))?.k===k)"),
  ("el tesoro y las piedras se pueden pisar", "[TESORO,...PIEDRAS.map(q=>({x:q.x,y:q.y+1.6}))].every(p=>ISLA.costo(p.x|0,p.y|0))"),
+ ("atrás cierra el diario", "(reinicia(),jugando=1,BA=null,abreDiario(),atras()&&document.querySelector('#dia').hidden)"),
+ ("atrás abre y cierra el menú", "(ini(null),atras()&&iPag==='menu'&&!document.querySelector('#ini').hidden&&atras()&&document.querySelector('#ini').hidden)"),
+ ("atrás desde opciones vuelve al menú", "(ini('opciones'),atras(),iPag==='menu'&&(ini(null),true))"),
+ ("Escape también vuelve", "(ini('ayuda'),document.dispatchEvent(new KeyboardEvent('keydown',{key:'Escape',bubbles:true})),iPag==='menu'&&(ini(null),true))"),
+ ("mis notas se guardan en la partida", "(abreDiario('mias'),(t=>{t.value='Hollin miente';t.oninput();return caso.mis==='Hollin miente'})(document.querySelector('#mis'))&&JSON.stringify(foto().caso).includes('Hollin miente')&&(document.querySelector('#dx').click(),true))"),
+ ("ajustes rápidos de lectura", "(ajusta('Lectura cómoda'),OPC.letra===23&&OPC.con===1&&document.body.classList.contains('contraste')&&(ajusta('Como viene'),!document.body.classList.contains('contraste')&&OPC.letra===19))"),
+ ("la partida guardada dice cuándo", "(localStorage.setItem('omni:cenizas:auto',JSON.stringify(foto())),resumen(jlee('auto',null)).startsWith('hace un momento'))"),
+ ("el menú muestra nivel y sellos", "(ini('menu'),(t=>t.includes('Nivel')&&t.includes('Sellos:'))(document.querySelector('#ini').textContent)&&(ini(null),true))"),
+ ("la portada ofrece seguir leyendo", "(L3.no=1,jugando=0,ini('portada'),!!document.querySelector('#ini .ocont')&&(jugando=1,ini(null),true))"),
 ]
 mal = 0
 with P() as p:
