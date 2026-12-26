@@ -477,3 +477,9 @@ Formato: fecha · quién · qué se hizo · archivos · pendiente.
 - Sorba la reconoce: en su charla aparece una vez «Dile la palabra que trajiste»; responde distinto para ceniza, página y sangre y queda una vivencia en el diario. Textos nuevos por aprobar (SORBA_PAL en recorrer.html).
 - Pruebas: 50, pasan en jsdom.
 - Propuesta pendiente (pedido de Marcelo, 26-12): un encargo de Sorba distinto por palabra, con un objeto distinto de premio.
+
+## 26-12-2026 (tarde) · Claude · Encargos de Sorba según la palabra (rama claude/menus-catastro)
+- Marcelo aprobó la propuesta («Construirlo así»). motor/demos/encargos.js: al decirle la palabra, Sorba da un encargo distinto. Ceniza: un puñado de la ceniza del claro → Capucha de ceniza. Página: leerle en voz alta una carta que guarda → Anillo de anzuelo. Sangre: la raíz roja junto al agua negra de la Hondonada → Anillo de hueso. Estado en caso.enc.
+- La Turbera aún no está en el capítulo: la raíz crece en la Hondonada mientras tanto.
+- Textos nuevos por aprobar: los tres encargos, la carta (firmada «R.», habla de un hijo que cruzó en barcaza) y las respuestas de Sorba. Sin experiencia extra por los encargos.
+- Pruebas: 54 (4 nuevas), pasan en jsdom.
