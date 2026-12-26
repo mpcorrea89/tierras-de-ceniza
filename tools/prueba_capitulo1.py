@@ -49,6 +49,9 @@ C = [
  ("atrás cierra la caja de sellos", "(abreSel({x:yo.x+20,y:yo.y}),atras()&&document.querySelector('#sel').hidden)"),
  ("acercar cambia la escala y tiene tope", "(ZM=1,zoom(9),ISLA.S===11*2.2&&(zoom(.1),Math.abs(ISLA.S-11*.7)<1e-9)&&(zoom(1),ISLA.S===11))"),
  ("el punto bajo los dedos no se mueve al acercar", "(()=>{const b=mapa.getBoundingClientRect(),cx=b.left+b.width/2,cy=b.top+b.height/2,mx=cx+40,my=cy-30,w0={x:(mx-cx)/MU.S+cam.x,y:(my-cy)/MU.S+cam.y};zoom(1.6,mx,my,1);const w1={x:(mx-cx)/MU.S+cam.x,y:(my-cy)/MU.S+cam.y};zoom(1);libre=0;return Math.abs(w0.x-w1.x)<1e-6&&Math.abs(w0.y-w1.y)<1e-6})()"),
+ ("la invocación se sigue eligiendo con toques", "(L3.no=1,jugando=0,PJ.n='Prueba',PJ.pal='',ini('invoca'),['ceniza','página','sangre'].every(w=>[...document.querySelectorAll('#ini .op')].some(b=>b.textContent.trim()===w))&&document.querySelectorAll('#ini .inv em').length===3)"),
+ ("leer la invocación entinta las palabras", "(VI.R=function(){},VI.mic={enciende(){},apaga(){}},VI.empieza(),VI.on===1&&!!document.querySelector('#ini .inv.voz')&&(VI.oye('ceniza que cubres lo que fue abre la página al que te lee',true),document.querySelectorAll('#ini .w.vo').length>=10)&&[...document.querySelectorAll('#ini .op')].some(b=>b.textContent.includes('Dejar de escuchar')))"),
+ ("el sangre del último verso no elige; la palabra dicha después sí", "(VI.oye('lo que olvide guárdalo tú lo que pague lo pago en sangre',true),VI.fin===1&&PJ.pal===''&&(VI.oye('página',true),PJ.pal==='página'&&!VI.on))"),
 ]
 mal = 0
 with P() as p:

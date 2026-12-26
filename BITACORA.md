@@ -463,3 +463,11 @@ Formato: fecha · quién · qué se hizo · archivos · pendiente.
 - Acercar: dos dedos, rueda del ratón o + y − a la derecha del mapa (48 px). ZM de 0,7 a 2,2; la escala de isla y casas es un getter (11·ZM y 27·ZM). El punto bajo los dedos queda fijo. Lejos (ZM < 0,85) solo se leen los nombres de casas y lugares grandes.
 - Atrás cierra la caja de sellos. Cómo se juega lo explica.
 - Pruebas: 45 (6 nuevas). Toques simulados en jsdom: toque largo abre la caja y no camina; toque corto camina; dos dedos acercan y al soltar no camina; arrastrar mueve el mapa. Falta probarlo con dedos reales.
+
+## 26-12-2026 (tarde) · Claude · La invocación se lee en voz alta (rama claude/menus-catastro)
+- Pedido de Marcelo: poder leer en voz alta la invocación del inicio y que «ceniza», «página» y «sangre» brillen, como diciendo «no las olvides».
+- motor/demos/invoca_voz.js (VI): «Léela en voz alta» en la página de la invocación (libro 3D y de papel). Las palabras no leídas quedan tenues y se entintan al decirlas (Oido de voz.js). Al terminar, el micrófono se reinicia para que el «sangre» del último verso no cuente, y la palabra que digas es la elegida. «Dejar de escuchar» y los toques siguen funcionando. No toca la opción «Leer en voz alta» del juego.
+- Las tres palabras arden siempre como brasa (resplandor que late en papel; resplandor fijo en el libro 3D y con «Sin movimiento»), más fuerte al leerlas.
+- Ojo: dentro del visor de Claude el micrófono está bloqueado; el juego avisa y sigue con toques.
+- Hoy la palabra elegida solo cambia una frase al despertar en el claro (inicio.js, llegada). Pregunta abierta a Marcelo: darle peso en el juego.
+- Pruebas: 48 (3 nuevas), pasan en jsdom.
