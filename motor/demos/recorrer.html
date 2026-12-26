@@ -353,7 +353,7 @@ $('#tac').onclick=()=>{if(muerto||BA)return;tac=tac?0:1;metaT=null;ub=null;previ
 $('#moc').onclick=()=>{if(muerto)return;if(BA){if(BA.tu)baMoc();return;}abreMoc();};
 function reinicia(sigue){const el=sigue&&caso?caso.ap:null;jugando=0;if(typeof PJ!=='undefined')PJ.cl='';Object.keys(HECHAS).forEach(k=>delete HECHAS[k]);Object.assign(CASAS,JSON.parse(ORIG));Object.keys(sabe).forEach(k=>delete sabe[k]);PIEDRAS.forEach(q=>q.v=0);escudo=paro=alientos=velo=0;quemadas=0;tibia=0;BA=null;arma='';$('#lucha').hidden=true;U[1].hp=U[1].max;U[1].marks=[];U[1].m=[0,0];U[1].d=0;fondoIsla=null;A=Object.fromEntries(Object.keys(APT).map(k=>[k,4]));uso={};VID=[];NOT={};CREO={};pend=[];caso={};hiloA=null;dMsg='';dTab='vida';VMAX=18;GENTE.forEach(g=>delete g.i);$('#dia').hidden=true;tac=0;metaT=ub=null;$('#tac').setAttribute('aria-pressed',false);pg.innerHTML='';oro=0;vida=VMAX;inv=[];eq=EQ0();mal_.v=mal_.s=0;$('#mo').hidden=true;fard=[];turnoD++;muerto=0;lento=false;tiempo=20;ondas=[];ISLA=MU=haceIsla();yo={x:56,y:45,d:1.57,f:0};cam={x:56,y:45};ruta=previa=null;destapa(MU,56,45,9);if(el)caso.ap=el;barra();}
 function empieza(){reinicia();mete('arpon','Arpón del náufrago');mete('linterna','Linterna');mete('ganzua','Ganzúa',2);jugando=1;aptitudes();}
-function llegada(){panel(()=>hoja('<h2>Bosque Quemado</h2><p>Toca cualquier punto y camina hasta ahí, o arrastra tu figura para trazar el camino. El hilo marca por dónde pasaste.</p><p>Al oeste, junto al agua, está La Rada, donde vive la gente. Al sur, la choza de Sorba. Al norte, el faro. </p><p>En la mano cerrada tienes un papel. «Del claro donde despiertes, ciento sesenta metros al sureste. Toca la piedra.» La letra es tuya.</p>'));anota('r_llama');}
+function llegada(){panel(()=>hoja('<h2>Bosque Quemado</h2><p>Toca cualquier punto y camina hasta ahí, o arrastra tu figura para trazar el camino. El hilo marca por dónde pasaste.</p><p>Al oeste, junto al agua, está La Rada, donde vive la gente. Al sur, la choza de Sorba. Al norte, el faro. </p>'));}
 </script>
 <script>/*OMNI*/</script>
 <script>/*SKY*/</script>
@@ -364,4 +364,5 @@ function llegada(){panel(()=>hoja('<h2>Bosque Quemado</h2><p>Toca cualquier punt
 <script src="lectura.js"></script>
 <script src="experiencia.js"></script>
 <script src="biblioteca.js"></script>
+<script src="comercio.js"></script>
 <script src="inicio.js"></script></body></html>
