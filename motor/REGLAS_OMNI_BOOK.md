@@ -17,7 +17,7 @@ Valen para todos los libros. Las dictó Marcelo el 24-12-2026. Si algo nuevo las
 | Recuerdos (no pesan) | | Oro por encima de 15 |
 
 Requisito para avanzar: los tres sellos (Verdad, Decisión, Salida). Nadie queda bloqueado: un sello que falta cruza en blanco y pesa en el libro siguiente.
-**Decidido (26-12):** todos los finales cruzan en la barcaza. Falta escribir cómo zarpa quien se queda como farero (y §38 y §39 del libro) y decidir el final de la gema.
+**Decidido (26-12):** todos los finales cruzan en la barcaza. Quien sube al pedestal es la luz tres noches y Hollin lo releva; el pacto con Hollin (§39) zarpa con su encargo; devolver la gema a la lente es un final propio (§341) y su magia no cruza.
 En el motor (template.html) se llevan el arma empuñada, los objetos especiales y los primeros 9 objetos; la elección del fardo está en el Capítulo 1.
 
 ## Enemigos según el personaje (decidido 26-12)
@@ -52,17 +52,18 @@ En el motor (template.html) se llevan el arma empuñada, los objetos especiales 
   - Arquero, de los Sauces Hondos: Destreza e Inteligencia.
   - Asesino, de la Cofradía del Silencio: Destreza y Suerte.
   - Mago, de la Escuela de la Lente: Inteligencia y Temple.
-  - Bárbaro, de los Clanes del Páramo Alto: Fuerza y Temple (texto nuevo, por aprobar).
+  - Bárbaro, de los Clanes del Páramo Alto: Fuerza y Temple.
 - **Vida (decidido 26-12):** no se cura toda la vida entre combates. Se cura descansando junto a un fuego, con comida y con tisanas.
 - **Mecánicas (decidido 26-12):** cada mecánica entra según el lugar, al poner cada zona en el Capítulo 1.
 - **Deshacer (decidido 26-12):** apagado. Fallar abre otro camino.
 - **Palabras (decidido 26-12):** «Parada», nunca «Parry», en todo el juego.
-- **Comercio:** por decidir si habrá más comerciantes o trueque en la isla.
+- **Comercio (decidido 26-12):** la tienda del contrabandista y trueque con la gente de la Rada (Ilmo: brea por pescado o cabo; Brena: comida por leña o turba).
 - **Mochila de cuero por casillas:** cada objeto ocupa su tamaño real. Los recuerdos y llaves van en el bolsillo y no ocupan.
 - **El fuego se paga con vida.**
 
 ## Verse
 - Figura negra sobre papel (estilo fijado el 26-12). Las ilustraciones que hay hoy son provisionales y se rehacen al cerrar cada zona (assets/LEEME.md). Las hojas de los personajes se rompen, se envenenan y arden.
 - En el mapa, los personajes son fichas de papel de pie. En los planos de las casas se ven desde arriba.
+- **Lugares (decidido 26-12):** los 26 lugares del libro tienen posición en la isla del Capítulo 1 (motor/demos/lugares.js, PREVISTOS).
 - El texto se escribe y se cose. Lo elegido queda como tira. El diario es un pergamino cosido.
 - Sin términos ni criaturas de D&D. Sin copiar arte de otros juegos.

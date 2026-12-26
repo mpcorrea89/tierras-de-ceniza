@@ -1,6 +1,6 @@
 # Lo que espera el visto bueno de Marcelo (26-12-2026)
 
-Rama `claude/decisiones-26dic`. Las decisiones del Claude Doc «Decisiones abiertas de Tierras de Ceniza» que dejaban algo por decidir o por aprobar están aquí, con una propuesta cada una. Nada de esto está en el juego hasta que Marcelo diga cuál.
+Rama `claude/decisiones-26dic`. Las decisiones del Claude Doc «Decisiones abiertas de Tierras de Ceniza» que dejaban algo por decidir o por aprobar están aquí, con una propuesta cada una. **El 26-12 Marcelo aceptó las recomendaciones de las seis primeras.** La 1 (papel solo junto al muerto), la 2 (el relevo y el encargo), la 3 (escribir el final de la gema, §341), la 4 (las posiciones de la tabla), la 5 (los textos de la biblioteca) y la 6 (trueque con la Rada) ya están en la rama. La 7 (unir a main) sigue esperando su sí.
 
 ## 1. La nota con tu propia letra (decisión 7)
 

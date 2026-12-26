@@ -1,6 +1,6 @@
 /* La biblioteca bajo la isla (books/cenizas.txt §320–§338) y las cinco clases (decidido el 26-12: se suma el Bárbaro).
-   Se entra por una losa en los cimientos del faro. Los textos salen del libro; lo nuevo, por aprobar con Marcelo:
-   la entrada desde los cimientos, la mesa con cinco tubos y el tubo del Bárbaro (Clanes del Páramo Alto).
+   Se entra por una losa en los cimientos del faro. Los textos salen del libro; lo nuevo (la entrada desde los cimientos,
+   la mesa con cinco tubos y el tubo del Bárbaro, Clanes del Páramo Alto) lo aprobó Marcelo el 26-12.
    Al tomar un disco: +2 a las dos aptitudes de su orden (tope 10) y un cambio único de hasta 3 puntos entre aptitudes. */
 const ORDENES={
  Guerrero:{s:'yunque',o:'los Juramentados',k:['fuerza','aguante'],t:'El pergamino huele a sebo de armadura. Lo escribió alguien que contaba los muertos con cuidado. Habla de los Juramentados, una orden de hombres y mujeres que juran sobre un yunque frío y viven en una fortaleza de piedra gris sobre el paso del río. No usan veneno ni atacan por la espalda; pelean de frente y cargan con sus heridos aunque eso los haga perder. Al final, con otra tinta, alguien añadió: «Los vi aguantar una noche entera en un puente mientras el resto huíamos. Nadie les pagó por eso.» Fuerza para sostener el golpe, Aguante para seguir de pie: eso es lo que piden.',
@@ -11,7 +11,7 @@ const ORDENES={
   d:'Atas el disco de la boca cosida con el hilo negro de siete nudos y lo escondes bajo la ropa, no sobre ella. Te das cuenta de que estás pisando sin hacer ruido y no recuerdas haberlo decidido.',f:'Desde ahora, si alguien te pregunta qué eres, ya sabes que no se lo vas a decir.'},
  Mago:{s:'ojo de vidrio',o:'la Escuela de la Lente',k:['inteligencia','temple'],t:'Este pergamino es el más largo y el más gastado. Lo escribió un aprendiz de la Escuela de la Lente, una torre de vidrio y bronce en la costa firme donde estudian la luz de los faros hermanos. Allí aprendieron a sacar del estudio lo que aquí se saca de la sangre: hechizos que se pagan con memoria y con cansancio, no con heridas. El aprendiz cuenta que muchos entran y pocos aguantan, porque la Escuela no perdona al que no recuerda lo que leyó. Inteligencia para retener y Temple para pagar: eso piden.',
   d:'Cuelgas el disco del ojo de vidrio de tu cuello. Por un instante las letras de los anaqueles se ordenan solas y las lees todas a la vez, sin entender ninguna. Luego se quedan quietas. Lo que leíste en esta isla ya no se te va a olvidar tan fácil.'},
- /* nuevo, por aprobar */
+ /* nuevo, aprobado el 26-12 */
  Bárbaro:{s:'hacha de mango corto',o:'los Clanes del Páramo Alto',k:['fuerza','temple'],nuevo:1,t:'El tubo pesa más que los otros. Dentro hay un pergamino quemado en los bordes y una tira de cuero con dientes de lobo cosidos. Habla de los Clanes del Páramo Alto, gente sin muros que vive donde el viento no deja crecer nada. No llevan armadura: dicen que el hierro te enseña a esperar el golpe. Pelean con hachas cortas que también saben lanzar, y cantan antes de cargar para que el miedo se oiga y se vaya. El que lo escribió vio arder uno de sus campamentos y añadió: «Volvieron al día siguiente. Siempre vuelven.» Fuerza para el hacha y Temple para no huir: eso piden.',
   d:'Te cuelgas el disco del hacha de mango corto. Está frío y tiene una muesca en el borde, como si alguien lo hubiera mordido. Notas que respiras más hondo y más despacio, y que el miedo, si viene, va a tener que esperar.'},
 };

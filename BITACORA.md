@@ -434,3 +434,13 @@ Formato: fecha · quién · qué se hizo · archivos · pendiente.
 - Pruebas: tools/prueba_capitulo1.py tiene 25 (antes 13). Aquí no hay Chromium; se corrieron con jsdom y un canvas falso, todas pasan.
 - Publicado para probar en el teléfono: artifact «Tierras de Ceniza · Capítulo 1». «Guarda tu diario» no descarga dentro del visor de artifacts (ya pasaba).
 - Pendiente: respuestas de Marcelo a PROPUESTAS_26DIC.md; probar en el teléfono; unir a main con su sí; la Arena (prueba aparte) aún dice «Parry».
+
+## 26-12-2026 (mediodía) · Claude · Marcelo aceptó las seis propuestas (rama claude/decisiones-26dic)
+- **Nota con la propia letra:** aprobada; sale una sola vez, junto al muerto del claro (se quitó de `llegada`, que es la entrada de prueba).
+- **Farero (Capítulo 1):** «Sube tú al pedestal» = tres noches de luz; Hollin sube a relevarte y bajas a la barcaza como en los otros finales. Todos los finales cruzan (`fin` ya no tiene rama sin cruce). Sello de Decisión: «Fuiste la luz tres noches, hasta que Hollin te relevó».
+- **Libro:** §36–§39 dejan de ser finales y bajan a la cala (§88 si sabes marinero_muerto; si no, §78), como §77. §36 ya no dice que no te irás; §38 es el relevo (pista r_relevo); §39 es el encargo de Hollin, que calafatea la barcaza (pista r_encargo_hollin). §341 nuevo: devolver la gema a la lente desde §35 si tienes la Gema de brasa fría y la pista s_gema_guarda; la magia de la gema no cruza (pista r_gema_devuelta). Validador: 0 errores; los finales de victoria son ahora solo §80–§82, que siguen al libro 2. Los títulos de `endings` de §36–§39 y `epilogue` en ashlands.json ya no se usan.
+- **26 lugares:** posiciones aceptadas, guardadas en `PREVISTOS` (motor/demos/lugares.js) para cuando entre cada zona.
+- **Biblioteca y Bárbaro:** textos aprobados.
+- **Comercio:** trueque en la Rada (motor/demos/comercio.js). Ilmo cambia brea por pescado fresco o cabo trenzado (la brea ya no está suelta en su banco; hay pescado en casa de Brena); Brena cambia cecina por una rama quemada. La turba entra con la Turbera.
+- Pruebas: tools/prueba_capitulo1.py tiene 30, todas pasan (jsdom).
+- Pendiente: unir la cadena de ramas a main, cuando Marcelo diga sí.

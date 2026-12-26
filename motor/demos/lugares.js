@@ -21,6 +21,9 @@ const CASAS={
   gente:[],peligros:[{k:'tabla',x:9,y:9,w:1,h:2,d:2},{k:'tabla',x:6,y:10,w:1,h:2,d:2},{k:'alambre',x:3,y:13,w:2,h:1,d:3}],
   perro:{ronda:[[10,14.5],[16.5,14.3],[17,18.6],[14.5,18.5]]}},
 };
+/* los 26 lugares del libro sobre la isla del Capítulo 1 (decidido el 26-12; docs/propuestas/lugares_26.png). Respetan §140: faro al norte, humo de la choza al sur, mar al este.
+   Los que ya están en SITIOS, el pueblo y la cala no se mueven. Cada zona nueva toma de aquí su posición cuando entra en el juego. */
+const PREVISTOS={sendero:{n:'Sendero Oculto',x:64,y:58},acantilado:{n:'Acantilado',x:58,y:22},mirador:{n:'Mirador de Ceniza',x:36,y:28},basefaro:{n:'Base del Faro',x:47,y:19.5},restos:{n:'Restos del Barco',x:37,y:17},rocas:{n:'Rocas de la Orilla',x:55,y:11},muelle:{n:'Muelle Roto',x:23.5,y:50.5},bruma:{n:'Mar de Bruma',x:20,y:34},turbera:{n:'Turbera de Sorba',x:39,y:73},escaleras:{n:'Escaleras de la Rada',x:39,y:38}};
 /* piedras con runas, repartidas */
 const PIEDRAS=[{k:'llama',x:62.5,y:49.5},{k:'brasa',x:38,y:46},{k:'velo',x:67,y:37},{k:'piel',x:57,y:82},{k:'aliento',x:57,y:18}];
 CASAS.faro.runas=[{k:'voz',x:22.5,y:18.6}];
