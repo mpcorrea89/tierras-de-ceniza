@@ -471,3 +471,9 @@ Formato: fecha · quién · qué se hizo · archivos · pendiente.
 - Ojo: dentro del visor de Claude el micrófono está bloqueado; el juego avisa y sigue con toques.
 - Hoy la palabra elegida solo cambia una frase al despertar en el claro (inicio.js, llegada). Pregunta abierta a Marcelo: darle peso en el juego.
 - Pruebas: 48 (3 nuevas), pasan en jsdom.
+
+## 26-12-2026 (tarde) · Claude · La palabra de la invocación pesa (rama claude/menus-catastro)
+- Marcelo eligió «una nota en el diario». La vivencia de despertar dice ahora «…mi nombre y de una palabra que no quiero olvidar: «ceniza»».
+- Sorba la reconoce: en su charla aparece una vez «Dile la palabra que trajiste»; responde distinto para ceniza, página y sangre y queda una vivencia en el diario. Textos nuevos por aprobar (SORBA_PAL en recorrer.html).
+- Pruebas: 50, pasan en jsdom.
+- Propuesta pendiente (pedido de Marcelo, 26-12): un encargo de Sorba distinto por palabra, con un objeto distinto de premio.
