@@ -412,3 +412,25 @@ Formato: fecha · quién · qué se hizo · archivos · pendiente.
 - Las clases se eligen en la biblioteca. Al empezar solo se ordenan las aptitudes: 4 de base y 4 puntos libres. Ya está en el capítulo; falta poner la biblioteca en el mapa para que haya clases.
 - Leer en voz alta: optativo en los tres modos; en silencio por defecto.
 - motor/demos/voz.html y voz.js: prueba de dos páginas. Compara lo oído con el texto conocido, tolera acentos y errores, no guarda audio. Con errores simulados de 10 a 35 % se termina la página entre el 88 y el 100 % de las veces; hablar de otra cosa no la avanza. Falta probar con una voz real.
+
+## 26-12-2026 · Claude · Las 12 decisiones del 26-12 en el código (rama claude/decisiones-26dic, sale de claude/omnibook-capitulo1)
+- Marcelo aceptó las 12 recomendaciones del Claude Doc «Decisiones abiertas de Tierras de Ceniza» y pidió aplicarlas. Nada se unió a main.
+- **1. El juego es el Capítulo 1:** docs/COBERTURA_CAPITULO1.md compara por zona qué partes de cenizas.txt ya están. Unir la cadena de ramas a main espera su sí.
+- **2. Cinco clases:** motor/demos/biblioteca.js. Losa con plomada en los cimientos del faro → archivo (§320–§338): censo y Sello de plomo, mapa de piedra y Carta de pizarra, libro encadenado (cal; el medallón la evita), escriba con Voz de las cenizas (+4 oro), grieta del descanso de Ember (sello o abrigo), mesa de cinco tubos y cajón de discos. El disco suma +2 a dos aptitudes (tope 10) y abre un cambio único de hasta 3 puntos. Bárbaro = Clanes del Páramo Alto, Fuerza y Temple (texto nuevo, por aprobar). En el libro: §329 y §334 con cinco, §339 y §340 nuevos; rulesets/ashlands.json con la clase barbaro. Validador: 0 errores.
+- **3. Experiencia:** motor/demos/experiencia.js. Dormir ya no da puntos. Lectura 1 cada 500 palabras nuevas (cada página una vez, con tiempo mínimo en pantalla: 1,2 s + 0,12 s por palabra, tope 15 s), notas nuevas +1, runas +1, ideas que se sostienen +2, ideas descosidas +1, acertijos +2, juicio acertado +3, luz +2, barcaza +1, peleas 2/1 (Madre 4). Niveles a 5/12/21/32/45: +2 vida y 1 punto, que se pone en la ficha (barras hasta 10). En pelea se sube al terminar. Todo vive en caso (guardar y cargar no cambian).
+- **4. Finales a la barcaza:** el farero todavía no cruza; las opciones para que zarpe (y §38, §39 y el final de la gema) están en docs/propuestas/PROPUESTAS_26DIC.md, por decidir.
+- **5. Paso entre libros:** template.html, sequel() lleva atributos, vida máxima, nivel, experiencia, puntos, clase y cambio pendiente; pasan el arma empuñada, los especiales y 9 objetos más; llaves no; oro hasta 15. poderDe() al salir; mkCombat ajusta vida, daño y habilidad según el poder antes de la dificultad. Probado en jsdom: poder 12 → enemigo de 20 de vida pasa a 32, daño +2, habilidad +1. El legado del Capítulo 1 ahora guarda nivel, experiencia, puntos, clase y Ember.
+- **6. Orsa, Ember, marinero, Mastín:** sin cambios; la biblioteca usa lo del libro (§326–§327).
+- **7. Textos por aprobar:** la nota con la propia letra va primero (los tres sitios, en PROPUESTAS_26DIC.md).
+- **8. 26 lugares:** propuesta en docs/propuestas/lugares_26.png y en la tabla de PROPUESTAS_26DIC.md, sobre la isla ilustrada y según §140. Marcelo las ajusta.
+- **9. Equilibrio:** el Capítulo 1 ya no curaba toda la vida entre combates (solo junto al fuego, comida y tisanas). Medido con un bot nuevo en jsdom (tools-js fuera del repo; jugador que lee bien el 70 % de los gestos; en Pulso, error de toque de 70 ms + 120 ms × tirones), Hacha corta, 60 peleas por caso:
+  - Madre, vida 18 / 22 (nivel 1 / 3): Pulso 93–97 / 48–55 / 7–8 % (Fácil / Normal / Difícil); Táctico 87–92 / 60–73 / 40–55 %; Relato 100 / 90–98 / 73–95 %.
+  - Perro, vida 18 / 22: Pulso 100 / 98–100 / 70–73 %.
+  - No se tocaron números: Pulso depende del modelo de mano y hay que probarlo en el teléfono. Hollin no pelea en el Capítulo 1.
+- **10. Mecánicas por lugar:** anotado en las reglas.
+- **11. Ilustraciones:** assets/LEEME.md al día; estilo fijado, las de hoy provisionales.
+- **12.** «Parada» en la aguja de defensa (batalla.js). Deshacer ya estaba apagado. Técnica de voz al empaquetar. Comercio: tres opciones en PROPUESTAS_26DIC.md.
+- motor/REGLAS_OMNI_BOOK.md: las propuestas pasan a decididas.
+- Pruebas: tools/prueba_capitulo1.py tiene 25 (antes 13). Aquí no hay Chromium; se corrieron con jsdom y un canvas falso, todas pasan.
+- Publicado para probar en el teléfono: artifact «Tierras de Ceniza · Capítulo 1». «Guarda tu diario» no descarga dentro del visor de artifacts (ya pasaba).
+- Pendiente: respuestas de Marcelo a PROPUESTAS_26DIC.md; probar en el teléfono; unir a main con su sí; la Arena (prueba aparte) aún dice «Parry».
