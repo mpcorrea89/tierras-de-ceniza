@@ -952,6 +952,8 @@ const loadX=()=>Math.max(0,armorDef()*2+WK[wkind(weapon())].wt-dS('fuerza'));
 const alMax=()=>3+Math.floor(S('aguante')/3)+diffOf().al;
 function mkCombat(nc){const t=(RULES.enemies||{})[nc.name],D=diffOf();let sk=nc.skill,hp=nc.hp,dmg=nc.dmg,arm=0,hv=0;
   if(t){sk=t.sk+(nc.skill-t.bsk);hp=t.hp+(nc.hp-t.bhp);dmg=t.dmg+(nc.dmg-t.bdmg);arm=t.arm||0;hv=t.heavy||0;}
+  /* enemigos según el poder con que llegaste (solo en libros de progresión): ~70 % de lo que creciste; la dificultad va después */
+  if(G.poder){const p=G.poder;hp=Math.round(hp*Math.min(1.9,1+.06*p));dmg+=Math.floor(p/5);sk+=Math.min(2,Math.floor(p/6));}
   sk+=D.sk;hp=Math.max(1,Math.round(hp*D.hp));
   return {name:nc.name,skill:sk,hp,maxHp:hp,dmg:Math.max(1,dmg),arm,hv,par:Math.max(1,sk-4),log:[],done:null,r:1,al:alMax(),adv:false,dying:false};}
 function zA(c,ph){const z=Math.max(14,diffOf().z+3*(dS('destreza')-6)-3*(c.skill-5)+3*affOf(weapon()));return ph===1?z:Math.max(6,Math.round(z*.55+1.5*(dS('suerte')-5)));}
@@ -2697,9 +2699,17 @@ function endExtra(id){let h='';const e=RULES.epilogue,q=RULES.sequel;if(G.ended!
   if(q&&q.from.includes(id)&&BOOKS[q.book]&&!G.epi)h+='<button class="act" onclick="sequel()">⛵ '+esc(q.label)+'</button>';
   if(e&&e.from.includes(id))h+='<button class="act" onclick="epilogue()">🧭 '+esc(e.label)+'</button>';return h;}
 function epilogue(){const e=RULES.epilogue;if(!e||!G||G.ended!=='win'||busy)return;G.ended=null;G.epi=true;G.hist=[];enterNode(e.to);G.msgs.unshift(e.text);saveAuto();render();}
-function sequel(){const q=RULES.sequel;if(!q||!G||busy||!BOOKS[q.book])return;const o=G,fin=o.node;setBook(parseBook(BOOKS[q.book]));newGame(o.char);
-  G.inv=o.inv;G.spells=o.spells;G.gold=o.gold;G.mode=o.mode;G.diff=o.diff;G.maxHp=o.maxHp;G.hp=o.maxHp;G.poison=0;G.pleas=0;
-  Object.keys(o.clues).forEach(k=>{if(/^(v_|r_|m_)/.test(k))G.clues[k]=o.clues[k];});G.clues['fin_'+fin]='Así dejaste la isla del faro.';
+/* paso entre libros (decidido 26-12, motor/REGLAS_OMNI_BOOK.md): pasa siempre lo que eres (atributos, vida, nivel, experiencia, clase, hechizos
+   y las pistas que pesan), el arma empuñada y los recuerdos (objetos especiales, no pesan). Del resto, un fardo de 9; las llaves de ese libro
+   no pasan; el oro, hasta 15. El poder se mide una vez, al salir, y con él se ajustan los enemigos del libro siguiente (mkCombat). */
+const FARDO_L=9,ORO_L=15;
+function poderDe(o){const c=RULES.creation||{},base=(c.base||4)*RULES.stats.length+(c.free||0),st=Object.values(o.stats).reduce((a,b)=>a+b,0),w=(o.inv.find(i=>i.type==='weapon'&&i.equipped)||{}).dmg||3;
+  return Math.max(0,st-base+(w-3)+Math.round((o.maxHp-hpFor(o.char.stats))/2)+Math.floor((o.spells||[]).length/2));}
+function sequel(){const q=RULES.sequel;if(!q||!G||busy||!BOOKS[q.book])return;const o=G,fin=o.node,pw=poderDe(o);setBook(parseBook(BOOKS[q.book]));newGame(o.char);
+  const arm=o.inv.find(i=>i.type==='weapon'&&i.equipped),rec=o.inv.filter(i=>i.type==='special'),resto=o.inv.filter(i=>i!==arm&&i.type!=='key'&&i.type!=='special').slice(0,FARDO_L);
+  G.inv=[...(arm?[arm]:[]),...rec,...resto];G.spells=o.spells;G.gold=Math.min(o.gold,ORO_L);G.mode=o.mode;G.diff=o.diff;G.poison=0;G.pleas=0;
+  G.stats={...o.stats};G.maxHp=o.maxHp;G.hp=o.maxHp;G.lvl=o.lvl||1;G.xp=o.xp||0;G.pts=o.pts||0;G.clase=o.clase||null;G.moveLeft=o.moveLeft||0;G.moveFrom=null;G.poder=pw;
+  Object.keys(o.clues).forEach(k=>{if(/^(v_|r_|m_|c_)/.test(k))G.clues[k]=o.clues[k];});G.clues['fin_'+fin]='Así dejaste la isla del faro.';
   G.applied=new Set();G.visited=new Set();G.hist=[];enterNode(book.start);}
 function epiHTML(id){const en=(RULES.endings||{})[id];if(!en)return '';const rs=Object.keys(G.clues).filter(k=>k.startsWith('r_'));
   return '<div class="epi"><b>'+esc(en.title)+'</b><i>'+esc(en.epitaph)+'</i>'+(rs.length?'<small>Lo que pesó: '+rs.map(k=>esc(String(G.clues[k]).replace(/\.$/,''))).join(' · ')+'</small>':'')+'</div>';}
