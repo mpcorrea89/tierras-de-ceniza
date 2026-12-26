@@ -657,6 +657,15 @@
     "inteligencia",
     "temple"
    ]
+  },
+  {
+   "id": "barbaro",
+   "name": "Bárbaro",
+   "orden": "los Clanes del Páramo Alto",
+   "keys": [
+    "fuerza",
+    "temple"
+   ]
   }
  ],
  "classBonus": 2,

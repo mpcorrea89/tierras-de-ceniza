@@ -2078,11 +2078,12 @@ Si no sabes la pista marinero_muerto, sal a la orilla de la cala, ve al 78.
 @place Biblioteca Bajo la Isla
 @terrain ruinas
 @mood calma
-Junto al pupitre hay una mesa baja de pizarra que no viste al entrar. Sobre ella esperan cuatro tubos de plomo apartados de los demás, cada uno con un sello distinto hundido en la brea: un yunque, una hoja de sauce, una boca cosida con hilo y un ojo de vidrio. Los archiveros que abandonaban la isla cuando moría una brasa dejaban aquí noticias del continente, por si alguien llegaba algún día con ganas de irse y sin saber adónde. Debajo de la mesa, en un cajón sin llave, hay cuatro discos de cobre con los mismos cuños. Leer un tubo entero te llevará un buen rato. {si:v_sello_tomado|Uno de los cajones está vacío: el disco que te llevaste ya pesa en tu bolsillo.}
+Junto al pupitre hay una mesa baja de pizarra que no viste al entrar. Sobre ella esperan cinco tubos de plomo apartados de los demás, cada uno con un sello distinto hundido en la brea: un yunque, una hoja de sauce, una boca cosida con hilo, un ojo de vidrio y un hacha de mango corto. Los archiveros que abandonaban la isla cuando moría una brasa dejaban aquí noticias del continente, por si alguien llegaba algún día con ganas de irse y sin saber adónde. Debajo de la mesa, en un cajón sin llave, hay cinco discos de cobre con los mismos cuños. Leer un tubo entero te llevará un buen rato. {si:v_sello_tomado|Uno de los cajones está vacío: el disco que te llevaste ya pesa en tu bolsillo.}
 Rompe el sello del yunque, ve al 330.
 Rompe el sello de la hoja de sauce, ve al 331.
 Rompe el sello de la boca cosida, ve al 332.
 Rompe el sello del ojo de vidrio, ve al 333.
+Rompe el sello del hacha de mango corto, ve al 339.
 Si no sabes la pista v_sello_tomado, saca uno de los discos de cobre del cajón y quédatelo, ve al 334.
 Vuelve al centro de la nave de los anaqueles, ve al 321.
 
@@ -2126,11 +2127,12 @@ Deja el pergamino en la mesa de los tubos, ve al 329.
 @zona archivo
 @place Biblioteca Bajo la Isla
 @terrain ruinas
-Abres el cajón. Los cuatro discos de cobre tienen el tamaño de una moneda grande y un agujero para colgarlos del cuello. Quien lleva uno al continente puede presentarse ante la orden que lo acuñó y pedir que lo prueben. Solo hay uno de cada, y algo te dice que este lugar no te dejará llevarte dos. {no:m_orden_juramentados|No has leído todos los tubos: quizá convenga saber qué pide cada orden antes de elegir.}
+Abres el cajón. Los cinco discos de cobre tienen el tamaño de una moneda grande y un agujero para colgarlos del cuello. Quien lleva uno al continente puede presentarse ante la orden que lo acuñó y pedir que lo prueben. Solo hay uno de cada, y algo te dice que este lugar no te dejará llevarte dos. {no:m_orden_juramentados|No has leído todos los tubos: quizá convenga saber qué pide cada orden antes de elegir.}
 Toma el disco del yunque y serás guerrero, ve al 335.
 Toma el disco de la hoja de sauce y serás arquero, ve al 336.
 Toma el disco de la boca cosida y serás asesino, ve al 337.
 Toma el disco del ojo de vidrio y serás mago, ve al 338.
+Toma el disco del hacha de mango corto y serás bárbaro, ve al 340.
 Cierra el cajón sin elegir todavía, ve al 329.
 
 § 335
@@ -2167,6 +2169,25 @@ Vuelve a la mesa de los tubos, ve al 329.
 @clue c_mago | Clase: mago, de la Escuela de la Lente.
 @clue v_sello_tomado | Tomaste el disco de una orden en la biblioteca.
 Cuelgas el disco del ojo de vidrio de tu cuello. Por un instante las letras de los anaqueles se ordenan solas y las lees todas a la vez, sin entender ninguna. Luego se quedan quietas. Lo que leíste en esta isla ya no se te va a olvidar tan fácil. Desde ahora, si alguien te pregunta qué eres, ya tienes una respuesta.
+Vuelve a la mesa de los tubos, ve al 329.
+
+
+§ 339
+@zona archivo
+@place Biblioteca Bajo la Isla
+@terrain ruinas
+@tiempo 1
+@clue m_orden_paramo | En el continente, los Clanes del Páramo Alto pelean sin armadura, con hachas que también saben lanzar.
+El tubo pesa más que los otros. Dentro hay un pergamino quemado en los bordes y una tira de cuero con dientes de lobo cosidos. Habla de los Clanes del Páramo Alto, gente sin muros que vive donde el viento no deja crecer nada. No llevan armadura: dicen que el hierro te enseña a esperar el golpe. Pelean con hachas cortas que también saben lanzar, y cantan antes de cargar para que el miedo se oiga y se vaya. El que lo escribió vio arder uno de sus campamentos y añadió: «Volvieron al día siguiente. Siempre vuelven.» Fuerza para el hacha y Temple para no huir: eso piden.
+Deja el pergamino en la mesa de los tubos, ve al 329.
+
+§ 340
+@zona archivo
+@place Biblioteca Bajo la Isla
+@terrain ruinas
+@clue c_barbaro | Clase: bárbaro, de los Clanes del Páramo Alto.
+@clue v_sello_tomado | Tomaste el disco de una orden en la biblioteca.
+Te cuelgas el disco del hacha de mango corto. Está frío y tiene una muesca en el borde, como si alguien lo hubiera mordido. Notas que respiras más hondo y más despacio, y que el miedo, si viene, va a tener que esperar. Desde ahora, si alguien te pregunta qué eres, ya tienes una respuesta.
 Vuelve a la mesa de los tubos, ve al 329.
 
 § 400
